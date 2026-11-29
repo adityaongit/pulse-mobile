@@ -414,5 +414,22 @@
       "grade2": "160–179 i/lub 100–109 mmHg",
       "grade3": "180+ i/lub 110+ mmHg"
     }
+  },
+  "energy": {
+    "chargedBy": "Naładowana przez",
+    "drains": "Największe spadki",
+    "charge": {
+      "sleep": "Sen",
+      "nap": "Drzemka",
+      "calm": "Spokojny czas"
+    },
+    "calmNote": "W ciągu dnia",
+    "span": "{{from}} – {{to}}",
+    "higher": "Wyżej niż zwykle",
+    "lower": "Niżej niż zwykle",
+    "same": "Jak zwykle",
+    "above": "Twoja Energy Bank jest {{points}} pkt powyżej zwykłego poziomu o tej porze.",
+    "below": "Twoja Energy Bank jest {{points}} pkt poniżej zwykłego poziomu o tej porze.",
+    "about": "Twoja Energy Bank jest na zwykłym poziomie o tej porze."
   }
 }

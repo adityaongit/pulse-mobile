@@ -17,19 +17,18 @@ import { getHome } from "@/queries/home";
 import { dashboardKeys, getHomeDashboard, type HomeDashboard } from "@/queries/homeExtras";
 import type { HomeVM, KeyStat, StressLevel } from "@/queries/types";
 import { Wordmark } from "@/ui/brand";
-import { EnergyBankChart } from "@/ui/charts/EnergyBankChart";
+import { EnergySummary } from "@/screens/health/EnergySummary";
 import { StrainRecoveryChart } from "@/ui/charts/StrainRecoveryChart";
 import { StressChart } from "@/ui/charts/StressChart";
 import { cn } from "@/ui/cn";
-import { CARD_BUTTON, CARD_CLASS, CardFill, SECONDARY_ROW, useCardStyle } from "@/ui/Card";
+import { CARD_BUTTON, CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
 import { Icon } from "@/ui/Icon";
 import { ActivityCard } from "@/ui/metrics/ActivityCard";
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
-import { CAPTION, LABEL } from "@/ui/metrics/primitives";
+import { LABEL } from "@/ui/metrics/primitives";
 import { ReasonPlaceholder } from "@/ui/metrics/ReasonPlaceholder";
 import { ScoreDial } from "@/ui/metrics/ScoreDial";
 import { SleepCard } from "@/ui/metrics/SleepCard";
-import { TickScale } from "@/ui/metrics/TickScale";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { InfoCardTrigger } from "@/ui/shells/InfoButton";
 import { InfoDialog } from "@/ui/shells/InfoDialog";
@@ -42,7 +41,7 @@ import { Text } from "@/ui/Text";
 import { ring } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
 import { ADD_ACTIVITY_INFO, ENERGY_INFO, STRAIN_RECOVERY_INFO, TONIGHT_INFO } from "../_lib/info";
-import { energySeries, statProps, stressSeries } from "../_lib/view";
+import { statProps, stressSeries } from "../_lib/view";
 import { getMore } from "@/queries/settings";
 import { HEALTH_KEY, healthQuery } from "../health/HealthScreen";
 import { journalKey, journalQuery } from "../journal/query";
@@ -250,7 +249,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
                   </SectionShell>
                 )}
                 <JournalWeek vm={vm} at={at} />
-                <EnergyCard vm={vm} timeZone={timeZone} />
+                <EnergyCard vm={vm} timeZone={timeZone} href={at("/health/energy")} />
               </View>
             </SectionShell>
           </View>
@@ -472,11 +471,12 @@ function StressTile({ vm, href, timeZone }: { vm: HomePageVM; href: string; time
   );
 }
 
-function EnergyCard({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
+function EnergyCard({ vm, timeZone, href }: { vm: HomePageVM; timeZone: string; href: string }) {
   const { t } = useTranslation("home");
   const e = vm.energyBank;
+  // The whole card opens Energy Bank's page (the drains, what charged it); the card is the summary.
   return (
-    <SectionShell variant="card" title={t("section.energyBank")} info={ENERGY_INFO} fill>
+    <SectionShell variant="card" title={t("section.energyBank")} info={ENERGY_INFO} fill href={href}>
       <MetricState
         metric={e}
         skeleton={null}
@@ -487,49 +487,9 @@ function EnergyCard({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
           </View>
         )}
       >
-        {(eb) => <EnergyBody eb={eb} timeZone={timeZone} />}
+        {(eb) => <EnergySummary eb={eb} timeZone={timeZone} chart />}
       </MetricState>
     </SectionShell>
-  );
-}
-
-function EnergyBody({ eb, timeZone }: { eb: NonNullable<HomeVM["energyBank"]["value"]>; timeZone: string }) {
-  const { t } = useTranslation("home");
-  const metric = useMemo(() => ({ value: energySeries(eb), reason: null, provisional: false }), [eb]);
-  const drains = useMemo(() => [...(metric.value.drains ?? [])].sort((a, b) => b.amount - a.amount).slice(0, 3).sort((a, b) => a.t - b.t), [metric]);
-  return (
-    <View className="flex-1 gap-4">
-      <View className="gap-1.5">
-        <TickScale variant="meter" label={t("energy.label")} metric={{ value: eb.current, reason: null, provisional: false }} min={0} max={100} format="int" unit="%" />
-        <Text className={CAPTION}>
-          <Trans t={t} i18nKey="energy.wokeAt" values={{ time: clock(eb.startAt, timeZone), level: formatValue("int", eb.startLevel) }} components={{ t: NUM }} />
-        </Text>
-      </View>
-      <EnergyBankChart data={metric} />
-      <View className="mt-auto flex-row gap-3">
-        <MiniStat label={t("energy.charged")} value={formatValue("signedInt", eb.charged)} className="text-optimal-text" />
-        <MiniStat label={t("energy.drained")} value={formatValue("signedInt", eb.drained)} className="text-warning-text" />
-      </View>
-      {/* The chart's dots, in time order. */}
-      {drains.length > 0 && (
-        <View accessibilityRole="list" className="gap-1">
-          {drains.map((dr) => (
-            <Text key={dr.t} className="text-xs font-medium leading-4 text-foreground-secondary">
-              <Trans t={t} i18nKey="energy.drainAt" values={{ label: dr.label, time: clock(dr.t, timeZone), amount: formatValue("signedInt", -Math.abs(dr.amount)) }} components={{ t: NUM }} />
-            </Text>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
-
-function MiniStat({ label, value, className }: { label: string; value: string; className: string }) {
-  return (
-    <View className={cn(SECONDARY_ROW, "flex-1 p-3")}>
-      <Text className={cn(LABEL, "text-muted-foreground")}>{label}</Text>
-      <Text className={cn("mt-1 font-numeric text-xl font-bold leading-6 tabular-nums", className)}>{value}</Text>
-    </View>
   );
 }
 

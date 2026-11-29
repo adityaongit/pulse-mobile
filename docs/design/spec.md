@@ -1120,6 +1120,14 @@ Purpose: another app's Energy Bank in the reference app's language: intraday res
 
 States: loading (`h-[140px]` skeleton); empty: "Energy Bank starts once you wake up."; reason (no Recovery or no sleep yet): ReasonPlaceholder md; provisional: inherits Recovery's provisional flag (tag on the card header); value as anatomy.
 
+Home's Energy Bank card is the summary: the level on its meter, "Woke at", the chart and Charged / Drained, with no drain
+list. The whole card opens **Energy Bank** (`/health/energy?d=`, `src/screens/health/EnergyScreen.tsx`, after
+pulse-android's EnergyScreen): the same summary as the hero (with the provisional note), "Higher / Lower than usual /
+About usual" against the same minute on up to 14 earlier days (three or more needed, ±3 points is "about"), the day's
+chart, **Charged by** (sleep up to waking, each nap, and calm time as the rest of the charge) and **Biggest drains** (the
+three largest, in time order, each with its icon, its span and the points it took). The view model is
+`getEnergy` in `src/queries/energyExtras.ts`.
+
 ### 5.10 StressChart (`charts/StressChart.tsx`)
 
 Purpose: intraday stress 0-100 (6-minute slots, the Pulse engine) with level-coloured line and sleep/workout markers [stress-monitor], [stress-monitor-device].

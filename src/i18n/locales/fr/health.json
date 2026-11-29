@@ -412,5 +412,22 @@
       "grade2": "160–179 et/ou 100–109 mmHg",
       "grade3": "180+ et/ou 110+ mmHg"
     }
+  },
+  "energy": {
+    "chargedBy": "Rechargée par",
+    "drains": "Plus grosses dépenses",
+    "charge": {
+      "sleep": "Sommeil",
+      "nap": "Sieste",
+      "calm": "Temps calme"
+    },
+    "calmNote": "Au fil de la journée",
+    "span": "{{from}} – {{to}}",
+    "higher": "Plus haute que d’habitude",
+    "lower": "Plus basse que d’habitude",
+    "same": "Comme d’habitude",
+    "above": "Ton Energy Bank est {{points}} points au-dessus de son niveau habituel à cette heure.",
+    "below": "Ton Energy Bank est {{points}} points en dessous de son niveau habituel à cette heure.",
+    "about": "Ton Energy Bank est à son niveau habituel à cette heure."
   }
 }

@@ -93,8 +93,7 @@
     "label": "Энергия",
     "wokeAt": "Проснулся в <t>{{time}}</t> с <t>{{level}}%</t>",
     "charged": "Заряд",
-    "drained": "Расход",
-    "drainAt": "{{label}} в <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Расход"
   },
   "heartRate": {
     "title": "Пульс",
