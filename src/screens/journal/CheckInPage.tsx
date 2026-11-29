@@ -256,8 +256,7 @@ export function CheckInPage() {
         footer={
           <>
             {saveError && <FormAlert>{tr("checkIn.saveFailed")}</FormAlert>}
-            {/* Nothing answered, nothing to save: the sheet can open by itself (Log yesterday) right where the Journal tab was
-                tapped, and a second tap must not file an empty check-in. */}
+            {/* Nothing answered, nothing to save: a second tap must not file an empty check-in. */}
             <Button onPress={save} disabled={saving || !loaded || !dirty}>
               {saving ? tr("checkIn.saving") : tr("checkIn.save")}
             </Button>
