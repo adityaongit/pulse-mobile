@@ -26,7 +26,7 @@ export function HeaderSentinel({ className }: { className?: string }) {
 }
 
 /** Home: `top` (the dials) then `main` (My Day), `aside` (My Dashboard) and `bottom`, in phone reading order (web: laptop columns, D-L4). */
-export type HomeSlots = { top: ReactNode; main: ReactNode; aside: ReactNode; bottom?: ReactNode };
+export type HomeSlots = { top: ReactNode; main: ReactNode; aside?: ReactNode; bottom?: ReactNode };
 
 export type PageShellProps = {
   /** The page's title, shown centred in the header (Home's is only spoken). */
@@ -83,7 +83,7 @@ export function PageShell({ title, dateSwitcher, actions, layout = "stack", slot
               <View>{slots.top}</View>
             </SentinelContext.Provider>
             <View className="min-w-0">{slots.main}</View>
-            <View className="min-w-0">{slots.aside}</View>
+            {!!slots.aside && <View className="min-w-0">{slots.aside}</View>}
             {!!slots.bottom && <View className="min-w-0">{slots.bottom}</View>}
           </View>
         ) : (

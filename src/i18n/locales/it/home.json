@@ -174,5 +174,17 @@
     "moved": "{{label}} spostato alla posizione {{position}} di {{total}}",
     "removed": "{{label}} rimosso dalla Home",
     "added": "{{label}} aggiunto alla posizione {{position}}"
+  },
+  "layout": {
+    "edit": "Modifica Home",
+    "title": "Modifica Home",
+    "onHome": "Nella Home",
+    "hidden": "Nascoste",
+    "reset": "Ripristina",
+    "resetDone": "Home riportata al layout predefinito",
+    "hiddenNow": "{{label}} nascosta",
+    "empty": "Niente sotto gli anelli. Aggiungi una scheda qui sotto.",
+    "saveFailed": "Impossibile salvare la Home. Riprova.",
+    "todayOnly": "Solo oggi"
   }
 }

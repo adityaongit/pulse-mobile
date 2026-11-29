@@ -168,5 +168,17 @@
     "moved": "{{label}} auf Position {{position}} von {{total}} verschoben",
     "removed": "{{label}} vom Start entfernt",
     "added": "{{label}} auf Position {{position}} hinzugefügt"
+  },
+  "layout": {
+    "edit": "Start bearbeiten",
+    "title": "Start bearbeiten",
+    "onHome": "Auf Start",
+    "hidden": "Ausgeblendet",
+    "reset": "Zurücksetzen",
+    "resetDone": "Start auf die Standardanordnung zurückgesetzt",
+    "hiddenNow": "{{label}} ausgeblendet",
+    "empty": "Nichts unter den Ringen. Füge unten eine Karte hinzu.",
+    "saveFailed": "Start konnte nicht gespeichert werden. Versuch es noch mal.",
+    "todayOnly": "Nur heute"
   }
 }

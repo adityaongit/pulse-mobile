@@ -174,5 +174,17 @@
     "moved": "{{label}} déplacé à la position {{position}} sur {{total}}",
     "removed": "{{label}} retiré de l’Accueil",
     "added": "{{label}} ajouté à la position {{position}}"
+  },
+  "layout": {
+    "edit": "Modifier l’accueil",
+    "title": "Modifier l’accueil",
+    "onHome": "Sur l’accueil",
+    "hidden": "Masquées",
+    "reset": "Réinitialiser",
+    "resetDone": "Accueil remis à la disposition par défaut",
+    "hiddenNow": "{{label}} masquée",
+    "empty": "Rien sous les anneaux. Ajoute une carte ci-dessous.",
+    "saveFailed": "Impossible d’enregistrer l’accueil. Réessaie.",
+    "todayOnly": "Aujourd’hui seulement"
   }
 }

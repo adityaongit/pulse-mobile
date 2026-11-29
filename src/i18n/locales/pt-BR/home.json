@@ -174,5 +174,17 @@
     "moved": "{{label}} movido para a posição {{position}} de {{total}}",
     "removed": "{{label}} removido do Início",
     "added": "{{label}} adicionado na posição {{position}}"
+  },
+  "layout": {
+    "edit": "Editar Início",
+    "title": "Editar Início",
+    "onHome": "No Início",
+    "hidden": "Ocultos",
+    "reset": "Redefinir",
+    "resetDone": "Início voltou ao layout padrão",
+    "hiddenNow": "{{label}} oculto",
+    "empty": "Nada abaixo dos anéis. Adicione um cartão abaixo.",
+    "saveFailed": "Não foi possível salvar o Início. Tente de novo.",
+    "todayOnly": "Só hoje"
   }
 }

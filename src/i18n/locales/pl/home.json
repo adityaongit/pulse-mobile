@@ -180,5 +180,17 @@
     "moved": "{{label}} przeniesiono na pozycję {{position}} z {{total}}",
     "removed": "Usunięto {{label}} z ekranu głównego",
     "added": "Dodano {{label}} na pozycji {{position}}"
+  },
+  "layout": {
+    "edit": "Edytuj ekran główny",
+    "title": "Edytuj ekran główny",
+    "onHome": "Na ekranie głównym",
+    "hidden": "Ukryte",
+    "reset": "Przywróć",
+    "resetDone": "Przywrócono domyślny układ ekranu głównego",
+    "hiddenNow": "Ukryto: {{label}}",
+    "empty": "Nic pod pierścieniami. Dodaj kartę poniżej.",
+    "saveFailed": "Nie udało się zapisać ekranu głównego. Spróbuj ponownie.",
+    "todayOnly": "Tylko dziś"
   }
 }

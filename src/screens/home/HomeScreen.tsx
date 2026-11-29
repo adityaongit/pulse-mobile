@@ -5,9 +5,11 @@ import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { STRESS_WORD } from "@/lib/bands";
 import { cardInfo } from "@/ui/shells/cardInfo";
-import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Plus, Sun, TriangleAlert } from "lucide-react-native";
+import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Pencil, Plus, Sun, TriangleAlert } from "lucide-react-native";
 import { isDashboardKey } from "@/lib/dashboard";
 import { dashboardChoice } from "@/actions/dashboard";
+import { homeLayout } from "@/actions/homeLayout";
+import type { HomeLayout, HomeModule } from "@/lib/homeLayout";
 import type { QueryCtx } from "@/queries/ctx";
 import { addDays } from "@/lib/time";
 import { clock, DAY, formatDay, formatValue, MISSING, rangeLabel } from "@/lib/format";
@@ -57,7 +59,7 @@ import { HeartRateTile } from "./HeartRateTile";
 import { HomeInsight } from "./HomeInsight";
 import { HomeSkeleton } from "./HomeSkeleton";
 import { CardButtonContent, CardButtonLink, GradientBanner, IconLink } from "./parts";
-import { RecordedActivityCard, StartActivityButton, useRecordedRows } from "./RecordedActivities";
+import { RecordedActivityCard, StartActivityButton, useRecordedRows, type RecordedRow } from "./RecordedActivities";
 import { PlusKey } from "./PlusMenu";
 import { TonightPlan } from "./TonightPlan";
 import { push } from "@/ui/navigate";
@@ -83,13 +85,15 @@ const noBandInfo = () => ({
 });
 
 const go = (href: string) => push(href);
+/** Modules that open with their own heading (or the week's banner): 32 px above them, 12 px above the cards between. */
+const SPACED: ReadonlySet<HomeModule> = new Set(["myDay", "dashboard", "weekReview"]);
 
 /** halo's Home with My Dashboard from Pulse's catalogue (src/queries/homeExtras.ts) and the stress tile's line. */
-type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"] };
+type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"]; layout: HomeLayout };
 const homeQuery = (d: string) => async (ctx: QueryCtx): Promise<HomePageVM> => {
-  const chosen = await dashboardChoice();
+  const [chosen, layout] = await Promise.all([dashboardChoice(), homeLayout()]);
   const [vm, dash] = await Promise.all([getHome(d, ctx), getHomeDashboard(d, ctx, chosen)]);
-  return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart };
+  return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart, layout };
 };
 const homeKey = (d: string) => ["home", d] as const;
 
@@ -137,6 +141,69 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   const dashboardKeysShown = useMemo(() => vm.keyStats.map((s) => s.key).filter(isDashboardKey), [vm.keyStats]);
   const imported = useMemo(() => vm.activities.items.flatMap((it) => (it.kind === "activity" ? [{ id: it.id, start: it.start, end: it.end }] : [])), [vm.activities.items]);
   const recorded = useRecordedRows(d, timeZone, imported);
+
+  // Home's blocks under the dials, keyed as Edit Home stores them; null where the day has nothing to show.
+  const modules: Record<HomeModule, ReactNode> = {
+    heartRate: vm.isToday && <HeartRateTile phoneOnly={!!vm.phone} />,
+    monitor: vm.phone ? (
+      <PhoneActivity stats={vm.phone} link={{ d, today }} />
+    ) : (
+      <View className="flex-row gap-3">
+        <View className="min-w-0 flex-1 flex-row"><MonitorCard vm={vm} href={at("/health/monitor")} /></View>
+        <View className="min-w-0 flex-1 flex-row"><StressCard vm={vm} href={at("/health/stress")} timeZone={timeZone} /></View>
+      </View>
+    ),
+    insights: vm.insights.length > 0 && <HomeInsight day={d} items={vm.insights} />,
+    myDay: (
+      <SectionShell variant="section" title={t("section.myDay")} action={<PlusKey label={vm.isToday ? t("add.today") : t("add.day", { day: formatDay(d, DAY.short) })} />}>
+        <View className="gap-3">
+          {vm.outlook && <DayBanner outlook={vm.outlook} />}
+          <ActivitiesCard vm={vm} recorded={recorded} at={at} timeZone={timeZone} />
+        </View>
+      </SectionShell>
+    ),
+    tonight: vm.isToday && (
+      <SectionShell variant="card" title={t("section.tonight")} info={TONIGHT_INFO} fill action={<IconLink href={at("/sleep?section=planner")} label={t("tonight.openPlanner")} icon={ChevronRight} />}>
+        <MetricState
+          metric={vm.tonight}
+          skeleton={null}
+          renderReason={(r, meta) => (
+            <View className="my-auto">
+              <ReasonPlaceholder reason={r} nightsLeft={meta.nightsLeft} size="md" copy={r === "calibrating" ? t("noBand.plannerNeeds") : undefined} />
+            </View>
+          )}
+        >
+          {(plan) => <TonightPlan plan={plan} timeZone={timeZone} />}
+        </MetricState>
+      </SectionShell>
+    ),
+    journal: <JournalWeek vm={vm} at={at} />,
+    energy: <EnergyCard vm={vm} timeZone={timeZone} href={at("/health/energy")} />,
+    dashboard: (
+      <SectionShell variant="section" title={t("section.myDashboard")} action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}>
+        <View accessibilityRole="list" className="gap-2">
+          {vm.keyStats.map((s) =>
+            s.key === "stress" ? <StressTile key={s.key} vm={vm} href={at("/health/stress")} timeZone={timeZone} /> : <KeyStatRow key={s.key} variant="card" {...statProps(s, { d, today })} />,
+          )}
+        </View>
+      </SectionShell>
+    ),
+    // One point cannot show a trend.
+    strainRecovery: vm.strainRecovery.filter((p) => p.strain !== null || p.recovery !== null).length >= 2 && (
+      <SectionShell variant="card" title={t("section.strainRecovery")} info={STRAIN_RECOVERY_INFO} fill>
+        <StrainRecoveryChart points={vm.strainRecovery} today={d} />
+      </SectionShell>
+    ),
+    weekReview: vm.weeklyTeaser && (
+      <GradientBanner from={c["banner-from"]} to={c["banner-to"]} role="link" onPress={() => go(`/reports/${vm.weeklyTeaser!.period}`)}>
+        <Icon icon={CalendarRange} size={22} tone="foreground" strokeWidth={1.5} />
+        <Text className="min-w-0 flex-1 text-base font-semibold leading-[22px]">{t("section.weekReview")}</Text>
+        <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}</Text>
+        <Icon icon={ChevronRight} size={20} tone="foreground-secondary" strokeWidth={1.75} />
+      </GradientBanner>
+    ),
+  };
+  const placed = vm.layout.order.filter((k) => !vm.layout.hidden.includes(k) && modules[k]).map((key) => ({ key, node: modules[key] }));
 
   return (
     <PageShell
@@ -188,101 +255,53 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
           </View>
         ),
         main: (
-          <View className="gap-8">
-            <View className="-mt-2 gap-6">
-              {vm.isToday && <HeartRateTile phoneOnly={!!vm.phone} />}
-              {vm.phone ? (
-                <PhoneActivity stats={vm.phone} link={{ d, today }} />
-              ) : (
-                <View className="flex-row gap-3">
-                  <View className="min-w-0 flex-1 flex-row"><MonitorCard vm={vm} href={at("/health/monitor")} /></View>
-                  <View className="min-w-0 flex-1 flex-row"><StressCard vm={vm} href={at("/health/stress")} timeZone={timeZone} /></View>
-                </View>
-              )}
-              {vm.insights.length > 0 && <HomeInsight day={d} items={vm.insights} />}
-              {vm.monitorAlert && <MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} />}
-            </View>
-            <SectionShell variant="section" title={t("section.myDay")} action={<PlusKey label={vm.isToday ? t("add.today") : t("add.day", { day: formatDay(d, DAY.short) })} />}>
-              <View className="gap-3">
-                {vm.outlook && <DayBanner outlook={vm.outlook} />}
-                <SectionShell variant="card" title={vm.activities.title} info={vm.isToday ? false : cardInfo("Activities")} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
-                  {vm.activities.items.length || vm.activities.detected.length || recorded.length ? (
-                    <View className="gap-1.5">
-                      {/* Imported and recorded activities in one list, newest first, as the import orders its own. */}
-                      {[
-                        ...vm.activities.items.map((it) => ({ start: it.start, key: it.id, node:
-                          it.kind === "activity" ? (
-                            <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
-                          ) : (
-                            <SleepCard key={it.id} kind={it.kind} minutes={it.minutes} start={it.start} end={it.end} href={it.kind === "nap" ? napHref(it.id) : at("/sleep")} timeZone={timeZone} />
-                          ) })),
-                        ...recorded.map((row) => ({ start: row.start, key: row.session.id, node: <RecordedActivityCard key={row.session.id} row={row} timeZone={timeZone} /> })),
-                      ].sort((a, b) => b.start - a.start).map((row) => row.node)}
-                      {vm.activities.detected.map((it) => <DetectedRow key={`detected-${it.start}`} item={it} timeZone={timeZone} />)}
-                    </View>
-                  ) : (
-                    <EmptyState body={vm.isToday ? t("activities.emptyToday") : t("activities.emptyDay")} />
-                  )}
-                  {/* Add explains importing from Google; Start records one live on the phone (WHOOP's pair of buttons). */}
-                  <View className="mt-3 flex-row gap-3">
-                    <View className="min-w-0 flex-1">
-                      <InfoCardTrigger info={ADD_ACTIVITY_INFO} activeScale={0.96} className={vm.isToday ? `${CARD_BUTTON} px-3` : CARD_BUTTON}>
-                        <CardButtonContent icon={Plus} label={t("activities.add")} compact={vm.isToday} />
-                      </InfoCardTrigger>
-                    </View>
-                    {vm.isToday && <StartActivityButton />}
-                  </View>
-                </SectionShell>
-                {vm.isToday && (
-                  <SectionShell variant="card" title={t("section.tonight")} info={TONIGHT_INFO} fill action={<IconLink href={at("/sleep?section=planner")} label={t("tonight.openPlanner")} icon={ChevronRight} />}>
-                    <MetricState
-                      metric={vm.tonight}
-                      skeleton={null}
-                      renderReason={(r, meta) => (
-                        <View className="my-auto">
-                          <ReasonPlaceholder reason={r} nightsLeft={meta.nightsLeft} size="md" copy={r === "calibrating" ? t("noBand.plannerNeeds") : undefined} />
-                        </View>
-                      )}
-                    >
-                      {(plan) => <TonightPlan plan={plan} timeZone={timeZone} />}
-                    </MetricState>
-                  </SectionShell>
-                )}
-                <JournalWeek vm={vm} at={at} />
-                <EnergyCard vm={vm} timeZone={timeZone} href={at("/health/energy")} />
-              </View>
-            </SectionShell>
+          <View>
+            {vm.monitorAlert && <View className="mb-6"><MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} /></View>}
+            {placed.map(({ key, node }, i) => (
+              // A module with its own heading (My Day, My Dashboard) or the week banner sits 32 px from the one above;
+              // the cards that follow it read as part of it, 12 px apart, as when Home's order was fixed.
+              <View key={key} className={i === 0 ? undefined : SPACED.has(key) || (key === "monitor" && vm.phone) ? "mt-8" : "mt-3"}>{node}</View>
+            ))}
           </View>
         ),
-        aside: (
-          <SectionShell
-            variant="section"
-            title={t("section.myDashboard")}
-            action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}
-          >
-            <View accessibilityRole="list" className="gap-2">
-              {vm.keyStats.map((s) =>
-                s.key === "stress" ? <StressTile key={s.key} vm={vm} href={at("/health/stress")} timeZone={timeZone} /> : <KeyStatRow key={s.key} variant="card" {...statProps(s, { d, today })} />,
-              )}
-            </View>
-            {/* One point cannot show a trend. */}
-            {vm.strainRecovery.filter((p) => p.strain !== null || p.recovery !== null).length >= 2 && (
-              <SectionShell variant="card" title={t("section.strainRecovery")} info={STRAIN_RECOVERY_INFO} fill className="mt-3">
-                <StrainRecoveryChart points={vm.strainRecovery} today={d} />
-              </SectionShell>
-            )}
-          </SectionShell>
-        ),
-        bottom: vm.weeklyTeaser && (
-          <GradientBanner from={c["banner-from"]} to={c["banner-to"]} role="link" onPress={() => go(`/reports/${vm.weeklyTeaser!.period}`)}>
-            <Icon icon={CalendarRange} size={22} tone="foreground" strokeWidth={1.5} />
-            <Text className="min-w-0 flex-1 text-base font-semibold leading-[22px]">{t("section.weekReview")}</Text>
-            <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}</Text>
-            <Icon icon={ChevronRight} size={20} tone="foreground-secondary" strokeWidth={1.75} />
-          </GradientBanner>
-        ),
+        bottom: <CardButtonLink href="/edit-home" icon={Pencil} label={t("layout.edit")} />,
       }}
     />
+  );
+}
+
+/** My Day's activities: imported and recorded ones in one list, newest first, then Add and Start. */
+function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; recorded: RecordedRow[]; at: (href: string) => string; timeZone: string }) {
+  const { t } = useTranslation("home");
+  return (
+    <SectionShell variant="card" title={vm.activities.title} info={vm.isToday ? false : cardInfo("Activities")} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
+      {vm.activities.items.length || vm.activities.detected.length || recorded.length ? (
+        <View className="gap-1.5">
+          {/* Imported and recorded activities in one list, newest first, as the import orders its own. */}
+          {[
+            ...vm.activities.items.map((it) => ({ start: it.start, key: it.id, node:
+              it.kind === "activity" ? (
+                <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
+              ) : (
+                <SleepCard key={it.id} kind={it.kind} minutes={it.minutes} start={it.start} end={it.end} href={it.kind === "nap" ? napHref(it.id) : at("/sleep")} timeZone={timeZone} />
+              ) })),
+            ...recorded.map((row) => ({ start: row.start, key: row.session.id, node: <RecordedActivityCard key={row.session.id} row={row} timeZone={timeZone} /> })),
+          ].sort((a, b) => b.start - a.start).map((row) => row.node)}
+          {vm.activities.detected.map((it) => <DetectedRow key={`detected-${it.start}`} item={it} timeZone={timeZone} />)}
+        </View>
+      ) : (
+        <EmptyState body={vm.isToday ? t("activities.emptyToday") : t("activities.emptyDay")} />
+      )}
+      {/* Add explains importing from Google; Start records one live on the phone (WHOOP's pair of buttons). */}
+      <View className="mt-3 flex-row gap-3">
+        <View className="min-w-0 flex-1">
+          <InfoCardTrigger info={ADD_ACTIVITY_INFO} activeScale={0.96} className={vm.isToday ? `${CARD_BUTTON} px-3` : CARD_BUTTON}>
+            <CardButtonContent icon={Plus} label={t("activities.add")} compact={vm.isToday} />
+          </InfoCardTrigger>
+        </View>
+        {vm.isToday && <StartActivityButton />}
+      </View>
+    </SectionShell>
   );
 }
 

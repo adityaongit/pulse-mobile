@@ -168,5 +168,17 @@
     "moved": "{{label}} moved to position {{position}} of {{total}}",
     "removed": "{{label}} removed from Home",
     "added": "{{label}} added at position {{position}}"
+  },
+  "layout": {
+    "edit": "Edit Home",
+    "title": "Edit Home",
+    "onHome": "On Home",
+    "hidden": "Hidden",
+    "reset": "Reset",
+    "resetDone": "Home reset to the default layout",
+    "hiddenNow": "{{label}} hidden",
+    "empty": "Nothing under the dials. Add a card below.",
+    "saveFailed": "Couldn’t save Home. Try again.",
+    "todayOnly": "Today only"
   }
 }

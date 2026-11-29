@@ -160,6 +160,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="dev/kit/metrics" />
           {/* Task pages (the web's drawers) are ordinary pages: a route in app/ rendering <TaskPage>, opened with push(). */}
           <Stack.Screen name="dashboard" />
+          <Stack.Screen name="edit-home" />
           <Stack.Screen name="plus" />
           <Stack.Screen name="trends-metric" />
           <Stack.Screen name="ecg" />
