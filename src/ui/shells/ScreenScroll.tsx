@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useLocalSearchParams, usePathname } from "expo-router";
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useScrollViewOffset, useSharedValue, withTiming } from "react-native-reanimated";
@@ -83,6 +83,19 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
   const landed = useRef<string>(null);
   const content = useRef<View>(null);
   const reveal = useRevealFocused({ scroll, content, offset: () => offset.value, top: top + HEADER_FADE });
+  const viewport = useRef(0);
+  // Content that shrinks under a scrolled page (a new day at midnight, a sync that drops a card) leaves the offset past
+  // its end on Android, a blank screen until the next scroll; the clipped sections come back only on a scroll event too.
+  // So the offset is pulled back to the new end, which is that scroll.
+  const onContentSizeChange = (_w: number, h: number) => {
+    reveal.onContentSizeChange();
+    const end = Math.max(0, h - viewport.current);
+    if (viewport.current && offset.value > end + 1) scroll.current?.scrollTo({ y: end, animated: false });
+  };
+  const onLayout = (e: LayoutChangeEvent) => {
+    viewport.current = e.nativeEvent.layout.height;
+    reveal.onLayout(e);
+  };
   // The anchor's place inside the content (which starts under the `top` padding, i.e. just below the header): scroll there.
   const register = useCallback(
     (id: string, node: View) => {
@@ -106,7 +119,8 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
         <GestureDetector gesture={Gesture.Simultaneous(pull.gesture, Gesture.Native())}>
         <Animated.ScrollView
           ref={scroll}
-          {...reveal}
+          onLayout={onLayout}
+          onContentSizeChange={onContentSizeChange}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingTop: top + HEADER_FADE, paddingBottom: bottomPad ?? clearance }}
