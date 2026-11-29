@@ -1,7 +1,7 @@
 {
   "screen": {
     "title": "Jak działa Pulse",
-    "intro": "Co wchodzi do każdego wyniku, jak jest ważone, co znaczą progi i czego wynik nie może wiedzieć. Każda liczba pochodzi z własnego kodu Pulse.",
+    "intro": "Co składa się na każdy wynik i czego nie może on wiedzieć.",
     "scores": "Wyniki",
     "subtitle": "Jak to działa",
     "open": "Otwórz: {{name}}",
@@ -333,7 +333,7 @@
     "summary": "Czy Twoje ostatnie obciążenie treningowe jest powyżej, czy poniżej tego, do czego jesteś przyzwyczajony.",
     "s0Title": "Co wchodzi",
     "s0R0Term": "Kondycja i zmęczenie",
-    "s0R0Detail": "Twoje długoterminowe i krótkoterminowe obciążenie z tętna zapisanych treningów (zobacz Kondycja, zmęczenie i forma).",
+    "s0R0Detail": "Twoje długoterminowe i krótkoterminowe obciążenie z tętna zapisanych treningów (zobacz Training Load).",
     "s0R1Term": "Dzisiejsze Recovery",
     "s0R1Detail": "Odróżnia Mocny nacisk od produktywnego bloku.",
     "s1Title": "Jak jest ważone",
@@ -395,7 +395,7 @@
     "s3P0": "Potrzebuje co najmniej 2 dni ze snem w oknie; w przeciwnym razie nie ma wartości. Nagradza porę, nie długość: dwie noce spóźnione o dwie godziny obniżają go przy tej samej łącznej ilości snu. Sesje snu Fitbit pomijają krótkie wybudzenia, więc wynik wypada nieco wyżej niż pomiar laboratoryjny."
   },
   "trainingLoad": {
-    "name": "Kondycja, zmęczenie i forma",
+    "name": "Training Load",
     "summary": "Twoje długoterminowe i krótkoterminowe obciążenie treningowe oraz różnica między nimi.",
     "s0Title": "Co wchodzi",
     "s0P0": "Training Load: impuls treningowy każdego dnia (TRIMP), zsumowany z jego zapisanych treningów na podstawie ich tętna względem Twojej 60-dniowej bazy spoczynkowej. Dzień bez treningu liczy się jako 0.",
@@ -445,7 +445,7 @@
   },
   "hrvStatus": {
     "name": "HRV Status",
-    "summary": "Twoje 7-dniowe HRV na tle zwykłego zakresu, na wzór Garmin.",
+    "summary": "Twoje 7-dniowe HRV na tle zwykłego zakresu.",
     "s0Title": "Co wchodzi",
     "s0P0": "Nocne HRV z Fitbit (RMSSD, w ms), jedna wartość na noc.",
     "s1Title": "Jak jest ważone",

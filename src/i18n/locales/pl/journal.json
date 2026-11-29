@@ -226,17 +226,17 @@
     "drinks": "Ile drinków?"
   },
   "checkIn": {
-    "title": "Dziennik",
+    "title": "Check-in dnia",
     "selectBehaviours": "Wybierz zachowania",
     "saved": "Zapisano",
-    "savedBody": "Miłego dnia!",
-    "saveFailed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
+    "savedBody": "Check-in zapisany.",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
     "saving": "Zapisywanie…",
-    "save": "Zapisz dziennik",
-    "dayToolbar": "Dzień dziennika",
+    "save": "Zapisz check-in",
+    "dayToolbar": "Dzień check-inu",
     "previousDay": "Poprzedni dzień, {{day}}",
     "nextDay": "Następny dzień, {{day}}",
-    "loadFailed": "Nie udało się wczytać dziennika.",
+    "loadFailed": "Nie udało się wczytać check-inu.",
     "loading": "Wczytywanie",
     "no": "Nie",
     "yes": "Tak",
@@ -252,27 +252,27 @@
     "errExists": "To zachowanie już istnieje.",
     "errLimit": "Osiągnięto limit zachowań.",
     "errAdd": "Nie udało się dodać. Spróbuj ponownie.",
-    "headingToday": "Co się dziś dzieje, {{date}}?",
-    "headingPast": "Co się działo {{date}}?"
+    "headingToday": "Jak minął dzień?",
+    "headingPast": "Jak minął ten dzień?",
+    "headingYesterday": "Jak minął wczorajszy dzień?"
   },
   "card": {
     "checkedIn": "Check-in zrobiony",
     "behavioursLogged": "Zapisane zachowania",
     "edit": "Edytuj check-in",
-    "prompt": "Zapisz, jak minął Twój dzień. Pulse porówna to z jutrzejszym Recovery."
+    "prompt": "Zapisuj swoje zachowania, by zobaczyć, jak wpływają na Recovery następnego dnia."
   },
   "dismiss": {
-    "title": "Odrzucić dziennik?",
-    "body": "Wybranie „Tak” odrzuca to, co wpisano. Możesz wrócić i uzupełnić dziennik później.",
+    "title": "Odrzucić check-in?",
+    "body": "To, co wpisano, zostanie utracone. Możesz zrobić check-in później.",
     "again": "Nie pokazuj mi więcej tego komunikatu",
-    "keep": "Nie, uzupełnij dziennik",
-    "confirm": "Tak, odrzuć dziennik"
+    "keep": "Edytuj dalej",
+    "confirm": "Odrzuć"
   },
   "history": {
     "empty": "Brak check-inów. Pierwszy zajmie mniej niż minutę.",
     "row": "{{day}}: {{behaviours}}",
     "noneSpoken": "brak zachowań",
-    "none": "Brak zachowań",
     "showWeek": "Pokaż zeszły tydzień",
     "show30": "Pokaż 30 dni"
   },
@@ -281,7 +281,7 @@
   },
   "week": {
     "label": "{{title}}, ostatnie 7 dni",
-    "avg": "śr. {{value}} {{unit}}",
+    "avg": "Śr. {{value}} {{unit}}",
     "summary": "{{title}} dziennie przez 7 dni do {{date}}"
   },
   "metricWord": {
@@ -298,12 +298,24 @@
     "footer": "Wpływy to różnice w średnich, nie dowód przyczyny. Zmieniaj jeden nawyk naraz, by zobaczyć, co naprawdę robi.",
     "outcome": "Wynik",
     "unlockTitle": "Zapisuj dalej, aby odblokować",
-    "unlockBody": "Zapisz zachowanie jako Tak w co najmniej 5 dniach i jako Nie w co najmniej 5, aby zobaczyć, jak zmienia Twoje {{word}} następnego dnia.",
+    "unlockBody": "Potrzeba 5 dni z i 5 bez.",
     "progress": "{{label}}: zapisano {{have}} z 10 dni",
-    "split": "{{yes}} z 5 dni z, {{no}} z 5 dni bez"
+    "split": "{{yes}} z · {{no}} bez",
+    "intro": "Jak każde zachowanie wpływa na następny dzień.",
+    "effect": "Efekt",
+    "clear": "Wyraźny efekt",
+    "unclear": "Niejasny",
+    "higher": "Wyższe",
+    "lower": "Niższe",
+    "title": "Wnioski o zachowaniach",
+    "behaviour": "Zachowanie",
+    "nextDay": "{{word}} następnego dnia",
+    "daysWith": "Dni z",
+    "daysWithout": "Dni bez",
+    "averageWith": "Średnia z",
+    "averageWithout": "Średnia bez"
   },
   "tiles": {
-    "none": "Brak",
     "logged": "Zapisano",
     "symptomsLogged_one": "Zapisano: {{count}}",
     "symptomsLogged_few": "Zapisano: {{count}}",
@@ -317,11 +329,10 @@
   "page": {
     "log": "Zapisz",
     "checkIn": "Check-in dnia",
-    "loggedToday": "Zapisane dziś",
-    "insights": "Wnioski",
+    "insights": "Wnioski o zachowaniach",
     "seeAll": "Zobacz wszystko",
-    "thisWeek": "Ten tydzień",
-    "history": "Historia"
+    "history": "Historia",
+    "last7Days": "Ostatnie 7 dni"
   },
   "field": {
     "chooseDay": "Wybierz dzień",
@@ -346,5 +357,8 @@
     "lowers": "Twój dotąd najsilniejszy wpływ: {{behaviour}} obniża Recovery następnego dnia o {{pct}}%.",
     "raises": "Twój dotąd najsilniejszy wpływ: {{behaviour}} podnosi Recovery następnego dnia o {{pct}}%.",
     "notReady": "Wnioski pojawią się po 5 dniach z zachowaniem i 5 dniach bez."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

@@ -1,5 +1,4 @@
 {
-  "title": "Réglages",
   "profileRows": {
     "birthDate": "Date de naissance",
     "age": "Âge",
@@ -41,7 +40,6 @@
     "errorReportsHint": "Plantages et synchronisations échouées. Jamais tes données de santé.",
     "shakeToReport": "Secouer pour signaler un problème",
     "shakeToReportHint": "N’envoie que ce que tu écris.",
-    "version": "Pulse {{version}}",
     "isOut": "{{version}} est disponible",
     "checking": "Recherche…",
     "checkNow": "Rechercher",
@@ -49,10 +47,9 @@
     "group": "App",
     "notificationsLink": "Notifications et arrière-plan",
     "bpGuideline": "Catégories de tension artérielle",
-    "bpAha": "AHA/ACC",
-    "bpAhaDetail": "Américaine, 2017",
-    "bpEsh": "ESH",
-    "bpEshDetail": "Européenne, 2023"
+    "bpAha": "Américaine (2017)",
+    "bpEsh": "Européenne (2023)",
+    "latestVersion": "Dernière version"
   },
   "form": {
     "optional": "Facultatif"
@@ -84,7 +81,7 @@
   "delete": {
     "button": "Tout supprimer",
     "title": "Tout supprimer ?",
-    "description": "Supprime tout ce que Pulse a stocké sur ce téléphone : données importées, scores, journal, suivis, profil et réglages. Health Connect garde sa propre copie. Exporte d’abord ce que tu veux conserver (Plus › Tes données).",
+    "description": "Supprime tout ce que Pulse a stocké sur ce téléphone : données importées, scores, journal, suivis, profil et réglages. Health Connect garde sa propre copie. Exporte d’abord ce que tu veux conserver.",
     "titleFinal": "Tout supprimer définitivement ?",
     "descriptionFinal": "Impossible d’annuler : tes données sont uniquement sur ce téléphone, rien ne peut les ramener. Pulse te redemandera ton profil.",
     "confirmFinal": "Oui, tout supprimer",
@@ -129,7 +126,6 @@
     "rowLabel": "{{label}}, {{state}}",
     "allowed": "Autorisé",
     "notAllowed": "Non autorisé",
-    "syncFailed": "Échec de la synchronisation : {{error}}",
     "synced": "Synchronisé",
     "syncing": "Synchronisation…",
     "syncNow": "Synchroniser",
@@ -150,7 +146,6 @@
     "unavailableBody": "Health Connect n’est pas disponible sur ce téléphone.",
     "checkShareTitle": "Vérification des données Pulse",
     "checkFailed": "Impossible de lancer la vérification des données. Réessaie.",
-    "lastSyncFailed": "Échec de la dernière synchronisation : {{error}}",
     "skippedTitle": "Certains enregistrements n’ont pas pu être lus",
     "skippedBody": "Certains enregistrements {{types}} ont des heures impossibles. Corrige-les dans l’app qui les a écrits.",
     "morePermissionsTitle": "Pulse a besoin de plus d’autorisations",
@@ -321,27 +316,26 @@
     "goLive": "Passer en direct",
     "goLiveIntro": "Battement par battement depuis ton bracelet, en Bluetooth.",
     "yourBand": "Ton bracelet",
-    "batteryNote": "Use la batterie du bracelet, et les autres apps ne peuvent pas se connecter tant que Pulse l’est.",
-    "viewingNote": "Pour consulter seulement. Les scores utilisent les données de Health Connect."
+    "viewingNote": "Pour l’affichage seulement : les scores utilisent Health Connect. Use la batterie du bracelet et bloque les autres apps."
   },
   "report": {
     "title": "Signaler un problème",
-    "description": "Dites-nous ce qui n’a pas marché et ce que vous attendiez. Pulse envoie ce que vous écrivez, l’écran où vous étiez, le modèle du téléphone et la version de Pulse. Jamais vos données de santé.",
+    "description": "Envoie ton texte, l’écran, le modèle du téléphone et la version de Pulse. Jamais tes données de santé.",
     "placeholder": "Que s’est-il passé ?",
     "send": "Envoyer",
     "sending": "Envoi…",
     "failed": "Impossible d’envoyer le signalement. Vérifiez votre connexion et réessayez.",
-    "off": "Activez « Envoyer les rapports d’erreur » dans Réglages › App › Confidentialité pour l’envoyer.",
+    "off": "Les rapports d’erreur sont désactivés, ce message ne peut donc pas être envoyé.",
     "sentTitle": "Envoyé",
-    "sentBody": "Merci. Votre signalement aide à corriger le problème."
+    "sentBody": "Merci. Votre signalement aide à corriger le problème.",
+    "turnOn": "Activer les rapports d’erreur"
   },
   "zones": {
     "title": "Zones de fréquence cardiaque",
-    "body": "Strain compte le temps passé dans chaque zone. Pulse les fixe à partir de ta fréquence cardiaque max, ou tu peux choisir où commence chaque zone. Les changer recalcule tout ton historique, comme une nouvelle fréquence cardiaque max.",
+    "body": "Strain compte le temps passé dans chaque zone. Les modifier recalcule ton historique.",
     "method": "Comment les zones sont fixées",
     "automatic": "Automatique",
     "own": "Les miennes",
-    "automaticHint": "D’après ta fréquence cardiaque max ({{maxHr}} bpm) : zone 1 à partir de {{z1}}, zone 2 de {{z2}}, zone 3 de {{z3}}, zone 4 de {{z4}}, zone 5 de {{z5}} bpm (50 à 90 %).",
     "zone": "Zone {{n}}",
     "zoneAria": "Début de la zone {{n}}, bpm",
     "ownHint": "Où commence chaque zone, en bpm. La zone 5 va jusqu’à ta fréquence cardiaque max ({{maxHr}} bpm).",
@@ -350,6 +344,22 @@
     "errorWhole": "Saisis un nombre entier de bpm pour chaque zone.",
     "errorRange": "Chaque zone commence entre {{min}} et {{max}} bpm.",
     "errorOrder": "Chaque zone doit commencer au-dessus de la précédente.",
-    "errorMax": "La zone 5 doit commencer sous ta fréquence cardiaque max ({{maxHr}} bpm)."
+    "errorMax": "La zone 5 doit commencer sous ta fréquence cardiaque max ({{maxHr}} bpm).",
+    "range": "{{from}} - {{to}} bpm"
+  },
+  "section": {
+    "profile": "Profil",
+    "source": "Source de données",
+    "app": "App",
+    "live": "Fréquence cardiaque en direct",
+    "notifications": "Notifications et arrière-plan",
+    "goals": "Objectifs"
+  },
+  "syncError": {
+    "permission": "Échec de la synchronisation : l’accès à Health Connect manque.",
+    "timeout": "Échec de la synchronisation : Health Connect a mis trop de temps. Réessaie.",
+    "storage": "Échec de la synchronisation : Pulse n’a pas pu écrire dans sa base de données. Libère un peu d’espace.",
+    "remote": "Échec de la synchronisation : Health Connect ne répond plus. Réessaie.",
+    "other": "Échec de la synchronisation. Réessaie."
   }
 }

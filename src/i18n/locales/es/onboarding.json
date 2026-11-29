@@ -3,7 +3,7 @@
     "title": "Tu Fitbit, puntuado cada mañana",
     "subtitle": "Sleep, Recovery y Strain desde Health Connect, calculados en este teléfono.",
     "exploreSample": "Explorar con datos de ejemplo",
-    "private": "Tus datos de salud se quedan en este teléfono, sin cuenta. Los informes de errores no incluyen nada de ellos; puedes desactivarlos en Ajustes.",
+    "private": "Tus datos se quedan en este teléfono. Sin cuenta.",
     "sampleFailed": "No se pudieron crear los datos de ejemplo. Inténtalo de nuevo."
   },
   "progress": {
@@ -11,8 +11,8 @@
     "importing": "Importando desde Health Connect"
   },
   "profile": {
-    "title": "Dos cosas que Health Connect no comparte",
-    "intro": "Pulse compara tu frecuencia cardíaca con la de personas de tu edad, usando los rangos de referencia que elijas. Puedes cambiarlos después en Ajustes.",
+    "title": "Sobre ti",
+    "intro": "Para las zonas, la necesidad de sueño y la Pulse Age.",
     "saveContinue": "Guardar y continuar",
     "saving": "Guardando…"
   },

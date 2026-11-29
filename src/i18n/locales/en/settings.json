@@ -1,5 +1,4 @@
 {
-  "title": "Settings",
   "profileRows": {
     "birthDate": "Birth date",
     "age": "Age",
@@ -41,7 +40,6 @@
     "errorReportsHint": "Crashes and failed syncs. Never your health data.",
     "shakeToReport": "Shake to report a problem",
     "shakeToReportHint": "Sends only what you write.",
-    "version": "Pulse {{version}}",
     "isOut": "{{version}} is out",
     "checking": "Checking…",
     "checkNow": "Check now",
@@ -49,10 +47,9 @@
     "group": "App",
     "notificationsLink": "Notifications & background",
     "bpGuideline": "Blood pressure categories",
-    "bpAha": "AHA/ACC",
-    "bpAhaDetail": "American, 2017",
-    "bpEsh": "ESH",
-    "bpEshDetail": "European, 2023"
+    "bpAha": "American (2017)",
+    "bpEsh": "European (2023)",
+    "latestVersion": "Latest version"
   },
   "form": {
     "optional": "Optional"
@@ -84,7 +81,7 @@
   "delete": {
     "button": "Delete everything",
     "title": "Delete everything?",
-    "description": "Removes everything Pulse stored on this phone: imported data, scores, journal, logs, profile and settings. Health Connect keeps its own copy. Export what you want to keep first (More › Your data).",
+    "description": "Removes everything Pulse stored on this phone: imported data, scores, journal, logs, profile and settings. Health Connect keeps its own copy. Export what you want to keep first.",
     "titleFinal": "Delete everything for good?",
     "descriptionFinal": "This can’t be undone: your data is only on this phone, so nothing can bring it back. Pulse asks for your profile again.",
     "confirmFinal": "Yes, delete it all",
@@ -128,7 +125,6 @@
     "rowLabel": "{{label}}, {{state}}",
     "allowed": "Allowed",
     "notAllowed": "Not allowed",
-    "syncFailed": "Sync failed: {{error}}",
     "synced": "Synced",
     "syncing": "Syncing…",
     "syncNow": "Sync now",
@@ -149,7 +145,6 @@
     "unavailableBody": "Health Connect isn’t available on this phone.",
     "checkShareTitle": "Pulse data check",
     "checkFailed": "Couldn’t run the data check. Try again.",
-    "lastSyncFailed": "Last sync failed: {{error}}",
     "skippedTitle": "Some records couldn’t be read",
     "skippedBody": "Some {{types}} records have impossible times. Fix them in the app that wrote them.",
     "morePermissionsTitle": "Pulse needs more permissions",
@@ -215,7 +210,7 @@
     "recoveryReadyHint": "When today’s Recovery is ready.",
     "cantSync": "Pulse can’t sync",
     "cantSyncHint": "After 36 hours without a sync.",
-    "strainTarget": "Strain target reached",
+    "strainTarget": "Strain Target reached",
     "strainTargetHint": "When Day Strain hits today’s target.",
     "healthMonitor": "Health Monitor",
     "healthMonitorHint": "When last night’s vitals look unusual.",
@@ -320,27 +315,26 @@
     "goLive": "Go live",
     "goLiveIntro": "Beat by beat from your band, over Bluetooth.",
     "yourBand": "Your band",
-    "batteryNote": "Uses the band’s battery, and other apps can’t connect while Pulse is.",
-    "viewingNote": "For viewing only. Scores use Health Connect data."
+    "viewingNote": "For viewing only: scores use Health Connect. Uses the band’s battery and blocks other apps."
   },
   "report": {
     "title": "Report a problem",
-    "description": "Tell us what went wrong and what you expected. Pulse sends what you write, the screen you were on, the phone model and Pulse’s version. Never your health data.",
+    "description": "Sends what you write, the screen, the phone model and Pulse’s version. Never your health data.",
     "placeholder": "What happened?",
     "send": "Send",
     "sending": "Sending…",
     "failed": "Couldn’t send the report. Check your connection and try again.",
-    "off": "Turn on Send error reports in Settings › App › Privacy to send this.",
+    "off": "Error reports are off, so this can’t be sent.",
     "sentTitle": "Sent",
-    "sentBody": "Thanks. Your report helps fix it."
+    "sentBody": "Thanks. Your report helps fix it.",
+    "turnOn": "Turn on error reports"
   },
   "zones": {
     "title": "Heart-rate zones",
-    "body": "Strain counts the time you spend in each zone. Pulse sets them from your max heart rate, or you can set where each zone starts. Changing them rescores your whole history, as a new max heart rate does.",
+    "body": "Strain counts the time in each zone. Changing them rescores your history.",
     "method": "How zones are set",
     "automatic": "Automatic",
     "own": "My own",
-    "automaticHint": "From your max heart rate ({{maxHr}} bpm): zone 1 from {{z1}}, zone 2 from {{z2}}, zone 3 from {{z3}}, zone 4 from {{z4}}, zone 5 from {{z5}} bpm (50 to 90%).",
     "zone": "Zone {{n}}",
     "zoneAria": "Zone {{n}} starts at, bpm",
     "ownHint": "Where each zone starts, in bpm. Zone 5 runs to your max heart rate ({{maxHr}} bpm).",
@@ -349,6 +343,22 @@
     "errorWhole": "Enter a whole number of bpm for each zone.",
     "errorRange": "Each zone starts between {{min}} and {{max}} bpm.",
     "errorOrder": "Each zone has to start above the one before it.",
-    "errorMax": "Zone 5 has to start below your max heart rate ({{maxHr}} bpm)."
+    "errorMax": "Zone 5 has to start below your max heart rate ({{maxHr}} bpm).",
+    "range": "{{from}} - {{to}} bpm"
+  },
+  "section": {
+    "profile": "Profile",
+    "source": "Data source",
+    "app": "App",
+    "live": "Live heart rate",
+    "notifications": "Notifications & background",
+    "goals": "Goals"
+  },
+  "syncError": {
+    "permission": "Sync failed: Health Connect access is missing.",
+    "timeout": "Sync failed: Health Connect took too long. Try again.",
+    "storage": "Sync failed: Pulse couldn’t save to its database. Free up some space.",
+    "remote": "Sync failed: Health Connect stopped responding. Try again.",
+    "other": "Sync failed. Try again."
   }
 }

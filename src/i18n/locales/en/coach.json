@@ -3,7 +3,9 @@
   "settingsTitle": "Coach settings",
   "chatsTitle": "Chats",
   "providerFallback": "your provider",
-  "provider": { "custom": "Your own server" },
+  "provider": {
+    "custom": "Your own server"
+  },
   "suggestions": {
     "brief": "Today's brief",
     "sync": "What can I do while last night's sleep syncs?",
@@ -50,7 +52,7 @@
     "shareAnswer": "Share answer",
     "regenerate": "Regenerate answer",
     "emptyTitle": "What would you like to know?",
-    "emptyBody": "The coach looks up your own Pulse numbers before it answers, using {{provider}}. It’s not medical advice.",
+    "emptyBody": "The coach looks up your own Pulse numbers before it answers, using {{provider}}.",
     "checkIn": "Check in for today",
     "chatLabel": "Chat with Pulse’s coach",
     "retry": "Retry",
@@ -112,7 +114,7 @@
     "change": "Change",
     "cancel": "Cancel",
     "analyze": "Analyze each activity",
-    "analyzeHint": "A summary from your AI provider when you open an activity, including workouts, sleep and naps. Off, Coach answers only when tapped.",
+    "analyzeHint": "A short summary when you open an activity, sleep or nap.",
     "chats": "Chats",
     "chatsHint": "Saved on this phone, visible only to you.",
     "saving": "Saving…",
@@ -120,7 +122,7 @@
   },
   "setup": {
     "consentTitle": "Before you start",
-    "consentSend": "To answer, the coach sends your questions and the Pulse numbers it looks up (scores, vitals, workouts, journal behaviours) to the AI provider you choose next, straight from this phone, with your own key. Nothing identifies you.",
+    "consentSend": "The coach sends your questions and the Pulse numbers it looks up to the provider you choose, with your own key. Nothing identifies you.",
     "consentTerms": "Your provider’s terms and pricing apply. Pulse adds no cost.",
     "consentLocal": "Chats are saved on this phone, visible only to you. Delete them any time.",
     "consentAccuracy": "Answers can be wrong, and they are not medical advice.",
@@ -155,7 +157,6 @@
     "testFailed": "That didn’t work: check the key and the model id, and that your account has credit."
   },
   "evidence": {
-    "basedOn": "Based on {{what}}",
     "ringSleep": "Sleep",
     "ringRecovery": "Recovery",
     "ringStrain": "Strain",
@@ -183,15 +184,17 @@
     "habitsTitle": "Habit associations · {{outcome}}",
     "habitsNote": "Differences in next-day averages, not proof of cause.",
     "withWithout": "{{yes}} days with, {{no}} without",
-    "interval": "90% interval: {{from}} to {{to}} {{unit}}.",
-    "intervalNone": "90% interval: {{from}} to {{to}} {{unit}}. No clear association.",
     "noHabits": "Not enough check-ins to compare habits yet.",
     "insights": "Behaviour insights",
     "healthTitle": "Health Monitor · {{day}}",
     "noReport": "No report available yet.",
     "reportTitle": "Report · {{start}} to {{end}}",
     "reportPartial": "Report · {{start}} to {{end}} · Partial",
-    "profile": "Your profile"
+    "profile": "Your profile",
+    "open": "Open",
+    "openLabel": "Open {{what}}",
+    "clear": "Clear effect",
+    "unclear": "Unclear"
   },
   "sleep": {
     "question": "Analyze my sleep ending on {{day}}."

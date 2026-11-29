@@ -1,4 +1,4 @@
-// "Dismiss journal?" (journal-15): a centred dialog over the check-in. Its copy and buttons are the web's; the frame
+// "Discard check-in?" (journal-15): a centred dialog over the check-in. Its copy and buttons are the web's; the frame
 // is the info card's (src/ui/shells/InfoDialog.tsx), a native <Modal> so the back gesture keeps editing.
 import { useTranslation } from "react-i18next";
 import { useState } from "react";

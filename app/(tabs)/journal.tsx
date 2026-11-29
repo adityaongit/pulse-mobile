@@ -1,8 +1,6 @@
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams } from "expo-router";
-import { cardInfo } from "@/ui/shells/cardInfo";
-import { DAY, formatDay } from "@/lib/format";
 import type { getJournal } from "@/queries/journal";
 import type { getDayLog } from "@/queries/journalExtras";
 import { CheckInCard } from "@/screens/journal/CheckInCard";
@@ -38,9 +36,9 @@ export default function Journal() {
 
 function Page({ vm, log, onSelect }: { vm: Awaited<ReturnType<typeof getJournal>>; log: Awaited<ReturnType<typeof getDayLog>>; onSelect: (day: string) => void }) {
   const { t } = useTranslation("journal");
-  const { t: tu } = useTranslation("ui");
   const { day: d, today } = vm;
-  const date = formatDay(d, DAY.short);
+  // Only the days with water or food: an empty week has no card.
+  const week = log.week.some((w) => w.water !== null || w.kcal !== null);
   return (
     <>
       {/* Full-bleed: the strip scrolls edge to edge, its first tile keeps the 16 px gutter inside. */}
@@ -55,16 +53,18 @@ function Page({ vm, log, onSelect }: { vm: Awaited<ReturnType<typeof getJournal>
         </SectionShell>
 
         <CollapsibleSection id="check-in" title={t("page.checkIn")}>
-          <CheckInCard dayLabel={date} day={d} today={today} checkIn={vm.checkIn} />
+          <CheckInCard day={d} today={today} checkIn={vm.checkIn} />
         </CollapsibleSection>
 
         <CollapsibleSection id="insights" title={t("page.insights")} action={<ActionLink label={t("page.seeAll")} href="/journal/insights" />}>
-          <InsightCard body={vm.teaser.text} action={vm.teaser.ready ? { label: tu("app.seeAllInsights"), href: "/journal/insights" } : undefined} />
+          <InsightCard body={vm.teaser.text} />
         </CollapsibleSection>
 
-        <SectionShell variant="section" title={t("page.thisWeek")} info={cardInfo("This week")}>
-          <WeekCard week={log.week} day={d} />
-        </SectionShell>
+        {week && (
+          <SectionShell variant="section" title={t("page.last7Days")}>
+            <WeekCard week={log.week} day={d} />
+          </SectionShell>
+        )}
 
         <CollapsibleSection id="history" title={t("page.history")}>
           <History history={vm.history} day={d} today={today} onSelect={onSelect} />

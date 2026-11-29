@@ -19,6 +19,8 @@ export function HowItWorksScreen() {
             {t("screen.intro")}
           </Text>
           <LinkList title={t("screen.scores")} rows={SCORE_DOCS.map((d) => ({ label: d.name, description: d.summary, href: `/more/how-it-works/${d.slug}` }))} />
+          {/* The disclaimer once, here, not under every explainer. */}
+          <Text className="text-xs font-medium leading-4 text-muted-foreground">{t("screen.disclaimer")}</Text>
         </View>
       }
     />

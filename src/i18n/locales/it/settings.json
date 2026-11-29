@@ -1,5 +1,4 @@
 {
-  "title": "Impostazioni",
   "profileRows": {
     "birthDate": "Data di nascita",
     "age": "Età",
@@ -41,7 +40,6 @@
     "errorReportsHint": "Arresti anomali e sincronizzazioni non riuscite. Mai i tuoi dati sulla salute.",
     "shakeToReport": "Scuoti per segnalare un problema",
     "shakeToReportHint": "Invia solo ciò che scrivi.",
-    "version": "Pulse {{version}}",
     "isOut": "{{version}} è disponibile",
     "checking": "Controllo…",
     "checkNow": "Controlla ora",
@@ -49,10 +47,9 @@
     "group": "App",
     "notificationsLink": "Notifiche e background",
     "bpGuideline": "Categorie di pressione arteriosa",
-    "bpAha": "AHA/ACC",
-    "bpAhaDetail": "Americana, 2017",
-    "bpEsh": "ESH",
-    "bpEshDetail": "Europea, 2023"
+    "bpAha": "Americana (2017)",
+    "bpEsh": "Europea (2023)",
+    "latestVersion": "Ultima versione"
   },
   "form": {
     "optional": "Facoltativo"
@@ -84,7 +81,7 @@
   "delete": {
     "button": "Elimina tutto",
     "title": "Eliminare tutto?",
-    "description": "Rimuove tutto ciò che Pulse ha salvato su questo telefono: dati importati, punteggi, diario, registri, profilo e impostazioni. Health Connect conserva la sua copia. Prima esporta ciò che vuoi tenere (Altro › I tuoi dati).",
+    "description": "Rimuove tutto ciò che Pulse ha salvato su questo telefono: dati importati, punteggi, diario, registri, profilo e impostazioni. Health Connect conserva la sua copia. Prima esporta ciò che vuoi tenere.",
     "titleFinal": "Eliminare tutto per sempre?",
     "descriptionFinal": "Non si può annullare: i tuoi dati sono solo su questo telefono, quindi nulla potrà recuperarli. Pulse ti chiederà di nuovo il profilo.",
     "confirmFinal": "Sì, elimina tutto",
@@ -129,7 +126,6 @@
     "rowLabel": "{{label}}, {{state}}",
     "allowed": "Consentito",
     "notAllowed": "Non consentito",
-    "syncFailed": "Sincronizzazione non riuscita: {{error}}",
     "synced": "Sincronizzato",
     "syncing": "Sincronizzazione…",
     "syncNow": "Sincronizza ora",
@@ -150,7 +146,6 @@
     "unavailableBody": "Health Connect non è disponibile su questo telefono.",
     "checkShareTitle": "Controllo dati di Pulse",
     "checkFailed": "Impossibile eseguire il controllo dati. Riprova.",
-    "lastSyncFailed": "Ultima sincronizzazione non riuscita: {{error}}",
     "skippedTitle": "Alcuni record non si sono potuti leggere",
     "skippedBody": "Alcuni record di {{types}} hanno orari impossibili. Correggili nell’app che li ha scritti.",
     "morePermissionsTitle": "Pulse ha bisogno di più autorizzazioni",
@@ -321,27 +316,26 @@
     "goLive": "Vai live",
     "goLiveIntro": "Battito dopo battito dal tuo braccialetto, via Bluetooth.",
     "yourBand": "Il tuo braccialetto",
-    "batteryNote": "Usa la batteria del braccialetto, e altre app non possono connettersi mentre lo è Pulse.",
-    "viewingNote": "Solo da guardare. I punteggi usano i dati di Health Connect."
+    "viewingNote": "Solo per la visualizzazione: i punteggi usano Health Connect. Consuma la batteria della band e blocca le altre app."
   },
   "report": {
     "title": "Segnala un problema",
-    "description": "Dicci cosa non ha funzionato e cosa ti aspettavi. Pulse invia ciò che scrivi, la schermata in cui eri, il modello del telefono e la versione di Pulse. Mai i tuoi dati sulla salute.",
+    "description": "Invia ciò che scrivi, la schermata, il modello del telefono e la versione di Pulse. Mai i tuoi dati sanitari.",
     "placeholder": "Cosa è successo?",
     "send": "Invia",
     "sending": "Invio…",
     "failed": "Impossibile inviare la segnalazione. Controlla la connessione e riprova.",
-    "off": "Attiva «Invia segnalazioni di errore» in Impostazioni › App › Privacy per inviarlo.",
+    "off": "Le segnalazioni di errore sono disattivate, quindi non si può inviare.",
     "sentTitle": "Inviata",
-    "sentBody": "Grazie. La tua segnalazione aiuta a risolverlo."
+    "sentBody": "Grazie. La tua segnalazione aiuta a risolverlo.",
+    "turnOn": "Attiva le segnalazioni di errore"
   },
   "zones": {
     "title": "Zone di frequenza cardiaca",
-    "body": "Strain conta il tempo passato in ogni zona. Pulse le imposta dalla tua frequenza cardiaca massima, oppure puoi scegliere dove inizia ogni zona. Cambiarle ricalcola tutto lo storico, come una nuova frequenza cardiaca massima.",
+    "body": "Strain conta il tempo in ogni zona. Cambiarle ricalcola tutta la cronologia.",
     "method": "Come sono impostate le zone",
     "automatic": "Automatiche",
     "own": "Le mie",
-    "automaticHint": "Dalla tua frequenza cardiaca massima ({{maxHr}} bpm): zona 1 da {{z1}}, zona 2 da {{z2}}, zona 3 da {{z3}}, zona 4 da {{z4}}, zona 5 da {{z5}} bpm (dal 50 al 90%).",
     "zone": "Zona {{n}}",
     "zoneAria": "Inizio della zona {{n}}, bpm",
     "ownHint": "Dove inizia ogni zona, in bpm. La zona 5 arriva alla tua frequenza cardiaca massima ({{maxHr}} bpm).",
@@ -350,6 +344,22 @@
     "errorWhole": "Inserisci un numero intero di bpm per ogni zona.",
     "errorRange": "Ogni zona inizia tra {{min}} e {{max}} bpm.",
     "errorOrder": "Ogni zona deve iniziare sopra la precedente.",
-    "errorMax": "La zona 5 deve iniziare sotto la tua frequenza cardiaca massima ({{maxHr}} bpm)."
+    "errorMax": "La zona 5 deve iniziare sotto la tua frequenza cardiaca massima ({{maxHr}} bpm).",
+    "range": "{{from}} - {{to}} bpm"
+  },
+  "section": {
+    "profile": "Profilo",
+    "source": "Fonte dei dati",
+    "app": "App",
+    "live": "Frequenza cardiaca live",
+    "notifications": "Notifiche e background",
+    "goals": "Obiettivi"
+  },
+  "syncError": {
+    "permission": "Sincronizzazione non riuscita: manca l’accesso a Health Connect.",
+    "timeout": "Sincronizzazione non riuscita: Health Connect ha impiegato troppo. Riprova.",
+    "storage": "Sincronizzazione non riuscita: Pulse non è riuscito a salvare nel suo database. Libera un po’ di spazio.",
+    "remote": "Sincronizzazione non riuscita: Health Connect non risponde. Riprova.",
+    "other": "Sincronizzazione non riuscita. Riprova."
   }
 }

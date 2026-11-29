@@ -31,13 +31,15 @@ export function WeekCard({ week, day }: { week: WeekDay[]; day: string }) {
           return v === null ? null : r.shown(v);
         });
         const a = avg(values);
+        // A row with nothing logged in the 7 days is left out.
+        if (a === null) return null;
         return (
           <View key={r.key} accessibilityLabel={t("week.label", { title: r.title })} className="gap-1">
             <View className="flex-row items-baseline justify-between gap-3">
               <Text accessibilityRole="header" className={LABEL}>
                 {r.title}
               </Text>
-              <Text className={cn(CAPTION, "tabular-nums")}>{a === null ? t("noData.long", { ns: "reasons" }) : t("week.avg", { value: FORMATS.grouped(a), unit: unitLabel(r.unit) })}</Text>
+              <Text className={cn(CAPTION, "tabular-nums")}>{t("week.avg", { value: FORMATS.grouped(a), unit: unitLabel(r.unit) })}</Text>
             </View>
             <ColumnChart
               summary={t("week.summary", { title: r.title, date: formatDay(day, { month: "short", day: "numeric" }) })}

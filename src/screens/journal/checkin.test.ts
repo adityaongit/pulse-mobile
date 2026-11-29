@@ -1,5 +1,5 @@
 // From pulse's (app)/journal/CheckIn.test.tsx: `changedEntries`, and the heading the sheet asks. The sheet itself
-// (opening, saving, Dismiss journal?, moving between days) is checked by hand on the phone.
+// (opening, saving, Discard check-in?, moving between days) is checked by hand on the phone.
 import { describe, expect, it } from "vitest";
 import { changedEntries, heading } from "./checkin";
 
@@ -25,8 +25,9 @@ describe("changedEntries", () => {
 });
 
 describe("heading", () => {
-  it("asks about today, or about a past day by its weekday", () => {
-    expect(heading("2026-10-08", "2026-10-08")).toBe("What’s happening today, October 8?");
-    expect(heading("2026-10-02", "2026-10-08")).toBe("What happened on Friday, October 2?");
+  it("asks about today, yesterday or another past day, without repeating the date", () => {
+    expect(heading("2026-10-08", "2026-10-08")).toBe("How was today?");
+    expect(heading("2026-10-07", "2026-10-08")).toBe("How was yesterday?");
+    expect(heading("2026-10-02", "2026-10-08")).toBe("How was that day?");
   });
 });

@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { BatteryMedium, Bluetooth, BluetoothOff, ChevronRight, ExternalLink, Info, Watch, type LucideIcon } from "lucide-react-native";
+import { Bluetooth, BluetoothOff, ChevronRight, ExternalLink, Info, Watch, type LucideIcon } from "lucide-react-native";
 import { i18n } from "@/i18n/config";
 import { signalWord } from "@/health/bleHr";
 import { MISSING } from "@/lib/format";
@@ -394,10 +394,7 @@ function GoLiveCard({ live, scanOnArrival }: { live: LiveControl; scanOnArrival:
         <BandState />
         <BandAction live={live} />
       </View>
-      <View className="mt-6 gap-2.5">
-        <Note icon={BatteryMedium}>
-          {t("live.batteryNote")}
-        </Note>
+      <View className="mt-6">
         <Note icon={Info}>{t("live.viewingNote")}</Note>
       </View>
     </SectionShell>

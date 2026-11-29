@@ -1,7 +1,7 @@
 {
   "screen": {
     "title": "Come funziona Pulse",
-    "intro": "Che cosa entra in ogni punteggio, come viene pesato, che cosa significano le sue fasce e che cosa non può sapere. Ogni numero nasce dal codice di Pulse.",
+    "intro": "Cosa entra in ogni punteggio e cosa non può sapere.",
     "scores": "Punteggi",
     "subtitle": "Come funziona",
     "open": "Apri {{name}}",
@@ -333,7 +333,7 @@
     "summary": "Se il tuo Training Load recente è sopra o sotto quello a cui sei abituato.",
     "s0Title": "Che cosa entra",
     "s0R0Term": "Fitness e Affaticamento",
-    "s0R0Detail": "Il tuo carico a lungo e a breve termine dalla frequenza cardiaca dei tuoi allenamenti registrati (vedi Fitness, affaticamento e forma).",
+    "s0R0Detail": "Il tuo carico a lungo e a breve termine dalla frequenza cardiaca dei tuoi allenamenti registrati (vedi Training Load).",
     "s0R1Term": "Il Recovery di oggi",
     "s0R1Detail": "Distingue Spinta da un blocco produttivo.",
     "s1Title": "Come viene pesato",
@@ -395,7 +395,7 @@
     "s3P0": "Richiede almeno 2 giorni con sonno nella finestra; altrimenti non c’è valore. Premia gli orari, non la durata: due notti con due ore di ritardo lo abbassano anche con lo stesso sonno totale. Le sessioni di sonno di Fitbit escludono i brevi risvegli, quindi risulta un po’ più alto di una misura di laboratorio."
   },
   "trainingLoad": {
-    "name": "Fitness, affaticamento e forma",
+    "name": "Training Load",
     "summary": "Il tuo carico di allenamento a lungo e a breve termine, e la differenza tra i due.",
     "s0Title": "Che cosa entra",
     "s0P0": "Training Load: l’impulso di allenamento di ogni giorno (TRIMP), sommato sui suoi allenamenti registrati dalla loro frequenza cardiaca rispetto alla tua base a riposo di 60 giorni. Un giorno senza allenamento conta 0.",
@@ -445,7 +445,7 @@
   },
   "hrvStatus": {
     "name": "HRV Status",
-    "summary": "Il tuo HRV a 7 giorni rispetto al tuo intervallo abituale, alla maniera di Garmin.",
+    "summary": "Il tuo HRV a 7 giorni rispetto al tuo intervallo abituale.",
     "s0Title": "Che cosa entra",
     "s0P0": "L’HRV notturno di Fitbit (RMSSD, in ms), un valore a notte.",
     "s1Title": "Come viene pesato",

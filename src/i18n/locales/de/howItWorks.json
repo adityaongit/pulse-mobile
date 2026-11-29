@@ -1,7 +1,7 @@
 {
   "screen": {
     "title": "So funktioniert Pulse",
-    "intro": "Was in jeden Score einfließt, wie er gewichtet wird, was seine Bereiche bedeuten und was er nicht wissen kann. Jede Zahl stammt aus dem eigenen Code von Pulse.",
+    "intro": "Was in jeden Score einfließt und was er nicht wissen kann.",
     "scores": "Werte",
     "subtitle": "So funktioniert es",
     "open": "{{name}} öffnen",
@@ -333,7 +333,7 @@
     "summary": "Ob deine jüngste Trainingsbelastung über oder unter dem liegt, was du gewohnt bist.",
     "s0Title": "Was einfließt",
     "s0R0Term": "Fitness und Ermüdung",
-    "s0R0Detail": "Deine langfristige und kurzfristige Belastung aus der Herzfrequenz deiner erfassten Workouts (siehe Fitness, Ermüdung und Form).",
+    "s0R0Detail": "Deine langfristige und kurzfristige Belastung aus der Herzfrequenz deiner erfassten Workouts (siehe Training Load).",
     "s0R1Term": "Die heutige Recovery",
     "s0R1Detail": "Unterscheidet Fordernd von einem produktiven Block.",
     "s1Title": "Wie gewichtet wird",
@@ -395,7 +395,7 @@
     "s3P0": "Er braucht mindestens 2 Tage mit Schlaf im Fenster; sonst gibt es keinen Wert. Er belohnt das Timing, nicht die Dauer: Zwei Nächte, die zwei Stunden zu spät liegen, senken ihn auch bei gleicher Gesamtschlafzeit. Die Schlafphasen von Fitbit lassen kurzes Aufwachen aus, daher liest er sich etwas höher als eine Labormessung."
   },
   "trainingLoad": {
-    "name": "Fitness, Ermüdung und Form",
+    "name": "Training Load",
     "summary": "Deine langfristige und kurzfristige Trainingsbelastung und die Lücke dazwischen.",
     "s0Title": "Was einfließt",
     "s0P0": "Training Load: der Trainingsimpuls (TRIMP) jedes Tages, summiert über seine erfassten Workouts aus ihrer Herzfrequenz gegen deine 60-Tage-Ruhe-Baseline. Ein Tag ohne Workout zählt als 0.",
@@ -445,7 +445,7 @@
   },
   "hrvStatus": {
     "name": "HRV Status",
-    "summary": "Dein 7-Tage-HRV im Vergleich zu deinem üblichen Bereich, nach Art von Garmin.",
+    "summary": "Dein 7-Tage-HRV im Vergleich zu deinem üblichen Bereich.",
     "s0Title": "Was einfließt",
     "s0P0": "Das nächtliche HRV von Fitbit (RMSSD, in ms), ein Wert pro Nacht.",
     "s1Title": "Wie gewichtet wird",

@@ -225,17 +225,17 @@
     "drinks": "Combien de verres ?"
   },
   "checkIn": {
-    "title": "Journal",
+    "title": "Check-in",
     "selectBehaviours": "Choisir des comportements",
     "saved": "Enregistré",
-    "savedBody": "Bonne journée !",
-    "saveFailed": "Impossible d’enregistrer. Vérifie ta connexion et réessaie.",
+    "savedBody": "Check-in enregistré.",
+    "saveFailed": "Enregistrement impossible. Réessaie.",
     "saving": "Enregistrement…",
-    "save": "Enregistrer le journal",
-    "dayToolbar": "Jour du journal",
+    "save": "Enregistrer le check-in",
+    "dayToolbar": "Jour du check-in",
     "previousDay": "Jour précédent, {{day}}",
     "nextDay": "Jour suivant, {{day}}",
-    "loadFailed": "Impossible de charger ton journal.",
+    "loadFailed": "Impossible de charger ton check-in.",
     "loading": "Chargement",
     "no": "Non",
     "yes": "Oui",
@@ -251,27 +251,27 @@
     "errExists": "Ce comportement existe déjà.",
     "errLimit": "Tu as atteint la limite de comportements.",
     "errAdd": "Impossible de l’ajouter. Réessaie.",
-    "headingToday": "Que se passe-t-il aujourd’hui, {{date}} ?",
-    "headingPast": "Que s’est-il passé le {{date}} ?"
+    "headingToday": "Comment s’est passée ta journée ?",
+    "headingPast": "Comment s’est passée cette journée ?",
+    "headingYesterday": "Comment s’est passée ta journée d’hier ?"
   },
   "card": {
     "checkedIn": "Check-in fait",
     "behavioursLogged": "Comportements enregistrés",
     "edit": "Modifier le check-in",
-    "prompt": "Note ce que tu as fait aujourd’hui. Pulse le compare à la Recovery de demain."
+    "prompt": "Note tes comportements pour voir leur effet sur ta Recovery du lendemain."
   },
   "dismiss": {
-    "title": "Fermer le journal ?",
-    "body": "Choisir « Oui » supprime ce que tu as saisi. Tu pourras revenir terminer ce journal plus tard.",
+    "title": "Abandonner le check-in ?",
+    "body": "Ce que tu as saisi sera perdu. Tu pourras faire ton check-in plus tard.",
     "again": "Ne plus afficher ce message",
-    "keep": "Non, terminer le journal",
-    "confirm": "Oui, fermer le journal"
+    "keep": "Continuer",
+    "confirm": "Abandonner"
   },
   "history": {
     "empty": "Pas encore de check-in. Le premier prend moins d’une minute.",
     "row": "{{day}} : {{behaviours}}",
     "noneSpoken": "aucun comportement",
-    "none": "Aucun comportement",
     "showWeek": "Voir la semaine dernière",
     "show30": "Voir 30 jours"
   },
@@ -280,7 +280,7 @@
   },
   "week": {
     "label": "{{title}}, 7 derniers jours",
-    "avg": "moy. {{value}} {{unit}}",
+    "avg": "Moy. {{value}} {{unit}}",
     "summary": "{{title}} par jour sur les 7 jours jusqu’au {{date}}"
   },
   "metricWord": {
@@ -297,12 +297,24 @@
     "footer": "Les effets sont des écarts de moyennes, pas une preuve de cause. Change une habitude à la fois pour voir ce qu’elle fait vraiment.",
     "outcome": "Résultat",
     "unlockTitle": "Continue à noter pour débloquer",
-    "unlockBody": "Note un comportement Oui sur au moins 5 jours et Non sur au moins 5 pour voir comment il change ta {{word}} du lendemain.",
+    "unlockBody": "Il faut 5 jours avec et 5 sans.",
     "progress": "{{label}} : {{have}} jours sur 10 notés",
-    "split": "{{yes}} jours sur 5 avec, {{no}} sur 5 sans"
+    "split": "{{yes}} avec · {{no}} sans",
+    "intro": "L’effet de chaque comportement sur ton lendemain.",
+    "effect": "Effet",
+    "clear": "Effet net",
+    "unclear": "Incertain",
+    "higher": "Plus haute",
+    "lower": "Plus basse",
+    "title": "Analyse des comportements",
+    "behaviour": "Comportement",
+    "nextDay": "{{word}} du lendemain",
+    "daysWith": "Jours avec",
+    "daysWithout": "Jours sans",
+    "averageWith": "Moyenne avec",
+    "averageWithout": "Moyenne sans"
   },
   "tiles": {
-    "none": "Aucun",
     "logged": "Noté",
     "symptomsLogged_one": "{{count}} noté",
     "symptomsLogged_many": "{{count}} de notés",
@@ -315,11 +327,10 @@
   "page": {
     "log": "Noter",
     "checkIn": "Check-in",
-    "loggedToday": "Noté aujourd’hui",
-    "insights": "Analyses",
+    "insights": "Analyse des comportements",
     "seeAll": "Tout voir",
-    "thisWeek": "Cette semaine",
-    "history": "Historique"
+    "history": "Historique",
+    "last7Days": "7 derniers jours"
   },
   "field": {
     "chooseDay": "Choisis un jour",
@@ -344,5 +355,8 @@
     "lowers": "Ton effet le plus fort jusqu’ici : {{behaviour}} baisse la Recovery du lendemain de {{pct}} %.",
     "raises": "Ton effet le plus fort jusqu’ici : {{behaviour}} augmente la Recovery du lendemain de {{pct}} %.",
     "notReady": "Les analyses apparaissent après 5 jours avec et 5 sans un comportement."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

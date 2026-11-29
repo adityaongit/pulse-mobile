@@ -179,17 +179,20 @@ function BackgroundCard({ s, timeZone }: { s: Prefs; timeZone: string }) {
           </View>
         </>
       )}
-      <View className={cn(ROW, ROW_RULE)}>
-        <Text className={ROW_LABEL}>{t("bg.schedule")}</Text>
-        <Text className={ROW_VALUE}>{registered === null ? " " : registered ? t("bg.scheduled") : t("bg.notScheduled")}</Text>
-      </View>
-      <View className={ROW_RULE}>
-        <LastRuns log={log} timeZone={timeZone} />
-      </View>
+      {/* Diagnostics: the schedule, the last runs and Run now are for development builds only. */}
       {__DEV__ && (
-        <Button variant="secondary" className="mt-3" onPress={() => void runNow()} disabled={busy}>
-          {t("bg.runNow")}
-        </Button>
+        <>
+          <View className={cn(ROW, ROW_RULE)}>
+            <Text className={ROW_LABEL}>{t("bg.schedule")}</Text>
+            <Text className={ROW_VALUE}>{registered === null ? " " : registered ? t("bg.scheduled") : t("bg.notScheduled")}</Text>
+          </View>
+          <View className={ROW_RULE}>
+            <LastRuns log={log} timeZone={timeZone} />
+          </View>
+          <Button variant="secondary" className="mt-3" onPress={() => void runNow()} disabled={busy}>
+            {t("bg.runNow")}
+          </Button>
+        </>
       )}
     </SectionShell>
   );

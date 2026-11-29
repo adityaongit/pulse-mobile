@@ -1,13 +1,13 @@
 // Settings › Data source: Health Connect, as halo's src/screens/settings/sections.tsx shows it, in Pulse's section look.
 // The source row (availability, last sync), what needs doing (access revoked, permissions missing, the last failure),
-// the running import, Sync now and Re-import, the sample data, the data check, and every record
-// type's permission folded underneath. The state is the app's (src/state/app.ts); permissions are re-read whenever the
+// the running import, Sync now (the one button), then quiet rows for Health Connect, Re-import and the sample data, the
+// data check (development builds only), and every record type's permission folded underneath. The state is the app's (src/state/app.ts); permissions are re-read whenever the
 // app comes back from Health Connect's settings.
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AppState, Pressable, Share, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
-import { Check, ChevronDown, Minus, RefreshCw, TriangleAlert } from "lucide-react-native";
+import { Check, ChevronDown, ChevronRight, Minus, RefreshCw, TriangleAlert } from "lucide-react-native";
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
@@ -26,6 +26,8 @@ import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { useTheme } from "@/ui/theme";
 import { DURATION } from "@/ui/motion";
+import { Press } from "@/ui/Press";
+import { syncErrorText } from "./syncError";
 import { BODY, ConfirmDialog, HINT, ProgressBar, ROW, ROW_LABEL, ROW_RULE, SmallButton } from "./controls";
 
 /** Health Connect's record types as Settings lists them: the key of each label in `settings:recordType`. The words resolve at use. */
@@ -130,7 +132,7 @@ function Spinner({ spinning }: { spinning: boolean }) {
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
   return (
     <Animated.View style={style}>
-      <Icon icon={RefreshCw} size={20} tone="secondary-foreground" strokeWidth={2} />
+      <Icon icon={RefreshCw} size={20} tone="primary-foreground" strokeWidth={2} />
     </Animated.View>
   );
 }
@@ -139,19 +141,17 @@ function SyncNowButton({ syncing }: { syncing: boolean }) {
   const { t } = useTranslation("settings");
   return (
     <Button
-      variant="secondary"
-      className="flex-1"
       disabled={syncing}
       onPress={async () => {
         haptic.tap();
         await refresh();
         const { error } = appState();
-        if (error) toast.error(t("source.syncFailed", { error }));
+        if (error) toast.error(syncErrorText(error));
         else toast.success(t("source.synced"));
       }}
     >
       <Spinner spinning={syncing} />
-      <Text className={cn(LABEL, "text-secondary-foreground")}>{syncing ? t("source.syncing") : t("source.syncNow")}</Text>
+      <Text className={cn(LABEL, "text-primary-foreground")}>{syncing ? t("source.syncing") : t("source.syncNow")}</Text>
     </Button>
   );
 }
@@ -240,7 +240,7 @@ export function DataSource({ now }: { now: number }) {
       {!!state.body && <Text className={cn(BODY, "mt-3")}>{state.body}</Text>}
       {!!error && !syncing && (
         <Text accessibilityRole="alert" className={cn(CAPTION, "mt-3 text-recovery-red-text")}>
-          {t("source.lastSyncFailed", { error })}
+          {syncErrorText(error)}
         </Text>
       )}
       {hc && !syncing && skipped.length > 0 && (
@@ -265,24 +265,12 @@ export function DataSource({ now }: { now: number }) {
       <View className="mt-4 gap-2">
         {hc ? (
           <>
-            <View className="flex-row gap-2">
-              {revoked ? (
-                <Button className="flex-1" onPress={() => void allow()}>
-                  {t("source.allowAccess")}
-                </Button>
-              ) : (
-                <SyncNowButton syncing={syncing} />
-              )}
-              <Button variant="outline" className="flex-1" disabled={syncing} onPress={() => setConfirm("reimport")}>
-                {t("source.reimport")}
-              </Button>
+            {revoked ? <Button onPress={() => void allow()}>{t("source.allowAccess")}</Button> : <SyncNowButton syncing={syncing} />}
+            <View className="mt-2">
+              <ActionRow label={t("source.openHealthConnect")} onPress={() => void openHealthConnectSettings()} />
+              <ActionRow label={t("source.reimport")} disabled={syncing} onPress={() => setConfirm("reimport")} />
+              <ActionRow label={t("source.useSample")} disabled={syncing} onPress={() => setConfirm("sample")} />
             </View>
-            <Button variant="secondary" onPress={() => void openHealthConnectSettings()}>
-              {t("source.openHealthConnect")}
-            </Button>
-            <Button variant="secondary" disabled={syncing} onPress={() => setConfirm("sample")}>
-              {t("source.useSample")}
-            </Button>
           </>
         ) : (
           <Button disabled={syncing || availability === "unavailable"} onPress={() => push("/connect")}>
@@ -290,7 +278,8 @@ export function DataSource({ now }: { now: number }) {
           </Button>
         )}
       </View>
-      {hc && (
+      {/* The data check is a diagnostic: development builds only. */}
+      {hc && __DEV__ && (
         <View className={cn(ROW, "mt-4 border-t border-border")}>
           <View className="min-w-0 flex-1">
             <Text className={ROW_LABEL}>{t("source.dataCheck")}</Text>
@@ -329,6 +318,16 @@ export function DataSource({ now }: { now: number }) {
         }}
       />
     </SectionShell>
+  );
+}
+
+/** A quiet row under Sync now: a label and a chevron, ruled above. */
+function ActionRow({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  return (
+    <Press activeBg="bg-fill-faint" accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} className={cn(ROW, ROW_RULE, disabled && "opacity-50")}>
+      <Text className={ROW_LABEL}>{label}</Text>
+      <Icon icon={ChevronRight} size={16} tone="muted-foreground" strokeWidth={2} />
+    </Press>
   );
 }
 

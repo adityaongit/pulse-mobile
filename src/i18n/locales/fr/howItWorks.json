@@ -1,7 +1,7 @@
 {
   "screen": {
     "title": "Comment fonctionne Pulse",
-    "intro": "Ce qui entre dans chaque score, comment il est pondéré, ce que signifient ses niveaux et ce qu’il ne peut pas savoir. Chaque chiffre vient du code propre de Pulse.",
+    "intro": "Ce qui entre dans chaque score et ce qu’il ne peut pas savoir.",
     "scores": "Scores",
     "subtitle": "Comment ça marche",
     "open": "Ouvrir {{name}}",
@@ -333,7 +333,7 @@
     "summary": "Si ta charge d’entraînement récente est au-dessus ou en dessous de ce dont tu as l’habitude.",
     "s0Title": "Ce qui entre en jeu",
     "s0R0Term": "Forme et fatigue",
-    "s0R0Detail": "Ta charge à long terme et à court terme d’après la fréquence cardiaque de tes entraînements enregistrés (voir Forme, fatigue et fraîcheur).",
+    "s0R0Detail": "Ta charge à long terme et à court terme d’après la fréquence cardiaque de tes entraînements enregistrés (voir Training Load).",
     "s0R1Term": "La Recovery du jour",
     "s0R1Detail": "Distingue Poussée d’un bloc productif.",
     "s1Title": "Comment c’est pondéré",
@@ -395,7 +395,7 @@
     "s3P0": "Elle a besoin d’au moins 2 jours avec sommeil dans la fenêtre ; sinon il n’y a pas de valeur. Elle récompense l’horaire, pas la durée : deux nuits décalées de deux heures la font baisser même avec le même sommeil total. Les sessions de sommeil de Fitbit omettent les brefs réveils, donc elle lit un peu plus haut qu’une mesure en laboratoire."
   },
   "trainingLoad": {
-    "name": "Forme, fatigue et fraîcheur",
+    "name": "Training Load",
     "summary": "Ta charge d’entraînement à long terme et à court terme, et l’écart entre les deux.",
     "s0Title": "Ce qui entre en jeu",
     "s0P0": "Training Load : l’impulsion d’entraînement de chaque jour (TRIMP), sommée sur ses entraînements enregistrés à partir de leur fréquence cardiaque par rapport à ta référence de repos sur 60 jours. Un jour sans entraînement compte pour 0.",
@@ -445,7 +445,7 @@
   },
   "hrvStatus": {
     "name": "HRV Status",
-    "summary": "Ta HRV sur 7 jours par rapport à ta plage habituelle, à la manière de Garmin.",
+    "summary": "Ta HRV sur 7 jours par rapport à ta plage habituelle.",
     "s0Title": "Ce qui entre en jeu",
     "s0P0": "La HRV nocturne de Fitbit (RMSSD, en ms), une valeur par nuit.",
     "s1Title": "Comment c’est pondéré",

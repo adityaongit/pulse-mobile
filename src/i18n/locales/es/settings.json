@@ -1,5 +1,4 @@
 {
-  "title": "Ajustes",
   "profileRows": {
     "birthDate": "Fecha de nacimiento",
     "age": "Edad",
@@ -41,7 +40,6 @@
     "errorReportsHint": "Cierres y sincronizaciones fallidas. Nunca tus datos de salud.",
     "shakeToReport": "Agitar para informar de un problema",
     "shakeToReportHint": "Solo envía lo que escribes.",
-    "version": "Pulse {{version}}",
     "isOut": "{{version}} ya está disponible",
     "checking": "Buscando…",
     "checkNow": "Buscar ahora",
@@ -49,10 +47,9 @@
     "group": "App",
     "notificationsLink": "Notificaciones y segundo plano",
     "bpGuideline": "Categorías de presión arterial",
-    "bpAha": "AHA/ACC",
-    "bpAhaDetail": "Estadounidense, 2017",
-    "bpEsh": "ESH",
-    "bpEshDetail": "Europea, 2023"
+    "bpAha": "Estadounidense (2017)",
+    "bpEsh": "Europea (2023)",
+    "latestVersion": "Última versión"
   },
   "form": {
     "optional": "Opcional"
@@ -84,7 +81,7 @@
   "delete": {
     "button": "Borrar todo",
     "title": "¿Borrar todo?",
-    "description": "Elimina todo lo que Pulse guardó en este teléfono: datos importados, puntuaciones, diario, registros, perfil y ajustes. Health Connect conserva su propia copia. Antes exporta lo que quieras guardar (Más › Tus datos).",
+    "description": "Elimina todo lo que Pulse guardó en este teléfono: datos importados, puntuaciones, diario, registros, perfil y ajustes. Health Connect conserva su propia copia. Antes exporta lo que quieras guardar.",
     "titleFinal": "¿Borrar todo para siempre?",
     "descriptionFinal": "No se puede deshacer: tus datos están solo en este teléfono, así que nada podrá recuperarlos. Pulse te pedirá tu perfil de nuevo.",
     "confirmFinal": "Sí, borrar todo",
@@ -129,7 +126,6 @@
     "rowLabel": "{{label}}, {{state}}",
     "allowed": "Permitido",
     "notAllowed": "No permitido",
-    "syncFailed": "Falló la sincronización: {{error}}",
     "synced": "Sincronizado",
     "syncing": "Sincronizando…",
     "syncNow": "Sincronizar ahora",
@@ -150,7 +146,6 @@
     "unavailableBody": "Health Connect no está disponible en este teléfono.",
     "checkShareTitle": "Revisión de datos de Pulse",
     "checkFailed": "No se pudo ejecutar la revisión de datos. Inténtalo de nuevo.",
-    "lastSyncFailed": "Falló la última sincronización: {{error}}",
     "skippedTitle": "No se pudieron leer algunos registros",
     "skippedBody": "Algunos registros de {{types}} tienen horas imposibles. Corrígelos en la app que los creó.",
     "morePermissionsTitle": "Pulse necesita más permisos",
@@ -321,27 +316,26 @@
     "goLive": "Pasar a en vivo",
     "goLiveIntro": "Latido a latido desde tu pulsera, por Bluetooth.",
     "yourBand": "Tu pulsera",
-    "batteryNote": "Gasta batería de la pulsera, y otras apps no pueden conectarse mientras Pulse lo esté.",
-    "viewingNote": "Solo para ver. Las puntuaciones usan datos de Health Connect."
+    "viewingNote": "Solo para ver: las puntuaciones usan Health Connect. Gasta batería de la pulsera y bloquea otras apps."
   },
   "report": {
     "title": "Informar de un problema",
-    "description": "Cuéntanos qué ha fallado y qué esperabas. Pulse envía lo que escribes, la pantalla en la que estabas, el modelo del teléfono y la versión de Pulse. Nunca tus datos de salud.",
+    "description": "Envía lo que escribas, la pantalla, el modelo del teléfono y la versión de Pulse. Nunca tus datos de salud.",
     "placeholder": "¿Qué ha pasado?",
     "send": "Enviar",
     "sending": "Enviando…",
     "failed": "No se pudo enviar el informe. Comprueba tu conexión e inténtalo de nuevo.",
-    "off": "Activa «Enviar informes de errores» en Ajustes › App › Privacidad para enviarlo.",
+    "off": "Los informes de errores están desactivados, así que esto no se puede enviar.",
     "sentTitle": "Enviado",
-    "sentBody": "Gracias. Tu informe ayuda a arreglarlo."
+    "sentBody": "Gracias. Tu informe ayuda a arreglarlo.",
+    "turnOn": "Activar informes de errores"
   },
   "zones": {
     "title": "Zonas de frecuencia cardíaca",
-    "body": "Strain cuenta el tiempo que pasas en cada zona. Pulse las fija a partir de tu frecuencia cardíaca máxima, o puedes elegir dónde empieza cada zona. Cambiarlas vuelve a calcular todo tu historial, como una nueva frecuencia cardíaca máxima.",
+    "body": "Strain cuenta el tiempo en cada zona. Cambiarlas vuelve a puntuar tu historial.",
     "method": "Cómo se fijan las zonas",
     "automatic": "Automáticas",
     "own": "Las mías",
-    "automaticHint": "Según tu frecuencia cardíaca máxima ({{maxHr}} bpm): zona 1 desde {{z1}}, zona 2 desde {{z2}}, zona 3 desde {{z3}}, zona 4 desde {{z4}}, zona 5 desde {{z5}} bpm (50 a 90%).",
     "zone": "Zona {{n}}",
     "zoneAria": "Inicio de la zona {{n}}, bpm",
     "ownHint": "Dónde empieza cada zona, en bpm. La zona 5 llega hasta tu frecuencia cardíaca máxima ({{maxHr}} bpm).",
@@ -350,6 +344,22 @@
     "errorWhole": "Escribe un número entero de bpm para cada zona.",
     "errorRange": "Cada zona empieza entre {{min}} y {{max}} bpm.",
     "errorOrder": "Cada zona tiene que empezar por encima de la anterior.",
-    "errorMax": "La zona 5 tiene que empezar por debajo de tu frecuencia cardíaca máxima ({{maxHr}} bpm)."
+    "errorMax": "La zona 5 tiene que empezar por debajo de tu frecuencia cardíaca máxima ({{maxHr}} bpm).",
+    "range": "{{from}} - {{to}} bpm"
+  },
+  "section": {
+    "profile": "Perfil",
+    "source": "Fuente de datos",
+    "app": "App",
+    "live": "Frecuencia cardíaca en vivo",
+    "notifications": "Notificaciones y segundo plano",
+    "goals": "Metas"
+  },
+  "syncError": {
+    "permission": "La sincronización falló: falta acceso a Health Connect.",
+    "timeout": "La sincronización falló: Health Connect tardó demasiado. Inténtalo de nuevo.",
+    "storage": "La sincronización falló: Pulse no pudo guardar en su base de datos. Libera algo de espacio.",
+    "remote": "La sincronización falló: Health Connect dejó de responder. Inténtalo de nuevo.",
+    "other": "La sincronización falló. Inténtalo de nuevo."
   }
 }

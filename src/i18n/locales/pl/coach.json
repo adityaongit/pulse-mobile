@@ -52,7 +52,7 @@
     "shareAnswer": "Udostępnij odpowiedź",
     "regenerate": "Wygeneruj odpowiedź ponownie",
     "emptyTitle": "Co chcesz wiedzieć?",
-    "emptyBody": "Coach sprawdza Twoje własne liczby z Pulse, zanim odpowie, korzystając z: {{provider}}. To nie jest porada medyczna.",
+    "emptyBody": "Coach sprawdza Twoje własne liczby z Pulse, zanim odpowie, korzystając z: {{provider}}.",
     "checkIn": "Check-in na dziś",
     "chatLabel": "Czat z Coach w Pulse",
     "retry": "Ponów",
@@ -114,7 +114,7 @@
     "change": "Zmień",
     "cancel": "Anuluj",
     "analyze": "Analizuj każdą aktywność",
-    "analyzeHint": "Podsumowanie AI po otwarciu aktywności, w tym treningów, snu i drzemek. Po wyłączeniu Coach odpowiada tylko po dotknięciu.",
+    "analyzeHint": "Krótkie podsumowanie po otwarciu aktywności, snu lub drzemki.",
     "chats": "Czaty",
     "chatsHint": "Zapisane na tym telefonie, widoczne tylko dla Ciebie.",
     "saving": "Zapisywanie…",
@@ -122,7 +122,7 @@
   },
   "setup": {
     "consentTitle": "Zanim zaczniesz",
-    "consentSend": "Aby odpowiedzieć, Coach wysyła Twoje pytania i liczby z Pulse, które sprawdza (wyniki, parametry życiowe, treningi, zachowania z dziennika), do wybranego za chwilę dostawcy AI, prosto z tego telefonu, z Twoim własnym kluczem. Nic Cię nie identyfikuje.",
+    "consentSend": "Coach wysyła Twoje pytania i sprawdzane liczby z Pulse do wybranego dostawcy, z Twoim własnym kluczem. Nic Cię nie identyfikuje.",
     "consentTerms": "Obowiązują warunki i cennik Twojego dostawcy. Pulse nie dolicza kosztów.",
     "consentLocal": "Czaty są zapisane na tym telefonie i widoczne tylko dla Ciebie. Możesz je usunąć w dowolnej chwili.",
     "consentAccuracy": "Odpowiedzi mogą być błędne i nie są poradą medyczną.",
@@ -157,7 +157,6 @@
     "testFailed": "To nie zadziałało: sprawdź klucz i identyfikator modelu oraz czy Twoje konto ma środki."
   },
   "evidence": {
-    "basedOn": "Na podstawie: {{what}}",
     "ringSleep": "Sen",
     "ringRecovery": "Recovery",
     "ringStrain": "Strain",
@@ -185,15 +184,17 @@
     "habitsTitle": "Powiązania nawyków · {{outcome}}",
     "habitsNote": "Różnice w średnich z następnego dnia, nie dowód przyczyny.",
     "withWithout": "{{yes}} dni z, {{no}} bez",
-    "interval": "Przedział 90%: od {{from}} do {{to}} {{unit}}.",
-    "intervalNone": "Przedział 90%: od {{from}} do {{to}} {{unit}}. Brak wyraźnego powiązania.",
     "noHabits": "Za mało check-inów, by porównać nawyki.",
     "insights": "Wnioski o zachowaniach",
     "healthTitle": "Health Monitor · {{day}}",
     "noReport": "Raport jest jeszcze niedostępny.",
     "reportTitle": "Raport · {{start}} do {{end}}",
     "reportPartial": "Raport · {{start}} do {{end}} · Niepełny",
-    "profile": "Twój profil"
+    "profile": "Twój profil",
+    "open": "Otwórz",
+    "openLabel": "Otwórz {{what}}",
+    "clear": "Wyraźny efekt",
+    "unclear": "Niejasny"
   },
   "sleep": {
     "question": "Przeanalizuj mój sen kończący się {{day}}."

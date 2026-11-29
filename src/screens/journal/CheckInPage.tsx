@@ -87,7 +87,7 @@ export function CheckInPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [done, setDone] = useState(false);
-  // The Dismiss journal? dialog: open, and the day to go to once dismissed (null: close the journal).
+  // The Discard check-in? dialog: open, and the day to go to once dismissed (null: close the journal).
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [label, setLabel] = useState("");
   const [addError, setAddError] = useState<string | null>(null);

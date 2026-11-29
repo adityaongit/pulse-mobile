@@ -3,7 +3,9 @@
   "settingsTitle": "Réglages du Coach",
   "chatsTitle": "Discussions",
   "providerFallback": "ton fournisseur",
-  "provider": { "custom": "Ton propre serveur" },
+  "provider": {
+    "custom": "Ton propre serveur"
+  },
   "suggestions": {
     "brief": "Le point du jour",
     "sync": "Que puis-je faire pendant que le sommeil de cette nuit se synchronise ?",
@@ -50,7 +52,7 @@
     "shareAnswer": "Partager la réponse",
     "regenerate": "Régénérer la réponse",
     "emptyTitle": "Que veux-tu savoir ?",
-    "emptyBody": "Le Coach consulte tes propres chiffres Pulse avant de répondre, avec {{provider}}. Ce ne sont pas des conseils médicaux.",
+    "emptyBody": "Le Coach consulte tes propres chiffres Pulse avant de répondre, avec {{provider}}.",
     "checkIn": "Check-in du jour",
     "chatLabel": "Discuter avec le Coach de Pulse",
     "retry": "Réessayer",
@@ -112,7 +114,7 @@
     "change": "Modifier",
     "cancel": "Annuler",
     "analyze": "Analyser chaque activité",
-    "analyzeHint": "Un résumé IA à l’ouverture d’une activité, dont les entraînements, le sommeil et les siestes. Sinon, Coach répond uniquement au toucher.",
+    "analyzeHint": "Un court résumé quand tu ouvres une activité, une nuit ou une sieste.",
     "chats": "Discussions",
     "chatsHint": "Enregistrées sur ce téléphone, visibles par toi seul.",
     "saving": "Enregistrement…",
@@ -120,7 +122,7 @@
   },
   "setup": {
     "consentTitle": "Avant de commencer",
-    "consentSend": "Pour répondre, le Coach envoie tes questions et les chiffres Pulse qu’il consulte (scores, constantes, séances, comportements du journal) au fournisseur d’IA que tu choisis ensuite, directement depuis ce téléphone, avec ta propre clé. Rien ne t’identifie.",
+    "consentSend": "Le Coach envoie tes questions et les chiffres Pulse qu’il consulte au fournisseur que tu choisis, avec ta propre clé. Rien ne t’identifie.",
     "consentTerms": "Les conditions et tarifs de ton fournisseur s’appliquent. Pulse n’ajoute aucun coût.",
     "consentLocal": "Les discussions sont enregistrées sur ce téléphone, visibles par toi seul. Supprime-les quand tu veux.",
     "consentAccuracy": "Les réponses peuvent être fausses et ne sont pas des conseils médicaux.",
@@ -155,7 +157,6 @@
     "testFailed": "Ça n’a pas marché : vérifie la clé et l’identifiant du modèle, et que ton compte a du crédit."
   },
   "evidence": {
-    "basedOn": "Basé sur {{what}}",
     "ringSleep": "Sommeil",
     "ringRecovery": "Recovery",
     "ringStrain": "Strain",
@@ -183,15 +184,17 @@
     "habitsTitle": "Associations d’habitudes · {{outcome}}",
     "habitsNote": "Écarts de moyennes du lendemain, pas une preuve de cause.",
     "withWithout": "{{yes}} jours avec, {{no}} sans",
-    "interval": "Intervalle à 90 % : {{from}} à {{to}} {{unit}}.",
-    "intervalNone": "Intervalle à 90 % : {{from}} à {{to}} {{unit}}. Aucune association claire.",
     "noHabits": "Pas encore assez de check-ins pour comparer les habitudes.",
-    "insights": "Analyses des comportements",
+    "insights": "Analyse des comportements",
     "healthTitle": "Health Monitor · {{day}}",
     "noReport": "Aucun rapport disponible pour l’instant.",
     "reportTitle": "Rapport · {{start}} à {{end}}",
     "reportPartial": "Rapport · {{start}} à {{end}} · Partiel",
-    "profile": "Ton profil"
+    "profile": "Ton profil",
+    "open": "Ouvrir",
+    "openLabel": "Ouvrir {{what}}",
+    "clear": "Effet net",
+    "unclear": "Incertain"
   },
   "sleep": {
     "question": "Analyse mon sommeil se terminant le {{day}}."

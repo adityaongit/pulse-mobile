@@ -224,17 +224,17 @@
     "drinks": "Wie viele Getränke?"
   },
   "checkIn": {
-    "title": "Journal",
+    "title": "Check-in",
     "selectBehaviours": "Gewohnheiten auswählen",
     "saved": "Gespeichert",
-    "savedBody": "Hab einen tollen Tag!",
-    "saveFailed": "Speichern fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal.",
+    "savedBody": "Check-in gespeichert.",
+    "saveFailed": "Speichern fehlgeschlagen. Versuch es noch einmal.",
     "saving": "Wird gespeichert…",
-    "save": "Journal speichern",
-    "dayToolbar": "Journal-Tag",
+    "save": "Check-in speichern",
+    "dayToolbar": "Check-in-Tag",
     "previousDay": "Vorheriger Tag, {{day}}",
     "nextDay": "Nächster Tag, {{day}}",
-    "loadFailed": "Dein Journal konnte nicht geladen werden.",
+    "loadFailed": "Dein Check-in konnte nicht geladen werden.",
     "loading": "Lädt",
     "no": "Nein",
     "yes": "Ja",
@@ -250,27 +250,27 @@
     "errExists": "Diese Gewohnheit gibt es schon.",
     "errLimit": "Du hast das Limit für Gewohnheiten erreicht.",
     "errAdd": "Konnte nicht hinzugefügt werden. Versuch es noch einmal.",
-    "headingToday": "Was passiert heute, {{date}}?",
-    "headingPast": "Was ist am {{date}} passiert?"
+    "headingToday": "Wie war heute?",
+    "headingPast": "Wie war dieser Tag?",
+    "headingYesterday": "Wie war gestern?"
   },
   "card": {
     "checkedIn": "Eingecheckt",
     "behavioursLogged": "Gewohnheiten erfasst",
     "edit": "Check-in bearbeiten",
-    "prompt": "Halte fest, was du heute getan hast. Pulse vergleicht es mit der Recovery von morgen."
+    "prompt": "Erfasse deine Gewohnheiten und sieh, wie sie die Recovery am nächsten Tag beeinflussen."
   },
   "dismiss": {
-    "title": "Journal verwerfen?",
-    "body": "Mit „Ja“ verwirfst du, was du eingegeben hast. Du kannst später zurückkommen und dieses Journal abschließen.",
+    "title": "Check-in verwerfen?",
+    "body": "Deine Eingaben gehen verloren. Du kannst später erneut einchecken.",
     "again": "Diese Meldung nicht mehr anzeigen",
-    "keep": "Nein, Journal abschließen",
-    "confirm": "Ja, Journal verwerfen"
+    "keep": "Weiter bearbeiten",
+    "confirm": "Verwerfen"
   },
   "history": {
     "empty": "Noch keine Check-ins. Dein erster dauert weniger als eine Minute.",
     "row": "{{day}}: {{behaviours}}",
     "noneSpoken": "keine Gewohnheiten",
-    "none": "Keine Gewohnheiten",
     "showWeek": "Letzte Woche anzeigen",
     "show30": "30 Tage anzeigen"
   },
@@ -296,12 +296,24 @@
     "footer": "Effekte sind Unterschiede in Durchschnittswerten, kein Beweis für eine Ursache. Ändere eine Gewohnheit nach der anderen, um zu sehen, was sie wirklich bewirkt.",
     "outcome": "Ergebnis",
     "unlockTitle": "Weiter erfassen zum Freischalten",
-    "unlockBody": "Erfasse eine Gewohnheit an mindestens 5 Tagen mit Ja und an mindestens 5 mit Nein, um zu sehen, wie sie deine {{word}} am nächsten Tag verändert.",
+    "unlockBody": "Braucht 5 Tage mit und 5 ohne.",
     "progress": "{{label}}: {{have}} von 10 Tagen erfasst",
-    "split": "{{yes}} von 5 Tagen mit, {{no}} von 5 ohne"
+    "split": "{{yes}} mit · {{no}} ohne",
+    "intro": "Wie jede Gewohnheit deinen nächsten Tag beeinflusst.",
+    "effect": "Effekt",
+    "clear": "Klarer Effekt",
+    "unclear": "Unklar",
+    "higher": "Höher",
+    "lower": "Niedriger",
+    "title": "Verhaltens-Insights",
+    "behaviour": "Verhalten",
+    "nextDay": "{{word}} am Folgetag",
+    "daysWith": "Tage mit",
+    "daysWithout": "Tage ohne",
+    "averageWith": "Durchschnitt mit",
+    "averageWithout": "Durchschnitt ohne"
   },
   "tiles": {
-    "none": "Keine",
     "logged": "Erfasst",
     "symptomsLogged_one": "{{count}} erfasst",
     "symptomsLogged_other": "{{count}} erfasst",
@@ -313,11 +325,10 @@
   "page": {
     "log": "Erfassen",
     "checkIn": "Check-in",
-    "loggedToday": "Heute erfasst",
-    "insights": "Einblicke",
+    "insights": "Verhaltens-Insights",
     "seeAll": "Alle ansehen",
-    "thisWeek": "Diese Woche",
-    "history": "Verlauf"
+    "history": "Verlauf",
+    "last7Days": "Letzte 7 Tage"
   },
   "field": {
     "chooseDay": "Tag auswählen",
@@ -342,5 +353,8 @@
     "lowers": "Dein stärkster Effekt bisher: {{behaviour}} senkt die Recovery am nächsten Tag um {{pct}}%.",
     "raises": "Dein stärkster Effekt bisher: {{behaviour}} erhöht die Recovery am nächsten Tag um {{pct}}%.",
     "notReady": "Einblicke erscheinen nach 5 Tagen mit und 5 Tagen ohne eine Gewohnheit."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

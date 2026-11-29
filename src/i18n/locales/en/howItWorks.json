@@ -1,7 +1,7 @@
 {
   "screen": {
     "title": "How Pulse works",
-    "intro": "What goes into each score, how it is weighted, what its bands mean and what it cannot know. Every number comes from Pulse’s own code.",
+    "intro": "What goes into each score, and what it can’t know.",
     "scores": "Scores",
     "subtitle": "How it works",
     "open": "Open {{name}}",
@@ -333,7 +333,7 @@
     "summary": "Whether your recent training load is above or below what you are used to.",
     "s0Title": "What goes in",
     "s0R0Term": "Fitness and Fatigue",
-    "s0R0Detail": "Your long-term and short-term load from your recorded workouts’ heart rate (see Fitness, fatigue and form).",
+    "s0R0Detail": "Your long-term and short-term load from your recorded workouts’ heart rate (see Training Load).",
     "s0R1Term": "Today’s Recovery",
     "s0R1Detail": "Tells Pushing from a productive block.",
     "s1Title": "How it is weighted",
@@ -395,7 +395,7 @@
     "s3P0": "It needs at least 2 days with sleep in the window; otherwise there is no value. It rewards timing, not duration: two nights two hours late lower it even with the same total sleep. Fitbit’s sleep sessions leave out brief wakes, so this reads somewhat higher than a lab measure."
   },
   "trainingLoad": {
-    "name": "Fitness, fatigue and form",
+    "name": "Training Load",
     "summary": "Your long-term and short-term training load, and the gap between them.",
     "s0Title": "What goes in",
     "s0P0": "Training Load: each day's training impulse (TRIMP), summed over its recorded workouts from their heart rate against your 60-day resting baseline. A day without a workout counts as 0.",
@@ -445,7 +445,7 @@
   },
   "hrvStatus": {
     "name": "HRV Status",
-    "summary": "Your 7-day HRV against your usual range, in Garmin’s manner.",
+    "summary": "Your 7-day HRV against your usual range.",
     "s0Title": "What goes in",
     "s0P0": "Fitbit’s nightly HRV (RMSSD, in ms), one value a night.",
     "s1Title": "How it is weighted",

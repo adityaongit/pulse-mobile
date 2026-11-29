@@ -3,7 +3,7 @@
     "title": "Twój Fitbit, oceniany każdego ranka",
     "subtitle": "Sen, Recovery i Strain z Health Connect, obliczane na tym telefonie.",
     "exploreSample": "Wypróbuj na danych przykładowych",
-    "private": "Twoje dane o zdrowiu zostają na tym telefonie, bez konta. Raporty o błędach ich nie zawierają; możesz je wyłączyć w Ustawieniach.",
+    "private": "Twoje dane zostają na tym telefonie. Bez konta.",
     "sampleFailed": "Nie udało się utworzyć danych przykładowych. Spróbuj ponownie."
   },
   "progress": {
@@ -11,8 +11,8 @@
     "importing": "Import z Health Connect"
   },
   "profile": {
-    "title": "Dwie rzeczy, których Health Connect nie udostępnia",
-    "intro": "Pulse porównuje Twoje tętno z osobami w Twoim wieku, używając wybranych przez Ciebie zakresów referencyjnych. Możesz je później zmienić w Ustawieniach.",
+    "title": "O Tobie",
+    "intro": "Do stref, zapotrzebowania na sen i Pulse Age.",
     "saveContinue": "Zapisz i kontynuuj",
     "saving": "Zapisywanie…"
   },

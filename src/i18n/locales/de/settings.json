@@ -1,5 +1,4 @@
 {
-  "title": "Einstellungen",
   "profileRows": {
     "birthDate": "Geburtsdatum",
     "age": "Alter",
@@ -41,7 +40,6 @@
     "errorReportsHint": "Abstürze und fehlgeschlagene Synchronisierungen. Nie deine Gesundheitsdaten.",
     "shakeToReport": "Schütteln, um ein Problem zu melden",
     "shakeToReportHint": "Sendet nur, was du schreibst.",
-    "version": "Pulse {{version}}",
     "isOut": "{{version}} ist da",
     "checking": "Wird geprüft…",
     "checkNow": "Jetzt prüfen",
@@ -49,10 +47,9 @@
     "group": "App",
     "notificationsLink": "Benachrichtigungen & Hintergrund",
     "bpGuideline": "Blutdruck-Kategorien",
-    "bpAha": "AHA/ACC",
-    "bpAhaDetail": "Amerikanisch, 2017",
-    "bpEsh": "ESH",
-    "bpEshDetail": "Europäisch, 2023"
+    "bpAha": "Amerikanisch (2017)",
+    "bpEsh": "Europäisch (2023)",
+    "latestVersion": "Neueste Version"
   },
   "form": {
     "optional": "Optional"
@@ -84,7 +81,7 @@
   "delete": {
     "button": "Alles löschen",
     "title": "Alles löschen?",
-    "description": "Entfernt alles, was Pulse auf diesem Handy gespeichert hat: importierte Daten, Werte, Journal, Protokolle, Profil und Einstellungen. Health Connect behält seine eigene Kopie. Exportiere vorher, was du behalten willst (Mehr › Deine Daten).",
+    "description": "Entfernt alles, was Pulse auf diesem Handy gespeichert hat: importierte Daten, Werte, Journal, Protokolle, Profil und Einstellungen. Health Connect behält seine eigene Kopie. Exportiere vorher, was du behalten willst.",
     "titleFinal": "Wirklich alles löschen?",
     "descriptionFinal": "Das lässt sich nicht rückgängig machen: Deine Daten sind nur auf diesem Handy, nichts kann sie zurückbringen. Pulse fragt dann erneut nach deinem Profil.",
     "confirmFinal": "Ja, alles löschen",
@@ -128,7 +125,6 @@
     "rowLabel": "{{label}}, {{state}}",
     "allowed": "Erlaubt",
     "notAllowed": "Nicht erlaubt",
-    "syncFailed": "Synchronisierung fehlgeschlagen: {{error}}",
     "synced": "Synchronisiert",
     "syncing": "Wird synchronisiert…",
     "syncNow": "Jetzt synchronisieren",
@@ -149,7 +145,6 @@
     "unavailableBody": "Health Connect ist auf diesem Handy nicht verfügbar.",
     "checkShareTitle": "Pulse-Datenprüfung",
     "checkFailed": "Die Datenprüfung konnte nicht ausgeführt werden. Versuch es noch einmal.",
-    "lastSyncFailed": "Letzte Synchronisierung fehlgeschlagen: {{error}}",
     "skippedTitle": "Einige Einträge konnten nicht gelesen werden",
     "skippedBody": "Einige {{types}}-Einträge haben unmögliche Zeiten. Korrigiere sie in der App, die sie geschrieben hat.",
     "morePermissionsTitle": "Pulse braucht mehr Berechtigungen",
@@ -320,27 +315,26 @@
     "goLive": "Live gehen",
     "goLiveIntro": "Schlag für Schlag von deinem Band, per Bluetooth.",
     "yourBand": "Dein Band",
-    "batteryNote": "Braucht Akku des Bands, und andere Apps können sich nicht verbinden, solange Pulse verbunden ist.",
-    "viewingNote": "Nur zum Ansehen. Scores nutzen Daten aus Health Connect."
+    "viewingNote": "Nur zum Ansehen: Scores nutzen Health Connect. Kostet Akku des Bands und blockiert andere Apps."
   },
   "report": {
     "title": "Problem melden",
-    "description": "Sag uns, was schiefgelaufen ist und was du erwartet hast. Pulse sendet, was du schreibst, den Bildschirm, auf dem du warst, das Handymodell und die Pulse-Version. Nie deine Gesundheitsdaten.",
+    "description": "Sendet deinen Text, den Bildschirm, das Handymodell und die Pulse-Version. Nie deine Gesundheitsdaten.",
     "placeholder": "Was ist passiert?",
     "send": "Senden",
     "sending": "Wird gesendet …",
     "failed": "Die Meldung konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
-    "off": "Aktiviere „Fehlerberichte senden“ unter Einstellungen › App › Datenschutz, um dies zu senden.",
+    "off": "Fehlerberichte sind aus, daher kann das nicht gesendet werden.",
     "sentTitle": "Gesendet",
-    "sentBody": "Danke. Deine Meldung hilft, es zu beheben."
+    "sentBody": "Danke. Deine Meldung hilft, es zu beheben.",
+    "turnOn": "Fehlerberichte einschalten"
   },
   "zones": {
     "title": "Herzfrequenzzonen",
-    "body": "Strain zählt die Zeit in jeder Zone. Pulse legt sie anhand deiner maximalen Herzfrequenz fest, oder du bestimmst selbst, wo jede Zone beginnt. Eine Änderung berechnet deinen ganzen Verlauf neu, wie eine neue maximale Herzfrequenz.",
+    "body": "Strain zählt die Zeit in jeder Zone. Eine Änderung bewertet deinen Verlauf neu.",
     "method": "Wie die Zonen festgelegt werden",
     "automatic": "Automatisch",
     "own": "Eigene",
-    "automaticHint": "Aus deiner maximalen Herzfrequenz ({{maxHr}} bpm): Zone 1 ab {{z1}}, Zone 2 ab {{z2}}, Zone 3 ab {{z3}}, Zone 4 ab {{z4}}, Zone 5 ab {{z5}} bpm (50 bis 90%).",
     "zone": "Zone {{n}}",
     "zoneAria": "Zone {{n}} beginnt bei, bpm",
     "ownHint": "Wo jede Zone beginnt, in bpm. Zone 5 reicht bis zu deiner maximalen Herzfrequenz ({{maxHr}} bpm).",
@@ -349,6 +343,22 @@
     "errorWhole": "Gib für jede Zone eine ganze Zahl in bpm ein.",
     "errorRange": "Jede Zone beginnt zwischen {{min}} und {{max}} bpm.",
     "errorOrder": "Jede Zone muss über der vorherigen beginnen.",
-    "errorMax": "Zone 5 muss unter deiner maximalen Herzfrequenz ({{maxHr}} bpm) beginnen."
+    "errorMax": "Zone 5 muss unter deiner maximalen Herzfrequenz ({{maxHr}} bpm) beginnen.",
+    "range": "{{from}} - {{to}} bpm"
+  },
+  "section": {
+    "profile": "Profil",
+    "source": "Datenquelle",
+    "app": "App",
+    "live": "Live-Herzfrequenz",
+    "notifications": "Benachrichtigungen & Hintergrund",
+    "goals": "Ziele"
+  },
+  "syncError": {
+    "permission": "Synchronisierung fehlgeschlagen: Zugriff auf Health Connect fehlt.",
+    "timeout": "Synchronisierung fehlgeschlagen: Health Connect hat zu lange gebraucht. Versuch es noch einmal.",
+    "storage": "Synchronisierung fehlgeschlagen: Pulse konnte nicht in seine Datenbank schreiben. Gib etwas Speicher frei.",
+    "remote": "Synchronisierung fehlgeschlagen: Health Connect reagiert nicht mehr. Versuch es noch einmal.",
+    "other": "Synchronisierung fehlgeschlagen. Versuch es noch einmal."
   }
 }

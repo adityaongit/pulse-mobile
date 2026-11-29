@@ -225,17 +225,17 @@
     "drinks": "Quante bevande?"
   },
   "checkIn": {
-    "title": "Diario",
+    "title": "Check-in",
     "selectBehaviours": "Seleziona le abitudini",
     "saved": "Salvato",
-    "savedBody": "Buona giornata!",
-    "saveFailed": "Impossibile salvare. Controlla la connessione e riprova.",
+    "savedBody": "Check-in salvato.",
+    "saveFailed": "Impossibile salvare. Riprova.",
     "saving": "Salvataggio…",
-    "save": "Salva il diario",
-    "dayToolbar": "Giorno del diario",
+    "save": "Salva il check-in",
+    "dayToolbar": "Giorno del check-in",
     "previousDay": "Giorno precedente, {{day}}",
     "nextDay": "Giorno successivo, {{day}}",
-    "loadFailed": "Impossibile caricare il tuo diario.",
+    "loadFailed": "Impossibile caricare il check-in.",
     "loading": "Caricamento",
     "no": "No",
     "yes": "Sì",
@@ -251,27 +251,27 @@
     "errExists": "Questa abitudine esiste già.",
     "errLimit": "Hai raggiunto il limite di abitudini.",
     "errAdd": "Impossibile aggiungerla. Riprova.",
-    "headingToday": "Cosa succede oggi, {{date}}?",
-    "headingPast": "Cos’è successo il {{date}}?"
+    "headingToday": "Com’è andata oggi?",
+    "headingPast": "Com’è andata quel giorno?",
+    "headingYesterday": "Com’è andata ieri?"
   },
   "card": {
     "checkedIn": "Check-in fatto",
     "behavioursLogged": "Abitudini registrate",
     "edit": "Modifica il check-in",
-    "prompt": "Registra cosa hai fatto oggi. Pulse lo confronta con la Recovery di domani."
+    "prompt": "Registra i tuoi comportamenti per vedere come influiscono sulla Recovery del giorno dopo."
   },
   "dismiss": {
-    "title": "Chiudere il diario?",
-    "body": "Scegliendo “Sì” scarti ciò che hai inserito. Puoi tornare e completare questo diario più tardi.",
+    "title": "Scartare il check-in?",
+    "body": "Quanto inserito andrà perso. Puoi fare il check-in più tardi.",
     "again": "Non mostrarmi più questo messaggio",
-    "keep": "No, completa il diario",
-    "confirm": "Sì, chiudi il diario"
+    "keep": "Continua a modificare",
+    "confirm": "Scarta"
   },
   "history": {
     "empty": "Ancora nessun check-in. Il primo richiede meno di un minuto.",
     "row": "{{day}}: {{behaviours}}",
     "noneSpoken": "nessuna abitudine",
-    "none": "Nessuna abitudine",
     "showWeek": "Mostra la settimana scorsa",
     "show30": "Mostra 30 giorni"
   },
@@ -280,7 +280,7 @@
   },
   "week": {
     "label": "{{title}}, ultimi 7 giorni",
-    "avg": "media {{value}} {{unit}}",
+    "avg": "Media {{value}} {{unit}}",
     "summary": "{{title}} al giorno per i 7 giorni fino al {{date}}"
   },
   "metricWord": {
@@ -297,12 +297,24 @@
     "footer": "Gli effetti sono differenze di medie, non prova di causa. Cambia un’abitudine alla volta per vedere cosa fa davvero.",
     "outcome": "Risultato",
     "unlockTitle": "Continua a registrare per sbloccare",
-    "unlockBody": "Registra un’abitudine come Sì in almeno 5 giorni e come No in almeno 5 per vedere come cambia la tua {{word}} del giorno dopo.",
+    "unlockBody": "Servono 5 giorni con e 5 senza.",
     "progress": "{{label}}: {{have}} giorni su 10 registrati",
-    "split": "{{yes}} giorni su 5 con, {{no}} su 5 senza"
+    "split": "{{yes}} con · {{no}} senza",
+    "intro": "Come ogni comportamento influisce sul giorno dopo.",
+    "effect": "Effetto",
+    "clear": "Effetto chiaro",
+    "unclear": "Non chiaro",
+    "higher": "Più alta",
+    "lower": "Più bassa",
+    "title": "Approfondimenti sui comportamenti",
+    "behaviour": "Comportamento",
+    "nextDay": "{{word}} il giorno dopo",
+    "daysWith": "Giorni con",
+    "daysWithout": "Giorni senza",
+    "averageWith": "Media con",
+    "averageWithout": "Media senza"
   },
   "tiles": {
-    "none": "Nessuno",
     "logged": "Registrato",
     "symptomsLogged_one": "{{count}} registrato",
     "symptomsLogged_many": "{{count}} di registrati",
@@ -315,11 +327,10 @@
   "page": {
     "log": "Registra",
     "checkIn": "Check-in",
-    "loggedToday": "Registrato oggi",
-    "insights": "Approfondimenti",
+    "insights": "Approfondimenti sui comportamenti",
     "seeAll": "Vedi tutto",
-    "thisWeek": "Questa settimana",
-    "history": "Cronologia"
+    "history": "Cronologia",
+    "last7Days": "Ultimi 7 giorni"
   },
   "field": {
     "chooseDay": "Scegli un giorno",
@@ -344,5 +355,8 @@
     "lowers": "Il tuo effetto più forte finora: {{behaviour}} abbassa la Recovery del giorno dopo del {{pct}}%.",
     "raises": "Il tuo effetto più forte finora: {{behaviour}} alza la Recovery del giorno dopo del {{pct}}%.",
     "notReady": "Gli approfondimenti compaiono dopo 5 giorni con e 5 senza un’abitudine."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

@@ -14,7 +14,7 @@ import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { cn } from "@/ui/cn";
-import { BODY, HINT, RadioSegments, ROW_RULE, SmallButton, TextField } from "./controls";
+import { BODY, HINT, RadioSegments, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton, TextField } from "./controls";
 
 type Method = "automatic" | "own";
 
@@ -91,7 +91,14 @@ export function HeartRateZones() {
       {shown === "own" ? (
         <OwnZones key={(own ?? auto).join()} profile={profile} start={own ?? auto} maxHr={maxHr} />
       ) : (
-        <Text className={cn(HINT, "pt-3")}>{t("zones.automaticHint", { maxHr, z1: auto[0], z2: auto[1], z3: auto[2], z4: auto[3], z5: auto[4] })}</Text>
+        <View className="pt-1">
+          {auto.map((from, i) => (
+            <View key={i} className={cn(ROW, i > 0 && ROW_RULE)}>
+              <Text className={ROW_LABEL}>{t("zones.zone", { n: i + 1 })}</Text>
+              <Text className={ROW_VALUE}>{t("zones.range", { from, to: i < 4 ? auto[i + 1] - 1 : maxHr })}</Text>
+            </View>
+          ))}
+        </View>
       )}
     </SectionShell>
   );
