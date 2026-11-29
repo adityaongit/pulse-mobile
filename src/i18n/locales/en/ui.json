@@ -72,7 +72,7 @@
     "duration": "Duration",
     "highlightStage": "Highlight a sleep stage",
     "rowAria": "{{stage}}, {{pct}} percent, {{duration}}. Typical {{low}} to {{high}} percent",
-    "empty": "No stage data for this sleep. Fitbit only stages sleeps longer than about 3 hours."
+    "empty": "No stage data for this sleep. Your source may not provide sleep stages for every session."
   },
   "dayStrip": {
     "chooseDay": "Choose a day",
@@ -273,7 +273,7 @@
     "summary_other": "Strain and Recovery over the last {{count}} days: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Pulse scores, computed from your Fitbit data.",
+    "sourceNote": "Pulse scores, computed from your Health Connect data.",
     "recoveryTitle": "How Recovery works",
     "recoveryIntro": "Recovery shows how ready your body is to take on strain, from 1 to 100%. Pulse scores it each morning from last night’s heart rate variability (40%), resting heart rate (30%) and Sleep Performance (30%), the first two against your last 60 days. Breathing faster than usual, or running warm, lowers it.",
     "recoveryGreen": "Green, 67-100%: your body is primed for strain.",
@@ -303,8 +303,8 @@
     "strainRecovery1": "Your last 7 days side by side: Day Strain in blue on the left scale, from 0 to 100%, and Recovery on the right scale, from 0 to 100%.",
     "strainRecovery2": "High strain on one day often shows up as lower Recovery the next morning. Days without a score are left as gaps.",
     "addActivityTitle": "Add an activity",
-    "addActivity1": "Pulse reads your workouts from Fitbit through Health Connect, so it cannot add one here.",
-    "addActivity2": "Start or log the workout in the Fitbit app. It appears in your activities after the next sync, with its Strain."
+    "addActivity1": "Pulse reads workouts shared with Health Connect by compatible devices and apps.",
+    "addActivity2": "Record a workout in Pulse or log it in your companion app. Once it syncs through Health Connect, it appears in your activities with its Strain."
   },
   "legend": {
     "todayVs": "<b>Today</b> vs. {{period}}"

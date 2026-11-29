@@ -72,7 +72,7 @@
     "duration": "Dauer",
     "highlightStage": "Schlafphase hervorheben",
     "rowAria": "{{stage}}, {{pct}} Prozent, {{duration}}. Typisch {{low}} bis {{high}} Prozent",
-    "empty": "Keine Phasendaten für diesen Schlaf. Fitbit teilt nur Schlaf von mehr als etwa 3 Stunden in Phasen ein."
+    "empty": "Keine Schlafphasen für diesen Schlaf. Deine Datenquelle liefert möglicherweise nicht für jede Schlafsitzung Schlafphasen."
   },
   "dayStrip": {
     "chooseDay": "Tag wählen",
@@ -273,7 +273,7 @@
     "summary_other": "Strain und Recovery in den letzten {{count}} Tagen: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Pulse-Scores, berechnet aus deinen Fitbit-Daten.",
+    "sourceNote": "Pulse-Werte, berechnet aus deinen Daten aus Health Connect.",
     "recoveryTitle": "So funktioniert Recovery",
     "recoveryIntro": "Recovery zeigt, wie bereit dein Körper für Strain ist, von 1 bis 100%. Pulse berechnet sie jeden Morgen aus der Herzfrequenzvariabilität der letzten Nacht (40%), der Ruheherzfrequenz (30%) und der Sleep Performance (30%), die ersten beiden im Vergleich zu deinen letzten 60 Tagen. Schnellere Atmung als üblich oder erhöhte Temperatur senken sie.",
     "recoveryGreen": "Grün, 67-100%: Dein Körper ist bereit für Strain.",
@@ -303,8 +303,8 @@
     "strainRecovery1": "Deine letzten 7 Tage nebeneinander: Day Strain in Blau auf der linken Skala, von 0 bis 100%, und Recovery auf der rechten Skala, von 0 bis 100%.",
     "strainRecovery2": "Hoher Strain an einem Tag zeigt sich oft als niedrigere Recovery am nächsten Morgen. Tage ohne Score bleiben als Lücken.",
     "addActivityTitle": "Aktivität hinzufügen",
-    "addActivity1": "Pulse liest deine Workouts über Health Connect aus Fitbit, daher kann hier keines hinzugefügt werden.",
-    "addActivity2": "Starte oder erfasse das Workout in der Fitbit-App. Es erscheint nach der nächsten Synchronisierung mit seinem Strain in deinen Aktivitäten."
+    "addActivity1": "Pulse liest Trainings, die kompatible Geräte und Apps mit Health Connect teilen.",
+    "addActivity2": "Zeichne ein Training in Pulse auf oder trage es in deiner Begleit-App ein. Nach der Synchronisierung über Health Connect erscheint es mit seinem Strain in deinen Aktivitäten."
   },
   "legend": {
     "todayVs": "<b>Heute</b> vs. {{period}}"

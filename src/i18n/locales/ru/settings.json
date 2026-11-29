@@ -141,7 +141,7 @@
     "notConnected": "Не подключено",
     "sampleLine": "180 дней демо-человека",
     "sampleBody": "Подключи Health Connect, чтобы видеть свои данные.",
-    "notConnectedBody": "Pulse читает данные Fitbit из Health Connect. Ничего не покидает телефон.",
+    "notConnectedBody": "Pulse читает твои данные о здоровье из Health Connect. Твои данные о здоровье остаются на этом телефоне.",
     "revokedLine": "Доступ отозван",
     "revokedBody": "Синхронизация на паузе, пока ты снова не разрешишь доступ.",
     "syncedAgo": "Синхронизировано {{ago}}",

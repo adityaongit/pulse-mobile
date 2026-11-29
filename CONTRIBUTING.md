@@ -1,6 +1,6 @@
 # Contributing to Pulse Mobile
 
-Thanks for wanting to help. Pulse Mobile is an Android app that reads Fitbit data from Health Connect and keeps
+Thanks for wanting to help. Pulse Mobile is an Android app that reads health data from Health Connect and keeps
 everything on the phone. Contributions of every size are welcome: bug reports, docs, fixes, screens and better
 algorithms.
 
@@ -25,7 +25,8 @@ pnpm android    # builds a development build and runs it on a phone or emulator
 ```
 
 Or build one in the cloud with `npx eas-cli@latest build --profile development`, then `pnpm start` and open the project
-in that build. On the phone, let the Google Health app share with Health Connect, open Pulse, tap **Connect Health
+in that build. On the phone, let your device's companion app share supported measurements with Health Connect
+(for example, Google Health for Fitbit), open Pulse, tap **Connect Health
 Connect** and allow every permission, including past data. Every command is in [AGENTS.md](AGENTS.md#commands).
 
 ## How changes land
@@ -54,7 +55,8 @@ flowchart LR
 
 [AGENTS.md](AGENTS.md) is the guide for both people and coding agents. The short version:
 
-- **Health Connect only, Android only.** No accounts, no server; the app never writes to Health Connect.
+- **Health Connect only, Android only.** No accounts, no server. Pulse reads health records and writes only the exercise
+  sessions of workouts recorded in Pulse.
 - **Honest states.** Every nullable metric is `{ value, reason, provisional }` with a reason code. Never show a
   made-up number.
 - **Causality.** A day's scores depend only on that day and earlier days.

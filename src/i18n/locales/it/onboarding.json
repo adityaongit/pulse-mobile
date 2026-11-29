@@ -1,6 +1,6 @@
 {
   "welcome": {
-    "title": "Il tuo Fitbit, valutato ogni mattina",
+    "title": "I tuoi dati sulla salute, valutati ogni mattina",
     "subtitle": "Sonno, Recovery e Strain da Health Connect, calcolati su questo telefono.",
     "exploreSample": "Esplora con dati di esempio",
     "private": "I tuoi dati sulla salute restano su questo telefono, senza account. Le segnalazioni di errore non ne contengono nessuno; puoi disattivarle nelle Impostazioni.",
@@ -74,7 +74,7 @@
     "readHeart": "Frequenza cardiaca e HRV",
     "readSleep": "Sonno e le sue fasi",
     "readBreathing": "Respirazione, ossigeno e temperatura",
-    "readFood": "Cibo e acqua che registri in Fitbit",
+    "readFood": "Cibo e acqua condivisi con Health Connect",
     "readBody": "Peso, massa grassa e VO2 max"
   },
   "importing": {

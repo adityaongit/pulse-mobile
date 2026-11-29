@@ -1,5 +1,5 @@
 {
-  "sourceNote": "Pulse-Werte, berechnet aus deinen Fitbit-Daten.",
+  "sourceNote": "Pulse-Werte, berechnet aus deinen Daten aus Health Connect.",
   "training": {
     "readiness": "Training Readiness",
     "status": "Training Status",
@@ -288,7 +288,7 @@
     "kindStrength": "Kraft",
     "kindWorkout": "Workouts",
     "recoveryCost": "Recovery-Kosten",
-    "empty": "Keine Workouts im letzten Monat. Workouts, die du auf deinem Fitbit oder Handy aufzeichnest, erscheinen hier nach der Synchronisierung.",
+    "empty": "Keine Trainings im letzten Monat. Trainings von kompatiblen Geräten und Apps erscheinen hier nach der Synchronisierung über Health Connect.",
     "showOlder": "Ältere anzeigen",
     "noOlder": "Keine älteren Aktivitäten",
     "lastDays_one": "Letzter {{count}} Tag",
@@ -299,7 +299,7 @@
     "statAvgStrain": "Ø Strain",
     "steps": "{{value}} Schritte",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Heute noch keine Aktivitäten. Workouts erscheinen, nachdem Fitbit sie synchronisiert hat."
+    "noneToday": "Heute noch keine Aktivitäten. Trainings erscheinen nach der Synchronisierung über Health Connect."
   },
   "activity": {
     "title": "Aktivität",

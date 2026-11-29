@@ -140,7 +140,7 @@
     "notConnected": "Non connecté",
     "sampleLine": "180 jours d’une personne fictive",
     "sampleBody": "Connecte Health Connect pour voir tes propres données.",
-    "notConnectedBody": "Pulse lit tes données Fitbit depuis Health Connect. Rien ne quitte ton téléphone.",
+    "notConnectedBody": "Pulse lit tes données de santé depuis Health Connect. Tes données de santé restent sur ce téléphone.",
     "revokedLine": "Accès révoqué",
     "revokedBody": "La synchronisation est en pause jusqu’à ce que tu réautorises l’accès.",
     "syncedAgo": "Synchronisé {{ago}}",

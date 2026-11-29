@@ -1,5 +1,5 @@
 {
-  "sourceNote": "Оценки Pulse, рассчитанные по твоим данным Fitbit.",
+  "sourceNote": "Оценки Pulse, рассчитанные по твоим данным из Health Connect.",
   "training": {
     "readiness": "Training Readiness",
     "status": "Training Status",
@@ -312,7 +312,7 @@
     "kindStrength": "Силовые",
     "kindWorkout": "Тренировки",
     "recoveryCost": "Цена Recovery",
-    "empty": "За последний месяц тренировок нет. Тренировки, записанные на Fitbit или телефоне, появятся здесь после синхронизации.",
+    "empty": "За последний месяц тренировок нет. Тренировки с совместимых устройств и приложений появятся здесь после синхронизации через Health Connect.",
     "showOlder": "Показать старые",
     "noOlder": "Старых активностей нет",
     "lastDays_one": "Последний {{count}} день",
@@ -327,7 +327,7 @@
     "statAvgStrain": "Средний Strain",
     "steps": "{{value}} шагов",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Сегодня активностей пока нет. Тренировки появляются после синхронизации с Fitbit."
+    "noneToday": "Сегодня активностей пока нет. Тренировки появляются после синхронизации через Health Connect."
   },
   "activity": {
     "title": "Активность",

@@ -1,5 +1,5 @@
 {
-  "sourceNote": "Scores Pulse, calculés à partir de tes données Fitbit.",
+  "sourceNote": "Scores Pulse, calculés à partir de tes données Health Connect.",
   "training": {
     "readiness": "Training Readiness",
     "status": "Training Status",
@@ -300,7 +300,7 @@
     "kindStrength": "Renforcement",
     "kindWorkout": "Séances",
     "recoveryCost": "Coût en Recovery",
-    "empty": "Aucune séance le mois dernier. Les séances que tu enregistres sur ton Fitbit ou ton téléphone apparaissent ici après leur synchronisation.",
+    "empty": "Aucun entraînement le mois dernier. Les entraînements des appareils et applications compatibles apparaissent ici après leur synchronisation via Health Connect.",
     "showOlder": "Voir plus ancien",
     "noOlder": "Aucune activité plus ancienne",
     "lastDays_one": "Dernier {{count}} jour",
@@ -313,7 +313,7 @@
     "statAvgStrain": "Strain moy.",
     "steps": "{{value}} pas",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Pas encore d’activité aujourd’hui. Les séances apparaissent après leur synchronisation par Fitbit."
+    "noneToday": "Aucune activité aujourd’hui. Les entraînements apparaissent après leur synchronisation via Health Connect."
   },
   "activity": {
     "title": "Activité",

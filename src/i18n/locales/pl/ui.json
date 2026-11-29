@@ -76,7 +76,7 @@
     "duration": "Czas trwania",
     "highlightStage": "Wyróżnij fazę snu",
     "rowAria": "{{stage}}, {{pct}} procent, {{duration}}. Typowo od {{low}} do {{high}} procent",
-    "empty": "Brak danych o fazach tego snu. Fitbit określa fazy tylko dla snu dłuższego niż około 3 godziny."
+    "empty": "Brak danych faz dla tego snu. Twoje źródło może nie udostępniać faz dla każdej sesji snu."
   },
   "dayStrip": {
     "chooseDay": "Wybierz dzień",
@@ -287,7 +287,7 @@
     "summary_other": "Strain i Recovery z ostatnich {{count}} dnia: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Wyniki Pulse, obliczane z Twoich danych Fitbit.",
+    "sourceNote": "Wyniki Pulse, obliczone na podstawie Twoich danych z Health Connect.",
     "recoveryTitle": "Jak działa Recovery",
     "recoveryIntro": "Recovery pokazuje, jak gotowe jest Twoje ciało na wysiłek, od 1 do 100%. Pulse oblicza je co rano z zeszłonocnej zmienności rytmu serca (40%), tętna spoczynkowego (30%) i Sleep Performance (30%), przy czym dwa pierwsze względem ostatnich 60 dni. Szybszy niż zwykle oddech lub podwyższona temperatura je obniżają.",
     "recoveryGreen": "Zielony, 67-100%: Twoje ciało jest gotowe na wysiłek.",
@@ -317,8 +317,8 @@
     "strainRecovery1": "Twoje ostatnie 7 dni obok siebie: Day Strain na niebiesko na lewej skali, od 0 do 100%, i Recovery na prawej skali, od 0 do 100%.",
     "strainRecovery2": "Wysoki Strain jednego dnia często oznacza niższe Recovery następnego ranka. Dni bez wyniku zostają jako przerwy.",
     "addActivityTitle": "Dodaj aktywność",
-    "addActivity1": "Pulse czyta Twoje treningi z Fitbit przez Health Connect, więc nie może ich tu dodać.",
-    "addActivity2": "Rozpocznij lub zapisz trening w aplikacji Fitbit. Pojawi się w Twoich aktywnościach po następnej synchronizacji, razem ze Strain."
+    "addActivity1": "Pulse odczytuje treningi udostępniane w Health Connect przez kompatybilne urządzenia i aplikacje.",
+    "addActivity2": "Nagraj trening w Pulse lub dodaj go w aplikacji swojego urządzenia. Po synchronizacji przez Health Connect pojawi się w Twoich aktywnościach wraz ze Strain."
   },
   "legend": {
     "todayVs": "<b>Dziś</b> vs. {{period}}"
