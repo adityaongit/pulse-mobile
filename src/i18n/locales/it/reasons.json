@@ -20,7 +20,7 @@
   },
   "bandNotWorn": {
     "short": "Non indossato",
-    "long": "Nessun dato: fascia non indossata"
+    "long": "Fascia non indossata"
   },
   "noData": {
     "short": "--",
@@ -29,7 +29,7 @@
   "tag": {
     "provisionalLabel": "Provvisorio",
     "provisionalExplain": "Basato su uno storico breve mentre le tue basi di riferimento si formano. Diventa più solido con il passare dei giorni.",
-    "staleBaselineLabel": "Base datata",
+    "staleBaselineLabel": "Poche notti recenti",
     "staleBaselineExplain": "Alla tua base di riferimento mancano 14 notti o più. I punteggi si consolidano con le nuove notti.",
     "updatedLabel": "Aggiornato",
     "updatedExplain": "Aggiornato dopo che una sincronizzazione tardiva ha aggiunto dati."

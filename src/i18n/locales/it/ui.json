@@ -6,7 +6,6 @@
     "noClearEffect": "{{name}}: nessun effetto chiaro",
     "raisedRecovery": "{{name}} ha alzato il Recovery di {{size}}",
     "loweredRecovery": "{{name}} ha abbassato il Recovery di {{size}}",
-    "ci": ", confidenza al 90 percento da {{low}} a {{high}}",
     "fromDays": ", da {{yes}} giorni con e {{no}} senza",
     "noEffectNext": "{{name}} non ha avuto un effetto chiaro su {{outcome}} il giorno dopo{{ci}}{{from}}",
     "raisedNext": "{{name}} ha alzato {{outcome}} il giorno dopo di {{size}}{{ci}}{{from}}",
@@ -16,12 +15,13 @@
     "raised": "Alzato",
     "hurts": "Peggiora",
     "helps": "Migliora",
-    "impactSd": "Impatto (DS)",
-    "impactPct": "% di impatto",
     "evidence": "{{yes}} giorni con, {{no}} senza.",
-    "evidenceCi": "{{yes}} giorni con, {{no}} senza. IC al 90% da {{low}} a {{high}}",
     "emptyRecovery": "Ancora nessun fattore: Recovery ha bisogno prima di una seconda notte.",
-    "emptyImpact": "Check-in ancora insufficienti. Gli approfondimenti richiedono 5 giorni con e 5 senza un comportamento negli ultimi 90 giorni."
+    "emptyImpact": "Approfondimenti sulle abitudini: servono 5 giorni con e 5 senza.",
+    "impact": "Impatto",
+    "clearEffect": "Effetto chiaro",
+    "unclear": "Incerto",
+    "evidenceVerdict": "{{yes}} giorni con, {{no}} senza · {{verdict}}"
   },
   "contributor": {
     "notMeasured": "Non misurato: escluso dal punteggio di oggi",
@@ -38,7 +38,7 @@
     "tookOff_many": ", tolti {{count}} di punti",
     "tookOff_other": ", tolti {{count}} punti",
     "pts": " pt",
-    "baseline": "Base {{mean}} ± {{sd}}{{unit}}",
+    "baseline": "Abituale {{low}} - {{high}}{{unit}}",
     "healthspanSentence": "{{label}}: media a 6 mesi {{value}}{{recent}}{{years}}",
     "recentAverage": ", media a 30 giorni {{value}}",
     "noChangeYears": ", nessuna variazione negli anni",
@@ -64,7 +64,7 @@
     "restorative": "Sonno rigenerante",
     "awake": "Sveglio",
     "light": "Leggero",
-    "deep": "SWS (profondo)",
+    "deep": "Profondo",
     "rem": "REM",
     "breakdown": "Ripartizione",
     "timeline": "Cronologia",
@@ -100,7 +100,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, nessuno Strain, da {{start}} a {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs media"
+    "vsAvg": "{{diff}} vs media",
+    "yourRange": "Il tuo intervallo",
+    "avg30": "Media 30 giorni"
   },
   "live": {
     "reconnectingAria": "Riconnessione alla fascia",
@@ -270,7 +272,8 @@
     "days_other": "{{count}} giorni",
     "emptyRows": "Ancora nessuna zona di frequenza cardiaca oggi.",
     "emptyStacked": "Nessun giorno con Recovery in questo periodo.",
-    "zone": "Zone {{n}}"
+    "zone": "Zone {{n}}",
+    "noteTitle": "Zone di frequenza cardiaca"
   },
   "strainRecovery": {
     "range": "da {{low}} a {{high}} percento",
@@ -280,7 +283,6 @@
     "summary_other": "Strain e Recovery negli ultimi {{count}} giorni: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Punteggi di Pulse, calcolati dai tuoi dati Fitbit.",
     "recoveryTitle": "Come funziona Recovery",
     "recoveryIntro": "Recovery mostra quanto il tuo corpo è pronto ad affrontare lo Strain, da 1 a 100%. Pulse lo calcola ogni mattina dalla variabilità della frequenza cardiaca di stanotte (40%), dalla frequenza cardiaca a riposo (30%) e da Sleep Performance (30%), le prime due rispetto ai tuoi ultimi 60 giorni. Respirare più in fretta del solito, o avere la temperatura alta, lo abbassa.",
     "recoveryGreen": "Verde, 67-100%: il tuo corpo è pronto per lo Strain.",
@@ -308,10 +310,7 @@
     "energyLow": "1-33: stai finendo le energie.",
     "strainRecoveryTitle": "Strain e recupero",
     "strainRecovery1": "I tuoi ultimi 7 giorni affiancati: Day Strain in blu sulla scala a sinistra, da 0 a 100%, e Recovery sulla scala a destra, da 0 a 100%.",
-    "strainRecovery2": "Uno Strain alto in un giorno spesso si vede come Recovery più basso la mattina dopo. I giorni senza punteggio restano vuoti.",
-    "addActivityTitle": "Aggiungi un’attività",
-    "addActivity1": "Pulse legge i tuoi allenamenti da Fitbit tramite Health Connect, quindi non può aggiungerne uno qui.",
-    "addActivity2": "Avvia o registra l’allenamento nell’app Fitbit. Compare tra le tue attività dopo la prossima sincronizzazione, con il suo Strain."
+    "strainRecovery2": "Uno Strain alto in un giorno spesso si vede come Recovery più basso la mattina dopo. I giorni senza punteggio restano vuoti."
   },
   "legend": {
     "todayVs": "<b>Oggi</b> vs. {{period}}"
@@ -416,9 +415,9 @@
     "weeklyWeek": "In questo periodo di 7 giorni, il totale di {{label}} ({{value}}) è {{cmp}} il totale dei 7 giorni precedenti, pari a {{prior}}.",
     "weeklyWeekNoPrior": "In questo periodo di 7 giorni, il totale di {{label}} è {{value}}.",
     "weekly": "Media settimanale di {{label}} {{period}} ({{value}}): {{cmp}} {{priorName}}, pari a {{prior}}.",
-    "weeklyNoPrior": "Media settimanale di {{label}} {{period}}: {{value}}.",
+    "weeklyNoPrior": "La media settimanale di {{label}} {{period}} è stata {{value}}.",
     "avg": "Media di {{label}} {{period}} ({{value}}): {{cmp}} {{priorName}}, pari a {{prior}}.",
-    "avgNoPrior": "Media di {{label}} {{period}}: {{value}}."
+    "avgNoPrior": "La media di {{label}} {{period}} è stata {{value}}."
   },
   "logForm": {
     "title": {
@@ -431,7 +430,6 @@
       "period": "Registra ciclo",
       "ovulation": "Registra test di ovulazione"
     },
-    "keptOnPhone": "Conservato su questo telefono",
     "saving": "Salvataggio…",
     "saveFailed": "Impossibile salvare. Riprova.",
     "saved": "Salvato: {{kind}}",
@@ -457,7 +455,7 @@
     "reading": "Lettura",
     "bloodOxygen": "Ossigeno nel sangue",
     "bloodOxygenExample": "es. 95",
-    "bloodOxygenNote": "La lettura del mattino dall’app Fitbit (Google Health non condivide l’ossigeno nel sangue con Health Connect).",
+    "bloodOxygenNote": "La lettura del mattino dall’app Fitbit.",
     "overall": "In generale",
     "feelings": "Sensazioni",
     "symptoms": "Sintomi",
@@ -472,18 +470,6 @@
     "profileSave": "Salva profilo",
     "profileDescription": "Cambiarlo ricalcola i punteggi di ogni giorno.",
     "profileSaved": "Profilo salvato. I punteggi vengono ricalcolati.",
-    "behaviourInsights": "Approfondimenti sui comportamenti",
-    "updatedDaily": "Aggiornato ogni giorno",
-    "impactHeading": "Analisi dell’impatto su {{metric}}",
-    "impactIntro": "Come ogni comportamento ha cambiato {{word}} il giorno dopo negli ultimi 90 giorni. Tocca un comportamento per i dettagli.",
-    "behaviour": "Comportamento",
-    "nextDay": "{{word}} il giorno dopo",
-    "daysWith": "Giorni con",
-    "daysWithout": "Giorni senza",
-    "confidence": "Confidenza al 90%",
-    "averageWith": "Media con",
-    "averageWithout": "Media senza",
-    "seeAllInsights": "Vedi tutti gli approfondimenti",
     "bootDatabase": "Impossibile aprire il database: {{error}}",
     "profileTitle": "Profilo"
   },

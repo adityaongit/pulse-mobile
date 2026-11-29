@@ -1,7 +1,6 @@
 import { i18n } from "@/i18n/config";
 import { View } from "react-native";
 import { useGlobalSearchParams } from "expo-router";
-import { useHasCoachKey } from "@/coach/session";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { dayLabel } from "@/lib/format";
 import { parseDay } from "@/lib/url";
@@ -38,14 +37,13 @@ function Monogram() {
  * The "Check in" action (spec §4.2.1): indigo-rimmed glass with Pulse's mark. It opens the check-in sheet, the route
  * app/checkin.tsx, over the screen you are on, for the day that screen shows: `/checkin?d=` carries the screen's
  * `d` as the web keeps `?d=` beside `?checkin=1`. (The tab bar sits in the tabs layout, so the day is the focused route's:
- * the global params, not the layout's own.) With a coach key saved, it opens the coach instead (the web's coach access).
+ * the global params, not the layout's own.) It is always Check-in: Coach has its own entry in More.
  */
 export function CheckInAction({ onPress }: { onPress?: () => void }) {
   const { today } = useShellCalendar();
   const { d: raw } = useGlobalSearchParams<{ d?: string }>();
   const { d } = parseDay(raw, today);
-  const coach = useHasCoachKey();
-  const label = coach ? "Coach" : i18n.t("ui:checkIn.forDay", { day: dayLabel(d, today) });
+  const label = i18n.t("ui:checkIn.forDay", { day: dayLabel(d, today) });
   return (
     <Press
       activeScale={0.96}
@@ -53,7 +51,7 @@ export function CheckInAction({ onPress }: { onPress?: () => void }) {
       accessibilityLabel={label}
       onPress={() => {
         haptic.tap();
-        (onPress ?? (() => (coach ? push("/coach") : push(`/checkin?d=${d}`))))();
+        (onPress ?? (() => push(`/checkin?d=${d}`)))();
       }}
     >
       <Glass radius={GLASS_RADIUS} action style={{ width: FAB_SIZE, height: FAB_SIZE, alignItems: "center", justifyContent: "center" }}>

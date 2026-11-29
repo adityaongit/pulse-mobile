@@ -6,7 +6,6 @@
     "noClearEffect": "{{name}} : aucun effet net",
     "raisedRecovery": "{{name}} a augmenté la Recovery de {{size}}",
     "loweredRecovery": "{{name}} a baissé la Recovery de {{size}}",
-    "ci": ", confiance à 90 pour cent de {{low}} à {{high}}",
     "fromDays": ", sur {{yes}} jours avec et {{no}} sans",
     "noEffectNext": "{{name}} n’a eu aucun effet net sur {{outcome}} le lendemain{{ci}}{{from}}",
     "raisedNext": "{{name}} a augmenté {{outcome}} le lendemain de {{size}}{{ci}}{{from}}",
@@ -16,12 +15,13 @@
     "raised": "Hausse",
     "hurts": "Nuit",
     "helps": "Aide",
-    "impactSd": "Impact (écart type)",
-    "impactPct": "Impact en %",
     "evidence": "{{yes}} jours avec, {{no}} sans.",
-    "evidenceCi": "{{yes}} jours avec, {{no}} sans. IC 90% de {{low}} à {{high}}",
     "emptyRecovery": "Pas encore de facteurs : la Recovery a d’abord besoin d’une deuxième nuit.",
-    "emptyImpact": "Pas encore assez de check-ins. Les analyses demandent 5 jours avec et 5 jours sans un comportement sur les 90 derniers jours."
+    "emptyImpact": "Analyses des comportements : il faut 5 jours avec et 5 sans.",
+    "impact": "Impact",
+    "clearEffect": "Effet net",
+    "unclear": "Incertain",
+    "evidenceVerdict": "{{yes}} jours avec, {{no}} sans · {{verdict}}"
   },
   "contributor": {
     "notMeasured": "Non mesuré : exclu du score d’aujourd’hui",
@@ -38,7 +38,7 @@
     "tookOff_many": ", a retiré {{count}} de points",
     "tookOff_other": ", a retiré {{count}} points",
     "pts": " pts",
-    "baseline": "Référence {{mean}} ± {{sd}}{{unit}}",
+    "baseline": "Habituel {{low}} - {{high}}{{unit}}",
     "healthspanSentence": "{{label}} : moyenne sur 6 mois {{value}}{{recent}}{{years}}",
     "recentAverage": ", moyenne sur 30 jours {{value}}",
     "noChangeYears": ", aucun changement depuis des années",
@@ -64,7 +64,7 @@
     "restorative": "Sommeil réparateur",
     "awake": "Éveil",
     "light": "Léger",
-    "deep": "SWS (profond)",
+    "deep": "Profond",
     "rem": "REM",
     "breakdown": "Répartition",
     "timeline": "Chronologie",
@@ -100,7 +100,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, pas de Strain, de {{start}} à {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs moy."
+    "vsAvg": "{{diff}} vs moy.",
+    "yourRange": "Ta plage",
+    "avg30": "Moy. 30 jours"
   },
   "live": {
     "reconnectingAria": "Reconnexion au bracelet",
@@ -270,7 +272,8 @@
     "days_other": "{{count}} jours",
     "emptyRows": "Pas encore de zones de fréquence cardiaque aujourd’hui.",
     "emptyStacked": "Aucun jour avec Recovery sur cette période.",
-    "zone": "Zone {{n}}"
+    "zone": "Zone {{n}}",
+    "noteTitle": "Zones de fréquence cardiaque"
   },
   "strainRecovery": {
     "range": "de {{low}} à {{high}} pour cent",
@@ -280,7 +283,6 @@
     "summary_other": "Strain et Recovery sur les {{count}} derniers jours : Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Scores Pulse, calculés à partir de tes données Fitbit.",
     "recoveryTitle": "Comment fonctionne Recovery",
     "recoveryIntro": "Recovery indique à quel point ton corps est prêt à encaisser du Strain, de 1 à 100%. Pulse la calcule chaque matin à partir de la variabilité de la fréquence cardiaque de cette nuit (40%), de la fréquence cardiaque au repos (30%) et de la Sleep Performance (30%), les deux premières par rapport à tes 60 derniers jours. Une respiration plus rapide que d’habitude, ou une température élevée, la fait baisser.",
     "recoveryGreen": "Vert, 67-100% : ton corps est prêt pour le Strain.",
@@ -308,10 +310,7 @@
     "energyLow": "1-33 : tu t’épuises.",
     "strainRecoveryTitle": "Strain et récupération",
     "strainRecovery1": "Tes 7 derniers jours côte à côte : Day Strain en bleu sur l’échelle de gauche, de 0 à 100%, et Recovery sur l’échelle de droite, de 0 à 100%.",
-    "strainRecovery2": "Un fort Strain un jour se traduit souvent par une Recovery plus basse le lendemain matin. Les jours sans score restent vides.",
-    "addActivityTitle": "Ajouter une activité",
-    "addActivity1": "Pulse lit tes entraînements depuis Fitbit via Health Connect, il ne peut donc pas en ajouter ici.",
-    "addActivity2": "Démarre ou enregistre l’entraînement dans l’app Fitbit. Il apparaît dans tes activités après la prochaine synchro, avec son Strain."
+    "strainRecovery2": "Un fort Strain un jour se traduit souvent par une Recovery plus basse le lendemain matin. Les jours sans score restent vides."
   },
   "legend": {
     "todayVs": "<b>Aujourd’hui</b> vs {{period}}"
@@ -414,11 +413,11 @@
     "noData": "Aucune donnée de {{label}} {{period}}.",
     "typical": "Ta {{label}} moyenne sur ces 7 jours était {{where}} sa plage habituelle ({{lo}} - {{hi}}).",
     "weeklyWeek": "Sur ces 7 jours, ton total de {{label}} ({{value}}) était {{cmp}} ton total des 7 jours précédents : {{prior}}.",
-    "weeklyWeekNoPrior": "Sur ces 7 jours, ton total de {{label}} : {{value}}.",
+    "weeklyWeekNoPrior": "Sur ces 7 jours, ton total de {{label}} était de {{value}}.",
     "weekly": "Ta {{label}} hebdo moyenne {{period}} ({{value}}) était {{cmp}} ton {{priorName}} : {{prior}}.",
-    "weeklyNoPrior": "Ta {{label}} hebdo moyenne {{period}} : {{value}}.",
+    "weeklyNoPrior": "Ta {{label}} hebdo moyenne {{period}} était de {{value}}.",
     "avg": "Ta {{label}} moyenne {{period}} ({{value}}) était {{cmp}} ta moyenne {{priorName}} : {{prior}}.",
-    "avgNoPrior": "Ta {{label}} moyenne {{period}} : {{value}}."
+    "avgNoPrior": "Ta {{label}} moyenne {{period}} était de {{value}}."
   },
   "logForm": {
     "title": {
@@ -431,7 +430,6 @@
       "period": "Enregistrer les règles",
       "ovulation": "Enregistrer un test d’ovulation"
     },
-    "keptOnPhone": "Gardé sur ce téléphone",
     "saving": "Enregistrement…",
     "saveFailed": "Échec de l’enregistrement. Réessaie.",
     "saved": "{{kind}} enregistré",
@@ -457,7 +455,7 @@
     "reading": "Relevé",
     "bloodOxygen": "Oxygène sanguin",
     "bloodOxygenExample": "ex. 95",
-    "bloodOxygenNote": "Le relevé du matin de l’app Fitbit (Google Health ne partage pas l’oxygène sanguin avec Health Connect).",
+    "bloodOxygenNote": "Le relevé du matin de l’app Fitbit.",
     "overall": "Global",
     "feelings": "Ressentis",
     "symptoms": "Symptômes",
@@ -472,18 +470,6 @@
     "profileSave": "Enregistrer le profil",
     "profileDescription": "Le modifier recalcule les scores de chaque jour.",
     "profileSaved": "Profil enregistré. Les scores sont en cours de recalcul.",
-    "behaviourInsights": "Analyse des comportements",
-    "updatedDaily": "Mis à jour chaque jour",
-    "impactHeading": "Analyse d’impact sur {{metric}}",
-    "impactIntro": "Comment chaque comportement a changé ton {{word}} du lendemain sur les 90 derniers jours. Touche un comportement pour les détails.",
-    "behaviour": "Comportement",
-    "nextDay": "{{word}} du lendemain",
-    "daysWith": "Jours avec",
-    "daysWithout": "Jours sans",
-    "confidence": "Confiance à 90%",
-    "averageWith": "Moyenne avec",
-    "averageWithout": "Moyenne sans",
-    "seeAllInsights": "Voir toutes les analyses",
     "bootDatabase": "Impossible d’ouvrir la base de données : {{error}}",
     "profileTitle": "Profil"
   },

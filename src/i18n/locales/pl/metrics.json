@@ -50,7 +50,7 @@
     "nutrition": "Odżywianie",
     "vitals": "Parametry życiowe"
   },
-  "derivedNote": "Z konta Google: liczba od Fitbit. Z Health Connect, który jej nie przekazuje, Pulse liczy ją z tętna i kroków z Twojej opaski, według zasad Fitbit tak dokładnie, jak pozwala Health Connect, więc liczba Fitbit może się trochę różnić.",
+  "derivedNote": "Pulse wylicza to z Twojego tętna i kroków.",
   "info": {
     "stress": "Jak mocno pracuje Twoje ciało, od 0 do 100, na podstawie tętna względem Twojego zwykłego zakresu i HRV w nocy. Treningi są pomijane.",
     "hoursOfSleep": "Czas snu podczas Twojej głównej sesji snu, bez okresów czuwania.",

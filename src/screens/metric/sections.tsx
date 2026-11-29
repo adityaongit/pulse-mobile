@@ -38,13 +38,12 @@ export function MetricSection({ s, ...c }: Ctx & { s: Section }) {
       return <Hourly s={s} {...c} />;
     case "goal":
       return (
-        <SectionShell variant="card" title={t("section.goalTitle", { target: formatValue("grouped", s.target) })} info={{ title: t("section.goalInfoTitle"), body: t("section.goalInfoBody") }}>
+        <SectionShell variant="card" title={t("section.goalTitle", { target: formatValue("grouped", s.target) })} info={{ title: t("section.goalInfoTitle"), body: `${t("section.goalInfoBody")}\n\n${t("section.stepReference")}` }}>
           <Divided>
             <KeyStatRow variant="row" label={t("section.currentStreak")} metric={ok(s.streak)} unit={t("section.dayUnit", { count: s.streak })} format="int" direction="none" />
             <KeyStatRow variant="row" label={t("section.longestStreak")} caption={t("section.inPastYear")} metric={ok(s.longest)} unit={t("section.dayUnit", { count: s.longest })} format="int" direction="none" />
             <KeyStatRow variant="row" label={t("section.daysReached")} caption={t("section.inLastDays", { count: s.days })} metric={ok(s.met)} unit={t("rangeStats.ofTotal", { total: s.days })} format="int" direction="none" />
           </Divided>
-          <Legend>{t("section.stepReference")}</Legend>
         </SectionShell>
       );
     case "weekday": {
@@ -57,7 +56,6 @@ export function MetricSection({ s, ...c }: Ctx & { s: Section }) {
             format={c.vm.format}
             unit={c.vm.unit}
           />
-          <Text className={cn(CAPTION, "mt-2")}>{t("section.weekdayCaption", { count: s.weeks })}</Text>
         </SectionShell>
       );
     }
@@ -152,8 +150,12 @@ export function MetricSection({ s, ...c }: Ctx & { s: Section }) {
       const range = `${formatValue(c.vm.format, s.mean - s.sd)} - ${formatValue(c.vm.format, s.mean + s.sd)}${c.vm.unit ? ` ${unitLabel(c.vm.unit)}` : ""}`;
       return (
         // Blood pressure's unusual days are systolic's.
-        <SectionShell variant="card" {...cardOf("Unusual days", c.vm.pair ? `${t("section.unusualDays")} · ${t("bloodPressure.systolic", { ns: "health" })}` : t("section.unusualDays"))}>
-          <Text className={cn(CAPTION, "mb-2")}>{t("section.usualRange", { range })}</Text>
+        // The usual range sits behind the card's (i).
+        <SectionShell
+          variant="card"
+          title={c.vm.pair ? `${t("section.unusualDays")} · ${t("bloodPressure.systolic", { ns: "health" })}` : t("section.unusualDays")}
+          info={{ title: t("section.unusualDays"), body: t("section.usualRange", { range }) }}
+        >
           {s.items.length ? (
             <Divided>
               {s.items.map((o) => (
@@ -222,13 +224,10 @@ function Weekly({ s, vm }: Ctx & { s: Extract<Section, { kind: "weekly" }> }) {
         accessibilityRole="progressbar"
         accessibilityLabel={t("section.weekAria", { label: vm.label })}
         accessibilityValue={{ min: 0, max: s.target, now: Math.round(s.week.total) }}
-        className={cn("mb-1 mt-2 h-2 overflow-hidden bg-dial-track", BAR_CORNERS)}
+        className={cn("mb-4 mt-2 h-2 overflow-hidden bg-dial-track", BAR_CORNERS)}
       >
         <View className="h-full bg-optimal" style={{ width: `${pct}%` }} />
       </View>
-      <Text className={cn(CAPTION, "mb-4")}>
-        {t("section.weekCaption", { from: formatDay(s.week.from, DAY.monthDay), to: formatDay(s.week.to, DAY.monthDay), target: s.target })}
-      </Text>
       <ColumnChart
         summary={t("section.weeklySummary", { label: vm.label, count: s.weeks.length, met: s.met })}
         data={s.weeks.map((w) => ({ label: formatDay(w.from, DAY.monthDay), title: t("section.weekOf", { day: formatDay(w.from, DAY.monthDay) }), value: w.value, highlight: (w.value ?? 0) >= s.target }))}
@@ -236,9 +235,6 @@ function Weekly({ s, vm }: Ctx & { s: Extract<Section, { kind: "weekly" }> }) {
         tickEvery={3}
         reference={{ y: s.target, label: hmm(s.target) }}
       />
-      <Text className={cn(CAPTION, "mt-2")}>
-        {t("section.targetMet", { met: s.met, count: s.weeks.length })}
-      </Text>
     </SectionShell>
   );
 }

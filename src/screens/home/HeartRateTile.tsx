@@ -15,15 +15,13 @@ import { useScreen } from "@/screens/useScreen";
 import type { TokenName } from "@/ui/palette";
 import { RECENT_MINUTES } from "@/health/live";
 import { MISSING } from "@/lib/format";
-import { useApp } from "@/state/app";
 import { useLiveHr } from "@/state/liveHr";
 import { showsLive, useLiveBle } from "@/state/liveBle";
 import { BeatingHeart, LivePill, LiveTrace } from "@/ui/metrics/LiveHeartRate";
-import { CAPTION, ValueUnit } from "@/ui/metrics/primitives";
+import { ValueUnit } from "@/ui/metrics/primitives";
 import { Sparkline } from "@/ui/metrics/Sparkline";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { SkeletonText } from "@/ui/Skeleton";
-import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { LastReading } from "../health/LastReading";
 
@@ -42,13 +40,12 @@ const zoneQuery = async (ctx: Parameters<typeof loadDays>[0]) => {
   return zones(s.restingHr, s.maxHr);
 };
 
-/** `phoneOnly`: Home's no-band day; with no reading at all the card stays out of the way, as the monitor cards do. */
+/** With no reading at all the card is left out; `phoneOnly` (Home's no-band day) leaves it out before the first read too. */
 export function HeartRateTile({ phoneOnly }: { phoneOnly?: boolean }) {
   const { c } = useTheme();
   const { t } = useTranslation("home");
   const { liveHr } = useLiveHr();
   const live = useLiveBle();
-  const demo = useApp((s) => s.source === "demo");
   const streaming = showsLive(live);
   const { latest, recent, updatedAt } = liveHr;
   const values = useMemo(() => (latest ? recentMinutes(recent, latest.ts) : []), [latest, recent]);
@@ -98,12 +95,8 @@ export function HeartRateTile({ phoneOnly }: { phoneOnly?: boolean }) {
       </View>
     );
   } else {
-    body = (
-      <View className="gap-0.5">
-        <Text className="text-base font-semibold leading-[22px]">{t("heartRate.none")}</Text>
-        <Text className={CAPTION}>{demo ? t("heartRate.demoNone") : t("heartRate.notSynced")}</Text>
-      </View>
-    );
+    // No reading at all: the card stays off Home rather than saying so.
+    return null;
   }
   return (
     <SectionShell variant="card" title={t("heartRate.title")} info={false} href={HREF}>

@@ -20,7 +20,7 @@
   },
   "bandNotWorn": {
     "short": "Non porté",
-    "long": "Aucune donnée : bracelet non porté"
+    "long": "Bracelet non porté"
   },
   "noData": {
     "short": "--",
@@ -29,7 +29,7 @@
   "tag": {
     "provisionalLabel": "Provisoire",
     "provisionalExplain": "Basé sur un court historique, le temps que tes références se construisent. Il se précise au fil des jours.",
-    "staleBaselineLabel": "Référence périmée",
+    "staleBaselineLabel": "Peu de nuits récentes",
     "staleBaselineExplain": "Il manque 14 nuits ou plus à ta référence. Les scores se précisent à mesure que de nouvelles nuits arrivent.",
     "updatedLabel": "Mis à jour",
     "updatedExplain": "Mis à jour après l’arrivée tardive de données lors d’une synchro."

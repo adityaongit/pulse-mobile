@@ -1,7 +1,7 @@
-// Home › My Dashboard's CUSTOMIZE (dashboard-03..06, spec §11 CD1, CD2, R41): the reference app's full-screen editor,
+// Home › My Dashboard's EDIT DASHBOARD (dashboard-03..06, spec §11 CD1, CD2, R41): the reference app's full-screen editor,
 // ported from pulse (app)/_lib/EditDashboard.tsx. "My Dashboard" holds the shown metrics in order, each dragged by its
 // handle and removed with its minus; "Add to My Dashboard" holds the rest by group with a search field, and a tap adds
-// one at the end. SAVE stores the list and shows Success. The sheet is a route (app/dashboard.tsx) that takes
+// one at the end. SAVE stores the list, goes back and confirms in a toast. The sheet is a route (app/dashboard.tsx) that takes
 // the metrics on Home now (`keys`) and the ones with no data (`empty`) as comma-separated params.
 import { useEffect, useState, type ReactNode } from "react";
 import { TextInput, View } from "react-native";
@@ -21,6 +21,7 @@ import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
+import { toast } from "@/ui/Toast";
 import { useShadow } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
 import { statIcon } from "../_lib/view";
@@ -39,7 +40,7 @@ export const moveTo = <T,>(items: T[], from: number, to: number) => {
   return next;
 };
 
-/** "CUSTOMIZE" with a pencil at My Dashboard's header (home-12): opens the editor sheet. */
+/** "EDIT DASHBOARD" with a pencil at My Dashboard's header (home-12): opens the editor sheet. */
 export function EditDashboardButton({ keys, empty }: { keys: DashboardKey[]; empty: DashboardKey[] }) {
   const { t } = useTranslation("home");
   return (
@@ -65,7 +66,6 @@ export function EditDashboardPage({ keys: rawKeys, empty: rawEmpty }: { keys?: s
   const [shown, setShown] = useState(() => keysOf(rawKeys));
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
-  const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
   const noData = new Set(keysOf(rawEmpty));
@@ -102,13 +102,13 @@ export function EditDashboardPage({ keys: rawKeys, empty: rawEmpty }: { keys?: s
       haptic.error();
       return setFailed(true);
     }
-    setDone(true);
+    toast.success(t("edit.savedToast"));
+    goBack();
   };
 
   return (
     <TaskPage
       title={t("edit.pageTitle")}
-      done={done ? { title: t("edit.success"), body: t("edit.saved"), onDone: goBack } : null}
       footer={
         <>
           {/* The web shows a toast; a phone sheet shows the line above its button. */}

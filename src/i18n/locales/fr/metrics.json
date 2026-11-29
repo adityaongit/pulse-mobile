@@ -50,7 +50,7 @@
     "nutrition": "Nutrition",
     "vitals": "Constantes"
   },
-  "derivedNote": "Depuis un compte Google, c’est le chiffre propre à Fitbit. Depuis Health Connect, qui ne le fournit pas, Pulse le calcule à partir de la fréquence cardiaque et des pas de ton bracelet, en suivant les règles de Fitbit autant que Health Connect le permet, donc le chiffre de Fitbit peut différer un peu.",
+  "derivedNote": "Pulse le calcule à partir de ta fréquence cardiaque et de tes pas.",
   "info": {
     "stress": "À quel point ton corps travaille, de 0 à 100, d’après la fréquence cardiaque par rapport à ta plage habituelle et le HRV la nuit. Les séances sont exclues.",
     "hoursOfSleep": "Temps de sommeil pendant ta session principale, périodes d’éveil exclues.",

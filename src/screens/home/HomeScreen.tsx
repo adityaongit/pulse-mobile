@@ -5,15 +5,14 @@ import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { STRESS_WORD } from "@/lib/bands";
 import { cardInfo } from "@/ui/shells/cardInfo";
-import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Pencil, Plus, Sun, TriangleAlert } from "lucide-react-native";
+import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Pencil, Sun, TriangleAlert } from "lucide-react-native";
 import { isDashboardKey } from "@/lib/dashboard";
 import { dashboardChoice } from "@/actions/dashboard";
 import { homeLayout } from "@/actions/homeLayout";
 import type { HomeLayout, HomeModule } from "@/lib/homeLayout";
 import type { QueryCtx } from "@/queries/ctx";
 import { addDays } from "@/lib/time";
-import { clock, DAY, formatDay, formatValue, MISSING, rangeLabel } from "@/lib/format";
-import { reasonCopy } from "@/lib/reasons";
+import { clock, DAY, formatDay, formatValue, rangeLabel } from "@/lib/format";
 import { activityHref, dayHref, napHref } from "@/lib/url";
 import { getHome } from "@/queries/home";
 import { dashboardKeys, getHomeDashboard, type HomeDashboard } from "@/queries/homeExtras";
@@ -23,7 +22,7 @@ import { EnergySummary } from "@/screens/health/EnergySummary";
 import { StrainRecoveryChart } from "@/ui/charts/StrainRecoveryChart";
 import { StressChart } from "@/ui/charts/StressChart";
 import { cn } from "@/ui/cn";
-import { CARD_BUTTON, CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
+import { CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
 import { Icon } from "@/ui/Icon";
 import { ActivityCard } from "@/ui/metrics/ActivityCard";
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
@@ -34,7 +33,6 @@ import { SleepCard } from "@/ui/metrics/SleepCard";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { InfoCardTrigger } from "@/ui/shells/InfoButton";
 import { InfoDialog } from "@/ui/shells/InfoDialog";
-import { MetricState } from "@/ui/shells/MetricState";
 import { HeaderSentinel, PageShell } from "@/ui/shells/PageShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { useSelectedDay } from "@/ui/shells/DateSwitcher";
@@ -42,12 +40,10 @@ import { useShellCalendar, useShellSync } from "@/ui/shells/ShellStatus";
 import { Text } from "@/ui/Text";
 import { ring } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
-import { ADD_ACTIVITY_INFO, ENERGY_INFO, STRAIN_RECOVERY_INFO, TONIGHT_INFO } from "../_lib/info";
+import { ENERGY_INFO, STRAIN_RECOVERY_INFO, TONIGHT_INFO } from "../_lib/info";
 import { statProps, stressSeries } from "../_lib/view";
-import { getMore } from "@/queries/settings";
 import { HEALTH_KEY, healthQuery } from "../health/HealthScreen";
 import { journalKey, journalQuery } from "../journal/query";
-import { MORE_KEY } from "../more/MoreScreen";
 import { recoveryKey, recoveryQuery } from "../recovery/RecoveryScreen";
 import { sleepKey, sleepQuery } from "../sleep/SleepScreen";
 import { strainKey, strainQuery } from "../strain/StrainScreen";
@@ -58,7 +54,7 @@ import { DetectedRow } from "../activity/ActivityCost";
 import { HeartRateTile } from "./HeartRateTile";
 import { HomeInsight } from "./HomeInsight";
 import { HomeSkeleton } from "./HomeSkeleton";
-import { CardButtonContent, CardButtonLink, GradientBanner, IconLink } from "./parts";
+import { CardButtonLink, GradientBanner, IconLink } from "./parts";
 import { RecordedActivityCard, StartActivityButton, useRecordedRows, type RecordedRow } from "./RecordedActivities";
 import { PlusKey } from "./PlusMenu";
 import { TonightPlan } from "./TonightPlan";
@@ -123,7 +119,6 @@ export function HomeScreen() {
         { query: strainQuery(), key: strainKey() },
         { query: healthQuery, key: HEALTH_KEY },
         { query: journalQuery(), key: journalKey() },
-        { query: getMore, key: MORE_KEY },
         ...steps,
       ]);
     }, [day, today, ready]),
@@ -153,7 +148,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         <View className="min-w-0 flex-1 flex-row"><StressCard vm={vm} href={at("/health/stress")} timeZone={timeZone} /></View>
       </View>
     ),
-    insights: vm.insights.length > 0 && <HomeInsight day={d} items={vm.insights} />,
+    insights: vm.insights.length > 0 && <HomeInsight day={d} items={vm.insights.map((it) => ({ ...it, href: at(it.href) }))} />,
     myDay: (
       <SectionShell variant="section" title={t("section.myDay")} action={<PlusKey label={vm.isToday ? t("add.today") : t("add.day", { day: formatDay(d, DAY.short) })} />}>
         <View className="gap-3">
@@ -162,23 +157,14 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         </View>
       </SectionShell>
     ),
-    tonight: vm.isToday && (
+    // Tonight's sleep and Energy Bank stay off Home until they have a value: a card that only holds a reason is noise.
+    tonight: vm.isToday && vm.tonight.value && (
       <SectionShell variant="card" title={t("section.tonight")} info={TONIGHT_INFO} fill action={<IconLink href={at("/sleep?section=planner")} label={t("tonight.openPlanner")} icon={ChevronRight} />}>
-        <MetricState
-          metric={vm.tonight}
-          skeleton={null}
-          renderReason={(r, meta) => (
-            <View className="my-auto">
-              <ReasonPlaceholder reason={r} nightsLeft={meta.nightsLeft} size="md" copy={r === "calibrating" ? t("noBand.plannerNeeds") : undefined} />
-            </View>
-          )}
-        >
-          {(plan) => <TonightPlan plan={plan} timeZone={timeZone} />}
-        </MetricState>
+        <TonightPlan plan={vm.tonight.value} timeZone={timeZone} />
       </SectionShell>
     ),
     journal: <JournalWeek vm={vm} at={at} />,
-    energy: <EnergyCard vm={vm} timeZone={timeZone} href={at("/health/energy")} />,
+    energy: vm.energyBank.value && <EnergyCard eb={vm.energyBank.value} timeZone={timeZone} href={at("/health/energy")} />,
     dashboard: (
       <SectionShell variant="section" title={t("section.myDashboard")} action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}>
         <View accessibilityRole="list" className="gap-2">
@@ -270,7 +256,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   );
 }
 
-/** My Day's activities: imported and recorded ones in one list, newest first, then Add and Start. */
+/** My Day's activities: imported and recorded ones in one list, newest first, then Start. */
 function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; recorded: RecordedRow[]; at: (href: string) => string; timeZone: string }) {
   const { t } = useTranslation("home");
   return (
@@ -292,15 +278,8 @@ function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; record
       ) : (
         <EmptyState body={vm.isToday ? t("activities.emptyToday") : t("activities.emptyDay")} />
       )}
-      {/* Add explains importing from Google; Start records one live on the phone (WHOOP's pair of buttons). */}
-      <View className="mt-3 flex-row gap-3">
-        <View className="min-w-0 flex-1">
-          <InfoCardTrigger info={ADD_ACTIVITY_INFO} activeScale={0.96} className={vm.isToday ? `${CARD_BUTTON} px-3` : CARD_BUTTON}>
-            <CardButtonContent icon={Plus} label={t("activities.add")} compact={vm.isToday} />
-          </InfoCardTrigger>
-        </View>
-        {vm.isToday && <StartActivityButton />}
-      </View>
+      {/* Start records one live on the phone; imported workouts arrive with the sync. */}
+      {vm.isToday && <StartActivityButton className="mt-3" />}
     </SectionShell>
   );
 }
@@ -391,7 +370,7 @@ function PhoneActivity({ stats, link }: { stats: KeyStat[]; link: { d: string; t
   const rows: KeyStat[][] = [];
   for (let i = 0; i < rest.length; i += 2) rows.push(rest.slice(i, i + 2));
   return (
-    <SectionShell variant="section" title={t("section.fromPhone")} aside={t("section.vsAverage")}>
+    <SectionShell variant="section" title={t("section.fromPhone")}>
       <View accessibilityRole="list" className="gap-3">
         {wide && <KeyStatRow variant="tile" {...statProps(stats[0], link)} wide />}
         {rows.map((row) => (
@@ -419,7 +398,10 @@ function MonitorLine({ chip, chipClass, top, topClass, bottom }: { chip: ReactNo
   );
 }
 
-const NO_READING_CHIP = <Text className="font-numeric text-base font-bold text-muted-foreground">{MISSING}</Text>;
+/** A card with nothing to judge: one short line, no "--" chip. */
+function EmptyLine({ text }: { text: string }) {
+  return <Text className="my-auto text-[13px] font-medium leading-5 text-muted-foreground">{text}</Text>;
+}
 
 function MonitorCard({ vm, href }: { vm: HomePageVM; href: string }) {
   const { t } = useTranslation("home");
@@ -428,7 +410,7 @@ function MonitorCard({ vm, href }: { vm: HomePageVM; href: string }) {
     <SectionShell variant="card" title={t("monitor.title")} info={false} href={href} fill>
       {m.value === null || m.value.inRange + m.value.flagged === 0 ? (
         // No vital judged yet (no readings, or every baseline still calibrating): never "Within range".
-        <MonitorLine chip={NO_READING_CHIP} chipClass="bg-secondary" top={t("monitor.noReadings")} topClass="text-foreground-secondary" bottom={reasonCopy(m.value === null ? m.reason : "calibrating").short} />
+        <EmptyLine text={t("monitor.noReadings")} />
       ) : m.value.flagged === 0 ? (
         <MonitorLine chip={<Icon icon={Check} size={16} tone="optimal-text" strokeWidth={2.5} />} chipClass="bg-optimal/15" top={t("monitor.withinRange")} topClass="text-optimal-text" bottom={t("monitor.ofMetrics", { n: m.value.inRange, total: m.value.total })} />
       ) : (
@@ -446,7 +428,7 @@ function StressCard({ vm, href, timeZone }: { vm: HomePageVM; href: string; time
   if (s.value === null)
     return (
       <SectionShell variant="card" title={t("stress.title")} info={false} href={href} fill>
-        <MonitorLine chip={NO_READING_CHIP} chipClass="bg-secondary" top={s.reason === "band_not_worn" ? t("stress.notWorn") : t("stress.noneScored")} topClass="text-foreground-secondary" bottom={vm.isToday ? t("stress.today") : t("stress.thisDay")} />
+        <EmptyLine text={s.reason === "band_not_worn" ? t("stress.notWorn") : t("stress.noneScored")} />
       </SectionShell>
     );
   const tone = STRESS_TONE[s.value.level];
@@ -490,24 +472,12 @@ function StressTile({ vm, href, timeZone }: { vm: HomePageVM; href: string; time
   );
 }
 
-function EnergyCard({ vm, timeZone, href }: { vm: HomePageVM; timeZone: string; href: string }) {
+function EnergyCard({ eb, timeZone, href }: { eb: NonNullable<HomeVM["energyBank"]["value"]>; timeZone: string; href: string }) {
   const { t } = useTranslation("home");
-  const e = vm.energyBank;
   // The whole card opens Energy Bank's page (the drains, what charged it); the card is the summary.
   return (
     <SectionShell variant="card" title={t("section.energyBank")} info={ENERGY_INFO} fill href={href}>
-      <MetricState
-        metric={e}
-        skeleton={null}
-        renderReason={(r, meta) => (
-          // Centred when the card is stretched beside Tonight's sleep, never pinned to the top of an empty card.
-          <View className="my-auto">
-            <ReasonPlaceholder reason={r} nightsLeft={meta.nightsLeft} size="md" />
-          </View>
-        )}
-      >
-        {(eb) => <EnergySummary eb={eb} timeZone={timeZone} chart fill />}
-      </MetricState>
+      <EnergySummary eb={eb} timeZone={timeZone} chart fill />
     </SectionShell>
   );
 }

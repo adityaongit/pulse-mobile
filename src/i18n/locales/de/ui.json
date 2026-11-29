@@ -6,7 +6,6 @@
     "noClearEffect": "{{name}}: kein klarer Effekt",
     "raisedRecovery": "{{name}} hat die Recovery um {{size}} erhöht",
     "loweredRecovery": "{{name}} hat die Recovery um {{size}} gesenkt",
-    "ci": ", 90 Prozent Konfidenz {{low}} bis {{high}}",
     "fromDays": ", aus {{yes}} Tagen mit und {{no}} ohne",
     "noEffectNext": "{{name}} hatte keinen klaren Effekt auf {{outcome}} am Folgetag{{ci}}{{from}}",
     "raisedNext": "{{name}} hat {{outcome}} am Folgetag um {{size}} erhöht{{ci}}{{from}}",
@@ -16,12 +15,13 @@
     "raised": "Erhöht",
     "hurts": "Schadet",
     "helps": "Hilft",
-    "impactSd": "Einfluss (SD)",
-    "impactPct": "% Einfluss",
     "evidence": "{{yes}} Tage mit, {{no}} ohne.",
-    "evidenceCi": "{{yes}} Tage mit, {{no}} ohne. 90% KI {{low}} bis {{high}}",
     "emptyRecovery": "Noch keine Einflussfaktoren: Die Recovery braucht zuerst eine zweite Nacht.",
-    "emptyImpact": "Noch nicht genug Check-ins. Insights brauchen in den letzten 90 Tagen 5 Tage mit und 5 Tage ohne ein Verhalten."
+    "emptyImpact": "Einblicke in Gewohnheiten brauchen 5 Tage mit und 5 ohne.",
+    "impact": "Einfluss",
+    "clearEffect": "Klarer Effekt",
+    "unclear": "Unklar",
+    "evidenceVerdict": "{{yes}} Tage mit, {{no}} ohne · {{verdict}}"
   },
   "contributor": {
     "notMeasured": "Nicht gemessen: nicht im heutigen Score enthalten",
@@ -36,7 +36,7 @@
     "tookOff_one": ", {{count}} Punkt abgezogen",
     "tookOff_other": ", {{count}} Punkte abgezogen",
     "pts": " Pkt.",
-    "baseline": "Baseline {{mean}} ± {{sd}}{{unit}}",
+    "baseline": "Üblich {{low}} - {{high}}{{unit}}",
     "healthspanSentence": "{{label}}: 6-Monats-Durchschnitt {{value}}{{recent}}{{years}}",
     "recentAverage": ", 30-Tage-Durchschnitt {{value}}",
     "noChangeYears": ", seit Jahren unverändert",
@@ -62,7 +62,7 @@
     "restorative": "Erholsamer Schlaf",
     "awake": "Wach",
     "light": "Leicht",
-    "deep": "SWS (Tief)",
+    "deep": "Tief",
     "rem": "REM",
     "breakdown": "Aufschlüsselung",
     "timeline": "Zeitverlauf",
@@ -98,7 +98,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, kein Strain, {{start}} bis {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs. Ø"
+    "vsAvg": "{{diff}} vs. Ø",
+    "yourRange": "Dein Bereich",
+    "avg30": "30-Tage-Ø"
   },
   "live": {
     "reconnectingAria": "Verbindung zum Band wird wiederhergestellt",
@@ -264,7 +266,8 @@
     "days_other": "{{count}} Tage",
     "emptyRows": "Heute noch keine Herzfrequenzzonen.",
     "emptyStacked": "Keine Tage mit Recovery in diesem Zeitraum.",
-    "zone": "Zone {{n}}"
+    "zone": "Zone {{n}}",
+    "noteTitle": "Herzfrequenzzonen"
   },
   "strainRecovery": {
     "range": "von {{low}} bis {{high}} Prozent",
@@ -273,7 +276,6 @@
     "summary_other": "Strain und Recovery in den letzten {{count}} Tagen: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Pulse-Scores, berechnet aus deinen Fitbit-Daten.",
     "recoveryTitle": "So funktioniert Recovery",
     "recoveryIntro": "Recovery zeigt, wie bereit dein Körper für Strain ist, von 1 bis 100%. Pulse berechnet sie jeden Morgen aus der Herzfrequenzvariabilität der letzten Nacht (40%), der Ruheherzfrequenz (30%) und der Sleep Performance (30%), die ersten beiden im Vergleich zu deinen letzten 60 Tagen. Schnellere Atmung als üblich oder erhöhte Temperatur senken sie.",
     "recoveryGreen": "Grün, 67-100%: Dein Körper ist bereit für Strain.",
@@ -301,10 +303,7 @@
     "energyLow": "1-33: wird knapp.",
     "strainRecoveryTitle": "Strain & Recovery",
     "strainRecovery1": "Deine letzten 7 Tage nebeneinander: Day Strain in Blau auf der linken Skala, von 0 bis 100%, und Recovery auf der rechten Skala, von 0 bis 100%.",
-    "strainRecovery2": "Hoher Strain an einem Tag zeigt sich oft als niedrigere Recovery am nächsten Morgen. Tage ohne Score bleiben als Lücken.",
-    "addActivityTitle": "Aktivität hinzufügen",
-    "addActivity1": "Pulse liest deine Workouts über Health Connect aus Fitbit, daher kann hier keines hinzugefügt werden.",
-    "addActivity2": "Starte oder erfasse das Workout in der Fitbit-App. Es erscheint nach der nächsten Synchronisierung mit seinem Strain in deinen Aktivitäten."
+    "strainRecovery2": "Hoher Strain an einem Tag zeigt sich oft als niedrigere Recovery am nächsten Morgen. Tage ohne Score bleiben als Lücken."
   },
   "legend": {
     "todayVs": "<b>Heute</b> vs. {{period}}"
@@ -408,9 +407,9 @@
     "weeklyWeek": "In diesen 7 Tagen lag deine {{label}}-Summe ({{value}}) {{cmp}} deiner vorherigen 7-Tage-Summe von {{prior}}.",
     "weeklyWeekNoPrior": "In diesen 7 Tagen lag deine {{label}}-Summe bei {{value}}.",
     "weekly": "Dein durchschnittlicher wöchentlicher {{label}} {{period}} ({{value}}) lag {{cmp}} {{priorName}} von {{prior}}.",
-    "weeklyNoPrior": "Dein durchschnittlicher wöchentlicher {{label}} {{period}} ({{value}}).",
+    "weeklyNoPrior": "Dein durchschnittlicher wöchentlicher {{label}} {{period}} lag bei {{value}}.",
     "avg": "Dein durchschnittlicher {{label}} {{period}} ({{value}}) lag {{cmp}} deinem {{priorName}}-Durchschnitt von {{prior}}.",
-    "avgNoPrior": "Dein durchschnittlicher {{label}} {{period}} ({{value}})."
+    "avgNoPrior": "Dein durchschnittlicher {{label}} {{period}} lag bei {{value}}."
   },
   "logForm": {
     "title": {
@@ -423,7 +422,6 @@
       "period": "Periode erfassen",
       "ovulation": "Ovulationstest erfassen"
     },
-    "keptOnPhone": "Bleibt auf diesem Handy",
     "saving": "Speichert…",
     "saveFailed": "Speichern fehlgeschlagen. Versuche es erneut.",
     "saved": "{{kind}} gespeichert",
@@ -449,7 +447,7 @@
     "reading": "Messwert",
     "bloodOxygen": "Blutsauerstoff",
     "bloodOxygenExample": "z. B. 95",
-    "bloodOxygenNote": "Der Morgenwert aus der Fitbit-App (Google Health teilt Blutsauerstoff nicht mit Health Connect).",
+    "bloodOxygenNote": "Der Morgenwert aus der Fitbit-App.",
     "overall": "Insgesamt",
     "feelings": "Gefühle",
     "symptoms": "Symptome",
@@ -464,18 +462,6 @@
     "profileSave": "Profil speichern",
     "profileDescription": "Eine Änderung berechnet die Scores aller Tage neu.",
     "profileSaved": "Profil gespeichert. Die Scores werden neu berechnet.",
-    "behaviourInsights": "Verhaltens-Insights",
-    "updatedDaily": "Täglich aktualisiert",
-    "impactHeading": "Einflussanalyse für {{metric}}",
-    "impactIntro": "Wie jedes Verhalten in den letzten 90 Tagen {{word}} am Folgetag verändert hat. Tippe auf ein Verhalten für Details.",
-    "behaviour": "Verhalten",
-    "nextDay": "{{word}} am Folgetag",
-    "daysWith": "Tage mit",
-    "daysWithout": "Tage ohne",
-    "confidence": "90% Konfidenz",
-    "averageWith": "Durchschnitt mit",
-    "averageWithout": "Durchschnitt ohne",
-    "seeAllInsights": "Alle Insights ansehen",
     "bootDatabase": "Die Datenbank konnte nicht geöffnet werden: {{error}}",
     "profileTitle": "Profil"
   },

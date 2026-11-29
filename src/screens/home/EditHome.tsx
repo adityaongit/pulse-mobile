@@ -18,6 +18,7 @@ import { goBack } from "@/ui/navigate";
 import { Press } from "@/ui/Press";
 import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
+import { toast } from "@/ui/Toast";
 import { CARD, moveTo, NAME, PITCH, SortableRow } from "./EditDashboard";
 
 const ICON: Record<HomeModule, LucideIcon> = {
@@ -55,7 +56,6 @@ export function EditHomePage() {
   const { t } = useTranslation("home");
   const [shown, setShown] = useState<HomeModule[] | null>(null);
   const [saving, setSaving] = useState(false);
-  const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -100,13 +100,13 @@ export function EditHomePage() {
       return setFailed(true);
     }
     dataChanged();
-    setDone(true);
+    toast.success(t("layout.saved"));
+    goBack();
   };
 
   return (
     <TaskPage
       title={t("layout.title")}
-      done={done ? { title: t("edit.success"), body: t("edit.saved"), onDone: goBack } : null}
       footer={
         <>
           {failed && <Text accessibilityRole="alert" className="text-center text-[15px] leading-[22px] text-destructive">{t("layout.saveFailed")}</Text>}

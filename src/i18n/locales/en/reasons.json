@@ -19,7 +19,7 @@
   },
   "bandNotWorn": {
     "short": "Not worn",
-    "long": "No data: band not worn"
+    "long": "Band not worn"
   },
   "noData": {
     "short": "--",
@@ -28,7 +28,7 @@
   "tag": {
     "provisionalLabel": "Provisional",
     "provisionalExplain": "Based on a short history while your baselines fill in. It firms up as more days arrive.",
-    "staleBaselineLabel": "Baseline stale",
+    "staleBaselineLabel": "Few recent nights",
     "staleBaselineExplain": "Your baseline has 14 nights or more missing. Scores firm up as new nights arrive.",
     "updatedLabel": "Updated",
     "updatedExplain": "Updated after a late sync added data."

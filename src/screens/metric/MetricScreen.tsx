@@ -77,6 +77,13 @@ export default function MetricScreen() {
   return (
     <DetailShell
       title={vm.label}
+      // What the metric is and where it comes from, behind the header's (i) (spec §6, info button).
+      info={{
+        title: vm.label,
+        body: [vm.about, vm.source].map((para) => (
+          <Text key={para} className="text-[15px] leading-[22px] text-foreground-body">{para}</Text>
+        )),
+      }}
       bodySkeleton={<LoadingPrimary />}
       dateSwitcher={{ mode: "day" }}
       hero={<Hero vm={vm} />}
@@ -124,14 +131,6 @@ export default function MetricScreen() {
         )
       }
       secondary={empty ? [] : more.map((s) => <MetricSection key={s.kind} s={s} vm={vm} timeZone={timeZone} />)}
-      footer={
-        <SectionShell variant="card" title={t("metricScreen.about", { label: vm.label.toLowerCase() })}>
-          <View className="gap-2">
-            <Text className="text-[15px] leading-[22px] text-foreground-secondary">{vm.about}</Text>
-            <Text className="text-[15px] leading-[22px] text-foreground-secondary">{vm.source}</Text>
-          </View>
-        </SectionShell>
-      }
     />
   );
 }

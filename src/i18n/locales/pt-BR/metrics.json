@@ -50,7 +50,7 @@
     "nutrition": "Nutrição",
     "vitals": "Sinais vitais"
   },
-  "derivedNote": "Com uma conta Google, o número do próprio Fitbit. Pelo Health Connect, que não o traz, o Pulse calcula a partir da frequência cardíaca e dos passos da sua pulseira, seguindo as regras do Fitbit o mais perto que o Health Connect permite, então o número do Fitbit pode diferir um pouco.",
+  "derivedNote": "O Pulse calcula isso a partir da sua frequência cardíaca e dos seus passos.",
   "info": {
     "stress": "Quanto o seu corpo está se esforçando, de 0 a 100, a partir da frequência cardíaca em relação à sua faixa normal e do HRV à noite. Treinos ficam de fora.",
     "hoursOfSleep": "Tempo dormindo na sua sessão principal de sono, sem os períodos acordado.",

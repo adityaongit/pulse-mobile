@@ -60,11 +60,11 @@ type Def = {
   partialToday?: boolean;
   /** Fixed axis floor and ceiling. */
   domain?: [number, number];
-  footnote?: string;
-  /** Buttons under the chart: "Add activity" (zones, strength) and the goal button's label (behind `FEATURES.goals`). */
-  actions?: { addActivity?: boolean; goal?: string };
+  /** The goal button's label under the chart (behind `FEATURES.goals`). */
+  actions?: { goal?: string };
   flag?: keyof typeof FEATURES;
-  about: { title: string; body: readonly string[] };
+  /** The header (i)'s paragraphs. */
+  about: { body: readonly string[] };
 };
 
 const SLEEP_BANDS = (key: "sleep" | "hours_need" | "consistency" | "efficiency", optimal: number, sufficient: number) => ({
@@ -103,7 +103,7 @@ export const TREND_VIEW = {
       { key: "yellow", label: i18n.t("trends:bandLabel.yellow"), min: 34, detail: "34-66%" },
       { key: "red", label: i18n.t("trends:bandLabel.red"), min: -Infinity, detail: "<34%" },
     ] }; },
-    get about() { return { title: i18n.t("trends:aboutTitle.recovery"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.recovery1"),
       i18n.t("trends:aboutBody.recovery2"),
       i18n.t("trends:aboutBody.recovery3"),
@@ -112,7 +112,7 @@ export const TREND_VIEW = {
   hrv: {
     group: "recovery", get label() { return i18n.t("trends:viewLabel.hrv"); }, get short() { return i18n.t("trends:viewShort.hrv"); }, unit: "ms", format: "int", direction: "up", colorBy: "single", chart: "line", agg: "daily",
     pick: (r) => r.metrics?.hrvMs, typical: true,
-    get about() { return { title: i18n.t("trends:aboutTitle.hrv"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.hrv1"),
       i18n.t("trends:aboutBody.hrv2"),
       i18n.t("trends:aboutBody.hrv3"),
@@ -121,7 +121,7 @@ export const TREND_VIEW = {
   rhr: {
     group: "recovery", get label() { return i18n.t("trends:viewLabel.rhr"); }, get short() { return i18n.t("trends:viewShort.rhr"); }, unit: "bpm", format: "int", direction: "down", colorBy: "single", chart: "line", agg: "daily",
     pick: (r) => r.rhr, typical: true,
-    get about() { return { title: i18n.t("trends:aboutTitle.rhr"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.rhr1"),
       i18n.t("trends:aboutBody.rhr2"),
     ] }; },
@@ -129,7 +129,7 @@ export const TREND_VIEW = {
   resp: {
     group: "recovery", get label() { return i18n.t("trends:viewLabel.resp"); }, get short() { return i18n.t("trends:viewShort.resp"); }, unit: "rpm", format: "decimal1", direction: "down", colorBy: "single", chart: "line", agg: "daily",
     pick: (r) => r.metrics?.respBpm, typical: true,
-    get about() { return { title: i18n.t("trends:aboutTitle.resp"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.resp1"),
       i18n.t("trends:aboutBody.resp2"),
     ] }; },
@@ -137,7 +137,7 @@ export const TREND_VIEW = {
   sleep: {
     group: "sleep", get label() { return i18n.t("trends:viewLabel.sleep"); }, get short() { return i18n.t("trends:viewShort.sleep"); }, unit: "%", format: "int", direction: "up", colorBy: "sleep", chart: "bars", agg: "daily",
     pick: (r) => r.sleep?.performance, domain: [0, 100], get bands() { return SLEEP_BANDS("sleep", 85, 70); },
-    get about() { return { title: i18n.t("trends:aboutTitle.sleep"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.sleep1"),
       i18n.t("trends:aboutBody.sleep2"),
     ] }; },
@@ -150,7 +150,7 @@ export const TREND_VIEW = {
       return r.sleep?.main && need !== null ? { asleep: r.sleep.main.asleepMin, need } : null;
     },
     get series() { return [{ key: "asleep", label: i18n.t("trends:seriesLabel.asleep") }, { key: "need", label: i18n.t("trends:seriesLabel.need") }]; },
-    get about() { return { title: i18n.t("trends:aboutTitle.hours"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.hours1"),
       i18n.t("trends:aboutBody.hours2"),
     ] }; },
@@ -162,7 +162,7 @@ export const TREND_VIEW = {
       return r.sleep?.main && need ? (r.sleep.main.asleepMin / need) * 100 : null;
     },
     domain: [0, 100], get bands() { return SLEEP_BANDS("hours_need", 85, 70); },
-    get about() { return { title: i18n.t("trends:aboutTitle.hours_need"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.hours_need1"),
       i18n.t("trends:aboutBody.hours_need2"),
     ] }; },
@@ -172,7 +172,7 @@ export const TREND_VIEW = {
     pick: (r) => (r.sleep?.main?.deepMin != null && r.sleep.main.remMin != null ? r.sleep.main.deepMin + r.sleep.main.remMin : null),
     parts: (r) => (r.sleep?.main?.deepMin != null && r.sleep.main.remMin != null ? { deep: r.sleep.main.deepMin, rem: r.sleep.main.remMin } : null),
     get series() { return [{ key: "rem", label: i18n.t("trends:seriesLabel.rem") }, { key: "deep", label: i18n.t("trends:seriesLabel.deep") }]; },
-    get about() { return { title: i18n.t("trends:aboutTitle.restorative"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.restorative1"),
       i18n.t("trends:aboutBody.restorative2"),
     ] }; },
@@ -180,7 +180,7 @@ export const TREND_VIEW = {
   consistency: {
     group: "sleep", get label() { return i18n.t("trends:viewLabel.consistency"); }, get short() { return i18n.t("trends:viewShort.consistency"); }, unit: "%", format: "int", direction: "up", colorBy: "sleep", chart: "bars", agg: "daily",
     pick: (r) => r.sleep?.consistency, domain: [0, 100], get bands() { return SLEEP_BANDS("consistency", 80, 70); },
-    get about() { return { title: i18n.t("trends:aboutTitle.consistency"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.consistency1"),
       i18n.t("trends:aboutBody.consistency2"),
     ] }; },
@@ -188,7 +188,7 @@ export const TREND_VIEW = {
   efficiency: {
     group: "sleep", get label() { return i18n.t("trends:viewLabel.efficiency"); }, get short() { return i18n.t("trends:viewShort.efficiency"); }, unit: "%", format: "int", direction: "up", colorBy: "sleep", chart: "line", agg: "daily",
     pick: (r) => (r.sleep?.main ? r.sleep.main.efficiency * 100 : null), get bands() { return SLEEP_BANDS("efficiency", 90, 80); },
-    get about() { return { title: i18n.t("trends:aboutTitle.efficiency"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.efficiency1"),
       i18n.t("trends:aboutBody.efficiency2"),
       i18n.t("trends:aboutBody.efficiency3"),
@@ -203,7 +203,7 @@ export const TREND_VIEW = {
       const bed = localMinutes(m.start, x.tz);
       return { bed: bed > 720 ? bed - 1440 : bed, wake: localMinutes(m.end, x.tz) };
     },
-    get about() { return { title: i18n.t("trends:aboutTitle.time_in_bed"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.time_in_bed1"),
       i18n.t("trends:aboutBody.time_in_bed2"),
     ] }; },
@@ -212,7 +212,7 @@ export const TREND_VIEW = {
     group: "sleep", get label() { return i18n.t("trends:viewLabel.sleep_stress"); }, get short() { return i18n.t("trends:viewShort.sleep_stress"); }, format: "duration", direction: "down", colorBy: "stress", chart: "stack", agg: "daily",
     pick: () => null, flag: "sleepStress",
     get series() { return [{ key: "low", label: i18n.t("trends:seriesLabel.low") }, { key: "medium", label: i18n.t("trends:seriesLabel.medium") }, { key: "high", label: i18n.t("trends:seriesLabel.high") }]; },
-    get about() { return { title: i18n.t("trends:aboutTitle.sleep_stress"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.sleep_stress1"),
     ] }; },
   },
@@ -225,7 +225,7 @@ export const TREND_VIEW = {
       { key: "moderate", label: i18n.t("trends:bandLabel.moderate"), min: 41, detail: "41-60%" },
       { key: "light", label: i18n.t("trends:bandLabel.light"), min: -Infinity, detail: "≤40%" },
     ] }; },
-    get about() { return { title: i18n.t("trends:aboutTitle.strain"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.strain1"),
       i18n.t("trends:aboutBody.strain2"),
     ] }; },
@@ -233,9 +233,8 @@ export const TREND_VIEW = {
   zones13: {
     group: "strain", get label() { return i18n.t("trends:viewLabel.zones13"); }, get card() { return i18n.t("trends:viewCard.zones13"); }, get short() { return i18n.t("trends:viewShort.zones13"); }, format: "duration", direction: "up", colorBy: "single", chart: "stack", agg: "weekly",
     pick: zoneSum(0, 3), parts: zoneParts(0, 3), series: zoneSeries(0, 3), partBreakdown: "series", partialToday: true,
-    get footnote() { return i18n.t("trends:viewFootnote.zones13"); },
-    get actions() { return { addActivity: true, goal: i18n.t("trends:viewGoal.zones13") }; },
-    get about() { return { title: i18n.t("trends:aboutTitle.zones13"), body: [
+    get actions() { return { goal: i18n.t("trends:viewGoal.zones13") }; },
+    get about() { return { body: [
       i18n.t("trends:aboutBody.zones131"),
       i18n.t("trends:aboutBody.zones132"),
     ] }; },
@@ -243,9 +242,8 @@ export const TREND_VIEW = {
   zones45: {
     group: "strain", get label() { return i18n.t("trends:viewLabel.zones45"); }, get card() { return i18n.t("trends:viewCard.zones45"); }, get short() { return i18n.t("trends:viewShort.zones45"); }, format: "duration", direction: "up", colorBy: "single", chart: "stack", agg: "weekly",
     pick: zoneSum(3, 5), parts: zoneParts(3, 5), series: zoneSeries(3, 5), partBreakdown: "series", partialToday: true,
-    get footnote() { return i18n.t("trends:viewFootnote.zones45"); },
-    get actions() { return { addActivity: true, goal: i18n.t("trends:viewGoal.zones45") }; },
-    get about() { return { title: i18n.t("trends:aboutTitle.zones45"), body: [
+    get actions() { return { goal: i18n.t("trends:viewGoal.zones45") }; },
+    get about() { return { body: [
       i18n.t("trends:aboutBody.zones451"),
       i18n.t("trends:aboutBody.zones452"),
     ] }; },
@@ -253,9 +251,8 @@ export const TREND_VIEW = {
   strength: {
     group: "strain", get label() { return i18n.t("trends:viewLabel.strength"); }, get short() { return i18n.t("trends:viewShort.strength"); }, format: "duration", direction: "up", colorBy: "single", chart: "bars", agg: "weekly",
     pick: (r, x) => (worn(r) || x.strength.has(r.day) ? (x.strength.get(r.day)?.min ?? 0) : null), partBreakdown: "strength", partialToday: true,
-    get footnote() { return i18n.t("trends:viewFootnote.strength"); },
-    get actions() { return { addActivity: true, goal: i18n.t("trends:viewGoal.strength") }; },
-    get about() { return { title: i18n.t("trends:aboutTitle.strength"), body: [
+    get actions() { return { goal: i18n.t("trends:viewGoal.strength") }; },
+    get about() { return { body: [
       i18n.t("trends:aboutBody.strength1"),
       i18n.t("trends:aboutBody.strength2"),
     ] }; },
@@ -264,21 +261,21 @@ export const TREND_VIEW = {
     group: "strain", get label() { return i18n.t("trends:viewLabel.steps"); }, get short() { return i18n.t("trends:viewShort.steps"); }, format: "grouped", direction: "up", colorBy: "single", chart: "bars", agg: "daily",
     pick: (r) => r.metrics?.steps, partialToday: true,
     get actions() { return { goal: i18n.t("trends:viewGoal.steps") }; },
-    get about() { return { title: i18n.t("trends:aboutTitle.steps"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.steps1"),
     ] }; },
   },
   calories: {
     group: "strain", get label() { return i18n.t("trends:viewLabel.calories"); }, get short() { return i18n.t("trends:viewShort.calories"); }, unit: "kcal", format: "grouped", direction: "neutral", colorBy: "single", chart: "bars", agg: "daily",
     pick: (r) => r.metrics?.calories, partialToday: true,
-    get about() { return { title: i18n.t("trends:aboutTitle.calories"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.calories1"),
     ] }; },
   },
   vo2max: {
     group: "health", get label() { return i18n.t("trends:viewLabel.vo2max"); }, get short() { return i18n.t("trends:viewShort.vo2max"); }, unit: "ml/kg/min", format: "decimal1", direction: "up", colorBy: "single", chart: "line", agg: "daily",
     pick: (r) => vo2Of(r)?.value, typical: true,
-    get about() { return { title: i18n.t("trends:aboutTitle.vo2max"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.vo2max1"),
       i18n.t("trends:aboutBody.vo2max2"),
     ] }; },
@@ -286,7 +283,7 @@ export const TREND_VIEW = {
   lean_mass: {
     group: "health", get label() { return i18n.t("trends:viewLabel.lean_mass"); }, get short() { return i18n.t("trends:viewShort.lean_mass"); }, unit: "kg", format: "decimal1", direction: "up", colorBy: "single", chart: "line", agg: "daily",
     pick: (r) => (r.metrics?.weightKg != null && r.metrics.bodyFatPct != null ? r.metrics.weightKg * (1 - r.metrics.bodyFatPct / 100) : null),
-    get about() { return { title: i18n.t("trends:aboutTitle.lean_mass"), body: [
+    get about() { return { body: [
       i18n.t("trends:aboutBody.lean_mass1"),
       i18n.t("trends:aboutBody.lean_mass2"),
     ] }; },
@@ -475,7 +472,7 @@ export async function getTrendView(key: TrendViewKey, end: string, range: TrendV
     segments: range === "6m" && !rangeBars ? wholeMonths(monthSegments(settled(cur), m.agg)) : null,
     typical,
     breakdown,
-    footnote: [m.footnote, todayNote].filter(Boolean).join(" ") || null,
+    footnote: todayNote,
     actions: m.actions ?? {},
     about: m.about,
   };

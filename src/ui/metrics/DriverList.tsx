@@ -24,7 +24,7 @@ export type DriverItem = {
   delta: number;
   /** "none": no clear effect (CI crosses zero). Defaults to the sign of `delta`. */
   effect?: "positive" | "negative" | "none";
-  /** Impact variant: days with and without the behaviour, and the 90% CI. */
+  /** Impact variant: days with and without the behaviour, and the effect's interval (shown as clear or unclear). */
   yes?: number;
   no?: number;
   ci?: [number, number];
@@ -50,15 +50,15 @@ function sentence(i: DriverItem, variant: DriverListProps["variant"], unit: Driv
   const name = i.label;
   const size = i18n.t(`ui:driver.${SIZE_KEY[unit]}`, { value: formatValue(unit === "SD" ? "decimal1" : "int", Math.abs(i.delta)) });
   if (variant === "recovery") return e === "none" ? i18n.t("ui:driver.noClearEffect", { name }) : i18n.t(e === "positive" ? "ui:driver.raisedRecovery" : "ui:driver.loweredRecovery", { name, size });
-  const k = unit === "SD" ? "decimal1" : "int";
-  const ci = i.ci ? i18n.t("ui:driver.ci", { low: formatValue(k, Math.min(Math.abs(i.ci[0]), Math.abs(i.ci[1]))), high: formatValue(k, Math.max(Math.abs(i.ci[0]), Math.abs(i.ci[1]))) }) : "";
+  // Spoken as on screen: a clear effect or an unclear one, never the interval's numbers.
+  const ci = i.ci && e !== "none" ? `, ${i18n.t("ui:driver.clearEffect")}` : "";
   const from = i.yes !== undefined && i.no !== undefined ? i18n.t("ui:driver.fromDays", { yes: i.yes, no: i.no }) : "";
   return i18n.t(e === "none" ? "ui:driver.noEffectNext" : e === "positive" ? "ui:driver.raisedNext" : "ui:driver.loweredNext", { name, outcome, size, ci, from });
 }
 
 function Header({ variant, unit, provisional }: { variant: DriverListProps["variant"]; unit: DriverListProps["unit"]; provisional: boolean }) {
   const { t } = useTranslation("ui");
-  const [left, mid, right] = variant === "recovery" ? [t("driver.lowered"), t("driver.points"), t("driver.raised")] : [t("driver.hurts"), unit === "SD" ? t("driver.impactSd") : t("driver.impactPct"), t("driver.helps")];
+  const [left, mid, right] = variant === "recovery" ? [t("driver.lowered"), t("driver.points"), t("driver.raised")] : [t("driver.hurts"), t("driver.impact"), t("driver.helps")];
   const cap = "text-xs font-bold uppercase leading-4 tracking-[0.1em]";
   return (
     <View accessibilityElementsHidden className="mb-2 flex-row items-center justify-between gap-2">
@@ -119,8 +119,9 @@ function Item({ i, max, p }: { i: DriverItem; max: number; p: DriverListProps })
       )}
       {impact && i.yes !== undefined && i.no !== undefined && (
         <Text className="text-xs font-medium leading-4 tabular-nums text-muted-foreground">
+          {/* Plain words for the interval: clear when it stays off zero, unclear when it crosses it. */}
           {i.ci
-            ? t("driver.evidenceCi", { yes: i.yes, no: i.no, low: fmt(i.ci[0], p.unit).replace(/^\+/, ""), high: fmt(i.ci[1], p.unit).replace(/^\+/, "") })
+            ? t("driver.evidenceVerdict", { yes: i.yes, no: i.no, verdict: t(e === "none" ? "driver.unclear" : "driver.clearEffect") })
             : t("driver.evidence", { yes: i.yes, no: i.no })}
         </Text>
       )}

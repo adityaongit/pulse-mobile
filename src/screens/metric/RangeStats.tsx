@@ -28,7 +28,8 @@ export function RangeStatsCard({ ranges, format, unit, direction, total, range, 
         {total && <KeyStatRow {...row} label={t("rangeStats.total")} metric={metric(s.total)} direction="none" />}
         <KeyStatRow {...row} label={t("rangeStats.highest")} caption={s.high ? formatDay(s.high.day, DAY.short) : undefined} metric={metric(s.high?.value ?? null)} direction="none" />
         <KeyStatRow {...row} label={t("rangeStats.lowest")} caption={s.low ? formatDay(s.low.day, DAY.short) : undefined} metric={metric(s.low?.value ?? null)} direction="none" />
-        <KeyStatRow variant="row" format="int" unit={t("rangeStats.ofTotal", { total: s.days })} label={t("rangeStats.daysWithData")} metric={metric(s.withData)} direction="none" />
+        {/* Only when days are missing: a full range says nothing. */}
+        {s.withData < s.days && <KeyStatRow variant="row" format="int" unit={t("rangeStats.ofTotal", { total: s.days })} label={t("rangeStats.daysWithData")} metric={metric(s.withData)} direction="none" />}
       </Divided>
     </SectionShell>
   );
