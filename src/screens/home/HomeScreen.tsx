@@ -487,7 +487,7 @@ function EnergyCard({ vm, timeZone, href }: { vm: HomePageVM; timeZone: string; 
           </View>
         )}
       >
-        {(eb) => <EnergySummary eb={eb} timeZone={timeZone} chart />}
+        {(eb) => <EnergySummary eb={eb} timeZone={timeZone} chart fill />}
       </MetricState>
     </SectionShell>
   );

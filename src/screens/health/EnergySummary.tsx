@@ -15,11 +15,12 @@ import { energySeries } from "../_lib/view";
 
 const NUM = <Text className="font-numeric tabular-nums" />;
 
-export function EnergySummary({ eb, timeZone, chart }: { eb: EnergyBankVM; timeZone: string; chart?: boolean }) {
+/** `fill`: grow to the card's height (Home, beside Tonight's sleep), the stats at the foot. */
+export function EnergySummary({ eb, timeZone, chart, fill }: { eb: EnergyBankVM; timeZone: string; chart?: boolean; fill?: boolean }) {
   const { t } = useTranslation("home");
   const series = useMemo(() => ({ value: energySeries(eb), reason: null, provisional: false }), [eb]);
   return (
-    <View className="flex-1 gap-4">
+    <View className={cn("gap-4", fill && "flex-1")}>
       <View className="gap-1.5">
         <TickScale variant="meter" label={t("energy.label")} metric={{ value: eb.current, reason: null, provisional: false }} min={0} max={100} format="int" unit="%" />
         <Text className={CAPTION}>
@@ -27,7 +28,7 @@ export function EnergySummary({ eb, timeZone, chart }: { eb: EnergyBankVM; timeZ
         </Text>
       </View>
       {chart && <EnergyBankChart data={series} />}
-      <View className="mt-auto flex-row gap-3">
+      <View className={cn("flex-row gap-3", fill && "mt-auto")}>
         <MiniStat label={t("energy.charged")} value={formatValue("signedInt", eb.charged)} className="text-optimal-text" />
         <MiniStat label={t("energy.drained")} value={formatValue("signedInt", eb.drained)} className="text-warning-text" />
       </View>
