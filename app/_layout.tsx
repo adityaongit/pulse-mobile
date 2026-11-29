@@ -130,6 +130,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="coach/settings" />
           <Stack.Screen name="chart" />
           <Stack.Screen name="connect" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="health/energy" />
           <Stack.Screen name="health/fitness" />
           <Stack.Screen name="health/healthspan" />
           <Stack.Screen name="health/heart-rate" />
@@ -160,6 +161,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="dev/kit/metrics" />
           {/* Task pages (the web's drawers) are ordinary pages: a route in app/ rendering <TaskPage>, opened with push(). */}
           <Stack.Screen name="dashboard" />
+          <Stack.Screen name="nutrition" />
           <Stack.Screen name="edit-home" />
           <Stack.Screen name="plus" />
           <Stack.Screen name="trends-metric" />
