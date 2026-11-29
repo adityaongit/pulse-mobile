@@ -78,11 +78,11 @@
     "zones452": "A little time here each week raises your fitness ceiling; too much without rest adds strain faster than you recover.",
     "strength1": "Strength activity time is the time you spent in resistance training: weights, bodyweight work, CrossFit and similar sessions.",
     "strength2": "Regular strength work builds muscle and bone and supports healthy ageing. Most guidelines suggest at least two sessions a week.",
-    "steps1": "Steps are counted by your Fitbit through the day. They are a simple measure of how much you move outside workouts.",
+    "steps1": "Your device counts steps through the day. They are a simple measure of how much you move outside workouts.",
     "calories1": "Calories are everything you burned in the day: your resting burn plus movement and workouts.",
-    "vo2max1": "VO2 max is the most oxygen your body can use during hard exercise, in millilitres per kilogram of body weight per minute. Fitbit estimates it from your runs, or from your resting heart rate when you don't run.",
+    "vo2max1": "VO2 max is the most oxygen your body can use during hard exercise, in millilitres per kilogram of body weight per minute. Your device or health app may estimate it; Pulse uses readings shared with Health Connect.",
     "vo2max2": "It is one of the strongest signs of long-term health: higher fitness goes with a longer life. Steady aerobic training raises it over weeks and months.",
-    "lean_mass1": "Lean body mass is your weight minus your body fat: muscle, bone, organs and water. Pulse works it out from the weight and body fat your scale or the Fitbit app records.",
+    "lean_mass1": "Lean body mass is your weight minus your body fat: muscle, bone, organs and water. Pulse calculates it from your weight and body fat readings.",
     "lean_mass2": "More lean mass for your height is linked to a longer life, whatever your body fat. Strength training and enough protein build it."
   },
   "viewCard": {
@@ -143,7 +143,7 @@
     "steps": "Steps counted through the day.",
     "calories": "Everything you burned: your resting burn plus movement. Resting is the total minus active calories, since the source sends no separate resting roll-up.",
     "hrv": "Variation in time between heartbeats during sleep, measured in milliseconds. Compare it with your own usual range.",
-    "rhr": "Your resting heart rate as Fitbit reports it to Health Connect, or Pulse's estimate from your night's sleep when Fitbit has none for the day. Recovery and Health Monitor score this same number.",
+    "rhr": "Your resting heart rate from Health Connect, or Pulse’s estimate from your night’s sleep when no reading is available for the day. Recovery and Health Monitor score this same number.",
     "resp": "Breaths per minute during sleep, measured by your band.",
     "spo2": "Estimated blood oxygen saturation during sleep, measured by your band.",
     "skin": "Nightly skin temperature above or below your personal baseline. This is a temperature difference, not your body temperature.",
@@ -171,7 +171,7 @@
   "metricSource": {
     "activity": "Your health app's daily roll-up, counted by your band or your phone. Pulse shows it as it comes and does not score it.",
     "body": "Readings synced from your health app. A day without a reading shows the latest one before it.",
-    "nutrition": "Your health app's daily total of your logs, plus what you log in Pulse's Journal. A meal logged in both Pulse and Fitbit counts once.",
+    "nutrition": "Food records imported from Health Connect, plus what you log in Pulse’s Journal. A matching food logged in both is counted once.",
     "vitals": "Your health app's daily value, from your band or a connected device. Pulse shades your usual range from the last 90 days.",
     "monitor": "Shaded: your usual range.",
     "monitorUnavailable": "From Health Connect. No Health Monitor range is available for this day."

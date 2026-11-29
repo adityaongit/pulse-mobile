@@ -76,7 +76,7 @@
     "duration": "Czas trwania",
     "highlightStage": "Wyróżnij fazę snu",
     "rowAria": "{{stage}}, {{pct}} procent, {{duration}}. Typowo od {{low}} do {{high}} procent",
-    "empty": "Brak danych o fazach tego snu. Fitbit określa fazy tylko dla snu dłuższego niż około 3 godziny."
+    "empty": "Brak danych faz dla tego snu. Twoje źródło może nie udostępniać faz dla każdej sesji snu."
   },
   "dayStrip": {
     "chooseDay": "Wybierz dzień",
@@ -463,7 +463,7 @@
     "reading": "Odczyt",
     "bloodOxygen": "Saturacja krwi",
     "bloodOxygenExample": "np. 95",
-    "bloodOxygenNote": "Poranny odczyt z aplikacji Fitbit.",
+    "bloodOxygenNote": "Odczyt saturacji z aplikacji zdrowotnej lub urządzenia pomiarowego.",
     "overall": "Ogólnie",
     "feelings": "Odczucia",
     "symptoms": "Objawy",

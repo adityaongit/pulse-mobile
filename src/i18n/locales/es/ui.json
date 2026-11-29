@@ -74,7 +74,7 @@
     "duration": "Duración",
     "highlightStage": "Resaltar una fase del sueño",
     "rowAria": "{{stage}}, {{pct}} por ciento, {{duration}}. Típico de {{low}} a {{high}} por ciento",
-    "empty": "No hay datos de fases para este sueño. Fitbit solo registra fases en sueños de más de 3 horas aproximadamente."
+    "empty": "No hay datos de fases para este sueño. Tu fuente puede no proporcionar fases para todas las sesiones de sueño."
   },
   "dayStrip": {
     "chooseDay": "Elige un día",
@@ -455,7 +455,7 @@
     "reading": "Lectura",
     "bloodOxygen": "Oxígeno en sangre",
     "bloodOxygenExample": "p. ej. 95",
-    "bloodOxygenNote": "La lectura de la mañana de la app de Fitbit.",
+    "bloodOxygenNote": "Una lectura de oxígeno en sangre de tu app de salud o dispositivo de medición.",
     "overall": "General",
     "feelings": "Sensaciones",
     "symptoms": "Síntomas",

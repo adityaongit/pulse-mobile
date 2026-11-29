@@ -16,7 +16,7 @@
     "s0Title": "Che cosa entra",
     "s0P0": "Pulse calcola Recovery ogni mattina dal sonno principale di stanotte, confrontando ogni parametro vitale con la tua base: la sua media e la sua dispersione negli ultimi 60 giorni.",
     "s0R0Term": "Variabilità della frequenza cardiaca",
-    "s0R0Detail": "La media delle letture HRV di Fitbit mentre dormivi, in ms. Più alta è meglio.",
+    "s0R0Detail": "La media delle tue letture HRV durante il sonno, in ms. Più alta è meglio.",
     "s0R1Term": "Frequenza cardiaca a riposo",
     "s0R1Detail": "La tua frequenza cardiaca media mentre dormivi, in bpm. Più bassa è meglio.",
     "s0R2Term": "Sleep Performance",
@@ -46,7 +46,7 @@
     "s2R2Term": "1-33%",
     "s2R2Detail": "Rosso: il tuo corpo ha bisogno di riposo.",
     "s3Title": "Limiti",
-    "s3P0": "Recovery compare dalla tua seconda notte, quando c’è una notte con cui confrontare, ed è provvisorio finché i tuoi dati non coprono 60 giorni. Richiede HRV e frequenza cardiaca nel sonno di stanotte e una Sleep Performance; senza, non c’è punteggio invece di una stima. L’ossigeno nel sangue non è usato: Fitbit non lo condivide con Health Connect. Recovery è una stima da un sensore al polso: legge il tuo corpo, non i tuoi programmi né come ti senti."
+    "s3P0": "Recovery compare dalla tua seconda notte, quando c’è una notte con cui confrontare, ed è provvisorio finché i tuoi dati non coprono 60 giorni. Richiede HRV e frequenza cardiaca nel sonno di stanotte e una Sleep Performance; senza, non c’è punteggio invece di una stima. L’ossigeno nel sangue non è usato, anche se è disponibile in Health Connect. Recovery è una stima da un sensore al polso: legge il tuo corpo, non i tuoi programmi né come ti senti."
   },
   "strain": {
     "name": "Strain",
@@ -151,7 +151,7 @@
     "s2R2Term": "0-69%",
     "s2R2Detail": "Scarso",
     "s3Title": "Limiti",
-    "s3P0": "Sleep Performance valuta solo il sonno principale, una volta che Fitbit lo ha elaborato. Una notte senza fasi esclude profondo e REM, e una notte senza frequenza cardiaca esclude il calo; le altre parti si dividono il loro peso. Le fasi del sonno arrivano da un sensore al polso e sono una stima."
+    "s3P0": "Sleep Performance valuta solo il sonno principale, una volta condiviso dalla tua fonte. Una notte senza fasi esclude profondo e REM, e una notte senza frequenza cardiaca esclude il calo; le altre parti si dividono il loro peso. Le fasi del sonno arrivano da un sensore al polso e sono una stima."
   },
   "sleepPlanner": {
     "name": "Sleep Planner",
@@ -199,7 +199,7 @@
     "s0R6Term": "Frequenza cardiaca a riposo",
     "s0R6Detail": "Riferimento da una tabella per la tua età e il tuo sesso.",
     "s0R7Term": "VO2 max",
-    "s0R7Detail": "Letture di Fitbit. Riferimento da una tabella per la tua età e il tuo sesso.",
+    "s0R7Detail": "Le tue letture di VO2 max. Riferimento da una tabella per età e sesso.",
     "s0R8Term": "Massa magra",
     "s0R8Detail": "100 meno il tuo % di grasso corporeo. Riferimento: 100 meno il grasso corporeo tipico per la tua età e il tuo sesso.",
     "s1Title": "Come viene pesato",
@@ -224,7 +224,7 @@
     "s0R0Term": "Frequenza cardiaca",
     "s0R0Detail": "Ogni tratto di 6 minuti della giornata.",
     "s0R1Term": "Variabilità della frequenza cardiaca",
-    "s0R1Detail": "Di notte Fitbit scrive l’HRV ogni 5 minuti; conta l’ultima lettura entro 36 minuti.",
+    "s0R1Detail": "Conta l’ultima lettura HRV entro 36 minuti, se disponibile. La frequenza delle misure dipende dalla fonte.",
     "s0R2Term": "Allenamenti ed esercizio",
     "s0R2Detail": "Esclusi: lo stress non viene mostrato mentre ti alleni.",
     "s0R3Term": "Le tue basi",
@@ -281,7 +281,7 @@
     "s0R0Term": "Frequenza cardiaca a riposo",
     "s0R0Detail": "La tua frequenza cardiaca media mentre dormivi, in bpm.",
     "s0R1Term": "Variabilità della frequenza cardiaca",
-    "s0R1Detail": "La media delle letture HRV di Fitbit mentre dormivi, in ms.",
+    "s0R1Detail": "La media delle tue letture HRV durante il sonno, in ms.",
     "s0R2Term": "Frequenza respiratoria",
     "s0R2Detail": "Respiri al minuto nel sonno, in rpm.",
     "s0R3Term": "Temperatura cutanea",
@@ -304,7 +304,7 @@
     "summary": "Il tuo VO2 max a confronto con persone della tua età e del tuo sesso.",
     "s0Title": "Che cosa entra",
     "s0R0Term": "VO2 max",
-    "s0R0Detail": "Il tuo ultimo valore da corsa degli ultimi 90 giorni; altrimenti l’ultima stima giornaliera di Fitbit, contrassegnata come Provvisoria.",
+    "s0R0Detail": "Il tuo ultimo valore da corsa degli ultimi 90 giorni; altrimenti la tua ultima stima giornaliera, contrassegnata come Provvisoria.",
     "s0R1Term": "Età e intervalli di riferimento",
     "s0R1Detail": "Dal tuo profilo.",
     "s1Title": "Come viene pesato",
@@ -321,12 +321,12 @@
     "s2R4Term": "Sotto il 20º",
     "s2R4Detail": "Scarso",
     "s3Title": "Un esempio pratico",
-    "s3P0": "Prendi una donna di 52 anni il cui Fitbit riporta un VO2 max di 30 ml/kg/min da una corsa recente. Pulse sceglie la riga FRIEND su tapis roulant per donne da 50 a 59 anni. Quella riga riporta 27,6 al 75º percentile e 32,0 al 90º.",
+    "s3P0": "Prendi una donna di 52 anni il cui dispositivo riporta un VO2 max di 30 ml/kg/min da una corsa recente. Pulse sceglie la riga FRIEND su tapis roulant per donne da 50 a 59 anni. Quella riga riporta 27,6 al 75º percentile e 32,0 al 90º.",
     "s3P1": "Il suo 30 sta tra queste due colonne. Pulse legge in modo lineare tra le due: è 2,4 sopra il valore del 75º percentile, su un intervallo di 4,4, e l’intervallo copre 15 punti percentili. Quindi il percentile è 75 più 15 per 2,4 diviso 4,4, cioè 83,2. Pulse lo mostra come 83º percentile.",
     "s3P2": "Le fasce sono tagliate al 20º, 40º, 60º e 80º percentile, quindi 83,2 cade in Superiore. Eseguendo la funzione del livello di fitness di Pulse su 30, età 52 e donna si ottiene esattamente questo.",
     "s3P3": "Per confronto, un uomo di 35 anni con un VO2 max di 45 sta tra la colonna del 50º e quella del 75º della sua riga (42,4 e 49,2). Questo dà 59,6, appena sotto la soglia di 60, quindi è Buono e non Eccellente. Lo stesso VO2 max è un percentile diverso a un’età o con un sesso diversi, ed è proprio il senso della tabella. Un valore sotto la colonna del 5º percentile è mostrato come 5 e uno sopra il 95º come 95, perché la tabella non risolve le code.",
     "s4Title": "Limiti",
-    "s4P0": "Il VO2 max di Fitbit è una stima, mentre la tabella è misurata in laboratorio, quindi considera il percentile approssimativo. La tabella del 2015 è più alta di 1,5-4,6 ml/kg/min rispetto al suo aggiornamento del 2022, quindi potresti collocarti un po’ più in basso. Il 75º percentile della stessa tabella è il riferimento VO2 max in Pulse Age."
+    "s4P0": "Il VO2 max di un dispositivo può essere una stima, mentre la tabella è misurata in laboratorio; considera quindi il percentile approssimativo. La tabella del 2015 è più alta di 1,5-4,6 ml/kg/min rispetto al suo aggiornamento del 2022, quindi potresti collocarti un po’ più in basso. Il 75º percentile della stessa tabella è il riferimento VO2 max in Pulse Age."
   },
   "trainingBalance": {
     "name": "Bilanciamento dell’allenamento",
@@ -392,7 +392,7 @@
     "s2R2Term": "0-69%",
     "s2R2Detail": "Scarso",
     "s3Title": "Limiti",
-    "s3P0": "Richiede almeno 2 giorni con sonno nella finestra; altrimenti non c’è valore. Premia gli orari, non la durata: due notti con due ore di ritardo lo abbassano anche con lo stesso sonno totale. Le sessioni di sonno di Fitbit escludono i brevi risvegli, quindi risulta un po’ più alto di una misura di laboratorio."
+    "s3P0": "Richiede almeno 2 giorni con sonno nella finestra; altrimenti non c’è valore. Premia gli orari, non la durata: due notti con due ore di ritardo lo abbassano anche con lo stesso sonno totale. Il monitoraggio del sonno può perdere brevi risvegli, quindi il valore può superare una misura di laboratorio."
   },
   "trainingLoad": {
     "name": "Training Load",
@@ -441,13 +441,13 @@
     "s3P1": "Pulse guarda ogni coppia di letture a distanza di al massimo 2 minuti la cui prima lettura cade prima della fine. La lettura iniziale più alta è 174 bpm nello sprint finale; la più bassa entro 2 minuti da essa è 149 bpm.",
     "s3P2": "Il recupero della frequenza cardiaca è 174 meno 149, cioè 25 bpm. È 20 o più, che Pulse considera Buono. Se il corridore avesse continuato a trotterellare e la lettura più bassa fosse stata 160, il calo sarebbe 14 bpm, che è Tipico. Un allenamento che non raggiunge mai Zone 4 mostra Dati sulla frequenza cardiaca insufficienti invece di una stima.",
     "s4Title": "Limiti",
-    "s4P0": "Richiede una frequenza cardiaca fitta attorno alla fine dell’attività, che Fitbit non registra sempre; altrimenti mostra Dati sulla frequenza cardiaca insufficienti. Muoverti in quei 2 minuti, o fermare l’attività in ritardo, riduce il calo. Confrontalo tra allenamenti simili, non tra sport diversi."
+    "s4P0": "Servono dati frequenti di frequenza cardiaca intorno alla fine dell’attività; altrimenti mostra Dati sulla frequenza cardiaca insufficienti. Muoverti in quei 2 minuti, o fermare l’attività in ritardo, riduce il calo. Confrontalo tra allenamenti simili, non tra sport diversi."
   },
   "hrvStatus": {
     "name": "HRV Status",
     "summary": "Il tuo HRV a 7 giorni rispetto al tuo intervallo abituale.",
     "s0Title": "Che cosa entra",
-    "s0P0": "L’HRV notturno di Fitbit (RMSSD, in ms), un valore a notte.",
+    "s0P0": "La tua HRV notturna (RMSSD, in ms), un valore a notte.",
     "s1Title": "Come viene pesato",
     "s1P0": "Pulse fa la media del logaritmo naturale del tuo HRV delle ultime 7 notti (ne servono 4) e lo confronta con la media e la dispersione delle 60 notti precedenti. Il tuo intervallo abituale è la media ± 0,75 di una dispersione; la soglia Basso è 1,5 dispersioni sotto la media. La scala logaritmica è quella usata dalla ricerca sull’HRV, quindi una notte doppia del tuo solito conta quanto sopra una notte dimezzata conta sotto.",
     "s2Title": "Che cosa significano le fasce",
@@ -458,7 +458,7 @@
     "s2R2Term": "Basso",
     "s2R2Detail": "Ben sotto il tuo intervallo abituale: spesso sforzo, malattia o poco sonno.",
     "s3Title": "Limiti",
-    "s3P0": "Richiede prima 21 notti di HRV. Garmin legge l’HRV su tutta la notte dal proprio sensore e aggiunge uno stato Scarso quando il tuo intervallo è basso per la tua età; Pulse usa il valore notturno di Fitbit e omette Scarso finché non ha una norma d’età pubblicata. La dispersione e le soglie 0,75 e 1,5 sono scelte di Pulse: Garmin non pubblica le proprie. È l’implementazione di Pulse dell’idea pubblicata da Garmin, non il numero di Garmin."
+    "s3P0": "Richiede prima 21 notti di HRV. Garmin legge l’HRV su tutta la notte dal proprio sensore e aggiunge uno stato Scarso quando il tuo intervallo è basso per la tua età; Pulse usa il valore notturno della tua fonte e omette Scarso finché non ha una norma d’età pubblicata. La dispersione e le soglie 0,75 e 1,5 sono scelte di Pulse: Garmin non pubblica le proprie. È l’implementazione di Pulse dell’idea pubblicata da Garmin, non il numero di Garmin."
   },
   "trainingReadiness": {
     "name": "Training Readiness",
@@ -501,7 +501,7 @@
     "s0R0Term": "Frequenza cardiaca nell’allenamento",
     "s0R0Detail": "Come quota della tua riserva di frequenza cardiaca, trasformata in una quota del tuo VO2 max.",
     "s0R1Term": "VO2 max",
-    "s0R1Detail": "Quello di Fitbit o uno misurato negli ultimi 90 giorni; altrimenti la stima di Uth, 15,3 × massima ÷ frequenza cardiaca a riposo.",
+    "s0R1Detail": "Una stima del dispositivo o un valore misurato degli ultimi 90 giorni; altrimenti la stima di Uth, 15,3 × massima ÷ frequenza cardiaca a riposo.",
     "s0R2Term": "Il tuo background di allenamento",
     "s0R2Detail": "Una classe di attività da 0 a 10: dal tuo VO2 max, età, BMI e sesso (Jackson 1990), o dalle ore di allenamento settimanali nelle ultime 4 settimane, quale è più alta.",
     "s1Title": "Come viene pesato",
@@ -530,7 +530,7 @@
     "s0R0Term": "Rapporto di carico",
     "s0R0Detail": "Il carico acuto rispetto al cronico di Garmin, e se il carico acuto sta calando (sotto il 90% di una settimana fa).",
     "s0R1Term": "Andamento del VO2 max",
-    "s0R1Detail": "Il VO2 max di Fitbit negli ultimi 28 giorni, con i giorni recenti pesati di più, come variazione al mese.",
+    "s0R1Detail": "Il tuo VO2 max negli ultimi 28 giorni, con maggior peso ai giorni recenti, come variazione mensile.",
     "s0R2Term": "HRV Status",
     "s0R2Detail": "Quello di oggi e degli ultimi 3 giorni.",
     "s1Title": "Come viene pesato",
@@ -545,6 +545,6 @@
     "s2R3Term": "Sovraccarico",
     "s2R3Detail": "Il carico è abbastanza alto da costarti. Rallenta.",
     "s3Title": "Limiti",
-    "s3P0": "Richiede circa 3 settimane di dati di allenamento e un VO2 max o un HRV Status. Il VO2 max di Fitbit è una stima che si muove lentamente, quindi Pulse ne legge l’andamento su 28 giorni invece dei 14 di Garmin. Lo stato In pausa di Garmin (tempo di sosta per malattia o infortunio) non viene rilevato. È l’implementazione di Pulse delle regole del brevetto pubblicato da Firstbeat, non il numero di Garmin."
+    "s3P0": "Richiede circa 3 settimane di dati di allenamento e un VO2 max o un HRV Status. Pulse legge l’andamento del VO2 max su 28 giorni, anziché i 14 di Garmin. Lo stato In pausa di Garmin (tempo di sosta per malattia o infortunio) non viene rilevato. È l’implementazione di Pulse delle regole del brevetto pubblicato da Firstbeat, non il numero di Garmin."
   }
 }

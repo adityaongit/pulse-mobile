@@ -1,6 +1,6 @@
 {
   "welcome": {
-    "title": "Твой Fitbit, оценённый каждое утро",
+    "title": "Твои данные о здоровье, с оценкой каждое утро",
     "subtitle": "Sleep, Recovery и Strain из Health Connect, рассчитанные на этом телефоне.",
     "exploreSample": "Изучить на демо-данных",
     "private": "Твои данные остаются на этом телефоне. Без аккаунта.",
@@ -74,7 +74,7 @@
     "readHeart": "Пульс и HRV",
     "readSleep": "Сон и его стадии",
     "readBreathing": "Дыхание, кислород и температура",
-    "readFood": "Еда и вода, которые ты записываешь в Fitbit",
+    "readFood": "Еда и вода, переданные в Health Connect",
     "readBody": "Вес, жир в теле и VO2 max"
   },
   "importing": {

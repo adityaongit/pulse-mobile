@@ -72,7 +72,7 @@
     "duration": "Dauer",
     "highlightStage": "Schlafphase hervorheben",
     "rowAria": "{{stage}}, {{pct}} Prozent, {{duration}}. Typisch {{low}} bis {{high}} Prozent",
-    "empty": "Keine Phasendaten für diesen Schlaf. Fitbit teilt nur Schlaf von mehr als etwa 3 Stunden in Phasen ein."
+    "empty": "Keine Schlafphasen für diesen Schlaf. Deine Datenquelle liefert möglicherweise nicht für jede Schlafsitzung Schlafphasen."
   },
   "dayStrip": {
     "chooseDay": "Tag wählen",
@@ -447,7 +447,7 @@
     "reading": "Messwert",
     "bloodOxygen": "Blutsauerstoff",
     "bloodOxygenExample": "z. B. 95",
-    "bloodOxygenNote": "Der Morgenwert aus der Fitbit-App.",
+    "bloodOxygenNote": "Ein Blutsauerstoffwert aus deiner Gesundheits-App oder von deinem Messgerät.",
     "overall": "Insgesamt",
     "feelings": "Gefühle",
     "symptoms": "Symptome",

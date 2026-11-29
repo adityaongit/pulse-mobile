@@ -74,7 +74,7 @@
     "duration": "Durata",
     "highlightStage": "Evidenzia una fase del sonno",
     "rowAria": "{{stage}}, {{pct}} percento, {{duration}}. Tipico da {{low}} a {{high}} percento",
-    "empty": "Nessun dato sulle fasi per questo sonno. Fitbit calcola le fasi solo per i sonni più lunghi di circa 3 ore."
+    "empty": "Nessun dato sulle fasi per questo sonno. La tua fonte potrebbe non fornire le fasi per ogni sessione di sonno."
   },
   "dayStrip": {
     "chooseDay": "Scegli un giorno",
@@ -455,7 +455,7 @@
     "reading": "Lettura",
     "bloodOxygen": "Ossigeno nel sangue",
     "bloodOxygenExample": "es. 95",
-    "bloodOxygenNote": "La lettura del mattino dall’app Fitbit.",
+    "bloodOxygenNote": "Una lettura di ossigeno nel sangue dalla tua app salute o dal dispositivo di misurazione.",
     "overall": "In generale",
     "feelings": "Sensazioni",
     "symptoms": "Sintomi",

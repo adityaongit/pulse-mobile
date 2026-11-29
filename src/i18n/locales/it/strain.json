@@ -37,7 +37,7 @@
   },
   "status": {
     "calibrating": "Il Training Status richiede circa 3 settimane di dati di allenamento.",
-    "noData": "Il Training Status richiede un VO2 max da Fitbit o un HRV Status.",
+    "noData": "Training Status richiede un VO2 max o un HRV Status.",
     "loadRatio": "Carico recente vs. solito",
     "spokenLoad": "Carico recente vs. solito {{value}}",
     "vo2Trend": "Andamento VO2 max",
