@@ -22,7 +22,7 @@ import { ZoneBars, ZoneBarsSkeleton } from "@/ui/charts/ZoneBars"
 import { ACTIVITY_ICON } from "@/ui/metrics/ActivityCard"
 import { InsightCard, InsightCardSkeleton } from "@/ui/metrics/InsightCard"
 import { KeyStatRow, KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow"
-import { CAPTION, LABEL, StatusChip, ValueUnit } from "@/ui/metrics/primitives"
+import { LABEL, StatusChip, ValueUnit } from "@/ui/metrics/primitives"
 import { ReasonPlaceholder } from "@/ui/metrics/ReasonPlaceholder"
 import { DetailShell } from "@/ui/shells/DetailShell"
 import { EmptyState } from "@/ui/shells/EmptyState"
@@ -30,8 +30,10 @@ import { SectionShell } from "@/ui/shells/SectionShell"
 import { hrSeries, STAT_ICON, statProps, zoneBars } from "@/screens/_lib/view"
 import { ScreenError } from "@/screens/recovery/shared"
 import { useScreen } from "@/screens/useScreen"
-import { TrainingEffectCard } from "@/screens/strain/TrainingCards"
-import { ActivityCostCard } from "./ActivityCost"
+import { TrainingEffectCard, withNote } from "@/screens/strain/TrainingCards"
+import { cardInfoFor } from "@/screens/sleep/cardInfoFor"
+import { InfoButton } from "@/ui/shells/InfoButton"
+import { activityCostInfo, ActivityCostCard, measured } from "./ActivityCost"
 import { ActivityMenu } from "./ActivityMenu"
 import { ActivityCoach } from "../coach/ActivityCoach"
 import { coachReady } from "@/coach/providers"
@@ -39,7 +41,7 @@ import { useCoachSetup } from "@/coach/session"
 
 const STAT_LABEL = "text-xs leading-4 font-bold tracking-[0.1em] text-foreground-secondary uppercase"
 /** The profile, where max heart rate (and so the zones) is set. */
-const HR_SETTINGS = "/settings?s=account"
+const HR_SETTINGS = "/settings?s=profile"
 
 // The id is a Google resource name, so activityHref encodes it; the web page decodes it (decodeURIComponent), as the nap route does.
 const decode = (s: string) => {
@@ -62,7 +64,7 @@ export function ActivityScreen() {
   const setup = useCoachSetup()
   const coach = coachReady(setup)
 
-  if (!data) return error ? <ScreenError retry={reload} /> : <ActivitySkeleton />
+  if (!data) return error ? <ScreenError title={t("activity.title")} retry={reload} /> : <ActivitySkeleton />
   const { vm, today, timeZone } = data
   // The web answers an unknown id with its 404 page; React Native has none of its own to show, so this is the screen's empty state.
   if (!vm) return <DetailShell title={t("activity.title")} primary={<EmptyState body={t("activity.unavailable")} />} />
@@ -96,9 +98,13 @@ export function ActivityScreen() {
               <View accessibilityLabel={t("activity.heartRate")}>
                 <IntradayHrChart variant="activity" data={hrSeries(vm.hr, vm.maxHr)} />
               </View>
-              <View accessibilityLabel={t("activity.timeInZones")}>
-                <ZoneBars variant="rows" data={zoneBars(vm.zones)} note={vm.zoneNote} noteLink={{ label: t("activity.viewHrSettings"), href: HR_SETTINGS }} emptyCopy={t("activity.noZones")} />
-              </View>
+              <SectionShell
+                variant="section"
+                title={t("activity.timeInZones")}
+                aside={<InfoButton info={withNote(cardInfoFor("Time in zones", t("activity.timeInZones")), vm.zoneNote, { label: t("activity.viewHrSettings"), href: HR_SETTINGS })!} label={t("activity.timeInZones")} variant="card" />}
+              >
+                <ZoneBars variant="rows" data={zoneBars(vm.zones)} emptyCopy={t("activity.noZones")} />
+              </SectionShell>
             </View>
           )
         }
@@ -108,17 +114,21 @@ export function ActivityScreen() {
               <StatTiles tiles={tiles} />
             </SectionShell>
           ),
-          // A titled section like Key statistics beside it. Without heart rate there is nothing to recover from, and the notice says why.
-          !noHr && <TrainingEffectCard key="te" te={vm.trainingEffect} />,
-          !noHr && (
-            <SectionShell key="hrr" variant="section" title={t("activity.hrRecovery")}>
+          // Titled sections like Key statistics beside them, each only with a value.
+          !noHr && vm.trainingEffect && <TrainingEffectCard key="te" te={vm.trainingEffect} />,
+          !noHr && vm.hrr.value && (
+            <SectionShell key="hrr" variant="section" title={t("activity.hrRecovery")} aside={<InfoButton info={{ title: t("activity.hrRecovery"), body: t("activity.hrrNote") }} label={t("activity.hrRecovery")} variant="card" />}>
               <Card className="px-4">
-                <HeartRateRecovery hrr={vm.hrr} />
+                <HeartRateRecovery hrr={vm.hrr.value} />
               </Card>
             </SectionShell>
           ),
-          vm.cost && <SectionShell key="cost" variant="section" title={t("activity.recoveryCost")}><ActivityCostCard cost={vm.cost} /></SectionShell>,
-        ].filter((x) => x !== false && x !== null)}
+          vm.cost && measured(vm.cost.item) && (
+            <SectionShell key="cost" variant="section" title={t("activity.recoveryCost")} aside={<InfoButton info={activityCostInfo(t("activity.recoveryCost"), vm.cost)} label={t("activity.recoveryCost")} variant="card" />}>
+              <ActivityCostCard cost={vm.cost} />
+            </SectionShell>
+          ),
+        ].filter((x) => !!x)}
         // With the coach set up, its pill takes the insight's place (activity-01, spec §11 R44); without it, the templated insight.
         footer={!coach && vm.insight ? <InsightCard body={vm.insight} /> : null}
       />
@@ -181,7 +191,7 @@ function HeroStat({ label, value, raw, average, format, valueClass }: { label: s
         {dir && average !== null && (
           <View accessible accessibilityLabel={t("activity.spokenAverage", { value: formatValue(format, average) })}>
             <StatusChip tone="neutral" delta={dir} className="self-center">
-              {formatValue(format, average)}
+              {t("activity.avgChip", { value: formatValue(format, average) })}
             </StatusChip>
           </View>
         )}
@@ -196,16 +206,11 @@ function noHrCopy(reason: string | null | undefined) {
   return reason === "band_not_worn" ? i18n.t("strain:activity.noHrBand") : i18n.t("strain:activity.noHrData")
 }
 
-function HeartRateRecovery({ hrr }: { hrr: ActivityVM["hrr"] }) {
-  const { t } = useTranslation("strain")
-  if (hrr.value === null) return <ReasonPlaceholder reason="insufficient_hr_data" size="md" copy={t("activity.hrrNone")} />
+function HeartRateRecovery({ hrr }: { hrr: NonNullable<ActivityVM["hrr"]["value"]> }) {
   return (
-    <View className="gap-3">
-      <View className="flex-row flex-wrap items-center gap-3">
-        <ValueUnit value={formatValue("int", hrr.value.value)} unit="bpm" className="font-numeric text-4xl font-bold leading-10 tracking-[-0.01em]" />
-        <StatusChip tone={hrr.value.tone} className="self-center">{hrr.value.label}</StatusChip>
-      </View>
-      <Text className={CAPTION}>{t("activity.hrrNote")}</Text>
+    <View className="flex-row flex-wrap items-center gap-3">
+      <ValueUnit value={formatValue("int", hrr.value)} unit="bpm" className="font-numeric text-4xl font-bold leading-10 tracking-[-0.01em]" />
+      <StatusChip tone={hrr.tone} className="self-center">{hrr.label}</StatusChip>
     </View>
   )
 }
@@ -232,13 +237,13 @@ function StatsSkeleton() {
 }
 
 function LoadingPrimary() {
+  const { t } = useTranslation("strain")
   return (
     <View accessibilityElementsHidden className="gap-6">
       <IntradayHrChartSkeleton variant="activity" />
-      <View>
+      <SectionShell variant="section" title={t("activity.timeInZones")}>
         <ZoneBarsSkeleton variant="rows" />
-        <SkeletonText className="mt-3 w-56" />
-      </View>
+      </SectionShell>
     </View>
   )
 }

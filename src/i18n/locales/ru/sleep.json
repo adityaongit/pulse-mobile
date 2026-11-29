@@ -42,7 +42,7 @@
     "lessSleep_many": "Твой сон был {{band}}. Ты спал на {{count}} минут меньше нормы, ранний отбой поможет.",
     "lessSleep_other": "Твой сон был {{band}}. Ты спал на {{count}} минуты меньше нормы, ранний отбой поможет.",
     "onTrack": "Твой сон был {{band}}. Ты держался обычного графика и спал почти по норме.",
-    "explore": "Изучи выводы о сне"
+    "explore": "Посмотреть тренд"
   },
   "cards": {
     "lastNight": "Сон прошлой ночи",
@@ -60,7 +60,7 @@
     "recentStrain": "Недавний Strain",
     "sleepDebt": "Sleep Debt",
     "naps": "Дневной сон",
-    "priorAverage": "Среднее за предыдущие 30 ночей {{value}}%"
+    "priorAverage": "Среднее за 30 дней {{value}}%"
   },
   "consistency": {
     "optimal": "Оптимальное время отбоя и подъёма",
@@ -87,17 +87,8 @@
   },
   "weekly": {
     "sleep": "Sleep Performance",
-    "hours": "Часы к норме (часы)",
     "hoursNeed": "Часы к норме (%)",
-    "restorative": "Восстанавливающий сон",
-    "consistency": "Sleep Consistency",
-    "timeInBed": "Время в постели",
-    "efficiency": "Эффективность сна"
-  },
-  "skeleton": {
-    "healthyMinimum": "Здоровый минимум",
-    "recentStrain": "Недавний Strain",
-    "sleepDebt": "Sleep Debt"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Дневной сон",
@@ -112,5 +103,6 @@
     "maxHr": "Макс. пульс",
     "calories": "Калории",
     "hrr": "Восстановление пульса"
-  }
+  },
+  "seeAllTrends": "Все тренды"
 }

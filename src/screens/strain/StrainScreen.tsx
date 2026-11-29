@@ -22,7 +22,6 @@ import { ActivityCard, TimelineSkeleton } from "@/ui/metrics/ActivityCard"
 import { InsightCard } from "@/ui/metrics/InsightCard"
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow"
 import { ScoreDial } from "@/ui/metrics/ScoreDial"
-import { SkeletonText } from "@/ui/Skeleton"
 import { DetailShell } from "@/ui/shells/DetailShell"
 import { EmptyState } from "@/ui/shells/EmptyState"
 import { InfoButton } from "@/ui/shells/InfoButton"
@@ -32,7 +31,7 @@ import { CAPTION, hrSeries, LABEL, statProps, TodayVsLegend } from "@/screens/_l
 import { DialDetailSkeleton, Divided, ScreenError } from "@/screens/recovery/shared"
 import { WeeklyTrends, WeeklyTrendsSkeleton } from "@/screens/trends/WeeklyTrends"
 import { useScreen } from "@/screens/useScreen"
-import { TrainingSection } from "./TrainingCards"
+import { TrainingSection, withNote } from "./TrainingCards"
 import { CardButtonLink } from "@/screens/home/parts"
 import { GoalsCard } from "@/screens/goals/Goals"
 import { chartHref } from "@/screens/chart/href"
@@ -64,7 +63,7 @@ export function StrainScreen() {
   const { d: raw } = useLocalSearchParams<{ d?: string }>()
   const { data, error, reload } = useScreen(strainQuery(raw), strainKey(raw))
 
-  if (!data) return error ? <ScreenError retry={reload} /> : <StrainSkeleton />
+  if (!data) return error ? <ScreenError title={tr("screen.title")} retry={reload} /> : <StrainSkeleton />
   const { d, today, timeZone, vm, weekly } = data
   const s = vm.strain
   const t = vm.target.value
@@ -97,8 +96,8 @@ export function StrainScreen() {
         <SectionShell key="hr" variant="card" title={tr("screen.heartRate")} info={infoFor("Heart rate", tr("screen.heartRate"))} action={{ label: tr("screen.explore"), href: chartHref({ metric: "strain", r: "day", d }) }}>
           <IntradayHrChart data={hrSeries(vm.hr, vm.maxHr)} />
         </SectionShell>,
-        <SectionShell key="zones" variant="card" title={tr("screen.timeInZones")} info={infoFor("Time in zones", tr("screen.timeInZones"))}>
-          <ZoneBars variant="rows" data={dayZones(vm.zones)} note={vm.zoneNote} emptyCopy={vm.isToday ? tr("screen.noZonesToday") : tr("screen.noZonesDay")} />
+        <SectionShell key="zones" variant="card" title={tr("screen.timeInZones")} info={withNote(infoFor("Time in zones", tr("screen.timeInZones")), vm.zoneNote)}>
+          <ZoneBars variant="rows" data={dayZones(vm.zones)} emptyCopy={vm.isToday ? tr("screen.noZonesToday") : tr("screen.noZonesDay")} />
         </SectionShell>,
         <SectionShell key="activities" variant="card" title={tr("screen.activities")} info={infoFor("Activities", tr("screen.activities"))}>
           {vm.activities.length ? (
@@ -119,13 +118,12 @@ export function StrainScreen() {
   )
 }
 
-/** "Strain Target 40 - 60%": a range, so it is drawn beside the KeyStatRows rather than as one (no arrow). */
+/** "Strain Target 40 - 60%": a range, so it is drawn beside the KeyStatRows rather than as one (no arrow). With no range, its reason. */
 function TargetRow({ vm }: { vm: StrainVM }) {
   const { t: tr } = useTranslation("strain")
   const t = vm.target
   const low = t.value ? formatValue("int", t.value.low) : ""
   const high = t.value ? formatValue("pct", t.value.high) : ""
-  const text = t.value ? tr("target.range", { low, high }) : "--"
   const reason = t.value ? null : reasonCopy(t.reason, t.nightsLeft).short
   return (
     <View accessible accessibilityLabel={reason ? tr("target.spokenReason", { reason }) : tr("target.spoken", { low, high })} className="min-h-[52px] flex-row items-center gap-3 py-2">
@@ -142,10 +140,12 @@ function TargetRow({ vm }: { vm: StrainVM }) {
       </View>
       <InfoButton info={STRAIN_TARGET_INFO} label={tr("target.label")} variant="card" />
       {/* Same columns as KeyStatRow's value + arrow, so the values right-align down the card. */}
-      <View className="shrink-0 flex-row gap-2">
-        <Text className={cn("font-numeric text-xl font-bold leading-6 tabular-nums", reason && "text-muted-foreground")}>{text}</Text>
-        <View className="w-2" />
-      </View>
+      {!reason && (
+        <View className="shrink-0 flex-row gap-2">
+          <Text className="font-numeric text-xl font-bold leading-6 tabular-nums">{tr("target.range", { low, high })}</Text>
+          <View className="w-2" />
+        </View>
+      )}
       {/* The rows below end on a chevron: keep its column so the values still line up. */}
       <View className="size-4 shrink-0" />
     </View>
@@ -169,7 +169,6 @@ function LoadingZones() {
     <SectionShell variant="card" title={t("screen.timeInZones")} info={infoFor("Time in zones", t("screen.timeInZones"))}>
       <View accessibilityElementsHidden>
         <ZoneBarsSkeleton variant="rows" />
-        <SkeletonText className="mt-3 w-56" />
       </View>
     </SectionShell>
   )

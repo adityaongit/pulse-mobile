@@ -37,6 +37,7 @@ import { Skeleton, SkeletonText } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
 import { push } from "@/ui/navigate";
 import { Press } from "@/ui/Press";
+import { withNote } from "@/screens/strain/TrainingCards";
 import { reportShareText, STAT_FORMAT } from "./share";
 
 const WEEK = /^\d{4}-W\d{2}$/;
@@ -225,20 +226,24 @@ export default function ReportScreen() {
         <SectionShell key="avg" variant="card" title={t("page.averages")} info={cardInfo("Averages")} aside={<Text className={CAPTION}>{t("page.vsPeriod", { period: word })}</Text>}>
           <Averages stats={vm.averages} word={word} />
         </SectionShell>,
-        <SectionShell key="balance" variant="card" title={t("page.trainingBalance")} info={cardInfo("Training balance")}>
-          {vm.trainingBalance.value ? (
-            <View className="gap-1">
-              <Text className={cn("font-numeric text-xl font-bold leading-6", BALANCE_TONE[vm.trainingBalance.value.status])}>{vm.trainingBalance.value.word}</Text>
-              <Text className={cn(CAPTION, "tabular-nums")}>{t("page.fatigueFitness", { value: formatValue("decimal2", vm.trainingBalance.value.acwr) })}</Text>
-              <Text className="pt-2 text-[15px] leading-[22px] text-foreground-secondary">{vm.trainingBalance.value.line}</Text>
-            </View>
-          ) : (
-            <EmptyState body={t("page.noBalance")} className="py-4" />
-          )}
-        </SectionShell>,
-        <SectionShell key="journal" variant="card" title={t("page.journalEffects")} info={cardInfo("Top journal effects")} action={{ label: t("page.viewAll"), href: "/journal/insights" }}>
-          {vm.topImpacts.length ? <DriverList variant="impact" unit="%" data={{ value: vm.topImpacts.slice(0, 3), reason: null, provisional: false }} /> : <EmptyState body={t("page.noJournalEffects")} className="py-4" />}
-        </SectionShell>,
+        // Training balance and journal effects only with something to show.
+        ...(vm.trainingBalance.value
+          ? [
+              <SectionShell key="balance" variant="card" title={t("page.trainingBalance")} info={withNote(cardInfo("Training balance"), t("page.fatigueFitness", { value: formatValue("decimal2", vm.trainingBalance.value.acwr) }))}>
+                <View className="gap-1">
+                  <Text className={cn("font-numeric text-xl font-bold leading-6", BALANCE_TONE[vm.trainingBalance.value.status])}>{vm.trainingBalance.value.word}</Text>
+                  <Text className="pt-1 text-[15px] leading-[22px] text-foreground-secondary">{vm.trainingBalance.value.line}</Text>
+                </View>
+              </SectionShell>,
+            ]
+          : []),
+        ...(vm.topImpacts.length
+          ? [
+              <SectionShell key="journal" variant="card" title={t("page.journalEffects")} info={cardInfo("Top journal effects")} action={{ label: t("page.viewAll"), href: "/journal/insights" }}>
+                <DriverList variant="impact" unit="%" data={{ value: vm.topImpacts.slice(0, 3), reason: null, provisional: false }} />
+              </SectionShell>,
+            ]
+          : []),
         ...(vm.bestWorst
           ? [
               <SectionShell key="best" variant="card" title={t("page.bestWorst")} info={cardInfo("Best and worst day")}>
@@ -302,8 +307,7 @@ function loadingSecondary(t: TFunction<"reports">) {
   <SectionShell key="balance" variant="card" title={t("page.trainingBalance")} info={cardInfo("Training balance")}>
     <View accessibilityElementsHidden className="gap-1">
       <SkeletonText className="w-24" fs={20} lh={24} />
-      <SkeletonText className="w-36" />
-      <View className="pt-2">
+      <View className="pt-1">
         <SkeletonText className="w-56" fs={15} lh={22} />
         <SkeletonText className="w-24" fs={15} lh={22} />
       </View>

@@ -2,7 +2,7 @@
   "title": "Ernährung",
   "info": {
     "title": "Wie Pulse Essen zählt",
-    "body": "Die Summen addieren, was du in Pulse einträgst, zu dem Essen, das in Fitbit eingetragen ist (aus Health Connect gelesen). Ein Essen, das in beiden Apps eingetragen ist, zählt einmal: Wenn Fitbit dasselbe Essen zur selben Mahlzeit hat oder dieselben Kalorien innerhalb von anderthalb Stunden, lässt Pulse seinen eigenen Eintrag weg. Schätzungen aus Foto und Beschreibung kommen von deinem eigenen KI-Anbieter und sind ungefähr. Pulse behält das Foto nie."
+    "body": "Die Summen addieren, was du in Pulse einträgst, zu dem Essen, das in Fitbit eingetragen ist (aus Health Connect gelesen). Ein Essen, das in beiden Apps eingetragen ist, zählt einmal: Wenn Fitbit dasselbe Essen zur selben Mahlzeit hat oder dieselben Kalorien innerhalb von anderthalb Stunden, lässt Pulse seinen eigenen Eintrag weg. Schätzungen aus Foto und Beschreibung kommen von deinem eigenen KI-Anbieter und sind ungefähr."
   },
   "target": {
     "kcal": "Kalorien",
@@ -60,6 +60,7 @@
     "last30": "Letzte 30 Tage"
   },
   "history": {
+    "title": "Tag für Tag",
     "chart": "Diagramm",
     "protein": "Protein",
     "calories": "Kalorien",
@@ -73,9 +74,9 @@
     "addFood": "Essen hinzufügen",
     "todaysFood": "Essen heute",
     "emptyToday": "Heute nichts eingetragen. Füge eine Mahlzeit mit einem Foto, ein paar Worten oder ihren Zahlen hinzu.",
-    "overlap": "{{meal}} ist in Pulse und Fitbit unter verschiedenen Namen eingetragen. Wenn es dasselbe Essen ist, lösche den Pulse-Eintrag, damit es einmal zählt.",
+    "overlap": "{{meal}} ist vielleicht in beiden Apps eingetragen. Lösche einen Eintrag, damit es einmal zählt.",
     "unlistedTitle": "Mehr aus Fitbits Essensprotokoll",
-    "unlistedNote": "Fitbits Tagessumme enthält mehr als die hier aufgeführten Essen, der Rest zählt deshalb als eine Zeile.",
+    "unlistedNote": "Fitbits Tagessumme enthält mehr als die aufgeführten Lebensmittel, daher zählt der Rest als eine Zeile.",
     "targets": "Tagesziele",
     "deleteTitle": "Dieses Essen löschen?",
     "deleteBody": "{{food}}, {{numbers}}. Es wird aus Pulse gelöscht.",
@@ -124,7 +125,7 @@
     "todayKcal": "Heute: {{kcal}} kcal",
     "todayKcalProtein": "Heute: {{kcal}} kcal · {{protein}} g Protein",
     "noKeyTitle": "Fotoschätzungen nutzen deinen eigenen KI-Schlüssel",
-    "noKeyBody": "Füge in den Einstellungen des Coachs einen Schlüssel von Anthropic, OpenAI, Google oder einem anderen Anbieter hinzu, dann kann Pulse eine Mahlzeit aus einem Foto oder ein paar Worten schätzen. Bis dahin gib das Essen selbst ein.",
+    "noKeyBody": "Füge einen KI-Schlüssel hinzu, um eine Mahlzeit aus einem Foto oder ein paar Worten zu schätzen.",
     "cameraDenied": "Pulse braucht die Kamera, um das Foto aufzunehmen. Erlaube sie, wenn Android fragt, oder wähle stattdessen ein Foto.",
     "cameraBlockedTitle": "Die Kamera ist für Pulse aus",
     "cameraBlockedBody": "Erlaube sie in den Android-Einstellungen für Pulse oder wähle stattdessen ein Foto.",
@@ -138,8 +139,8 @@
     "enterYourself": "Selbst eingeben",
     "estimatesNote": "Schätzungen sind ungefähr. Korrigiere jede Zahl oder entferne, was nicht da ist, bevor du speicherst.",
     "noFoodsLeft": "Kein Essen mehr zum Speichern.",
-    "viaPhoto": "Das Foto wurde nur für diese Schätzung verwendet und wird nicht behalten.",
-    "viaText": "Deine Beschreibung wurde nur für diese Schätzung verwendet.",
+    "viaPhoto": "Aus deinem Foto geschätzt.",
+    "viaText": "Aus deiner Beschreibung geschätzt.",
     "foods_one": "Essen",
     "foods_other": "Essen ({{count}})",
     "totalA11y": "Gesamt {{kcal}} kcal, {{protein}} g Protein, {{carbs}} g Kohlenhydrate, {{fat}} g Fett",
@@ -148,7 +149,7 @@
     "saveMany_other": "{{count}} Essen speichern",
     "saveChanges": "Änderungen speichern",
     "whatYouAte": "Was du gegessen hast",
-    "fromPhotoNote": "Aus einem Foto geschätzt. Das Foto wurde nicht behalten.",
+    "fromPhotoNote": "Aus einem Foto geschätzt.",
     "estimateInstead": "Stattdessen mit KI schätzen",
     "estimateTitle": "Mit KI schätzen",
     "takePhoto": "Foto aufnehmen",
@@ -161,7 +162,8 @@
     "estimateFromDescription": "Aus Beschreibung schätzen",
     "privacy": "Dein Foto oder deine Beschreibung geht für diese Schätzung nur an {{provider}}, mit deinem eigenen Schlüssel. Pulse speichert das Foto nicht.",
     "enterTitle": "Oder gib es selbst ein",
-    "typeFood": "Tippe das Essen und seine Zahlen ein"
+    "typeFood": "Tippe das Essen und seine Zahlen ein",
+    "noKeyAction": "Einrichten"
   },
   "problem": {
     "timeoutTitle": "Das hat zu lange gedauert",
@@ -198,22 +200,21 @@
   },
   "balance": {
     "title": "Kalorien rein und raus",
-    "summary": "{{in}} Cal aufgenommen — {{out}} Cal verbraucht",
-    "calIn": "{{in}} Cal aufgenommen",
-    "calOut": "{{out}} Cal verbraucht",
+    "summary": "{{in}} kcal aufgenommen · {{out}} kcal verbraucht",
+    "calIn": "{{in}} kcal aufgenommen",
+    "calOut": "{{out}} kcal verbraucht",
     "noFood": "Heute noch kein Essen eingetragen",
     "noBurn": "Heute noch kein Kalorienverbrauch",
-    "goal": "{{goal}} Cal tägliches Kalorienziel",
-    "deficit": "{{kcal}} Cal Defizit bisher",
-    "surplus": "{{kcal}} Cal Überschuss bisher",
+    "goal": "Tagesziel {{goal}} kcal",
+    "deficit": "{{kcal}} kcal Defizit bisher",
+    "surplus": "{{kcal}} kcal Überschuss bisher",
     "even": "Aufnahme und Verbrauch sind bisher ausgeglichen",
     "under": "Darunter",
     "in": "Im Bereich",
     "over": "Darüber",
     "out": "Verbrauch",
     "goalPill": "Ziel",
-    "chartSummary": "Kalorienaufnahme gegenüber Verbrauch, letzte 7 Tage. Tagesziel {{goal}} Cal.",
-    "empty": "In den letzten 7 Tagen wurden keine Kalorien eingetragen oder verbraucht.",
+    "chartSummary": "Kalorienaufnahme gegenüber Verbrauch, letzte 7 Tage. Tagesziel {{goal}} kcal.",
     "note": "Darunter heißt unter 90 % deines Tagesziels, Im Bereich 90 bis 110 %, Darüber über 110 %. Heute läuft noch."
   }
 }

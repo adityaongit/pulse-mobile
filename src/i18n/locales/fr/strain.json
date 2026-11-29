@@ -1,5 +1,4 @@
 {
-  "sourceNote": "Scores Pulse, calculés à partir de tes données Fitbit.",
   "training": {
     "readiness": "Training Readiness",
     "status": "Training Status",
@@ -8,16 +7,15 @@
     "ofFive": "sur 5"
   },
   "trainingInfo": {
-    "readinessP1": "À quel point tu es prêt pour un entraînement intense aujourd’hui, de 1 à 100, à la manière du Training Readiness de Garmin. Le sommeil de la nuit dernière et ton temps de récupération pèsent le plus (un quart chacun), puis ton HRV Status et ton ratio de charge, puis ton sommeil des 3 dernières nuits et ton stress des 3 derniers jours. Un seul facteur très faible plafonne le score, et une très longue journée d’éveil avant la nuit dernière retire 10 points.",
-    "readinessP2": "95-100 Optimal, 75-94 Élevé, 50-74 Modéré, 25-49 Faible, 1-24 Très faible. Il est fixé au réveil et baisse après l’entraînement à mesure que le temps de récupération s’accumule.",
-    "readinessP3": "Le temps de récupération est la durée avant d’être prêt pour une nouvelle séance intense : chaque séance ajoute des heures selon son Training Effect (environ un jour à 3,5, trois à 5), jusqu’à 96. Il diminue plus vite pendant un bon sommeil et plus lentement pendant les heures stressantes ou après une mauvaise nuit.",
-    "readinessP4": "Garmin ne publie pas ses pondérations ; celles-ci sont celles de Pulse.",
-    "statusP1": "Ce que fait ton entraînement récent, à la manière du Training Status de Garmin : à partir de ton ratio de charge (charge aiguë contre charge chronique chez Garmin), de la tendance du VO2 max de Fitbit sur 28 jours et de ton HRV Status.",
-    "statusP2": "Productif : charge habituelle ou supérieure, avec un VO2 max en hausse ou un HRV stable. Maintien : assez pour conserver ta forme. Récupération : une période plus légère. Pic de forme : forme en hausse pendant que la charge diminue. Improductif : charge stable mais VO2 max en baisse. Surcharge : charge très élevée qui commence à te coûter. Sous tension : HRV bas sous la charge. Désentraînement : bien en dessous de ta charge habituelle pendant une semaine.",
-    "statusP3": "Le VO2 max de Fitbit évolue lentement, donc la tendance est lue sur 28 jours et non sur les 14 de Garmin. Il faut environ 3 semaines de données, et un VO2 max ou un HRV Status.",
-    "effectP1": "À quel point cette séance améliore ta forme aérobie, de 0 à 5, à la manière de l’Aerobic Training Effect de Garmin. Pulse estime l’EPOC de la séance (l’oxygène supplémentaire que ton corps consomme ensuite pour récupérer) à partir de ta fréquence cardiaque et de ton VO2 max, puis le compare à ce que ta forme et ton entraînement récent rendent habituel : la même course compte moins quand tu es en forme et très actif.",
-    "effectP2": "0-0,9 Aucun bénéfice, 1-1,9 Mineur, 2-2,9 Maintien, 3-3,9 Progression, 4-4,9 Forte progression, 5 Surcharge.",
-    "effectP3": "Garmin estime l’EPOC avec des données battement par battement et des constantes qu’il ne publie pas ; celui de Pulse vient de la seule fréquence cardiaque, calée sur les chiffres publiés par Firstbeat. Il n’y a pas de Training Effect anaérobie : il faudrait l’allure ou la puissance."
+    "readinessP1": "À quel point tu es prêt pour un entraînement intense aujourd’hui, de 1 à 100. Le sommeil de la nuit et ton temps de récupération comptent le plus, puis la HRV, la charge récente, et ton sommeil et ton stress des derniers jours.",
+    "readinessP2": "Le temps de récupération est le délai avant d’être prêt pour une autre séance intense. Chaque entraînement l’allonge, et un bon sommeil le fait baisser plus vite.",
+    "statusP1": "Ce que ton entraînement récent fait à ta forme, d’après ta charge récente par rapport à l’habituelle, la tendance de ta VO2 max et ton HRV Status.",
+    "statusP2": "Il faut environ 3 semaines de données, et une VO2 max ou un HRV Status.",
+    "effectP1": "À quel point cet entraînement améliore ta forme aérobie, de 0 à 5. La même séance compte moins si tu es plus en forme et plus entraîné.",
+    "effectP2": "Pulse l’estime à partir de ta fréquence cardiaque et de ta VO2 max. Sans allure ni puissance, il ne montre que l’effet aérobie.",
+    "readinessBands": "95-100 Optimal, 75-94 Élevé, 50-74 Modéré, 25-49 Faible, 1-24 Très faible.",
+    "statusBands": "Productif: la forme progresse. Maintien: elle se maintient. Récupération: une période plus légère. Pic de forme: la forme monte quand la charge baisse. Improductif: la forme baisse à charge stable. Surcharge: charge trop élevée. Sous tension: HRV basse sous charge. Désentraînement: bien en dessous de ta charge habituelle.",
+    "effectBands": "0-0,9 Aucun bénéfice, 1-1,9 Mineur, 2-2,9 Maintien, 3-3,9 Progression, 4-4,9 Forte progression, 5 Surcharge."
   },
   "hours": {
     "whole": "{{h}} h",
@@ -35,23 +33,18 @@
     "readyAroundDays_other": "Prêt pour un entraînement intense vers {{time}} dans {{count}} jours",
     "spokenRecoveryTime": "Temps de récupération {{time}}",
     "spokenRecovered": "Temps de récupération : entièrement récupéré",
-    "spokenFactor": "{{label}} : {{value}} sur 100",
-    "spokenFactorNone": "{{label}} : non disponible"
+    "spokenFactor": "{{label}} : {{value}} sur 100"
   },
   "status": {
     "calibrating": "Training Status a besoin d’environ 3 semaines de données d’entraînement.",
     "noData": "Training Status a besoin d’un VO2 max de Fitbit ou d’un HRV Status.",
-    "loadRatio": "Ratio de charge",
-    "spokenLoad": "Ratio de charge {{value}}",
-    "spokenLoadNone": "Ratio de charge non disponible",
+    "loadRatio": "Charge récente vs habituelle",
+    "spokenLoad": "Charge récente vs habituelle {{value}}",
     "vo2Trend": "Tendance du VO2 max",
     "aMonth": "par mois",
     "spokenVo2": "Tendance du VO2 max {{value}} par mois",
-    "spokenVo2None": "Tendance du VO2 max non disponible",
     "hrv": "HRV Status",
-    "notYet": "Pas encore",
-    "spokenHrv": "HRV Status {{value}}",
-    "spokenHrvNone": "HRV Status pas encore disponible"
+    "spokenHrv": "HRV Status {{value}}"
   },
   "effect": {
     "spoken": "Aerobic Training Effect {{value}} sur 5, {{label}}",
@@ -71,7 +64,7 @@
     "sleep": "Sommeil de la nuit dernière",
     "recoveryTime": "Temps de récupération",
     "hrv": "HRV Status",
-    "load": "Ratio de charge",
+    "load": "Charge récente vs habituelle",
     "sleepHistory": "Sommeil, 3 dernières nuits",
     "stressHistory": "Stress, 3 derniers jours"
   },
@@ -198,7 +191,6 @@
   "cost": {
     "spoken": "{{name}} : {{value}} de Recovery le lendemain matin. {{caption}}",
     "spokenNone": "{{name}} : {{caption}}",
-    "footer": "{{baseline}}. Moyennes sur ton historique, pas une preuve de cause.",
     "caveat": "Moyennes sur ton historique, pas une preuve de cause.",
     "afterThis": "Recovery après celle-ci",
     "bounceBack": "Retour habituel",
@@ -264,9 +256,9 @@
   },
   "screen": {
     "title": "Strain",
-    "prior30": "30 jours précédents",
-    "todayVsPrior": "Aujourd’hui vs 30 jours précédents",
-    "exploreInsights": "Explore tes analyses de Strain",
+    "prior30": "moy. sur 30 jours",
+    "todayVsPrior": "Aujourd’hui vs moy. sur 30 jours",
+    "exploreInsights": "Voir la tendance",
     "heartRate": "Fréquence cardiaque",
     "explore": "Explorer",
     "timeInZones": "Temps par zone",
@@ -274,7 +266,7 @@
     "noZonesToday": "Pas encore de zones de fréquence cardiaque aujourd’hui.",
     "noZonesDay": "Pas de zones de fréquence cardiaque ce jour-là.",
     "noActivities": "Aucune activité ce jour-là.",
-    "liveWorkout": "Séance en direct"
+    "liveWorkout": "Démarrer une activité"
   },
   "target": {
     "label": "Strain Target",
@@ -300,7 +292,7 @@
     "kindStrength": "Renforcement",
     "kindWorkout": "Séances",
     "recoveryCost": "Coût en Recovery",
-    "empty": "Aucune séance le mois dernier. Les séances que tu enregistres sur ton Fitbit ou ton téléphone apparaissent ici après leur synchronisation.",
+    "empty": "Aucune séance le mois dernier.",
     "showOlder": "Voir plus ancien",
     "noOlder": "Aucune activité plus ancienne",
     "lastDays_one": "Dernier {{count}} jour",
@@ -313,7 +305,7 @@
     "statAvgStrain": "Strain moy.",
     "steps": "{{value}} pas",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Pas encore d’activité aujourd’hui. Les séances apparaissent après leur synchronisation par Fitbit."
+    "noneToday": "Pas encore d’activité aujourd’hui."
   },
   "activity": {
     "title": "Activité",
@@ -325,7 +317,7 @@
     "viewHrSettings": "Voir les réglages de fréquence cardiaque",
     "noZones": "Pas de zones de fréquence cardiaque pour cette activité.",
     "keyStats": "Statistiques clés",
-    "vsAverage": "vs moyenne sur 30 jours",
+    "vsAverage": "vs moy. sur 30 jours",
     "hrRecovery": "Récupération de la fréquence cardiaque",
     "recoveryCost": "Coût en Recovery",
     "heroStrain": "Strain de l’activité",
@@ -334,63 +326,8 @@
     "spokenAverage": "Moyenne sur 30 jours pour ce type d’activité {{value}}",
     "noHrBand": "Bracelet non porté, donc pas de fréquence cardiaque, de zones ni de Strain pour cette activité.",
     "noHrData": "Trop peu de données de fréquence cardiaque pour afficher fréquence cardiaque, zones ou Strain pour cette activité.",
-    "hrrNone": "Pas assez de données de fréquence cardiaque après la séance.",
-    "hrrNote": "Baisse durant les 60 premières secondes après l’arrêt. Plus de 20 est typique chez un adulte en forme."
-  },
-  "live": {
-    "title": "Séance en direct",
-    "infoTitle": "À propos de la séance en direct",
-    "infoBody": "Un Coach de Strain basé sur la fréquence cardiaque en direct de ton bracelet. Le Day Strain monte pendant que tu t’entraînes, avec le même calcul de Strain que le reste de Pulse, à partir de ce que la journée contient déjà. Le Coach le compare à la Strain Target du jour, et ta fréquence cardiaque à une plage fixée par la Recovery du jour : il te dit de pousser quand tu es en dessous pour la journée et de lever le pied dès que tu es dans la plage ou que tu dépasses ce que ta Recovery peut payer. Rien ici n’est enregistré dans tes scores : la séance compte quand Fitbit la synchronise.",
-    "dayStrain": "Day Strain",
-    "end": "Terminer la séance",
-    "start": "Démarrer la séance",
-    "startAnother": "En démarrer une autre",
-    "done": "Terminé",
-    "haptics": "Signaux haptiques",
-    "hapticsHint": "Un tap pour pousser, deux pour lever le pied, une vibration à ta cible",
-    "recent": "Séances en direct récentes",
-    "recentEmpty": "Les séances que tu suis ici sont résumées sur ce téléphone. Fitbit synchronise la séance elle-même avec tes scores.",
-    "guidanceSpoken": "{{title}}. {{body}}",
-    "elapsed": "Écoulé",
-    "heartRate": "Fréquence cardiaque",
-    "workout": "Séance",
-    "noReading": "aucune mesure",
-    "beatsPerMinute": "{{bpm}} battements par minute",
-    "workoutStrainSpoken": "Strain de la séance {{value}} pour cent",
-    "now": "Maintenant",
-    "cellSpoken": "{{label}} : {{spoken}}",
-    "zoneSpoken": "Zone {{zone}} : {{time}}",
-    "zoneSpokenCurrent": "Zone {{zone}}, actuelle : {{time}}",
-    "zoneShort": "Z{{zone}}",
-    "belowZone1": "Sous la Zone 1",
-    "zone": "Zone {{zone}}",
-    "waiting": "En attente d’un battement",
-    "zoneWithBand": "{{zone}} · plage du jour {{floor}}–{{ceiling}} bpm",
-    "today": "Aujourd’hui",
-    "readError": "Impossible de lire les scores du jour.",
-    "reading": "Lecture des scores du jour…",
-    "targetLine": "La cible du jour est {{low}} - {{high}}.",
-    "noTarget": "Pas encore de Strain Target aujourd’hui : il faut la Recovery du jour. Le Coach utilise ta plage de fréquence cardiaque seule.",
-    "recoveryLine": "Recovery {{value}}% fixe jusqu’où le Coach te laisse aller.",
-    "notSynced": "La fréquence cardiaque du jour n’est pas encore synchronisée, donc le Day Strain part de cette séance.",
-    "connect": "Connecte ton bracelet",
-    "connectBody": "La séance en direct a besoin de la fréquence cardiaque de ton bracelet par Bluetooth. Active Partager la fréquence cardiaque dans Google Health, puis connecte-le.",
-    "noHeartRate": "Pas encore de fréquence cardiaque",
-    "workoutStrain": "Strain de la séance",
-    "time": "Durée",
-    "avgMax": "{{avg}} moy. · {{max}} max.",
-    "verdictPast": "Au-delà de la cible du jour : privilégie le sommeil cette nuit.",
-    "verdictInside": "Dans la cible du jour.",
-    "verdictBelow": "{{value}} sous la cible du jour.",
-    "summary": "Résumé de la séance",
-    "rowSpoken": "{{label}} : {{value}}",
-    "to": "à",
-    "timeInZones": "Temps par zone",
-    "keptOnPhone": "Conservé sur ce téléphone ; Fitbit synchronise la séance elle-même avec tes scores.",
-    "when": "{{day}}, {{time}}",
-    "recentSpoken": "{{when}} : {{duration}}, Strain de la séance {{value}} pour cent",
-    "recentLine": "{{duration}} · {{bpm}} bpm moy.",
-    "strain": "Strain"
+    "hrrNote": "Baisse durant les 60 premières secondes après l’arrêt. Plus de 20 est typique chez un adulte en forme.",
+    "avgChip": "moy. {{value}}"
   },
   "zoneNoteOwn": "Tes propres zones, définies dans Réglages › Profil."
 }

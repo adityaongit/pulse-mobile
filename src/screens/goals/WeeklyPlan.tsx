@@ -33,8 +33,11 @@ import { PLAN_STATUS, planCaption, planTargetText, planValueText } from "./weekl
 export const PLAN_ICON: Record<PlanKey, LucideIcon> = { zone13: HeartPulse, zone45: Flame, strength: Dumbbell, steps: Footprints, consistency: CalendarCheck, sleepNeed: Moon };
 
 const titleOf = (vm: { isCurrentWeek: boolean; monday: string }) => (vm.isCurrentWeek ? i18n.t("goals:plan.thisWeek") : i18n.t("goals:plan.weekOf", { date: formatDay(vm.monday, DAY.monthDay) }));
-const cardTitleOf = (vm: { isCurrentWeek: boolean; monday: string }) => (vm.isCurrentWeek ? i18n.t("goals:plan.cardThisWeek") : i18n.t("goals:plan.cardWeekOf", { date: formatDay(vm.monday, DAY.monthDay).toLowerCase() }));
+const cardTitleOf = (vm: { isCurrentWeek: boolean; monday: string }) => (vm.isCurrentWeek ? i18n.t("goals:plan.cardThisWeek") : i18n.t("goals:plan.cardWeekOf", { date: formatDay(vm.monday, DAY.monthDay) }));
 const streakText = (weeks: number) => i18n.t("goals:plan.streak", { count: weeks });
+const hasData = (it: PlanRow) => it.value !== null;
+/** Targets done or on pace, of those shown. */
+const onTrackOf = (items: PlanRow[]) => items.filter((it) => it.status === "done" || it.status === "on_pace").length;
 /** Where an even pace would be by now, on [0, 1]; null once done or missed. */
 const paceOf = (it: PlanRow) => (it.expected !== null && it.status !== "done" && it.status !== "missed" && it.target > 0 ? Math.min(1, it.expected / it.target) : null);
 
@@ -56,17 +59,20 @@ export function WeeklyPlanCard({ day }: { day: string }) {
       </SectionShell>
     );
   const streak = data?.planStreak.current ?? 0;
+  // A target with no data this week is left out rather than drawn as "--"; with none left, so is the card.
+  const items = data?.items.filter(hasData);
+  if (items && !items.length) return null;
   return (
     <SectionShell
       variant="card"
       title={data ? cardTitleOf(data) : t("plan.title")}
       href={`/weekly-plan?d=${day}`}
-      aside={data && <Text className={ASIDE}>{t("plan.onTrack", { on: data.onTrack, total: data.items.length })}</Text>}
+      aside={items && <Text className={ASIDE}>{t("plan.onTrack", { on: onTrackOf(items), total: items.length })}</Text>}
     >
-      {data ? (
+      {items ? (
         <View>
           {streak > 0 && <Text className={cn(CAPTION, "pb-1")}>{streakText(streak)}</Text>}
-          <Divided>{data.items.map((it) => <PlanRowCompact key={it.key} it={it} />)}</Divided>
+          <Divided>{items.map((it) => <PlanRowCompact key={it.key} it={it} />)}</Divided>
         </View>
       ) : (
         <Divided>
@@ -92,7 +98,6 @@ function PlanRowCompact({ it }: { it: PlanRow }) {
       label={it.short}
       value={planValueText(it)}
       of={planTargetText(it)}
-      muted={it.value === null}
       mark={status.mark}
       spoken={t("plan.spoken", { label: it.label, value: planValueText(it), target: planTargetText(it), status: status.word })}
     >
@@ -112,7 +117,6 @@ function PlanLine({ it, onOpen }: { it: PlanRow; onOpen: () => void }) {
       label={it.label}
       value={planValueText(it)}
       of={planTargetText(it)}
-      muted={it.value === null}
       mark={PLAN_STATUS[it.status].mark}
       spoken={t("plan.spokenLine", { label: it.label, value: planValueText(it), target: planTargetText(it), caption: planCaption(it) })}
       onPress={onOpen}
@@ -131,6 +135,7 @@ export function WeeklyPlanPageBody() {
   const { t } = useTranslation("goals");
   const [day] = useSelectedDay();
   const { keys, data } = usePlanWeek(day);
+  const items = data?.items.filter(hasData);
   const go = (href: string) => {
     goBack();
     push(href);
@@ -138,7 +143,7 @@ export function WeeklyPlanPageBody() {
   return (
     <TaskPage
       title={data ? titleOf(data) : t("plan.thisWeek")}
-      description={data ? t("plan.pageDescription", { range: rangeLabel(data.monday, data.sunday), on: data.onTrack, total: data.items.length }) : undefined}
+      description={data && items ? t("plan.pageDescription", { range: rangeLabel(data.monday, data.sunday), on: onTrackOf(items), total: items.length }) : undefined}
       action={<InfoButton info={{ title: t("plan.whyTitle"), body: t("plan.whyBody") }} label={t("plan.whyTitle")} variant="header" />}
       footer={
         <View className="flex-row gap-3">
@@ -148,17 +153,17 @@ export function WeeklyPlanPageBody() {
       }
     >
       <Card className="gap-0 px-4 py-1">
-        {data ? <PlanList data={data} go={go} /> : <View className="gap-4 py-3">{keys.map((k) => <SkeletonText key={k} lh={26} fs={22} className="w-40" />)}</View>}
+        {data && items ? <PlanList data={data} items={items} go={go} /> : <View className="gap-4 py-3">{keys.map((k) => <SkeletonText key={k} lh={26} fs={22} className="w-40" />)}</View>}
       </Card>
     </TaskPage>
   );
 }
 
-function PlanList({ data, go }: { data: WeeklyPlanVM; go: (href: string) => void }) {
+function PlanList({ data, items, go }: { data: WeeklyPlanVM; items: PlanRow[]; go: (href: string) => void }) {
   return (
     <View>
       {data.planStreak.current > 0 && <Text className={cn(CAPTION, "pb-1")}>{streakText(data.planStreak.current)}</Text>}
-      <Divided>{data.items.map((it) => <PlanLine key={it.key} it={it} onOpen={() => go(it.href.replace("#", "?section="))} />)}</Divided>
+      <Divided>{items.map((it) => <PlanLine key={it.key} it={it} onOpen={() => go(it.href.replace("#", "?section="))} />)}</Divided>
     </View>
   );
 }

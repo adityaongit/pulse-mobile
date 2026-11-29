@@ -1,9 +1,9 @@
 {
   "title": "Recovery",
   "loadError": "No se pudo cargar esta pantalla.",
-  "legendPeriod": "últimos 30 días",
-  "legendSkeleton": "Hoy vs. últimos 30 días",
-  "exploreInsights": "Explora tus datos de recuperación",
+  "legendPeriod": "media de 30 días",
+  "legendSkeleton": "Hoy vs. media de 30 días",
+  "exploreInsights": "Ver tendencia",
   "weeklyTitle": {
     "recovery": "Recovery",
     "hrv": "Variabilidad de la frecuencia cardíaca",
@@ -12,8 +12,7 @@
     "sleep": "Sleep Performance"
   },
   "behaviors": {
-    "title": "Hábitos y su efecto",
-    "body": "Algunos de tus hábitos de ayer pueden haber influido en tu Recovery de hoy.",
+    "title": "Análisis de hábitos",
     "spokenUp": "{{label}}, coincidió con mayor Recovery",
     "spokenDown": "{{label}}, coincidió con menor Recovery",
     "spokenNeutral": "{{label}}, sin efecto claro"
@@ -54,6 +53,6 @@
     "lifted": "{{phrase}}, lo que subió tu Recovery hoy.",
     "heldBack": "{{phrase}}, lo que frenó tu Recovery hoy.",
     "mixed": "{{good}}, pero {{bad}}. Juntos dieron forma al Recovery de hoy.",
-    "steady": "Tus señales están cerca de tu referencia, así que tu Recovery está cerca de tu nivel habitual."
+    "steady": "Tus señales están cerca de tu rango habitual, así que tu Recovery está cerca de su nivel habitual."
   }
 }

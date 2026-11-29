@@ -46,8 +46,8 @@
     "sleepNeed": "Sleep Need"
   },
   "planDetail": {
-    "zone13": "Zonen 1–3, ab zügigem Gehen",
-    "zone45": "Zonen 4–5",
+    "zone13": "Zonen 1-3, ab zügigem Gehen",
+    "zone45": "Zonen 4-5",
     "strength": "Kraft, Gewichte, HIIT oder Calisthenics",
     "steps": "Durchschnitt pro Tag",
     "consistency": "Deine letzten 7 Nächte",
@@ -62,8 +62,8 @@
     "sleepNeed": "Nächte"
   },
   "planHint": {
-    "zone13": "WHO: 150–300 Minuten pro Woche. Zonen 1–3, ab 50% deiner maximalen Herzfrequenz, zügiges Gehen.",
-    "zone45": "WHO: 75–150 Minuten pro Woche, oder mische sie mit moderaten Minuten.",
+    "zone13": "WHO: 150-300 Minuten pro Woche. Zonen 1-3, ab 50% deiner maximalen Herzfrequenz, zügiges Gehen.",
+    "zone45": "WHO: 75-150 Minuten pro Woche, oder mische sie mit moderaten Minuten.",
     "strength": "Workouts mit Kraft, Gewichten, HIIT oder Calisthenics. WHO: 2 oder mehr Tage pro Woche.",
     "steps": "Dein Tagesdurchschnitt über die Woche. Der Nutzen flacht bei etwa 8.000 bis 10.000 Schritten pro Tag ab (Paluch 2022).",
     "consistency": "Deine Sleep Consistency der letzten 7 Nächte. 80% und mehr ist optimal.",
@@ -155,15 +155,12 @@
     "onTheLine_one": "{{count}}-Tage-Serie steht auf dem Spiel",
     "onTheLine_other": "{{count}}-Tage-Serie steht auf dem Spiel",
     "met": "{{met}} der letzten 7 Tage erreicht",
-    "spoken": "{{label}}: {{value}} von {{target}}. {{caption}}",
     "spokenPct": "{{label}}: {{value}} von {{target}}, {{pct}} Prozent. {{caption}}",
     "daysLabel": "{{label}}, letzte 7 Tage: {{met}} von 7 erreicht"
   },
   "page": {
     "title": "Ziele",
-    "edit": "Ziele bearbeiten",
-    "off": "Aus",
-    "offBody": "{{labels}}. Schalte sie in Einstellungen › Ziele ein."
+    "edit": "Ziele bearbeiten"
   },
   "weekdayLetter": {
     "mon": "M",
@@ -182,15 +179,14 @@
     "sleepChoiceAria": "Schlafziel, {{choice}}",
     "azmWeek": "Active Zone Minutes pro Woche",
     "targetAria": "Ziel für {{label}}",
-    "azmWeekHint": "Fitbit zählt moderate Minuten einmal und intensive oder Spitzen-Minuten zweimal.",
+    "azmWeekHint": "Montag bis Sonntag. Fitbit zählt moderate Minuten einmal und intensive oder Spitzen-Minuten zweimal.",
     "dailyTitle": "Tagesziele",
-    "dailyBody": "Leere eine Zahl, um ihr Ziel auszuschalten.",
+    "dailyBody": "Leere eine Zahl, um sie auszuschalten.",
     "weeklyTitle": "Wochenziel",
-    "weeklyBody": "Montag bis Sonntag.",
     "resetGoals": "Auf Fitbit-Standard zurücksetzen",
     "goalsReset": "Ziele auf Fitbits Standardwerte zurückgesetzt",
     "planTitle": "Wochenplan",
-    "planBody": "Wochenziele für die Gewohnheiten, die Pulse Age bewertet. Leere eine Zahl, um sie auszuschalten.",
+    "planBody": "Wochenziele für die Gewohnheiten, die Pulse Age bewertet.",
     "resetPlan": "Wochenplan zurücksetzen",
     "planReset": "Wochenplan auf Standard zurückgesetzt"
   },
@@ -208,9 +204,9 @@
     "goal": "Ziel",
     "method": "Wie das Ziel festgelegt wird",
     "estimate": "Der durchschnittliche Schlaf vor deinen {{best}} besten Recovery-Morgen der letzten {{nights}}: {{duration}}.",
-    "estimateEarly": "Der durchschnittliche Schlaf vor deinen {{best}} besten Recovery-Morgen der letzten {{nights}}: {{duration}}. Eine erste Schätzung: Sie festigt sich mit 90 Nächten, 15 davon mit Recovery 67 oder mehr (bisher {{high}}).",
+    "estimateEarly": "Erste Schätzung: {{duration}}, aus den Nächten vor deinen besten Recovery-Morgen.",
     "use": "{{duration}} verwenden",
     "useAria": "{{duration}} als Schlafziel verwenden",
-    "notEnough": "Noch nicht genug Nächte: Die Schätzung braucht Nächte mit einem Recovery-Wert, eine davon mit 67 oder mehr. Bis dahin bleibt das Ziel, wie es ist."
+    "notEnough": "Noch nicht genug Nächte. Bis dahin bleibt das Ziel, wie es ist."
   }
 }

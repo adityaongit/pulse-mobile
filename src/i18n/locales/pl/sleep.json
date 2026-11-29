@@ -42,7 +42,7 @@
     "lessSleep_many": "Twój sen był {{band}}. Sen był o {{count}} minut krótszy, niż potrzebujesz; pomoże wcześniejsza noc.",
     "lessSleep_other": "Twój sen był {{band}}. Sen był o {{count}} minuty krótszy, niż potrzebujesz; pomoże wcześniejsza noc.",
     "onTrack": "Twój sen był {{band}}. Rytm był zwykły, a sen bliski Twojej potrzebie.",
-    "explore": "Poznaj wnioski o swoim śnie"
+    "explore": "Zobacz trend"
   },
   "cards": {
     "lastNight": "Sen z ostatniej nocy",
@@ -60,7 +60,7 @@
     "recentStrain": "Ostatni Strain",
     "sleepDebt": "Sleep Debt",
     "naps": "Drzemki",
-    "priorAverage": "Średnia z poprzednich 30 nocy {{value}}%"
+    "priorAverage": "Śr. 30 dni {{value}}%"
   },
   "consistency": {
     "optimal": "Optymalna pora snu i budzenia",
@@ -87,17 +87,8 @@
   },
   "weekly": {
     "sleep": "Sleep Performance",
-    "hours": "Godziny vs. potrzeba (godziny)",
     "hoursNeed": "Godziny vs. potrzeba (%)",
-    "restorative": "Sen regeneracyjny",
-    "consistency": "Sleep Consistency",
-    "timeInBed": "Czas w łóżku",
-    "efficiency": "Wydajność snu"
-  },
-  "skeleton": {
-    "healthyMinimum": "Zdrowe minimum",
-    "recentStrain": "Ostatni Strain",
-    "sleepDebt": "Sleep Debt"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Drzemka",
@@ -107,10 +98,11 @@
     "activityStrain": "Strain aktywności",
     "duration": "Czas trwania",
     "keyStats": "Kluczowe statystyki",
-    "vs30": "vs. średnia z 30 dni",
+    "vs30": "vs. śr. z 30 dni",
     "avgHr": "Śr. tętno",
     "maxHr": "Maks. tętno",
     "calories": "Kalorie",
     "hrr": "Spadek tętna po wysiłku"
-  }
+  },
+  "seeAllTrends": "Zobacz wszystkie trendy"
 }

@@ -114,14 +114,17 @@ export function StartActivityScreen() {
           {/* The sheet, on Pulse's card: the Strain Target row, then START ACTIVITY. */}
           <View className="rounded-t-3xl bg-card" style={{ paddingBottom: insets.bottom + 16 }}>
             <View className="items-center pt-2.5"><View className="h-1 w-10 rounded-full bg-foreground/20" /></View>
-            <View className="mx-4 mt-3 h-16 flex-row items-center rounded-2xl bg-secondary px-4">
-              <TargetRing value={target?.[0] ?? null} on={targetOn} />
-              <View className="ml-3 flex-1">
-                <Text className={cn("text-[12px] text-muted-foreground", CAPS)}>{t("start.strainTarget")}</Text>
-                <Text className="font-numeric text-[20px] font-bold leading-6 tabular-nums text-foreground">{target ? `${Math.round(target[0])}–${Math.round(target[1])}%` : "--"}</Text>
+            {/* No Strain Target yet (it needs today's Recovery): no row, rather than "--". */}
+            {target && (
+              <View className="mx-4 mt-3 h-16 flex-row items-center rounded-2xl bg-secondary px-4">
+                <TargetRing value={target[0]} on={targetOn} />
+                <View className="ml-3 flex-1">
+                  <Text className={cn("text-[12px] text-muted-foreground", CAPS)}>{t("start.strainTarget")}</Text>
+                  <Text className="font-numeric text-[20px] font-bold leading-6 tabular-nums text-foreground">{`${Math.round(target[0])} - ${Math.round(target[1])}%`}</Text>
+                </View>
+                <Switch value={targetOn} onValueChange={setTargetOn} label={t("start.strainTarget")} />
               </View>
-              <Switch value={targetOn && !!target} disabled={!target} onValueChange={setTargetOn} label={t("start.strainTarget")} />
-            </View>
+            )}
             <View className="px-4 pt-4">
               {!!state.error && <Text accessibilityLiveRegion="assertive" className="mb-3 text-center text-[13px] text-destructive">{t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}</Text>}
               {state.error === "notificationPermission" && <Press onPress={() => void Linking.openSettings()} className="mb-3 items-center"><Text className={cn("text-[12px] text-strain", CAPS)}>{t("recorder.notificationSettings")}</Text></Press>}

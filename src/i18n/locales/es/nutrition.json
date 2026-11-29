@@ -2,7 +2,7 @@
   "title": "Nutrición",
   "info": {
     "title": "Cómo cuenta Pulse la comida",
-    "body": "Los totales suman lo que registras en Pulse a la comida registrada en Fitbit (leída desde Health Connect). Una comida registrada en ambas apps cuenta una vez: cuando Fitbit tiene la misma comida en el mismo momento del día, o las mismas calorías dentro de una hora y media, Pulse deja fuera su propia entrada. Las estimaciones por foto y descripción vienen de tu propio proveedor de IA y son aproximadas. Pulse nunca guarda la foto."
+    "body": "Los totales suman lo que registras en Pulse a la comida registrada en Fitbit (leída desde Health Connect). Una comida registrada en ambas apps cuenta una vez: cuando Fitbit tiene la misma comida en el mismo momento del día, o las mismas calorías dentro de una hora y media, Pulse deja fuera su propia entrada. Las estimaciones por foto y descripción vienen de tu propio proveedor de IA y son aproximadas."
   },
   "target": {
     "kcal": "Calorías",
@@ -60,6 +60,7 @@
     "last30": "Últimos 30 días"
   },
   "history": {
+    "title": "Día a día",
     "chart": "Gráfico",
     "protein": "Proteína",
     "calories": "Calorías",
@@ -73,9 +74,9 @@
     "addFood": "Añadir comida",
     "todaysFood": "Comida de hoy",
     "emptyToday": "Nada registrado hoy. Añade una comida con una foto, unas palabras o sus números.",
-    "overlap": "{{meal}} está registrada en Pulse y en Fitbit con nombres distintos. Si es la misma comida, borra la entrada de Pulse para que cuente una vez.",
+    "overlap": "{{meal}} puede estar registrado en ambas apps. Borra uno para que cuente una vez.",
     "unlistedTitle": "Más del registro de comida de Fitbit",
-    "unlistedNote": "El total diario de Fitbit incluye más comidas que las listadas aquí, así que el resto cuenta como una sola línea.",
+    "unlistedNote": "El total diario de Fitbit incluye más que las comidas que muestra, así que el resto cuenta como una línea.",
     "targets": "Objetivos diarios",
     "deleteTitle": "¿Borrar esta comida?",
     "deleteBody": "{{food}}, {{numbers}}. Se borra de Pulse.",
@@ -125,7 +126,7 @@
     "todayKcal": "Hoy: {{kcal}} kcal",
     "todayKcalProtein": "Hoy: {{kcal}} kcal · {{protein}} g de proteína",
     "noKeyTitle": "Las estimaciones por foto usan tu propia clave de IA",
-    "noKeyBody": "Añade una clave de Anthropic, OpenAI, Google u otro proveedor en los ajustes del Coach, y Pulse podrá estimar una comida a partir de una foto o de unas palabras. Mientras tanto, ingresa la comida tú mismo.",
+    "noKeyBody": "Añade una clave de IA para estimar una comida con una foto o unas palabras.",
     "cameraDenied": "Pulse necesita la cámara para tomar la foto. Permítela cuando Android lo pida, o elige una foto.",
     "cameraBlockedTitle": "La cámara está desactivada para Pulse",
     "cameraBlockedBody": "Permítela en los ajustes de Android para Pulse, o elige una foto.",
@@ -139,8 +140,8 @@
     "enterYourself": "Ingresarla tú mismo",
     "estimatesNote": "Las estimaciones son aproximadas. Corrige cualquier número, o quita lo que no esté, antes de guardar.",
     "noFoodsLeft": "No quedan comidas para guardar.",
-    "viaPhoto": "La foto se usó solo para esta estimación y no se guarda.",
-    "viaText": "Tu descripción se usó solo para esta estimación.",
+    "viaPhoto": "Estimado a partir de tu foto.",
+    "viaText": "Estimado a partir de tu descripción.",
     "foods_one": "Comida",
     "foods_many": "Comidas ({{count}})",
     "foods_other": "Comidas ({{count}})",
@@ -151,7 +152,7 @@
     "saveMany_other": "Guardar {{count}} comidas",
     "saveChanges": "Guardar cambios",
     "whatYouAte": "Qué comiste",
-    "fromPhotoNote": "Estimado a partir de una foto. La foto no se guardó.",
+    "fromPhotoNote": "Estimado a partir de una foto.",
     "estimateInstead": "Estimar con IA en su lugar",
     "estimateTitle": "Estimar con IA",
     "takePhoto": "Tomar foto",
@@ -164,7 +165,8 @@
     "estimateFromDescription": "Estimar desde la descripción",
     "privacy": "Tu foto o descripción va solo a {{provider}}, con tu propia clave, para esta estimación. Pulse no guarda la foto.",
     "enterTitle": "O ingrésala tú mismo",
-    "typeFood": "Escribe la comida y sus números"
+    "typeFood": "Escribe la comida y sus números",
+    "noKeyAction": "Configurar"
   },
   "problem": {
     "timeoutTitle": "Tardó demasiado",
@@ -202,22 +204,21 @@
   },
   "balance": {
     "title": "Calorías ingeridas y gastadas",
-    "summary": "{{in}} Cal ingeridas — {{out}} Cal gastadas",
-    "calIn": "{{in}} Cal ingeridas",
-    "calOut": "{{out}} Cal gastadas",
+    "summary": "{{in}} kcal ingeridas · {{out}} kcal gastadas",
+    "calIn": "{{in}} kcal ingeridas",
+    "calOut": "{{out}} kcal gastadas",
     "noFood": "Hoy no has registrado comida",
     "noBurn": "Todavía no hay calorías gastadas hoy",
-    "goal": "{{goal}} Cal de objetivo calórico diario",
-    "deficit": "{{kcal}} Cal de déficit hasta ahora",
-    "surplus": "{{kcal}} Cal de superávit hasta ahora",
+    "goal": "Objetivo diario {{goal}} kcal",
+    "deficit": "{{kcal}} kcal de déficit hasta ahora",
+    "surplus": "{{kcal}} kcal de superávit hasta ahora",
     "even": "Lo ingerido y lo gastado están igualados hasta ahora",
     "under": "Por debajo",
     "in": "En la zona",
     "over": "Por encima",
     "out": "Calorías gastadas",
     "goalPill": "Objetivo",
-    "chartSummary": "Calorías ingeridas frente a gastadas, últimos 7 días. Objetivo diario: {{goal}} Cal.",
-    "empty": "No hay calorías registradas ni gastadas en los últimos 7 días.",
+    "chartSummary": "Calorías ingeridas frente a gastadas, últimos 7 días. Objetivo diario: {{goal}} kcal.",
     "note": "Por debajo es menos del 90 % de tu objetivo diario, En la zona de 90 a 110 %, Por encima más del 110 %. Hoy todavía no ha terminado."
   }
 }

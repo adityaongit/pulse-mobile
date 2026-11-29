@@ -38,7 +38,7 @@ export function RecoveryScreen() {
   const { d: raw } = useLocalSearchParams<{ d?: string }>()
   const { data, error, reload } = useScreen(recoveryQuery(raw), recoveryKey(raw))
 
-  if (!data) return error ? <ScreenError retry={reload} /> : <RecoverySkeleton />
+  if (!data) return error ? <ScreenError title={t("title")} retry={reload} /> : <RecoverySkeleton />
   const { d, today, vm, extras, weekly } = data
   const r = vm.recovery
 

@@ -23,7 +23,10 @@ import { ZoneBars } from "@/ui/charts/ZoneBars";
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
+import { InfoButton } from "@/ui/shells/InfoButton";
 import { SectionShell } from "@/ui/shells/SectionShell";
+import { cardInfoFor } from "@/screens/sleep/cardInfoFor";
+import { withNote } from "@/screens/strain/TrainingCards";
 import { ACTIVITY_GLYPH, activityName } from "./activityKit";
 import { strainSetupOf, zoneRows } from "./LiveActivityScreen";
 import { ActivitySkeleton } from "../activity/ActivityScreen";
@@ -86,7 +89,13 @@ export function RecordedActivityScreen() {
   });
   const end = session.endedAt ?? session.updatedAt;
   const hasHr = summary.trace.some((p) => p.bpm !== null);
-  const known = (v: number | null) => ({ value: v, reason: v === null ? ("no_data" as const) : null, provisional: false });
+  const known = (v: number) => ({ value: v, reason: null, provisional: false });
+  const tiles = [
+    view.kcal !== null && <KeyStatRow variant="tile" label={t("live.calories")} metric={known(view.kcal)} unit="kcal" format="grouped" direction="none" />,
+    view.avgHr !== null && <KeyStatRow variant="tile" label={t("live.avgHr")} metric={known(view.avgHr)} unit="bpm" format="int" direction="none" />,
+    view.maxHr !== null && <KeyStatRow variant="tile" label={t("live.maxHr")} metric={known(view.maxHr)} unit="bpm" format="int" direction="none" />,
+    summary.load.value !== null && <KeyStatRow variant="tile" label={t("detail.trainingLoad")} metric={summary.load} format="decimal1" direction="none" />,
+  ].filter((x) => !!x);
 
   return (
     <>
@@ -117,19 +126,21 @@ export function RecordedActivityScreen() {
         <View className="gap-6">
           <Text className="text-[13px] leading-5 text-muted-foreground">{t(session.hcId ? "detail.importing" : "detail.phoneOnly")}</Text>
           <IntradayHrChart variant="activity" data={{ value: hasHr ? { points: summary.trace } : null, reason: hasHr ? null : "no_data", provisional: false }} />
-          <ZoneBars variant="rows" data={{ value: zoneRows(maxHr, view.zoneSeconds, zones), reason: null, provisional: false }} note={zones ? t("detail.zoneNoteOwn") : t("detail.zoneNote", { maxHr })} />
+          <SectionShell
+            variant="section"
+            title={t("live.timeInZones")}
+            aside={<InfoButton info={withNote(cardInfoFor("Time in zones", t("live.timeInZones")), zones ? t("detail.zoneNoteOwn") : t("detail.zoneNote", { maxHr }))!} label={t("live.timeInZones")} variant="card" />}
+          >
+            <ZoneBars variant="rows" data={{ value: zoneRows(maxHr, view.zoneSeconds, zones), reason: null, provisional: false }} />
+          </SectionShell>
         </View>
       }
-      secondary={[
+      // Only the statistics with a value; with none, no section.
+      secondary={tiles.length ? [
         <SectionShell key="stats" variant="section" title={t("detail.keyStats")}>
-          <Tiles>
-            <KeyStatRow variant="tile" label={t("live.calories")} metric={known(view.kcal)} unit="kcal" format="grouped" direction="none" />
-            <KeyStatRow variant="tile" label={t("live.avgHr")} metric={known(view.avgHr)} unit="bpm" format="int" direction="none" />
-            <KeyStatRow variant="tile" label={t("live.maxHr")} metric={known(view.maxHr)} unit="bpm" format="int" direction="none" />
-            <KeyStatRow variant="tile" label={t("detail.trainingLoad")} metric={summary.load} format="decimal1" direction="none" />
-          </Tiles>
+          <Tiles>{tiles}</Tiles>
         </SectionShell>,
-      ]}
+      ] : []}
     />
     <ConfirmDialog open={asking} title={t("detail.deleteTitle")} description={t("detail.deleteBody")} confirmLabel={t("detail.delete")} pendingLabel={t("detail.deleting")} pending={recorder.busy} error={failed && t(`recorder.errors.${failed}`, { defaultValue: t("recorder.errors.commandFailed") })} onCancel={() => { setAsking(false); setFailed(null); }} onConfirm={remove} />
     </>
