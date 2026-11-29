@@ -30,7 +30,7 @@ export function EnergySummary({ eb, timeZone, chart, fill }: { eb: EnergyBankVM;
       {chart && <EnergyBankChart data={series} />}
       <View className={cn("flex-row gap-3", fill && "mt-auto")}>
         <MiniStat label={t("energy.charged")} value={`${formatValue("signedInt", eb.charged)}%`} className="text-optimal-text" />
-        <MiniStat label={t("energy.drained")} value={`${formatValue("signedInt", eb.drained)}%`} className="text-warning-text" />
+        <MiniStat label={t("energy.drained")} value={`${formatValue("signedInt", -Math.abs(eb.drained))}%`} className="text-warning-text" />
       </View>
     </View>
   );
