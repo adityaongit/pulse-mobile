@@ -37,6 +37,8 @@ export type ZoneBarsProps =
       /** A link after the note (activity-02's "View HR Settings"). */
       noteLink?: { label: string; href: string };
       emptyCopy?: string;
+      /** Keep the zones with no time (a live workout, whose rows should not jump as time lands in a new zone). */
+      keepEmpty?: boolean;
     }
   | {
       variant: "stacked";
@@ -52,7 +54,7 @@ function share(part: number, total: number) {
   return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
 
-function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; noteLink?: { label: string; href: string } }) {
+function Rows({ zones, note, noteLink, keepEmpty }: { zones: ZoneRow[]; note?: string; noteLink?: { label: string; href: string }; keepEmpty?: boolean }) {
   const total = zones.reduce((a, z) => a + z.seconds, 0);
   const sorted = [...zones].sort((a, b) => b.zone - a.zone);
   const typical = sorted.some((z) => z.typical);
@@ -84,7 +86,8 @@ function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; note
         </View>
       </View>
       <View className="gap-2">
-        {sorted.map((z) => {
+        {/* Only the zones the day or activity reached (owner, 2026-11-29); a zone with a typical range stays, to show the gap. */}
+        {sorted.filter((z) => keepEmpty || z.seconds > 0 || z.typical).map((z) => {
           const below = z.zone === 0;
           const range = below ? `<${z.max! + 1} bpm` : z.max === null ? `${z.min}+ bpm` : `${z.min}-${z.max} bpm`;
           const spoken = below ? i18n.t("ui:zones.spokenUnder", { max: z.max! + 1 }) : z.max === null ? i18n.t("ui:zones.spokenAbove", { min: z.min }) : i18n.t("ui:zones.spokenBetween", { min: z.min, max: z.max });
@@ -176,7 +179,7 @@ export function ZoneBars(p: ZoneBarsProps) {
   if (p.variant === "rows")
     return (
       <MetricState metric={p.data} skeleton={<ZoneBarsSkeleton variant="rows" />} empty={empty}>
-        {(zones) => <Rows zones={zones} note={p.note} noteLink={p.noteLink} />}
+        {(zones) => <Rows zones={zones} note={p.note} noteLink={p.noteLink} keepEmpty={p.keepEmpty} />}
       </MetricState>
     );
   return (

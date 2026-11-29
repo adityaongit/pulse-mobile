@@ -144,7 +144,7 @@ export function LiveActivityScreen() {
             ]} />
             <View className={cn(CARD_CLASS, "px-4 pb-2 pt-4")}>
               <Text className={cn("mb-3 text-[13px] text-foreground", CAPS)}>{t("live.timeInZones")}</Text>
-              <ZoneBars variant="rows" data={{ value: zoneRows(maxHr, view.zoneSeconds, zones), reason: null, provisional: true }} />
+              <ZoneBars variant="rows" keepEmpty data={{ value: zoneRows(maxHr, view.zoneSeconds, zones), reason: null, provisional: true }} />
             </View>
           </>
         )}

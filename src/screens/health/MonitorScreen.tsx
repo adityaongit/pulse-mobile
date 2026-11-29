@@ -127,6 +127,9 @@ export function MonitorScreen() {
   const { data, error, reload } = useDayScreen("monitor", getMonitor);
   if (!data) return error ? <ErrorView detail retry={reload} /> : <MonitorLoading />;
   const { vm, d, today } = data;
+  // No blood pressure reading on the day, before it or in the 30 days to it: neither the BP tile nor its section (owner, 2026-11-29).
+  const bp = vm.bloodPressure;
+  const hasBp = !!bp.latest.value || !!bp.latestPrior || bp.history.length > 0;
   return (
     <DetailShell
       title="Health Monitor"
@@ -138,11 +141,13 @@ export function MonitorScreen() {
       primary={
         <View className="gap-8">
           <SectionShell variant="section" title={t("title.lastNight")}>
-            <VitalTiles vitals={vm.vitals} day={d} today={today} />
+            <VitalTiles vitals={hasBp ? vm.vitals : vm.vitals.filter((v) => v.key !== "bp")} day={d} today={today} />
           </SectionShell>
-          <SectionShell variant="section" title={t("title.bloodPressure")}>
-            <BloodPressureCard summary={vm.bloodPressure} day={d} today={today} />
-          </SectionShell>
+          {hasBp && (
+            <SectionShell variant="section" title={t("title.bloodPressure")}>
+              <BloodPressureCard summary={bp} day={d} today={today} />
+            </SectionShell>
+          )}
         </View>
       }
       footer={
