@@ -1,5 +1,5 @@
 // Settings › App (display: theme, units and clock; notifications). Ported from pulse (app)/settings/SettingsView.tsx (Appearance), SettingsClient
-// `ThemePicker` and AppSettings.tsx. The theme is system, light, dark or pure black, kept on the device (AsyncStorage `pulse.theme`, applied
+// `ThemePicker` and AppSettings.tsx. The theme is system, light, dark or AMOLED black, kept on the device (AsyncStorage `pulse.theme`, applied
 // at launch by src/state/app.ts boot). The notification toggles live in Settings › Notifications & background
 // (NotificationsSection.tsx); this section links there.
 import { useTranslation } from "react-i18next";

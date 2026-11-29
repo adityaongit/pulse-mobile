@@ -94,6 +94,7 @@ export const LIGHT = {
   "dim": "rgba(16, 21, 24, 0.45)",
   "dim-strong": "rgba(16, 21, 24, 0.7)",
   "card-edge": "rgba(255, 255, 255, 0)",
+  "card-ring": "rgba(255, 255, 255, 0)",
   "on-media": "#ffffff",
   "media-ground": "#000000",
   "orb-green": "#23a865",
@@ -242,6 +243,7 @@ export const DARK = {
   "dim": "rgba(0, 0, 0, 0.65)",
   "dim-strong": "rgba(0, 0, 0, 0.85)",
   "card-edge": "rgba(255, 255, 255, 0.06)",
+  "card-ring": "rgba(255, 255, 255, 0)",
   "on-media": "#ffffff",
   "media-ground": "#000000",
   "orb-green": "#4cd48c",
@@ -330,8 +332,8 @@ export const VALUES = {
 } as const;
 
 /**
- * Pure black (Settings › App › Theme): the dark theme redrawn for OLED screens: a #000 ground and neutral near-black
- * surfaces, as global.css's `.pure-black` block sets them for the views under the app's root.
+ * AMOLED black (Settings › App › Theme): the dark theme for OLED screens, black surfaces outlined by `card-ring`, as
+ * global.css's `.pure-black` block sets them for the views under the app's root.
  */
 export const BLACK = {
   ...DARK,
@@ -339,28 +341,31 @@ export const BLACK = {
   "background-mid": "#000000",
   "background": "#000000",
   "ground-healthspan": "#000000",
-  "card": "#0d0d0e",
-  "card-top": "#141416",
-  "card-hover": "#1a1a1c",
-  "card-peek": "rgba(13, 13, 14, 0.6)",
-  "card-edge": "rgba(255, 255, 255, 0.08)",
-  "popover": "#1a1a1c",
-  "popover-top": "#202023",
+  "card": "#000000",
+  "card-top": "#000000",
+  "card-hover": "#101011",
+  "card-peek": "rgba(0, 0, 0, 0.6)",
+  "card-edge": "rgba(255, 255, 255, 0)",
+  "card-ring": "rgba(255, 255, 255, 0.13)",
+  "popover": "#000000",
+  "popover-top": "#000000",
+  "overlay-ring": "rgba(255, 255, 255, 0.16)",
+  "popover-ring": "rgba(255, 255, 255, 0.16)",
   "primary-foreground": "#000000",
-  "secondary": "#242426",
+  "secondary": "#1e1e20",
   "muted": "#141416",
-  "accent": "#2c2c2f",
-  "inset": "#161618",
-  "field": "#1e1e21",
+  "accent": "#28282b",
+  "inset": "#0e0e0f",
+  "field": "#18181a",
   "on-color": "#000000",
   "key-foreground": "#000000",
-  "dial-track": "#222225",
+  "dial-track": "#202022",
   "dial-target": "#48484c",
-  "glass-top": "rgba(24, 24, 27, 0.8)",
-  "glass-bottom": "rgba(10, 10, 11, 0.9)",
-  "glass-action-top": "rgba(26, 26, 34, 0.84)",
-  "glass-action-bottom": "rgba(18, 18, 26, 0.92)",
-  "action-face": "#14141c",
+  "glass-top": "rgba(0, 0, 0, 0.86)",
+  "glass-bottom": "rgba(0, 0, 0, 0.92)",
+  "glass-action-top": "rgba(0, 0, 0, 0.86)",
+  "glass-action-bottom": "rgba(0, 0, 0, 0.92)",
+  "action-face": "#000000",
 } as const;
 
 export type Palette = typeof LIGHT | typeof DARK | typeof BLACK;
