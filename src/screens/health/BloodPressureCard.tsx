@@ -1,22 +1,21 @@
-import { useState } from "react";
+// Health Monitor's blood pressure card: the day's latest reading (or the most recent one before it, with its date), the
+// 30-day trend, the 30-day breakdown by category and the day's readings. The guideline table and the disclaimer sit
+// behind the section's (i) (`bpInfo`).
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Info, Stethoscope } from "lucide-react-native";
 import { Circle, Group, Path } from "@shopify/react-native-skia";
-import { BP_CATEGORIES, type AhaCategory, type BloodPressureCategory, type EshCategory } from "@/core/scoring/bloodPressure";
+import { i18n } from "@/i18n/config";
+import { BP_CATEGORIES, type AhaCategory, type BloodPressureCategory, type BpGuideline, type EshCategory } from "@/core/scoring/bloodPressure";
 import { formatDay, DAY } from "@/lib/format";
 import { BP_TONE, type BloodPressurePoint, type BloodPressureSummary } from "@/queries/bloodPressure";
 import { Card } from "@/ui/Card";
 import { ChartFigure, DashedLine, PlotCanvas } from "@/ui/charts/ChartFrame";
 import { linearScale, linePath, type Point } from "@/ui/charts/geometry";
-import { Icon } from "@/ui/Icon";
 import { StatusChip, ValueUnit } from "@/ui/metrics/primitives";
-import { push } from "@/ui/navigate";
-import { Press } from "@/ui/Press";
+import type { InfoContent } from "@/ui/shells/InfoButton";
 import { Text } from "@/ui/Text";
 import type { TokenName } from "@/ui/palette";
 import { useTheme } from "@/ui/theme";
-import { vitalHref } from "./vitals";
 
 const CATEGORY_DOT: Record<BloodPressureCategory, TokenName> = {
   optimal: "bp-normal",
@@ -46,15 +45,6 @@ function TrendPlot({ history }: { history: BloodPressurePoint[] }) {
   const { c } = useTheme();
 
   const pointsWithData = history.filter((p) => p.systolic !== null && p.diastolic !== null);
-  if (!pointsWithData.length) {
-    return (
-      <View className="h-28 items-center justify-center rounded-lg bg-secondary/30 px-4">
-        <Text className="text-center text-xs font-medium text-muted-foreground">
-          {t("bloodPressure.noReadings30d")}
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <ChartFigure summary={t("bloodPressure.trendPlotSummary")} height={CHART_H}>
@@ -129,14 +119,14 @@ function TrendPlot({ history }: { history: BloodPressurePoint[] }) {
 
             {/* Reference labels on the right gutter */}
             <Text
-              style={{ position: "absolute", right: 2, top: y120 - 7 }}
-              className="text-[9px] font-semibold text-muted-foreground"
+              style={{ position: "absolute", right: 2, top: y120 - 8 }}
+              className="text-xs font-semibold text-muted-foreground"
             >
               120
             </Text>
             <Text
-              style={{ position: "absolute", right: 2, top: y80 - 7 }}
-              className="text-[9px] font-semibold text-muted-foreground"
+              style={{ position: "absolute", right: 2, top: y80 - 8 }}
+              className="text-xs font-semibold text-muted-foreground"
             >
               80
             </Text>
@@ -147,142 +137,96 @@ function TrendPlot({ history }: { history: BloodPressurePoint[] }) {
   );
 }
 
-export function BloodPressureCard({
-  summary,
-  day,
-  today,
-}: {
-  summary: BloodPressureSummary;
-  day: string;
-  today: string;
-}) {
-  const { t } = useTranslation(["health", "common"]);
-  const { c } = useTheme();
-  const [showGuidelines, setShowGuidelines] = useState(false);
-  const latest = summary.latest.value;
-  const categoryLabel = (cat: BloodPressureCategory) => t(`bloodPressure.category.${cat}`);
-  const chip = latest ? { tone: BP_TONE[latest.category], text: categoryLabel(latest.category) } : null;
-  const esh = summary.guideline === "esh";
-  const detailUrl = vitalHref("bp", day, today);
+/** The guideline table (AHA/ACC or ESH, Settings › App) and the disclaimer: the section's (i). */
+export function bpInfo(guideline: BpGuideline): InfoContent {
+  return {
+    get title() {
+      return i18n.t("health:title.bloodPressure");
+    },
+    get body() {
+      return <Guidelines guideline={guideline} />;
+    },
+  };
+}
 
+function Guidelines({ guideline }: { guideline: BpGuideline }) {
+  const { t } = useTranslation("health");
+  const { c } = useTheme();
+  const esh = guideline === "esh";
+  return (
+    <View className="gap-3">
+      <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{esh ? t("bloodPressure.guidelinesEsh") : t("bloodPressure.guidelines")}</Text>
+      <View>
+        {BP_CATEGORIES[guideline].map((cat) => (
+          <View key={cat} className="flex-row items-center justify-between gap-3 border-b border-border/50 py-1.5">
+            <View className="flex-row items-center gap-2">
+              <View className="size-2 rounded-full" style={{ backgroundColor: c[CATEGORY_DOT[cat]] }} />
+              <Text className="text-sm font-semibold">{cat === "crisis" ? t("bloodPressure.category.hypertensiveCrisis") : t(`bloodPressure.category.${cat}`)}</Text>
+            </View>
+            <Text className="font-numeric text-sm text-muted-foreground">{esh ? t(`bloodPressure.stageRangeEsh.${cat as EshCategory}`) : t(`bloodPressure.stageRange.${cat as AhaCategory}`)}</Text>
+          </View>
+        ))}
+      </View>
+      <Text className="text-[15px] leading-[22px] text-foreground-body">{t("bloodPressure.disclaimer")}</Text>
+    </View>
+  );
+}
+
+export function BloodPressureCard({ summary, day }: { summary: BloodPressureSummary; day: string }) {
+  const { t } = useTranslation(["health", "common"]);
+  // No reading on the day: the most recent one before it, with its own date.
+  const shown = summary.latest.value ?? summary.latestPrior;
+  const onDay = !!summary.latest.value;
+  const categoryLabel = (cat: BloodPressureCategory) => t(`bloodPressure.category.${cat}`);
   const totalInWindow = Object.values(summary.distribution).reduce((a, b) => a + (b ?? 0), 0);
+  const hasTrend = summary.history.some((p) => p.systolic !== null && p.diastolic !== null);
 
   return (
     <Card className="gap-5 p-4">
-      {/* Header with deep navigation link */}
-      <Press
-        activeScale={0.98}
-        accessibilityRole="button"
-        accessibilityLabel={
-          latest
-            ? t("bloodPressure.ariaDetail", {
-                reading: `${latest.systolic}/${latest.diastolic}`,
-                status: chip?.text ?? "",
-              })
-            : t("bloodPressure.ariaDetailNoReading")
-        }
-        onPress={() => push(detailUrl)}
-        className="flex-row items-center justify-between"
-      >
-        <View className="flex-row items-center gap-2">
-          <Icon icon={Stethoscope} size={20} tone="muted-foreground" strokeWidth={1.75} />
-          <Text className="text-xs font-bold uppercase tracking-[0.1em] text-foreground-secondary">
-            {t("title.bloodPressure")}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-1">
-          <Text className="text-xs font-medium text-muted-foreground">{t("bloodPressure.detail")}</Text>
-          <Icon icon={ChevronRight} size={16} tone="muted-foreground" />
-        </View>
-      </Press>
-
-      {/* Primary Metric Display */}
-      {latest ? (
+      {shown && (
         <View className="gap-2">
           <View className="flex-row items-baseline justify-between">
             <ValueUnit
-              value={`${latest.systolic}/${latest.diastolic}`}
+              value={`${shown.systolic}/${shown.diastolic}`}
               unit={UNIT_MMHG}
               className="font-numeric text-4xl font-bold leading-10 tracking-[-0.01em]"
               unitClassName="text-sm font-medium leading-5 text-foreground-secondary"
             />
-            {chip && (
-              <StatusChip tone={chip.tone} textClassName="text-xs font-bold">
-                {chip.text}
-              </StatusChip>
-            )}
-          </View>
-
-          {/* Reading metadata */}
-          <Text className="text-xs font-medium leading-4 text-muted-foreground">
-            {t("bloodPressure.readingMeta", {
-              date: summary.isToday ? t("common:today") : formatDay(day, DAY.short),
-              time: latest.time,
-            })}
-            {latest.bodyPosition ? ` · ${latest.bodyPosition}` : ""}
-            {latest.measurementLocation ? ` · ${latest.measurementLocation}` : ""}
-            {summary.readings.length > 1 ? t("bloodPressure.readingsOnDay", { count: summary.readings.length }) : ` · ${t("bloodPressure.singleReading")}`}
-          </Text>
-        </View>
-      ) : (
-        <View className="gap-1.5 py-1">
-          <View className="flex-row items-baseline justify-between">
-            <Text className="font-numeric text-3xl font-bold text-muted-foreground">--/--</Text>
-            {summary.latestPrior ? (
-              <StatusChip tone="neutral" textClassName="text-xs">
-                {t("bloodPressure.prior", {
-                  value: `${summary.latestPrior.systolic}/${summary.latestPrior.diastolic}`,
-                })}
-              </StatusChip>
-            ) : (
-              <StatusChip tone="neutral" textClassName="text-xs">
-                {t("bloodPressure.noData")}
-              </StatusChip>
-            )}
+            <StatusChip tone={BP_TONE[shown.category]} textClassName="text-xs font-bold">
+              {categoryLabel(shown.category)}
+            </StatusChip>
           </View>
           <Text className="text-xs font-medium leading-4 text-muted-foreground">
-            {summary.latestPrior
-              ? t("bloodPressure.noReadingWithPrior", {
-                  date: formatDay(day, DAY.short),
-                  value: `${summary.latestPrior.systolic}/${summary.latestPrior.diastolic}`,
-                  priorDate: formatDay(summary.latestPrior.day, DAY.short),
-                })
-              : t("bloodPressure.emptyDayHint")}
+            {t("bloodPressure.readingMeta", { date: onDay && summary.isToday ? t("common:today") : formatDay(shown.day, DAY.short), time: shown.time })}
+            {shown.bodyPosition ? ` · ${shown.bodyPosition}` : ""}
+            {shown.measurementLocation ? ` · ${shown.measurementLocation}` : ""}
+            {onDay && (summary.readings.length > 1 ? t("bloodPressure.readingsOnDay", { count: summary.readings.length }) : ` · ${t("bloodPressure.singleReading")}`)}
           </Text>
         </View>
       )}
 
-      {/* 30-Day Trend Visualization */}
-      <View className="gap-2">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-bold uppercase tracking-[0.08em] text-foreground-secondary">
-            {t("title.trend30")}
-          </Text>
-          <View className="flex-row items-center gap-3">
-            <View className="flex-row items-center gap-1">
-              <View className="size-2 rounded-full bg-bp-systolic" />
-              <Text className="text-[10px] font-semibold text-muted-foreground">
-                {t("bloodPressure.systolic")}
-              </Text>
-            </View>
-            <View className="flex-row items-center gap-1">
-              <View className="size-2 rounded-full bg-bp-diastolic" />
-              <Text className="text-[10px] font-semibold text-muted-foreground">
-                {t("bloodPressure.diastolic")}
-              </Text>
+      {hasTrend && (
+        <View className="gap-2">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-bold uppercase tracking-[0.08em] text-foreground-secondary">{t("title.trend30")}</Text>
+            <View className="flex-row items-center gap-3">
+              <View className="flex-row items-center gap-1">
+                <View className="size-2 rounded-full bg-bp-systolic" />
+                <Text className="text-xs font-semibold text-muted-foreground">{t("bloodPressure.systolic")}</Text>
+              </View>
+              <View className="flex-row items-center gap-1">
+                <View className="size-2 rounded-full bg-bp-diastolic" />
+                <Text className="text-xs font-semibold text-muted-foreground">{t("bloodPressure.diastolic")}</Text>
+              </View>
             </View>
           </View>
+          <TrendPlot history={summary.history} />
         </View>
+      )}
 
-        <TrendPlot history={summary.history} />
-      </View>
-
-      {/* 30-Day Category Distribution (when historical readings exist) */}
       {totalInWindow > 0 && (
         <View className="gap-1.5 rounded-lg bg-secondary/30 p-2.5">
-          <Text className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            {t("bloodPressure.breakdown", { count: totalInWindow })}
-          </Text>
+          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("bloodPressure.breakdown", { count: totalInWindow })}</Text>
           <View className="flex-row flex-wrap gap-2 pt-1">
             {BP_CATEGORIES[summary.guideline].map((cat) => {
               const n = summary.distribution[cat] ?? 0;
@@ -296,79 +240,27 @@ export function BloodPressureCard({
         </View>
       )}
 
-      {/* Day Readings List (if multiple readings on the day) */}
       {summary.readings.length > 1 && (
         <View className="gap-2 border-t border-border pt-3">
-          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t("bloodPressure.readingsOnDate", { date: formatDay(day, DAY.short) })}
-          </Text>
+          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("bloodPressure.readingsOnDate", { date: formatDay(day, DAY.short) })}</Text>
           <View className="gap-1.5">
-            {summary.readings.map((r) => {
-              const rTone = BP_TONE[r.category];
-              const rLabel = categoryLabel(r.category);
-              return (
-                <View key={r.id} className="flex-row items-center justify-between py-1">
-                  <View className="flex-row items-center gap-2">
-                    <Text className="font-numeric text-sm font-semibold">{r.time}</Text>
-                    <Text className="font-numeric text-base font-bold text-foreground">
-                      {`${r.systolic}/${r.diastolic} `}
-                      <Text className="text-xs font-normal text-muted-foreground">{UNIT_MMHG}</Text>
-                    </Text>
-                  </View>
-                  <StatusChip tone={rTone} textClassName="text-[10px]">
-                    {rLabel}
-                  </StatusChip>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      )}
-
-      {/* Educational & Clinical Guideline Section (AHA/ACC or ESH, Settings › App) */}
-      <View className="gap-2 border-t border-border pt-3">
-        <Press
-          activeScale={0.98}
-          accessibilityRole="button"
-          onPress={() => setShowGuidelines((prev) => !prev)}
-          className="flex-row items-center justify-between py-1"
-        >
-          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {esh ? t("bloodPressure.guidelinesEsh") : t("bloodPressure.guidelines")}
-          </Text>
-          <Text className="text-xs font-medium text-foreground-secondary">
-            {showGuidelines ? t("bloodPressure.hide") : t("bloodPressure.show")}
-          </Text>
-        </Press>
-
-        {showGuidelines && (
-          <View className="gap-2 rounded-lg bg-secondary/30 p-3">
-            {BP_CATEGORIES[summary.guideline].map((cat) => (
-              <View key={cat} className="flex-row items-center justify-between py-1 border-b border-border/50">
+            {summary.readings.map((r) => (
+              <View key={r.id} className="flex-row items-center justify-between py-1">
                 <View className="flex-row items-center gap-2">
-                  <View className="size-2 rounded-full" style={{ backgroundColor: c[CATEGORY_DOT[cat]] }} />
-                  <Text className="text-xs font-semibold">
-                    {cat === "crisis" ? t("bloodPressure.category.hypertensiveCrisis") : categoryLabel(cat)}
+                  <Text className="font-numeric text-sm font-semibold">{r.time}</Text>
+                  <Text className="font-numeric text-base font-bold text-foreground">
+                    {`${r.systolic}/${r.diastolic} `}
+                    <Text className="text-xs font-normal text-muted-foreground">{UNIT_MMHG}</Text>
                   </Text>
                 </View>
-                <Text className="font-numeric text-xs text-muted-foreground">
-                  {esh ? t(`bloodPressure.stageRangeEsh.${cat as EshCategory}`) : t(`bloodPressure.stageRange.${cat as AhaCategory}`)}
-                </Text>
+                <StatusChip tone={BP_TONE[r.category]} textClassName="text-xs">
+                  {categoryLabel(r.category)}
+                </StatusChip>
               </View>
             ))}
           </View>
-        )}
-      </View>
-
-      {/* Medical Safety Disclaimer (Mandatory) */}
-      <View className="flex-row items-start gap-2.5 rounded-lg border border-border/80 bg-secondary/20 p-3">
-        <View className="mt-0.5">
-          <Icon icon={Info} size={15} tone="muted-foreground" />
         </View>
-        <Text className="flex-1 text-[11px] leading-4 text-muted-foreground">
-          {t("bloodPressure.disclaimer")}
-        </Text>
-      </View>
+      )}
     </Card>
   );
 }

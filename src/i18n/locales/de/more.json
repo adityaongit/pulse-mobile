@@ -1,13 +1,10 @@
 {
   "title": "Mehr",
   "group": {
-    "accountSettings": "Konto & Einstellungen",
-    "reports": "Berichte",
-    "trends": "Trends",
-    "live": "Live",
-    "journal": "Journal",
-    "help": "Hilfe",
-    "yourData": "Deine Daten"
+    "reports": "Berichte und Trends",
+    "help": "Hilfe und Daten",
+    "settings": "Einstellungen",
+    "tools": "Werkzeuge"
   },
   "row": {
     "profile": "Profil",
@@ -17,30 +14,22 @@
     "coach": "Coach",
     "goals": "Ziele",
     "breathe": "Atmen",
-    "breatheHint": "Getaktetes Atmen, mit HRV davor und danach",
-    "liveWorkout": "Live-Workout",
-    "liveWorkoutHint": "Herzfrequenz, Zonen und geschätzte Training Load aufzeichnen",
-    "weeklyReport": "Wochenbericht",
-    "monthlyReport": "Monatsbericht",
-    "allReports": "Alle Berichte",
+    "liveWorkout": "Aktivität starten",
     "trends": "Trends",
-    "trendsAside": "Bis zu 1 Jahr",
     "behaviours": "Gewohnheiten",
-    "behavioursAside": "{{shown}} von {{total}} angezeigt",
     "howPulseWorks": "So funktioniert Pulse",
-    "scoresAside_one": "{{count}} Wert",
-    "scoresAside_other": "{{count}} Werte",
-    "export": "Export",
-    "exportAside": "CSV, JSON"
+    "coachSettings": "Coach-Einstellungen",
+    "reports": "Berichte",
+    "yourData": "Deine Daten"
   },
   "about": {
     "title": "Über",
-    "body": "Die Bewertung ist aus noop übernommen. Pulse ist für den persönlichen Gebrauch und kein Medizinprodukt.",
+    "body": "Für den persönlichen Gebrauch. Kein Medizinprodukt.",
     "version": "Version",
     "scoringVersion": "Bewertungsversion",
     "sourceCode": "Quellcode",
     "sourceCodeLabel": "Quellcode, öffnet außerhalb der App",
-    "reportBug": "Fehler melden"
+    "reportBug": "Problem melden"
   },
   "data": {
     "title": "Deine Daten",
@@ -52,15 +41,15 @@
     "days_other": "{{formatted}} Tage",
     "answers_one": "{{formatted}} Antwort",
     "answers_other": "{{formatted}} Antworten",
-    "dailyBody": "Eine Zeile pro Tag: Recovery, Strain, Sleep Performance, Stunden und Konstanz, Herzfrequenzvariabilität, Ruheherzfrequenz, Atemfrequenz, Stress und Schritte.",
-    "dailyBodySince": "Eine Zeile pro Tag seit {{date}}: Recovery, Strain, Sleep Performance, Stunden und Konstanz, Herzfrequenzvariabilität, Ruheherzfrequenz, Atemfrequenz, Stress und Schritte.",
+    "dailyBody": "Eine Zeile pro Tag mit allen Scores und Vitalwerten.",
+    "dailyBodySince": "Eine Zeile pro Tag seit {{date}}, mit allen Scores und Vitalwerten.",
     "journalBody": "Jede Check-in-Antwort, auch ausgeblendete Gewohnheiten. Die JSON-Datei listet außerdem deine Gewohnheiten auf.",
     "storageNone": "Exporte enthalten nur das, was Pulse auf diesem Handy gespeichert hat.",
     "storage": "Pulse belegt {{mb}} MB auf diesem Handy. Exporte enthalten nur, was es gespeichert hat."
   },
   "behaviours": {
     "title": "Gewohnheiten",
-    "intro": "Wähle die Gewohnheiten für dein Journal aus. Mit dem Papierkorb entfernst du eine Gewohnheit. Unter „Entfernt“ kannst du sie wiederherstellen. Bisherige Antworten zählen weiter in deinen Einblicken.",
+    "intro": "Wähle, was dein Check-in fragt. Entfernte Gewohnheiten behalten ihre früheren Antworten.",
     "ownTitle": "Deine eigenen",
     "addTitle": "Gewohnheit hinzufügen",
     "placeholder": "z. B. Kalt duschen…",
@@ -76,7 +65,7 @@
     "limit": "Du hast das Limit für Gewohnheiten erreicht.",
     "addFailed": "Konnte nicht hinzugefügt werden. Versuch es noch einmal.",
     "tooMany": "Das sind mehr Gewohnheiten, als Pulse verfolgen kann. Wähle weniger.",
-    "saveFailed": "Speichern fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal.",
+    "saveFailed": "Speichern fehlgeschlagen. Versuch es noch einmal.",
     "search": "Nach Gewohnheiten suchen",
     "tabAll": "Alle",
     "tabYours": "Deine",
@@ -90,8 +79,8 @@
   "breathe": {
     "title": "Atmen",
     "aboutTitle": "Über Atmen",
-    "aboutBody": "Getaktetes Atmen mit einem Kreis und haptischen Hinweisen: ein leichter Impuls beim Einatmen, zwei beim Ausatmen, keiner beim Halten. Mit deinem Band live zeigt Pulse deine Herzfrequenz; wenn das Band auch Schlag-zu-Schlag-Intervalle sendet, misst es davor und danach eine Minute lang die HRV (RMSSD). Sitzungen bleiben auf diesem Handy und fließen nicht in die Werte ein.",
-    "hrvLine": "HRV {{value}} ms · RMSSD, letzte Minute",
+    "aboutBody": "Geführtes Atmen mit einem Kreis und haptischen Signalen: ein leichter Impuls beim Einatmen, zwei beim Ausatmen, keiner beim Halten. Ist dein Band live verbunden, zeigt Pulse deine Herzfrequenz, und sendet das Band HRV-Daten, eine einminütige HRV-Messung davor und danach. Sitzungen bleiben auf diesem Telefon und fließen in keine Werte ein.",
+    "hrvLine": "HRV {{value}} ms · letzte Minute",
     "hrvMeasuring": "HRV: wird gemessen…",
     "length": "Dauer",
     "breaths": "Atemzüge",
@@ -110,12 +99,11 @@
     "start": "Starten",
     "aboutProtocol": "Über {{title}}",
     "recentSessions": "Letzte Sitzungen",
-    "recentEmpty": "Deine Sitzungen erscheinen hier, mit Herzfrequenz und HRV, wenn das Band live war.",
     "heartRate": "Herzfrequenz",
     "noBandRunning": "Kein Band verbunden: Diese Sitzung gibt nur den Takt vor.",
-    "noBand": "Verbinde dein Band per Bluetooth, um deine Herzfrequenz zu sehen, und die HRV davor und danach, wenn das Band Schlag-zu-Schlag-Intervalle sendet.",
+    "noBand": "Verbinde dein Band, um Herzfrequenz und HRV zu sehen.",
     "noContact": "Kein Hautkontakt: Trage das Band eng.",
-    "heartRateOnly": "Nur Herzfrequenz: Dieses Band sendet keine Schlag-zu-Schlag-Intervalle, daher gibt es keine HRV-Messung.",
+    "heartRateOnly": "Nur Herzfrequenz: Dieses Band sendet keine HRV-Daten.",
     "noHeartRateYet": "Noch keine Herzfrequenz",
     "bpmLabel": "{{bpm}} Schläge pro Minute",
     "protocolSubtitle": "{{title}}, {{subtitle}}",
@@ -123,14 +111,11 @@
     "sessionFallback": "Sitzung",
     "completeNote": "{{title}}, abgeschlossen",
     "earlyNote": "{{title}}, vorzeitig beendet",
-    "noBandNote": "Kein Band verbunden",
     "unchanged": "Unverändert",
     "down": "{{n}} bpm weniger",
     "up": "{{n}} bpm mehr",
-    "hrvRmssd": "HRV (RMSSD)",
     "pctAfter": "{{pct}} danach",
-    "needsBand": "Braucht das Band",
-    "needsRr": "Braucht Schlag-zu-Schlag-Intervalle und eine ruhige Minute",
+    "needsRr": "Braucht eine ruhige Minute mit HRV-Daten",
     "swing": "Ausschlag pro Atemzug",
     "swingNote": "Wie stark deine Herzfrequenz mit jedem Atemzug stieg und fiel",
     "sessionComplete": "Sitzung abgeschlossen",
@@ -145,6 +130,6 @@
     "recentLabel": "{{when}}: {{title}}, {{duration}}, {{aside}}",
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
-    "cardBody": "Ein paar Minuten langsames, getaktetes Atmen zum Runterkommen. Mit deinem Band live siehst du, wie deine Herzfrequenz sinkt und wie sich deine HRV davor und danach verhält."
+    "cardBody": "Ein paar Minuten langsames Atmen zum Runterkommen."
   }
 }

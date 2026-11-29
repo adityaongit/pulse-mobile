@@ -1,13 +1,10 @@
 {
   "title": "Mais",
   "group": {
-    "accountSettings": "Conta e configurações",
-    "reports": "Relatórios",
-    "trends": "Tendências",
-    "live": "Ao vivo",
-    "journal": "Diário",
-    "help": "Ajuda",
-    "yourData": "Seus dados"
+    "reports": "Relatórios e tendências",
+    "help": "Ajuda e dados",
+    "settings": "Configurações",
+    "tools": "Ferramentas"
   },
   "row": {
     "profile": "Perfil",
@@ -17,31 +14,22 @@
     "coach": "Coach",
     "goals": "Metas",
     "breathe": "Respirar",
-    "breatheHint": "Respiração guiada, com HRV antes e depois",
-    "liveWorkout": "Treino ao vivo",
-    "liveWorkoutHint": "Registre a frequência cardíaca, as zonas e a Training Load estimada",
-    "weeklyReport": "Relatório semanal",
-    "monthlyReport": "Relatório mensal",
-    "allReports": "Todos os relatórios",
+    "liveWorkout": "Iniciar atividade",
     "trends": "Tendências",
-    "trendsAside": "Até 1 ano",
     "behaviours": "Hábitos",
-    "behavioursAside": "{{shown}} de {{total}} exibidos",
     "howPulseWorks": "Como o Pulse funciona",
-    "scoresAside_one": "{{count}} score",
-    "scoresAside_many": "{{count}} de scores",
-    "scoresAside_other": "{{count}} scores",
-    "export": "Exportar",
-    "exportAside": "CSV, JSON"
+    "coachSettings": "Configurações do Coach",
+    "reports": "Relatórios",
+    "yourData": "Seus dados"
   },
   "about": {
     "title": "Sobre",
-    "body": "A pontuação foi adaptada do noop. O Pulse é para uso pessoal e não é um dispositivo médico.",
+    "body": "Para uso pessoal. Não é um dispositivo médico.",
     "version": "Versão",
     "scoringVersion": "Versão da pontuação",
     "sourceCode": "Código-fonte",
     "sourceCodeLabel": "Código-fonte, abre fora do app",
-    "reportBug": "Relatar um bug"
+    "reportBug": "Relatar um problema"
   },
   "data": {
     "title": "Seus dados",
@@ -55,15 +43,15 @@
     "answers_one": "{{formatted}} resposta",
     "answers_many": "{{formatted}} de respostas",
     "answers_other": "{{formatted}} respostas",
-    "dailyBody": "Uma linha por dia: Recovery, Strain, Sleep Performance, horas e consistência, variabilidade da frequência cardíaca, frequência cardíaca em repouso, frequência respiratória, estresse e passos.",
-    "dailyBodySince": "Uma linha por dia desde {{date}}: Recovery, Strain, Sleep Performance, horas e consistência, variabilidade da frequência cardíaca, frequência cardíaca em repouso, frequência respiratória, estresse e passos.",
+    "dailyBody": "Uma linha por dia com cada score e sinal vital.",
+    "dailyBodySince": "Uma linha por dia desde {{date}}, com cada score e sinal vital.",
     "journalBody": "Cada resposta de check-in, inclusive hábitos ocultos. O JSON também lista os seus hábitos.",
     "storageNone": "As exportações contêm só o que o Pulse guardou neste celular.",
     "storage": "O Pulse guarda {{mb}} MB neste celular. As exportações contêm só o que ele guardou."
   },
   "behaviours": {
     "title": "Hábitos",
-    "intro": "Marque os hábitos que você quer no diário. Use a lixeira para remover um hábito ou restaure-o em “Removidos”. As respostas anteriores continuam valendo nos seus insights.",
+    "intro": "Escolha o que seu check-in pergunta. Hábitos removidos mantêm as respostas antigas.",
     "ownTitle": "Os seus",
     "addTitle": "Adicionar um hábito",
     "placeholder": "ex.: Banho gelado…",
@@ -79,7 +67,7 @@
     "limit": "Você atingiu o limite de hábitos.",
     "addFailed": "Não foi possível adicionar. Tente de novo.",
     "tooMany": "São mais hábitos do que o Pulse consegue acompanhar. Escolha menos.",
-    "saveFailed": "Não foi possível salvar. Verifique sua conexão e tente de novo.",
+    "saveFailed": "Não foi possível salvar. Tente de novo.",
     "search": "Buscar hábitos",
     "tabAll": "Todos",
     "tabYours": "Seus",
@@ -93,8 +81,8 @@
   "breathe": {
     "title": "Respirar",
     "aboutTitle": "Sobre Respirar",
-    "aboutBody": "Respiração guiada com um círculo e avisos por vibração: um pulso leve ao inspirar, dois ao expirar, nenhum durante a pausa. Com a pulseira ao vivo, o Pulse mostra a sua frequência cardíaca; quando a pulseira também envia os intervalos entre batimentos, ele faz uma leitura de HRV (RMSSD) de um minuto antes e depois. As sessões ficam neste celular e os scores não as usam.",
-    "hrvLine": "HRV {{value}} ms · RMSSD, último minuto",
+    "aboutBody": "Respiração guiada com um círculo e sinais hápticos: um pulso leve ao inspirar, dois ao expirar, nenhum numa pausa. Com sua pulseira ao vivo, o Pulse mostra sua frequência cardíaca e, se a pulseira enviar dados de HRV, uma medição de HRV de um minuto antes e depois. As sessões ficam neste celular e as pontuações não as usam.",
+    "hrvLine": "HRV {{value}} ms · último minuto",
     "hrvMeasuring": "HRV: medindo…",
     "length": "Duração",
     "breaths": "Respirações",
@@ -114,12 +102,11 @@
     "start": "Iniciar",
     "aboutProtocol": "Sobre {{title}}",
     "recentSessions": "Sessões recentes",
-    "recentEmpty": "Suas sessões aparecem aqui, com frequência cardíaca e HRV quando a pulseira estava ao vivo.",
     "heartRate": "Frequência cardíaca",
     "noBandRunning": "Nenhuma pulseira conectada: esta sessão só marca o ritmo.",
-    "noBand": "Conecte sua pulseira por Bluetooth para ver sua frequência cardíaca, e o HRV antes e depois quando a pulseira enviar os intervalos entre batimentos.",
+    "noBand": "Conecte sua pulseira para ver a frequência cardíaca e a HRV.",
     "noContact": "Sem contato com a pele: use a pulseira justa.",
-    "heartRateOnly": "Só frequência cardíaca: esta pulseira não envia os intervalos entre batimentos, então não há leitura de HRV.",
+    "heartRateOnly": "Só frequência cardíaca: esta pulseira não envia dados de HRV.",
     "noHeartRateYet": "Ainda sem frequência cardíaca",
     "bpmLabel": "{{bpm}} batimentos por minuto",
     "protocolSubtitle": "{{title}}, {{subtitle}}",
@@ -127,14 +114,11 @@
     "sessionFallback": "Sessão",
     "completeNote": "{{title}}, concluída",
     "earlyNote": "{{title}}, encerrada antes",
-    "noBandNote": "Nenhuma pulseira conectada",
     "unchanged": "Sem mudança",
     "down": "Queda de {{n}} bpm",
     "up": "Alta de {{n}} bpm",
-    "hrvRmssd": "HRV (RMSSD)",
     "pctAfter": "{{pct}} depois",
-    "needsBand": "Precisa da pulseira",
-    "needsRr": "Precisa dos intervalos entre batimentos e de um minuto parado",
+    "needsRr": "Precisa de um minuto parado com dados de HRV",
     "swing": "Oscilação por respiração",
     "swingNote": "Quanto a sua frequência cardíaca subiu e desceu a cada respiração",
     "sessionComplete": "Sessão concluída",
@@ -149,6 +133,6 @@
     "recentLabel": "{{when}}: {{title}}, {{duration}}, {{aside}}",
     "whenDuration": "{{when}} · {{duration}}",
     "whenAt": "{{day}}, {{time}}",
-    "cardBody": "Alguns minutos de respiração lenta e guiada para se acalmar. Com a pulseira ao vivo, veja sua frequência cardíaca cair e o seu HRV antes e depois."
+    "cardBody": "Alguns minutos de respiração lenta para se acalmar."
   }
 }

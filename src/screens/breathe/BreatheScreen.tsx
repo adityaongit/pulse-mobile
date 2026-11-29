@@ -236,7 +236,7 @@ export function BreatheScreen() {
   else
     primary = (
       <View className="gap-3">
-        <SectionShell variant="card" title={t("breathe.pace")} info={false}>
+        <SectionShell variant="card" title={t("breathe.pace")} info={{ title: t("breathe.aboutProtocol", { title: protocol.title }), body: protocol.edu }}>
           <View accessibilityRole="radiogroup" accessibilityLabel={t("breathe.pace")}>
             <Divided>
               {PROTOCOLS.map((p) => (
@@ -244,6 +244,12 @@ export function BreatheScreen() {
               ))}
             </Divided>
           </View>
+          {!!protocol.caution && (
+            <View className="mt-3 flex-row items-center gap-3 rounded-lg bg-warning/10 px-3 py-2.5">
+              <Icon icon={TriangleAlert} size={18} tone="warning-text" />
+              <Text className="min-w-0 flex-1 text-[13px] font-medium leading-[18px] text-warning-text">{protocol.caution}</Text>
+            </View>
+          )}
           <Text className={cn(LABEL, "mb-2 mt-5")}>{t("breathe.length")}</Text>
           <Segmented
             fill
@@ -267,28 +273,19 @@ export function BreatheScreen() {
       </View>
     );
 
-  const secondary = [
-    <SectionShell key="about" variant="card" title={t("breathe.aboutProtocol", { title: protocol.title })} info={false}>
-      <Text className={BODY}>{protocol.edu}</Text>
-      {!!protocol.caution && (
-        <View className="mt-3 flex-row items-center gap-3 rounded-lg bg-warning/10 px-3 py-2.5">
-          <Icon icon={TriangleAlert} size={18} tone="warning-text" />
-          <Text className="min-w-0 flex-1 text-[13px] font-medium leading-[18px] text-warning-text">{protocol.caution}</Text>
-        </View>
-      )}
-    </SectionShell>,
-    <SectionShell key="recent" variant="card" title={t("breathe.recentSessions")} info={false}>
-      {log.length && day ? (
-        <Divided>
-          {log.slice(0, 5).map((r) => (
-            <RecentRow key={r.at} rec={r} timeZone={day.timeZone} today={day.today} />
-          ))}
-        </Divided>
-      ) : (
-        <Text className={BODY}>{t("breathe.recentEmpty")}</Text>
-      )}
-    </SectionShell>,
-  ];
+  // The pace's background is behind the Pace card's (i); recent sessions show once there is one.
+  const secondary =
+    log.length && day
+      ? [
+          <SectionShell key="recent" variant="card" title={t("breathe.recentSessions")} info={false}>
+            <Divided>
+              {log.slice(0, 5).map((r) => (
+                <RecentRow key={r.at} rec={r} timeZone={day.timeZone} today={day.today} />
+              ))}
+            </Divided>
+          </SectionShell>,
+        ]
+      : undefined;
 
   return (
     <>
@@ -363,20 +360,29 @@ function Summary({ rec }: { rec: BreathRecord }) {
   const hrv = pctChange(rec.hrvBefore, rec.hrvAfter);
   const hrNone = rec.hrStart === null && rec.hrEnd === null;
   const hrvNone = rec.hrvBefore === null && rec.hrvAfter === null;
+  // Without the band, heart rate and HRV rows are left out rather than shown as "--".
   const rows: { label: string; value: string; unit?: string; note?: string }[] = [
     { label: t("breathe.rowTime"), value: clockDuration(rec.ms), note: t(rec.completed ? "breathe.completeNote" : "breathe.earlyNote", { title: p?.title ?? t("breathe.sessionFallback") }) },
-    {
-      label: t("breathe.heartRate"),
-      value: hrNone ? MISSING : fromTo(rec.hrStart, rec.hrEnd),
-      unit: hrNone ? undefined : "bpm",
-      note: hrDelta === null ? (rec.hrStart === null ? t("breathe.noBandNote") : undefined) : hrDelta === 0 ? t("breathe.unchanged") : t(hrDelta < 0 ? "breathe.down" : "breathe.up", { n: Math.abs(hrDelta) }),
-    },
-    {
-      label: t("breathe.hrvRmssd"),
-      value: hrvNone ? MISSING : fromTo(rec.hrvBefore === null ? null : Math.round(rec.hrvBefore), rec.hrvAfter === null ? null : Math.round(rec.hrvAfter)),
-      unit: hrvNone ? undefined : "ms",
-      note: hrv !== null ? t("breathe.pctAfter", { pct: signedPct(hrv) }) : rec.hrStart === null ? t("breathe.needsBand") : t("breathe.needsRr"),
-    },
+    ...(hrNone
+      ? []
+      : [
+          {
+            label: t("breathe.heartRate"),
+            value: fromTo(rec.hrStart, rec.hrEnd),
+            unit: "bpm",
+            note: hrDelta === null ? undefined : hrDelta === 0 ? t("breathe.unchanged") : t(hrDelta < 0 ? "breathe.down" : "breathe.up", { n: Math.abs(hrDelta) }),
+          },
+        ]),
+    ...(hrvNone
+      ? []
+      : [
+          {
+            label: t("breathe.hrvShort"),
+            value: fromTo(rec.hrvBefore === null ? null : Math.round(rec.hrvBefore), rec.hrvAfter === null ? null : Math.round(rec.hrvAfter)),
+            unit: "ms",
+            note: hrv !== null ? t("breathe.pctAfter", { pct: signedPct(hrv) }) : t("breathe.needsRr"),
+          },
+        ]),
     ...(rec.rsa !== null ? [{ label: t("breathe.swing"), value: localeFixed(rec.rsa, 1), unit: "bpm", note: t("breathe.swingNote") }] : []),
   ];
   return (

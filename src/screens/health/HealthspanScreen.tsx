@@ -14,7 +14,6 @@ import { CAPTION } from "@/ui/metrics/primitives";
 import { TickScale, TickScaleSkeleton } from "@/ui/metrics/TickScale";
 import { cardInfo } from "@/ui/shells/cardInfo";
 import { DetailShell } from "@/ui/shells/DetailShell";
-import { EmptyState } from "@/ui/shells/EmptyState";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { useNarrow } from "@/ui/shells/layout";
 import { SkeletonText } from "@/ui/Skeleton";
@@ -38,10 +37,11 @@ function Orb({ vm, compact }: { vm: HealthspanVM; compact?: boolean }) {
         <AgeOrb compact age={r?.pulseAge ?? null} deltaYears={r?.deltaYears ?? null} reason={vm.result.reason} />
       </View>
     );
+  // No Pulse Age: the orb carries the one reason; the checklist below says what is missing.
   return (
     <View className="items-center gap-3">
       <AgeOrb age={r?.pulseAge ?? null} deltaYears={r?.deltaYears ?? null} provisional={vm.result.provisional} reason={vm.result.reason} size={300} />
-      <Text className={cn(CAPTION, "text-center tabular-nums")}>{r ? t("healthspan.yourAge", { age: formatValue("decimal1", vm.age) }) : t("healthspan.needsInputs")}</Text>
+      {r && <Text className={cn(CAPTION, "text-center tabular-nums")}>{t("healthspan.yourAge", { age: formatValue("decimal1", vm.age) })}</Text>}
       {r && vm.result.provisional && <Text className={cn(CAPTION, "text-center")}>{t("healthspan.firmsUp")}</Text>}
     </View>
   );
@@ -50,7 +50,7 @@ function Orb({ vm, compact }: { vm: HealthspanVM; compact?: boolean }) {
 export function HealthspanScreen() {
   const { t } = useTranslation("health");
   const { data, error, reload } = useDayScreen("healthspan", getHealthspan);
-  if (!data) return error ? <ErrorView detail retry={reload} /> : <HealthspanLoading />;
+  if (!data) return error ? <ErrorView detail title={t("title.healthspan")} retry={reload} /> : <HealthspanLoading />;
   const { vm } = data;
   const r = vm.result.value;
   // halo leaves Pace of Aging out until 21 of the last 31 days have a Recovery: calibrating until then.
@@ -60,18 +60,17 @@ export function HealthspanScreen() {
   const n = vm.nextUpdateInDays;
   // Collapsed header stats ([latest-healthspan-collapsed-1..5]): years younger in green, older in amber; pace in white.
   const older = !!r && r.deltaYears > 0;
-  const stats = {
-    left: {
-      value: r ? formatValue("decimal1", Math.abs(r.deltaYears)) : MISSING,
-      label: older ? t("healthspan.yearsOlder") : t("healthspan.yearsYounger"),
-      tone: r ? (older ? "warning" : "optimal") : undefined,
-    },
-    right: { value: r && r.pace !== null ? `${formatValue("decimal1", r.pace)}x` : MISSING, label: t("healthspan.paceStat") },
-  } as const;
+  const stats = r
+    ? ({
+        left: { value: formatValue("decimal1", Math.abs(r.deltaYears)), label: older ? t("healthspan.yearsOlder") : t("healthspan.yearsYounger"), tone: older ? "warning" : "optimal" },
+        right: { value: r.pace !== null ? `${formatValue("decimal1", r.pace)}x` : MISSING, label: t("title.paceOfAging") },
+      } as const)
+    : undefined;
+  const paceInfo = { title: t("title.paceOfAging"), body: r?.paceProvisional ? `${t("healthspan.paceNormal")} ${t("healthspan.paceProvisional")}` : t("healthspan.paceNormal") };
 
   return (
     <DetailShell
-      title="Healthspan"
+      title={t("title.healthspan")}
       bodySkeleton={bodySkeleton()}
       subtitle={n > 0 ? t("healthspan.nextUpdate", { count: n }) : undefined}
       dateSwitcher={{ mode: "week" }}
@@ -85,10 +84,10 @@ export function HealthspanScreen() {
         !r ? (
           <FirstAge vm={vm} />
         ) : (
-          <SectionShell variant="card" title="Pace of Aging">
+          <SectionShell variant="card" title={t("title.paceOfAging")} info={paceInfo}>
             <TickScale
               variant="marker"
-              label="Pace of Aging"
+              label={t("title.paceOfAging")}
               metric={pace}
               min={-1}
               max={3}
@@ -99,16 +98,13 @@ export function HealthspanScreen() {
               leading={<Slow />}
               trailing={<Fast />}
             />
-            <Text className={cn(CAPTION, "mt-3")}>
-              {r?.paceProvisional ? t("healthspan.paceProvisional") : t("healthspan.paceNormal")}
-            </Text>
           </SectionShell>
         )
       }
       insight={vm.insight ? <InsightCard title={vm.insight.title} body={vm.insight.body} /> : undefined}
       primary={
-        <SectionShell variant="card" title={t("title.ageHistory")} info={cardInfo("Pulse Age history")}>
-          {hasHistory ? (
+        hasHistory ? (
+          <SectionShell variant="card" title={t("title.ageHistory")} info={cardInfo("Pulse Age history")}>
             <TrendChart
               label={AGE_LABEL}
               data={{ value: vm.history.map((p) => ({ date: p.day, value: p.value })), reason: null, provisional: false }}
@@ -118,16 +114,19 @@ export function HealthspanScreen() {
               fixedRange="6m"
               reference={{ y: vm.age, label: t("healthspan.yourAgeRef") }}
             />
-          ) : (
-            <EmptyState body={t("healthspan.historyEmpty")} />
-          )}
-        </SectionShell>
+          </SectionShell>
+        ) : undefined
       }
-      secondary={[
-        <ContributorCard key="sleep" title={t("group.sleep")} items={group("sleep")} />,
-        <ContributorCard key="strain" title={t("group.strain")} items={group("strain")} />,
-        <ContributorCard key="fitness" title={t("group.fitness")} items={group("fitness")} />,
-      ]}
+      // Without a Pulse Age the checklist above stands for the factors; their cards would be rows of "not yet".
+      secondary={
+        r
+          ? [
+              <ContributorCard key="sleep" title={t("group.sleep")} items={group("sleep")} />,
+              <ContributorCard key="strain" title={t("group.strain")} items={group("strain")} />,
+              <ContributorCard key="fitness" title={t("group.fitness")} items={group("fitness")} />,
+            ]
+          : undefined
+      }
     />
   );
 }
@@ -177,7 +176,7 @@ function HealthspanLoading() {
   return (
     <DetailShell
       loading
-      title="Healthspan"
+      title={i18n.t("health:title.healthspan")}
       dateSwitcher={{ mode: "week" }}
       ground="healthspan"
       hero={
@@ -189,10 +188,9 @@ function HealthspanLoading() {
         </View>
       }
       summary={
-        <SectionShell variant="card" title="Pace of Aging">
+        <SectionShell variant="card" title={i18n.t("health:title.paceOfAging")} info={false}>
           <View accessibilityElementsHidden>
             <TickScaleSkeleton variant="marker" />
-            <SkeletonText className="mt-3 w-64" />
           </View>
         </SectionShell>
       }

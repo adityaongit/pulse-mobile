@@ -1,9 +1,10 @@
 // Stress Monitor `/health/stress` for `d` (spec §7.9). Ported from pulse src/app/(app)/health/stress/page.tsx and
 // loading.tsx (the skeleton shows while the query runs).
 import { View } from "react-native";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
-import { clock, dayLabel, durationWords, hmm } from "@/lib/format";
+import { clock, durationWords, hmm } from "@/lib/format";
+import { reasonCopy } from "@/lib/reasons";
 import { getStress } from "@/queries/health";
 import type { StressVM } from "@/queries/types";
 import { StressChart, StressChartSkeleton } from "@/ui/charts/StressChart";
@@ -12,8 +13,6 @@ import { cn } from "@/ui/cn";
 import { InsightCard, InsightCardSkeleton } from "@/ui/metrics/InsightCard";
 import { ScoreDial, ScoreDialSkeleton } from "@/ui/metrics/ScoreDial";
 import { DetailShell } from "@/ui/shells/DetailShell";
-import { EmptyState } from "@/ui/shells/EmptyState";
-import { MetricState } from "@/ui/shells/MetricState";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { Skeleton, SkeletonText } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
@@ -40,27 +39,11 @@ function LevelBar({ m, className }: { m: { lowMin: number; mediumMin: number; hi
   );
 }
 
-function typicalLine(l: NonNullable<StressVM["levels"]["value"]>) {
-  if (l.typicalDeltaMin === null) return null;
-  const m = Math.round(l.typicalDeltaMin);
-  const delta = Math.abs(m) < 1 ? i18n.t("health:stress.typicalSame") : i18n.t(m > 0 ? "health:stress.typicalMore" : "health:stress.typicalLess", { duration: durationWords(Math.abs(m)) });
-  return i18n.t("health:stress.typicalLine", { weekday: l.weekday, delta });
-}
-
-function TotalDay({ l, day }: { l: NonNullable<StressVM["levels"]["value"]>; day: string }) {
+/** The day's split by level; the faded bar under it is the same weekday's usual split (the card's (i) says so). */
+function TotalDay({ l }: { l: NonNullable<StressVM["levels"]["value"]> }) {
   const { t } = useTranslation("health");
-  const total = l.lowMin + l.mediumMin + l.highMin;
-  if (!total) return <EmptyState body={t("stress.empty")} />;
-  const line = typicalLine(l);
   return (
     <View className="gap-4">
-      <Text className={LABEL}>
-        {l.typical ? (
-          <Trans t={t} i18nKey="stress.dayStressTypical" values={{ day, weekday: l.weekday }} components={{ muted: <Text className="text-muted-foreground" /> }} />
-        ) : (
-          t("stress.dayStress", { day })
-        )}
-      </Text>
       <View className="gap-1.5">
         <LevelBar m={l} className="h-3" />
         {l.typical && <LevelBar m={l.typical} className="h-2 opacity-50" />}
@@ -78,15 +61,9 @@ function TotalDay({ l, day }: { l: NonNullable<StressVM["levels"]["value"]>; day
             <Text accessibilityElementsHidden className={cn(LABEL, "mt-1")}>
               {i18n.t(`common:stressLevel.${k.level}`)}
             </Text>
-            {l.typical && (
-              <Text accessibilityElementsHidden className="mt-0.5 font-numeric text-xs font-medium leading-4 tabular-nums text-muted-foreground">
-                {t("stress.typicalValue", { value: hmm(l.typical[k.key]) })}
-              </Text>
-            )}
           </View>
         ))}
       </View>
-      {!!line && <Text className="text-xs font-medium leading-4 text-muted-foreground">{line}</Text>}
     </View>
   );
 }
@@ -94,19 +71,26 @@ function TotalDay({ l, day }: { l: NonNullable<StressVM["levels"]["value"]>; day
 export function StressScreen() {
   const { t } = useTranslation("health");
   const { data, error, reload } = useDayScreen("stress", getStress);
-  if (!data) return error ? <ErrorView detail retry={reload} /> : <StressLoading />;
-  const { vm, d, today, timeZone } = data;
+  if (!data) return error ? <ErrorView detail title={t("title.stressMonitor")} retry={reload} /> : <StressLoading />;
+  const { vm, timeZone } = data;
   const g = vm.gauge;
-  const dayWord = vm.isToday ? t("today", { ns: "common" }) : dayLabel(d, today);
+  const levels = vm.levels.value;
+  const scored = !!levels && levels.lowMin + levels.mediumMin + levels.highMin > 0;
+  // No stress on the day: one line in place of the gauge, and nothing that hangs off it.
+  const empty = !g.value && !vm.chart.value && !scored;
+  const why = g.reason === "no_data" || !g.reason ? t(vm.isToday ? "stress.empty" : "stress.emptyDay") : reasonCopy(g.reason).long;
+  const trend = vm.trend.points.some((p) => p.value !== null);
 
   return (
     <DetailShell
-      title="Stress Monitor"
+      title={t("title.stressMonitor")}
       bodySkeleton={bodySkeleton()}
       dateSwitcher={{ mode: "day" }}
       info={STRESS_INFO}
       hero={
-        <View className="items-center gap-2">
+        empty ? (
+          <Text className="max-w-72 py-4 text-center text-[15px] leading-[22px] text-foreground-secondary">{why}</Text>
+        ) : (
           <ScoreDial
             variant="gauge"
             size="lg"
@@ -115,32 +99,39 @@ export function StressScreen() {
             provisional={g.provisional}
             caption={g.value ? (g.value.dayAverage || !vm.isToday ? t("stress.dayAverage") : g.value.at ? t("stress.lastUpdated", { time: clock(g.value.at, timeZone) }) : undefined) : undefined}
           />
-          {g.reason === "no_data" && <Text className="max-w-72 text-center text-xs font-medium leading-4 text-muted-foreground">{t("stress.empty")}</Text>}
-        </View>
+        )
       }
       insight={vm.insight ? <InsightCard body={vm.insight} /> : undefined}
       primary={
-        <SectionShell variant="card" title={dayWord} info={{ title: t("stress.chartInfoTitle"), body: t("stress.chartInfoBody") }}>
-          <StressChart variant="full" data={stressSeries(vm.chart)} />
-        </SectionShell>
+        vm.chart.value ? (
+          <SectionShell variant="card" title={t("title.throughDay")} info={{ title: t("stress.chartInfoTitle"), body: t("stress.chartInfoBody") }}>
+            <StressChart variant="full" data={stressSeries(vm.chart)} />
+          </SectionShell>
+        ) : undefined
       }
       secondary={[
-        <SectionShell key="levels" variant="card" title={t("title.totalDay")} info={{ title: t("stress.levelsInfoTitle"), body: t("stress.levelsInfoBody") }}>
-          <MetricState metric={vm.levels} skeleton={<Skeleton className="h-24 w-full" />} renderReason={() => <EmptyState body={t("stress.empty")} />}>
-            {(l) => <TotalDay l={l} day={dayWord} />}
-          </MetricState>
-        </SectionShell>,
+        ...(scored
+          ? [
+              <SectionShell key="levels" variant="card" title={t("title.totalDay")} info={{ title: t("stress.levelsInfoTitle"), body: t("stress.levelsInfoBody") }}>
+                <TotalDay l={levels} />
+              </SectionShell>,
+            ]
+          : []),
         <BreatheCard key="breathe" />,
-        <SectionShell key="trend" variant="card" title={t("title.trend30")} info={{ title: t("stress.trendInfoTitle"), body: t("stress.trendInfoBody") }}>
-          <TrendChart label={t("stress.trendLabel")} data={{ value: vm.trend.points.map((p) => ({ date: p.day, value: p.value })), reason: null, provisional: false }} format="int" colorBy="stress" direction="down" fixedRange="m" />
-        </SectionShell>,
+        ...(trend
+          ? [
+              <SectionShell key="trend" variant="card" title={t("title.trend30")} info={{ title: t("stress.trendInfoTitle"), body: t("stress.trendInfoBody") }}>
+                <TrendChart label={t("stress.trendLabel")} data={{ value: vm.trend.points.map((p) => ({ date: p.day, value: p.value })), reason: null, provisional: false }} format="int" colorBy="stress" direction="down" fixedRange="m" />
+              </SectionShell>,
+            ]
+          : []),
       ]}
     />
   );
 }
 
 const loadingPrimary = () => (
-  <SectionShell variant="card" title={i18n.t("common:today")}>
+  <SectionShell variant="card" title={i18n.t("health:title.throughDay")}>
     <StressChartSkeleton variant="full" />
   </SectionShell>
 );
@@ -148,7 +139,6 @@ const loadingPrimary = () => (
 const loadingSecondary = () => [
   <SectionShell key="levels" variant="card" title={i18n.t("health:title.totalDay")}>
     <View accessibilityElementsHidden className="gap-4">
-      <SkeletonText className="w-48" />
       <View className="gap-1.5">
         <Skeleton className="h-3 rounded-sm" />
         <Skeleton className="h-2 rounded-sm" />
@@ -158,11 +148,9 @@ const loadingSecondary = () => [
           <View key={k.level} className="flex-1">
             <SkeletonText lh={24} fs={20} className="w-[42px]" />
             <Text className={cn(LABEL, "mt-1")}>{i18n.t(`common:stressLevel.${k.level}`)}</Text>
-            <SkeletonText className="mt-0.5 w-20" />
           </View>
         ))}
       </View>
-      <SkeletonText className="w-56" />
     </View>
   </SectionShell>,
   <SectionShell key="trend" variant="card" title={i18n.t("health:title.trend30")}>
@@ -179,14 +167,14 @@ const bodySkeleton = () => (
 );
 
 /**
- * Stress Monitor loading (spec §7.9, §5.19): the date row, the gauge with the insight, the day's chart, then Total day
+ * Stress Monitor loading (spec §7.9, §5.19): the date row, the gauge with the insight, the day's chart, then Time by level
  * and the 30-day trend.
  */
 function StressLoading() {
   return (
     <DetailShell
       loading
-      title="Stress Monitor"
+      title={i18n.t("health:title.stressMonitor")}
       dateSwitcher={{ mode: "day" }}
       hero={<ScoreDialSkeleton variant="gauge" size="lg" />}
       insight={<InsightCardSkeleton />}
