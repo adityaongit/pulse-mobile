@@ -9,6 +9,7 @@ import { UpdateCard } from "./UpdateCard";
 import { useShellSync } from "./ShellStatus";
 import { SyncStatus } from "./SyncStatus";
 import { HEADER_ROW, TitleHeader, useHeaderHeight } from "./Header";
+import { SearchButton } from "./SearchButton";
 import { ScreenScroll, type ScreenScrollProps, useCollapse } from "./ScreenScroll";
 import { useBodyShown } from "./useScreenReady";
 
@@ -69,7 +70,7 @@ export function PageShell({ title, dateSwitcher, actions, layout = "stack", slot
   const streak = shellSync?.streak?.days;
   const right = headerRight ?? <SyncStatus />;
   const body = useBodyShown();
-  const header = home ? <HomeHeader rings={rings} progress={progress} right={headerRight} streak={streak} /> : <TitleHeader title={title} dateSwitcher={dateSwitcher} right={right} />;
+  const header = home ? <HomeHeader rings={rings} progress={progress} right={headerRight} streak={streak} /> : <TitleHeader title={title} dateSwitcher={dateSwitcher} left={<SearchButton />} right={right} />;
   return (
     <ScreenScroll header={header} top={top} onScroll={onScroll} onRefresh={onRefresh ?? shellSync?.syncNow}>
       {body && <View className="w-full px-4 pt-2" accessibilityState={{ busy: !!loading }}>

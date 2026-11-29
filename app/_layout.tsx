@@ -176,6 +176,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="chart-metric" />
           <Stack.Screen name="journal/impact" />
           <Stack.Screen name="dev/task" />
+          <Stack.Screen name="search" />
         </Stack.Protected>
         <Stack.Screen name="workout-live" />
       </Stack>

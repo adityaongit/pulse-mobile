@@ -2721,6 +2721,20 @@ No PWA design; halo's phone additions on our kit. Targets live on the phone (Asy
 
 The report header's right action is a ghost `Share2` button: the report as plain text (period, averages against the period before, sleep, activity, biggest changes, focus) through the system share sheet.
 
+### 7.28 Search `/search?d=`
+
+No PWA design. One field over every destination: the dashboard's metrics, the screens, the settings and the help pages (`src/screens/search/catalogue.ts`, about 90 entries built from `DASHBOARD_METRICS`, More's rows and `SCORE_DOCS`).
+
+- **Entry.** `SearchButton` (`src/screens/search/SearchButton.tsx`): a 44 px round ghost button with lucide `Search`, in a header's right slot. It carries `?d=` when a past day is selected.
+- **Page.** A `TaskPage` titled Search. The field is Settings' `TextField variant="search"` with the search glyph on the left, focused on open, no autocorrect, return key "search". Return opens the top match.
+- **Before typing.** "Recent" (the last six destinations opened, ids only in AsyncStorage `pulse.search.recent`; the query is never stored), then "Suggested": Recovery, Sleep Performance, Strain, HRV, RHR, VO2 max, Energy Bank, Stress Monitor.
+- **While typing.** Matches in groups: Scores, Sleep, Vitals, Activity, Body, Nutrition, Tools, Settings, Help. Groups follow their best match, so the first row is the one Return opens. Rows look like `LinkList` rows: a 56 px card, the icon (`STAT_ICON` where the metric has one, else one per screen or group), the caps name, a chevron. No live values in v1.
+- **Ranking** (`src/lib/search.ts`, match-sorter): exact name or alias, then prefix, word prefix, contains, acronym, letters in order. Ties go metrics, then screens, then settings, then help. One typed letter counts only exact and prefix matches. The query and every name are folded (no accents, ł → l, ß → ss, ё → е), so "zmiennosc" finds Zmienność.
+- **Names.** Rows show the app's names. Each entry also matches its English name, the code's abbreviations (vo2, hrv, rhr, spo2, bp, hr, azm, kcal) and the words in `search:alias.<id>` in the language in use and in English, so "sleep score" finds Sleep Performance and "readiness" finds Recovery.
+- **Day.** Screens that read `?d=` open on the selected day (`dayHref`). The Journal, a tab, is reached with `openLink`, which closes the stack over the tabs.
+- **Empty.** No match: one centred muted line, "Nothing matches “…”". A hidden polite live region reads the result count.
+- **Tools** is a ninth group beyond the eight planned, for screens that are neither a metric nor a setting: Journal, Behaviour insights, Trends, Reports, Coach, Breathe, Edit Home.
+
 ---
 
 ## 8. Journeys

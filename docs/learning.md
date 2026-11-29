@@ -976,3 +976,11 @@ any Kotlin module. The libraries are 16 KB page-aligned (check with the NDK's `l
 to `0x4000`), which Android 15+ needs on 16 KB-page phones. Only arm64 is bundled; elsewhere `System.loadLibrary`
 throws, the read fails with `NATIVE_UNAVAILABLE` and the header keeps the sync age. The native code finds its Kotlin
 classes by JNI name, so the module's `consumer-rules.pro` keeps `com.fitbit.goldengate.bindings.**` from R8.
+
+## Search ranking with match-sorter
+
+Global search (`src/lib/search.ts`) ranks destinations with `match-sorter`, a small pure-JS library with its own types
+(it brings `remove-accents` and `@babel/runtime`, nothing native). Its tiers fit a command palette: exact, prefix, word
+prefix, contains, acronym, then letters in order. Its accent table misses ł, ß and Cyrillic ё, so the code folds the
+query and every name itself (NFD, strip combining marks, ł → l, ß → ss) and passes `keepDiacritics: true`. The
+`sorter` option replaces its alphabetical tie-break with catalogue order.
