@@ -100,11 +100,11 @@
     "zones452": "Um pouco de tempo aqui por semana eleva seu teto de condicionamento; tempo demais, sem descanso, soma Strain mais rápido do que você consegue se recuperar.",
     "strength1": "O tempo de atividade de força é o tempo que você passou em treino de resistência: pesos, exercícios com o peso do corpo, CrossFit e sessões parecidas.",
     "strength2": "O treino de força regular constrói músculo e osso e apoia um envelhecimento saudável. A maioria das diretrizes sugere pelo menos duas sessões por semana.",
-    "steps1": "Os passos são contados pelo seu Fitbit ao longo do dia. São uma medida simples do quanto você se mexe fora dos treinos.",
+    "steps1": "Seu dispositivo conta os passos ao longo do dia. São uma medida simples do quanto você se mexe fora dos treinos.",
     "calories1": "As calorias são tudo o que você queimou no dia: seu gasto em repouso mais movimento e treinos.",
-    "vo2max1": "O VO2 max é o máximo de oxigênio que seu corpo consegue usar durante exercício intenso, em mililitros por quilo de peso por minuto. O Fitbit o estima a partir das suas corridas, ou da sua frequência cardíaca em repouso quando você não corre.",
+    "vo2max1": "O VO2 max é o máximo de oxigênio que seu corpo consegue usar durante exercício intenso, em mililitros por quilo de peso por minuto. Seu dispositivo ou app de saúde pode estimá-lo; o Pulse usa leituras compartilhadas com o Health Connect.",
     "vo2max2": "É um dos sinais mais fortes de saúde a longo prazo: mais condicionamento anda junto com uma vida mais longa. O treino aeróbico constante o eleva ao longo de semanas e meses.",
-    "lean_mass1": "A massa magra é o seu peso menos a gordura corporal: músculo, osso, órgãos e água. O Pulse calcula a partir do peso e da gordura corporal que sua balança ou o app Fitbit registram.",
+    "lean_mass1": "A massa magra é o seu peso menos a gordura corporal: músculo, osso, órgãos e água. O Pulse calcula com suas leituras de peso e gordura corporal.",
     "lean_mass2": "Mais massa magra para a sua altura está ligada a uma vida mais longa, seja qual for a sua gordura corporal. Treino de força e proteína suficiente a constroem."
   },
   "viewCard": {
@@ -170,7 +170,7 @@
     "steps": "Passos contados ao longo do dia.",
     "calories": "Tudo o que você queimou: seu gasto em repouso mais movimento. O repouso é o total menos as calorias ativas, já que a fonte não envia um resumo de repouso separado.",
     "hrv": "Variação de tempo entre os batimentos durante o sono, medida em milissegundos. Compare com a sua própria faixa habitual.",
-    "rhr": "Sua frequência cardíaca em repouso conforme o Fitbit informa ao Health Connect, ou a estimativa do Pulse a partir do seu sono quando o Fitbit não tem a do dia. A Recovery e o Health Monitor usam esse mesmo número.",
+    "rhr": "Sua frequência cardíaca em repouso do Health Connect, ou a estimativa do Pulse a partir do sono quando não há leitura para o dia. Recovery e Health Monitor avaliam esse mesmo número.",
     "resp": "Respirações por minuto durante o sono, medidas pela sua pulseira.",
     "spo2": "Saturação de oxigênio no sangue estimada durante o sono, medida pela sua pulseira.",
     "skin": "Temperatura da pele durante a noite acima ou abaixo da sua referência pessoal. É uma diferença de temperatura, não a temperatura do seu corpo.",
@@ -198,7 +198,7 @@
   "metricSource": {
     "activity": "O resumo diário do seu app de saúde, contado pela sua pulseira ou pelo celular. O Pulse mostra os valores como chegam e não os pontua.",
     "body": "Leituras sincronizadas do seu app de saúde. Um dia sem leitura mostra a última anterior.",
-    "nutrition": "O total diário dos seus registros no app de saúde, mais o que você registra no Diário do Pulse. Uma refeição registrada no Pulse e no Fitbit conta uma vez.",
+    "nutrition": "Comida importada do Health Connect mais o que você registra no Diário do Pulse. Um alimento correspondente registrado nos dois conta uma vez.",
     "vitals": "O valor diário do seu app de saúde, da sua pulseira ou de um dispositivo conectado. O Pulse destaca com sombreado a sua faixa habitual dos últimos 90 dias.",
     "monitor": "Do Health Connect. A faixa sombreada corresponde ao Health Monitor: sua média ± 1 SD nas últimas 30 noites, incluindo a noite selecionada.",
     "monitorUnavailable": "Do Health Connect. Não há uma faixa do Health Monitor disponível para este dia."
@@ -427,8 +427,8 @@
     "title": "Métrica",
     "noScreen": "Não há tela para esta métrica.",
     "history": "Histórico",
-    "noneLogged": "Nenhum registro de {{label}} ainda. Registre no Diário ou no Fitbit e ele aparece aqui.",
-    "noneHealthConnect": "Ainda não há dados de {{label}} do Health Connect. Eles aparecem aqui quando seu celular, o Fitbit ou outro dispositivo conectado registrar e sincronizar.",
+    "noneLogged": "Ainda sem registro de {{label}}. Registre no Diário ou em um app que compartilhe com o Health Connect.",
+    "noneHealthConnect": "Ainda sem {{label}} do Health Connect. Aparece quando um dispositivo ou app compatível registra e sincroniza.",
     "openJournal": "Abrir o Diário",
     "about": "Sobre {{label}}",
     "latestReading": "Última leitura, {{day}}",

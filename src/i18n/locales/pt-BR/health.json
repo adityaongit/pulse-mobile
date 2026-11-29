@@ -151,9 +151,9 @@
   "fitness": {
     "noLoad": "A Training Load precisa de treinos em cerca de 10 dos últimos 42 dias, alguns deles recentes.",
     "noFfs": "Condicionamento, fadiga e forma precisam de treinos com frequência cardíaca.",
-    "noVo2": "Ainda sem VO2 max. O Fitbit o estima a partir de corridas e da frequência cardíaca em repouso.",
+    "noVo2": "Ainda sem VO2 max. Ele aparece quando uma fonte compatível compartilha uma leitura com o Health Connect.",
     "fromRun": "De uma corrida em {{day}}",
-    "daily": "Estimativa diária do Fitbit",
+    "daily": "Estimativa diária",
     "percentileLabel": "Percentil do VO2 max",
     "describe": "{{category}} para {{sex}} {{ageBand}}",
     "percentileLine": "{{ordinal}} percentil para {{sex}} {{ageBand}} (registro FRIEND).",
@@ -195,8 +195,8 @@
     "healthspanTitle": "Sobre o Healthspan",
     "healthspanBody": "O Pulse Age estima a idade que seu corpo aparenta ter, a partir de nove hábitos e sinais vitais nos 28 dias que terminam a cada domingo. O Pace of Aging é o seu Pulse Age dividido pela sua idade: 1,0x significa que seu corpo age de acordo com a idade, abaixo de 1,0x mais jovem, acima de 1,0x mais velho. Ambos são estimativas para acompanhamento pessoal, não uma avaliação médica.",
     "hrTitle": "Sobre a frequência cardíaca",
-    "hrBody1": "Sua pulseira registra a frequência cardíaca ao longo do dia. O app Google Health a compartilha com o Health Connect, e o Pulse lê de lá.",
-    "hrBody2": "Enquanto esta tela está aberta no dia de hoje, o Pulse busca novas leituras a cada minuto. Uma leitura costuma chegar de um a três minutos depois que a pulseira a faz, então a mais recente nunca é exatamente agora.",
+    "hrBody1": "Seu dispositivo registra a frequência cardíaca ao longo do dia. O app dele compartilha com o Health Connect, e o Pulse lê de lá.",
+    "hrBody2": "Enquanto esta tela está aberta em hoje, o Pulse busca novas leituras a cada minuto. O tempo até a leitura chegar depende do dispositivo e do app dele.",
     "hrBody3": "O gráfico mostra a média de cada minuto. Minutos sem leitura, quando a pulseira estava desligada ou sem sincronizar, ficam em branco."
   },
   "hrv": {
@@ -280,7 +280,7 @@
     "zone45": "A atividade intensa soma benefício além da moderada. A referência é de 10 minutos por semana; um pouco mais ajuda, e o benefício se estabiliza rápido. Contada a partir da sua frequência cardíaca nas Zone 4 e Zone 5.",
     "strength": "O trabalho de fortalecimento muscular (treino de força, pesos, calistenia ou HIIT) está ligado a menor mortalidade. A referência é de 10 minutos por semana, e o benefício se estabiliza depois de cerca de 40.",
     "steps": "Mais passos por dia estão associados a menor mortalidade. A referência é 8.000 por dia (6.000 a partir dos 60), e o benefício para em 10.000 (8.000 a partir dos 60). Dias sem frequência cardíaca ou passos ficam de fora, então uma pulseira esquecida no carregador não é lida como um dia preguiçoso.",
-    "vo2max": "Um condicionamento cardiorrespiratório maior é um dos preditores mais fortes de uma vida mais longa. A referência vem de uma tabela para a sua idade e sexo; cada ml/kg/min acima dela tira cerca de 0,4 ano, cada um abaixo soma o mesmo tanto. Com base nas leituras de VO2 max do Fitbit.",
+    "vo2max": "Um condicionamento cardiorrespiratório maior é um dos preditores mais fortes de uma vida mais longa. A referência vem de uma tabela para a sua idade e sexo; cada ml/kg/min acima dela tira cerca de 0,4 ano, cada um abaixo soma o mesmo tanto. Com base nas leituras de VO2 max compartilhadas com o Health Connect.",
     "restingHr": "Uma frequência cardíaca em repouso mais alta está ligada a maior mortalidade. A referência vem de uma tabela para a sua idade e sexo; cada 10 bpm acima dela soma cerca de 1,2 ano.",
     "leanMass": "A proporção do seu peso sem gordura, calculada pelas suas leituras de gordura corporal. A meta depende da sua idade e sexo. Ficar abaixo da meta acrescenta anos à Pulse Age. Aos 35 anos ou menos, atingir ou superar a meta contribui com 0,0 anos; não reduz a Pulse Age. Acima dos 35, superar a meta pode reduzir a Pulse Age, com um efeito maior conforme a idade aumenta."
   },
@@ -288,7 +288,7 @@
     "source": "Estudos populacionais de mortalidade",
     "unitSteps": "passos",
     "vo2Run": "Medido",
-    "vo2Daily": "Estimativa do Fitbit",
+    "vo2Daily": "Estimativa diária",
     "vo2Estimate": "Estimado a partir da frequência cardíaca em repouso e da atividade",
     "leanNeeds": "Precisa de gordura corporal (uma balança inteligente, ou Diário › Registrar › Gordura corporal), ou do seu peso com a sua altura no Perfil. Fica de fora do Pulse Age.",
     "leanBodyFat": "{{pct}}% de gordura corporal",

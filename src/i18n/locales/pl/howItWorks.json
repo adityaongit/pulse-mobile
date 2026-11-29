@@ -16,7 +16,7 @@
     "s0Title": "Co wchodzi",
     "s0P0": "Pulse oblicza Recovery co rano z głównego snu z ostatniej nocy, porównując każdy parametr z Twoją własną bazą: jego średnią i rozrzutem z ostatnich 60 dni.",
     "s0R0Term": "Zmienność rytmu serca",
-    "s0R0Detail": "Średnia z odczytów HRV z Fitbit podczas snu, w ms. Wyższa jest lepsza.",
+    "s0R0Detail": "Średnia z Twoich odczytów HRV podczas snu, w ms. Wyższa jest lepsza.",
     "s0R1Term": "Tętno spoczynkowe",
     "s0R1Detail": "Twoje średnie tętno podczas snu, w bpm. Niższe jest lepsze.",
     "s0R2Term": "Sleep Performance",
@@ -46,7 +46,7 @@
     "s2R2Term": "1-33%",
     "s2R2Detail": "Czerwony: Twoje ciało potrzebuje odpoczynku.",
     "s3Title": "Ograniczenia",
-    "s3P0": "Recovery pojawia się od drugiej nocy, gdy jest z czym porównać, i jest wstępne, dopóki dane nie obejmą 60 dni. Potrzebuje HRV i tętna w ostatnim śnie oraz Sleep Performance; bez nich nie ma wyniku zamiast zgadywania. Saturacja krwi nie jest używana: Fitbit nie udostępnia jej w Health Connect. Recovery to szacunek z czujnika na nadgarstku: czyta Twoje ciało, nie Twoje plany ani samopoczucie."
+    "s3P0": "Recovery pojawia się od drugiej nocy, gdy jest z czym porównać, i jest wstępne, dopóki dane nie obejmą 60 dni. Potrzebuje HRV i tętna w ostatnim śnie oraz Sleep Performance; bez nich nie ma wyniku zamiast zgadywania. Saturacja krwi nie jest używana, nawet jeśli jest dostępna w Health Connect. Recovery to szacunek z czujnika na nadgarstku: czyta Twoje ciało, nie Twoje plany ani samopoczucie."
   },
   "strain": {
     "name": "Strain",
@@ -151,7 +151,7 @@
     "s2R2Term": "0-69%",
     "s2R2Detail": "Słaby",
     "s3Title": "Ograniczenia",
-    "s3P0": "Sleep Performance ocenia tylko główny sen, gdy Fitbit go przetworzy. Noc bez faz pomija sen głęboki i REM, a noc bez tętna pomija spadek; pozostałe części dzielą się ich wagą. Fazy snu pochodzą z czujnika na nadgarstku i są szacunkiem."
+    "s3P0": "Sleep Performance ocenia tylko główny sen, gdy Twoje źródło go udostępni. Noc bez faz pomija sen głęboki i REM, a noc bez tętna pomija spadek; pozostałe części dzielą się ich wagą. Fazy snu pochodzą z czujnika na nadgarstku i są szacunkiem."
   },
   "sleepPlanner": {
     "name": "Sleep Planner",
@@ -199,7 +199,7 @@
     "s0R6Term": "Tętno spoczynkowe",
     "s0R6Detail": "Odniesienie z tabeli dla Twojego wieku i płci.",
     "s0R7Term": "VO2 max",
-    "s0R7Detail": "Odczyty Fitbit. Odniesienie z tabeli dla Twojego wieku i płci.",
+    "s0R7Detail": "Twoje odczyty VO2 max. Odniesienie z tabeli dla Twojego wieku i płci.",
     "s0R8Term": "Beztłuszczowa masa ciała",
     "s0R8Detail": "100 minus Twój % tkanki tłuszczowej. Odniesienie: 100 minus typowa zawartość tłuszczu dla Twojego wieku i płci.",
     "s1Title": "Jak jest ważone",
@@ -224,7 +224,7 @@
     "s0R0Term": "Tętno",
     "s0R0Detail": "Każdy 6-minutowy odcinek dnia.",
     "s0R1Term": "Zmienność rytmu serca",
-    "s0R1Detail": "W nocy Fitbit zapisuje HRV co 5 minut; liczy się ostatni odczyt z 36 minut.",
+    "s0R1Detail": "Liczy się ostatni odczyt HRV z 36 minut, jeśli jest dostępny. Częstotliwość pomiarów zależy od źródła.",
     "s0R2Term": "Treningi i ćwiczenia",
     "s0R2Detail": "Pominięte: stres nie jest pokazywany, gdy ćwiczysz.",
     "s0R3Term": "Twoje bazy",
@@ -281,7 +281,7 @@
     "s0R0Term": "Tętno spoczynkowe",
     "s0R0Detail": "Twoje średnie tętno podczas snu, w bpm.",
     "s0R1Term": "Zmienność rytmu serca",
-    "s0R1Detail": "Średnia z odczytów HRV z Fitbit podczas snu, w ms.",
+    "s0R1Detail": "Średnia z Twoich odczytów HRV podczas snu, w ms.",
     "s0R2Term": "Częstość oddechów",
     "s0R2Detail": "Oddechy na minutę we śnie, w rpm.",
     "s0R3Term": "Temperatura skóry",
@@ -304,7 +304,7 @@
     "summary": "Twój VO2 max w porównaniu z osobami w Twoim wieku i płci.",
     "s0Title": "Co wchodzi",
     "s0R0Term": "VO2 max",
-    "s0R0Detail": "Twoja ostatnia wartość z biegu z ostatnich 90 dni; w przeciwnym razie ostatnie dzienne oszacowanie Fitbit, oznaczone jako wstępne.",
+    "s0R0Detail": "Twoja ostatnia wartość z biegu z ostatnich 90 dni; w przeciwnym razie ostatnie dzienne oszacowanie, oznaczone jako wstępne.",
     "s0R1Term": "Wiek i zakresy referencyjne",
     "s0R1Detail": "Z Twojego profilu.",
     "s1Title": "Jak jest ważone",
@@ -321,12 +321,12 @@
     "s2R4Term": "Poniżej 20.",
     "s2R4Detail": "Słaba",
     "s3Title": "Przykład krok po kroku",
-    "s3P0": "Weź 52-letnią kobietę, której Fitbit podaje VO2 max 30 ml/kg/min z niedawnego biegu. Pulse wybiera wiersz FRIEND z bieżni dla kobiet w wieku 50 do 59 lat. Ten wiersz pokazuje 27,6 przy 75. percentylu i 32,0 przy 90.",
+    "s3P0": "Weź 52-letnią kobietę, której urządzenie podaje VO2 max 30 ml/kg/min z niedawnego biegu. Pulse wybiera wiersz FRIEND z bieżni dla kobiet w wieku 50 do 59 lat. Ten wiersz pokazuje 27,6 przy 75. percentylu i 32,0 przy 90.",
     "s3P1": "Jej 30 leży między tymi dwiema kolumnami. Pulse czyta liniowo między nimi: to 2,4 powyżej wartości 75. percentyla, przy przerwie 4,4, a przerwa obejmuje 15 punktów percentyla. Percentyl to więc 75 plus 15 razy 2,4 podzielone przez 4,4, czyli 83,2. Pulse pokazuje go jako 83. percentyl.",
     "s3P2": "Progi są wyznaczone na 20., 40., 60. i 80. percentylu, więc 83,2 ląduje w Wybitna. Uruchomienie funkcji poziomu kondycji Pulse dla 30, wieku 52 i płci żeńskiej zwraca dokładnie to.",
     "s3P3": "Dla porównania mężczyzna w wieku 35 lat z VO2 max 45 leży między kolumnami 50. i 75. w swoim wierszu (42,4 i 49,2). To daje 59,6, tuż pod progiem 60, więc jest Dobra, a nie Doskonała. Ten sam VO2 max to inny percentyl w innym wieku lub u innej płci, i o to chodzi w tabeli. Wartość poniżej kolumny 5. percentyla jest pokazana jako 5, a powyżej 95. jako 95, bo tabela nie rozróżnia skrajności.",
     "s4Title": "Ograniczenia",
-    "s4P0": "VO2 max z Fitbit to szacunek, a tabela jest mierzona w laboratorium, więc traktuj percentyl jako przybliżony. Tabela z 2015 roku jest o 1,5-4,6 ml/kg/min wyższa niż jej aktualizacja z 2022, więc możesz wypaść trochę niżej. 75. percentyl tej samej tabeli to odniesienie VO2 max w Pulse Age."
+    "s4P0": "VO2 max z urządzenia może być szacunkiem, a tabela jest mierzona w laboratorium, więc traktuj percentyl jako przybliżony. Tabela z 2015 roku jest o 1,5-4,6 ml/kg/min wyższa niż jej aktualizacja z 2022, więc możesz wypaść trochę niżej. 75. percentyl tej samej tabeli to odniesienie VO2 max w Pulse Age."
   },
   "trainingBalance": {
     "name": "Bilans treningowy",
@@ -392,7 +392,7 @@
     "s2R2Term": "0-69%",
     "s2R2Detail": "Słaby",
     "s3Title": "Ograniczenia",
-    "s3P0": "Potrzebuje co najmniej 2 dni ze snem w oknie; w przeciwnym razie nie ma wartości. Nagradza porę, nie długość: dwie noce spóźnione o dwie godziny obniżają go przy tej samej łącznej ilości snu. Sesje snu Fitbit pomijają krótkie wybudzenia, więc wynik wypada nieco wyżej niż pomiar laboratoryjny."
+    "s3P0": "Potrzebuje co najmniej 2 dni ze snem w oknie; w przeciwnym razie nie ma wartości. Nagradza porę, nie długość: dwie noce spóźnione o dwie godziny obniżają go przy tej samej łącznej ilości snu. Śledzenie snu może pomijać krótkie wybudzenia, więc wynik może być wyższy niż pomiar laboratoryjny."
   },
   "trainingLoad": {
     "name": "Kondycja, zmęczenie i forma",
@@ -441,13 +441,13 @@
     "s3P1": "Pulse patrzy na każdą parę odczytów oddalonych o najwyżej 2 minuty, których pierwszy odczyt wypada przed końcem. Najwyższy wczesny odczyt to 174 bpm w końcowym sprincie; najniższy w ciągu 2 minut po nim to 149 bpm.",
     "s3P2": "Spadek tętna po wysiłku to 174 minus 149, czyli 25 bpm. To 20 lub więcej, co Pulse nazywa Dobry. Gdyby biegacz wciąż truchtał, a najniższy odczyt wyniósł 160, spadek byłby 14 bpm, czyli Typowy. Trening, który nigdy nie sięga Zone 4, pokazuje Za mało danych o tętnie zamiast zgadywania.",
     "s4Title": "Ograniczenia",
-    "s4P0": "Potrzebuje gęstego tętna wokół końca aktywności, którego Fitbit nie zawsze zapisuje; w przeciwnym razie pokazuje Za mało danych o tętnie. Ruch w tych 2 minutach lub późne zatrzymanie aktywności obniża spadek. Porównuj go między podobnymi treningami, nie między różnymi sportami."
+    "s4P0": "Potrzebuje gęstych danych tętna wokół końca aktywności; w przeciwnym razie pokazuje Za mało danych o tętnie. Ruch w tych 2 minutach lub późne zatrzymanie aktywności obniża spadek. Porównuj go między podobnymi treningami, nie między różnymi sportami."
   },
   "hrvStatus": {
     "name": "HRV Status",
     "summary": "Twoje 7-dniowe HRV na tle zwykłego zakresu, na wzór Garmin.",
     "s0Title": "Co wchodzi",
-    "s0P0": "Nocne HRV z Fitbit (RMSSD, w ms), jedna wartość na noc.",
+    "s0P0": "Twoje nocne HRV (RMSSD, w ms), jedna wartość na noc.",
     "s1Title": "Jak jest ważone",
     "s1P0": "Pulse uśrednia logarytm naturalny Twojego HRV z ostatnich 7 nocy (potrzebuje 4 z nich) i porównuje go ze średnią i rozrzutem z 60 nocy wcześniej. Twój zwykły zakres to średnia ± 0,75 rozrzutu; linia Low to 1,5 rozrzutu poniżej średniej. Skala logarytmiczna to ta, której używają badania HRV, więc noc dwa razy wyższa od zwykłej liczy się tak samo powyżej, jak noc dwa razy niższa poniżej.",
     "s2Title": "Co znaczą progi",
@@ -458,7 +458,7 @@
     "s2R2Term": "Low",
     "s2R2Detail": "Wyraźnie poniżej Twojego zwykłego zakresu: często wysiłek, choroba lub słaby sen.",
     "s3Title": "Ograniczenia",
-    "s3P0": "Najpierw potrzebuje 21 nocy HRV. Garmin odczytuje HRV w całej nocy z własnego czujnika i dodaje status Poor, gdy Twój zakres jest niski jak na Twój wiek; Pulse używa nocnej wartości z Fitbit i pomija Poor, dopóki nie ma opublikowanej normy wiekowej. Rozrzut oraz linie 0,75 i 1,5 to wybory Pulse: Garmin nie publikuje własnych. To implementacja Pulse opublikowanego pomysłu Garmin, nie liczba Garmin."
+    "s3P0": "Najpierw potrzebuje 21 nocy HRV. Garmin odczytuje HRV w całej nocy z własnego czujnika i dodaje status Poor, gdy Twój zakres jest niski jak na Twój wiek; Pulse używa nocnej wartości z Twojego źródła i pomija Poor, dopóki nie ma opublikowanej normy wiekowej. Rozrzut oraz linie 0,75 i 1,5 to wybory Pulse: Garmin nie publikuje własnych. To implementacja Pulse opublikowanego pomysłu Garmin, nie liczba Garmin."
   },
   "trainingReadiness": {
     "name": "Training Readiness",
@@ -501,7 +501,7 @@
     "s0R0Term": "Tętno w treningu",
     "s0R0Detail": "Jako część Twojej rezerwy tętna, przeliczona na część Twojego VO2 max.",
     "s0R1Term": "VO2 max",
-    "s0R1Detail": "Z Fitbit lub zmierzony z ostatnich 90 dni; w przeciwnym razie szacunek Uth, 15,3 × maks. ÷ tętno spoczynkowe.",
+    "s0R1Detail": "Szacunek urządzenia lub pomiar z ostatnich 90 dni; w przeciwnym razie szacunek Uth, 15,3 × maks. ÷ tętno spoczynkowe.",
     "s0R2Term": "Twoje doświadczenie treningowe",
     "s0R2Detail": "Klasa aktywności od 0 do 10: z Twojego VO2 max, wieku, BMI i płci (Jackson 1990) albo z Twoich tygodniowych godzin treningu z ostatnich 4 tygodni, zależnie od tego, co wyższe.",
     "s1Title": "Jak jest ważone",
@@ -530,7 +530,7 @@
     "s0R0Term": "Wskaźnik obciążenia",
     "s0R0Detail": "Ostre obciążenie wobec przewlekłego według Garmin oraz czy ostre obciążenie spada (poniżej 90% sprzed tygodnia).",
     "s0R1Term": "Trend VO2 max",
-    "s0R1Detail": "VO2 max z Fitbit z ostatnich 28 dni, z większą wagą ostatnich dni, jako zmiana na miesiąc.",
+    "s0R1Detail": "Twoje VO2 max z ostatnich 28 dni, z większą wagą ostatnich dni, jako zmiana na miesiąc.",
     "s0R2Term": "HRV Status",
     "s0R2Detail": "Dzisiejszy i z ostatnich 3 dni.",
     "s1Title": "Jak jest ważone",
@@ -545,6 +545,6 @@
     "s2R3Term": "Overreaching",
     "s2R3Detail": "Obciążenie jest na tyle duże, że Cię kosztuje. Zwolnij.",
     "s3Title": "Ograniczenia",
-    "s3P0": "Potrzebuje około 3 tygodni danych treningowych oraz VO2 max lub HRV Status. VO2 max z Fitbit to szacunek, który zmienia się wolno, więc Pulse czyta jego trend z 28 dni, a nie 14 jak Garmin. Status Paused Garmin (przerwa z powodu choroby lub kontuzji) nie jest wykrywany. To implementacja Pulse reguł z opublikowanego patentu Firstbeat, nie liczba Garmin."
+    "s3P0": "Potrzebuje około 3 tygodni danych treningowych oraz VO2 max lub HRV Status. Pulse odczytuje trend VO2 max z 28 dni, a nie 14 jak Garmin. Status Paused Garmin (przerwa z powodu choroby lub kontuzji) nie jest wykrywany. To implementacja Pulse reguł z opublikowanego patentu Firstbeat, nie liczba Garmin."
   }
 }

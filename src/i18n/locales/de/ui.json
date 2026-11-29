@@ -449,7 +449,7 @@
     "reading": "Messwert",
     "bloodOxygen": "Blutsauerstoff",
     "bloodOxygenExample": "z. B. 95",
-    "bloodOxygenNote": "Der Morgenwert aus der Fitbit-App (Google Health teilt Blutsauerstoff nicht mit Health Connect).",
+    "bloodOxygenNote": "Ein Blutsauerstoffwert aus deiner Gesundheits-App oder von deinem Messgerät.",
     "overall": "Insgesamt",
     "feelings": "Gefühle",
     "symptoms": "Symptome",

@@ -100,11 +100,11 @@
     "zones452": "Ein wenig Zeit hier pro Woche hebt deine Fitnessgrenze; zu viel ohne Ruhe erhöht den Strain schneller, als du dich erholst.",
     "strength1": "Die Zeit für Krafttraining ist die Zeit, die du mit Widerstandstraining verbracht hast: Gewichte, Körpergewicht, CrossFit und ähnliche Einheiten.",
     "strength2": "Regelmäßiges Krafttraining baut Muskeln und Knochen auf und unterstützt gesundes Altern. Die meisten Empfehlungen raten zu mindestens zwei Einheiten pro Woche.",
-    "steps1": "Schritte werden von deinem Fitbit über den Tag gezählt. Sie sind ein einfaches Maß dafür, wie viel du dich außerhalb von Workouts bewegst.",
+    "steps1": "Dein Gerät zählt Schritte über den Tag. Sie sind ein einfaches Maß dafür, wie viel du dich außerhalb von Workouts bewegst.",
     "calories1": "Kalorien ist alles, was du am Tag verbrannt hast: dein Ruheverbrauch plus Bewegung und Workouts.",
-    "vo2max1": "VO2 max ist die größte Sauerstoffmenge, die dein Körper bei intensiver Belastung nutzen kann, in Millilitern pro Kilogramm Körpergewicht pro Minute. Fitbit schätzt ihn aus deinen Läufen oder, wenn du nicht läufst, aus deiner Ruheherzfrequenz.",
+    "vo2max1": "VO2 max ist die größte Sauerstoffmenge, die dein Körper bei intensiver Belastung nutzen kann, in Millilitern pro Kilogramm Körpergewicht pro Minute. Dein Gerät oder deine Gesundheits-App kann den Wert schätzen; Pulse nutzt mit Health Connect geteilte Messwerte.",
     "vo2max2": "Er ist eines der stärksten Zeichen für langfristige Gesundheit: Höhere Fitness geht mit einem längeren Leben einher. Regelmäßiges Ausdauertraining hebt ihn über Wochen und Monate.",
-    "lean_mass1": "Die Magermasse ist dein Gewicht minus dein Körperfett: Muskeln, Knochen, Organe und Wasser. Pulse berechnet sie aus Gewicht und Körperfett, die deine Waage oder die Fitbit-App aufzeichnet.",
+    "lean_mass1": "Die Magermasse ist dein Gewicht minus dein Körperfett: Muskeln, Knochen, Organe und Wasser. Pulse berechnet sie aus deinen Gewichts- und Körperfettwerten.",
     "lean_mass2": "Mehr Magermasse für deine Größe hängt mit einem längeren Leben zusammen, unabhängig von deinem Körperfett. Krafttraining und genug Eiweiß bauen sie auf."
   },
   "viewCard": {
@@ -170,7 +170,7 @@
     "steps": "Über den Tag gezählte Schritte.",
     "calories": "Alles, was du verbrannt hast: dein Ruheverbrauch plus Bewegung. Ruhe ist die Summe minus aktive Kalorien, da die Quelle keine eigene Ruhesumme sendet.",
     "hrv": "Schwankung der Zeit zwischen Herzschlägen im Schlaf, in Millisekunden gemessen. Vergleiche es mit deinem eigenen üblichen Bereich.",
-    "rhr": "Deine Ruheherzfrequenz, wie Fitbit sie an Health Connect meldet, oder die Schätzung von Pulse aus deinem Nachtschlaf, wenn Fitbit für den Tag keine hat. Recovery und Health Monitor bewerten genau diesen Wert.",
+    "rhr": "Deine Ruheherzfrequenz aus Health Connect oder die Schätzung von Pulse aus deinem Nachtschlaf, wenn für den Tag kein Messwert vorliegt. Recovery und Health Monitor bewerten dieselbe Zahl.",
     "resp": "Atemzüge pro Minute im Schlaf, von deinem Band gemessen.",
     "spo2": "Geschätzte Sauerstoffsättigung des Bluts im Schlaf, von deinem Band gemessen.",
     "skin": "Nächtliche Hauttemperatur über oder unter deiner persönlichen Baseline. Das ist ein Temperaturunterschied, nicht deine Körpertemperatur.",
@@ -198,7 +198,7 @@
   "metricSource": {
     "activity": "Die Tagessumme deiner Health-App, von deinem Band oder Handy gezählt. Pulse zeigt sie, wie sie kommt, und bewertet sie nicht.",
     "body": "Aus deiner Health-App synchronisierte Werte. Ein Tag ohne Wert zeigt den letzten davor.",
-    "nutrition": "Die Tagessumme deiner Einträge in deiner Health-App, plus das, was du im Journal von Pulse erfasst. Eine Mahlzeit, die in Pulse und Fitbit erfasst wurde, zählt einmal.",
+    "nutrition": "Aus Health Connect importierte Essenseinträge plus deine Einträge im Journal von Pulse. Passende Doppeleinträge zählen einmal.",
     "vitals": "Der Tageswert deiner Health-App, von deinem Band oder einem verbundenen Gerät. Pulse schattiert deinen üblichen Bereich aus den letzten 90 Tagen.",
     "monitor": "Aus Health Connect. Der schattierte Bereich entspricht Health Monitor: dein Mittelwert ± 1 SD der letzten 30 Nächte, einschließlich der ausgewählten Nacht.",
     "monitorUnavailable": "Aus Health Connect. Für diesen Tag ist kein Health Monitor-Bereich verfügbar."
@@ -418,8 +418,8 @@
     "title": "Messwert",
     "noScreen": "Für diesen Messwert gibt es keinen Bildschirm.",
     "history": "Verlauf",
-    "noneLogged": "Noch kein {{label}} erfasst. Erfasse ihn im Journal oder in Fitbit, dann erscheint er hier.",
-    "noneHealthConnect": "Noch kein {{label}} von Health Connect. Er erscheint hier, sobald dein Handy, Fitbit oder ein verbundenes Gerät ihn aufzeichnet und synchronisiert.",
+    "noneLogged": "Noch kein {{label}} erfasst. Trage es im Journal oder in einer App ein, die es mit Health Connect teilt.",
+    "noneHealthConnect": "Noch kein {{label}} aus Health Connect. Es erscheint, wenn ein kompatibles Gerät oder eine App es aufzeichnet und synchronisiert.",
     "openJournal": "Journal öffnen",
     "about": "Über {{label}}",
     "latestReading": "Letzter Wert, {{day}}",

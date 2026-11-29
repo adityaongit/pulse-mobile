@@ -2,7 +2,7 @@
   "title": "Nutrition",
   "info": {
     "title": "How Pulse counts food",
-    "body": "Totals add what you log in Pulse to the food logged in Fitbit (read from Health Connect). A food logged in both apps counts once: when Fitbit has the same food at the same meal, or the same calories within an hour and a half, Pulse leaves its own entry out. Photo and description estimates come from your own AI provider and are approximate. Pulse never keeps the photo."
+    "body": "Totals add what you log in Pulse to food records imported from Health Connect. A matching food counts once: when an imported record has the same food at the same meal, or the same calories within an hour and a half, Pulse leaves its own entry out. Photo and description estimates come from your own AI provider and are approximate. Pulse never keeps the photo."
   },
   "target": {
     "kcal": "Calories",
@@ -41,8 +41,8 @@
     "fiber": "Fiber {{g}} g, from food logged in Pulse"
   },
   "row": {
-    "fitbit": "Logged in Fitbit",
-    "duplicate": "Also in Fitbit’s log: counted once",
+    "fitbit": "From Health Connect",
+    "duplicate": "Also in Health Connect: counted once",
     "separate": "Counted as its own food",
     "photo": "From a photo",
     "description": "From a description",
@@ -73,9 +73,9 @@
     "addFood": "Add food",
     "todaysFood": "Today’s food",
     "emptyToday": "Nothing logged today. Add a meal with a photo, a few words, or its numbers.",
-    "overlap": "{{meal}} is logged in both Pulse and Fitbit under different names. If it’s the same food, delete the Pulse entry so it counts once.",
-    "unlistedTitle": "More from Fitbit’s food log",
-    "unlistedNote": "Fitbit’s daily total holds more than the foods listed here, so the rest counts as one line.",
+    "overlap": "{{meal}} is logged in Pulse and imported from Health Connect under different names. If it’s the same food, delete the Pulse entry so it counts once.",
+    "unlistedTitle": "More from Health Connect",
+    "unlistedNote": "The imported daily total includes more food than the entries listed here, so the rest counts as one line.",
     "targets": "Daily targets",
     "deleteTitle": "Delete this food?",
     "deleteBody": "{{food}}, {{numbers}}. It is deleted from Pulse.",
@@ -85,7 +85,7 @@
     "deleted": "Deleted",
     "changeFailed": "Couldn’t change that. Try again.",
     "nowCounts": "{{title}} now counts too",
-    "rematched": "Pulse matches {{title}} with Fitbit again"
+    "rematched": "Pulse matches {{title}} with Health Connect records again"
   },
   "food": {
     "titleEdit": "Edit food",

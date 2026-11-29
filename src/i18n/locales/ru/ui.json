@@ -465,7 +465,7 @@
     "reading": "Показание",
     "bloodOxygen": "Кислород в крови",
     "bloodOxygenExample": "напр. 95",
-    "bloodOxygenNote": "Утреннее показание из приложения Fitbit (Google Health не передаёт кислород в крови в Health Connect).",
+    "bloodOxygenNote": "Показание кислорода в крови из приложения здоровья или измерительного устройства.",
     "overall": "В целом",
     "feelings": "Чувства",
     "symptoms": "Симптомы",

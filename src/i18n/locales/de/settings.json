@@ -278,7 +278,7 @@
     "quickSettings": "Schalte Bluetooth in den Schnelleinstellungen ein.",
     "quickSettingsBack": "Schalte Bluetooth in den Schnelleinstellungen ein und komm dann zurück.",
     "step1Title": "Herzfrequenz teilen",
-    "step1Body": "Öffne in Google Health dein Fitbit Air › Verbindungen und schalte „Herzfrequenz teilen“ ein.",
+    "step1Body": "Aktiviere die Herzfrequenzfreigabe am Sensor oder in seiner Begleit-App. Für Fitbit Air: Öffne Google Health › Fitbit Air › Verbindungen und aktiviere Herzfrequenz teilen.",
     "step2Title": "Immer sichtbar (optional)",
     "step2Body": "Teilt auch außerhalb von Trainings. Braucht mehr Akku.",
     "step3Title": "Verbinden",

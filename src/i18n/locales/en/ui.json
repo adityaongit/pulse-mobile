@@ -449,7 +449,7 @@
     "reading": "Reading",
     "bloodOxygen": "Blood oxygen",
     "bloodOxygenExample": "e.g. 95",
-    "bloodOxygenNote": "The morning reading from the Fitbit app (Google Health doesn’t share blood oxygen with Health Connect).",
+    "bloodOxygenNote": "A blood oxygen reading from your health app or measuring device.",
     "overall": "Overall",
     "feelings": "Feelings",
     "symptoms": "Symptoms",

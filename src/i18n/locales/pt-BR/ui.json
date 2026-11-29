@@ -457,7 +457,7 @@
     "reading": "Leitura",
     "bloodOxygen": "Oxigênio no sangue",
     "bloodOxygenExample": "ex.: 95",
-    "bloodOxygenNote": "A leitura da manhã do app Fitbit (o Google Health não compartilha oxigênio no sangue com o Health Connect).",
+    "bloodOxygenNote": "Uma leitura de oxigênio no sangue do seu app de saúde ou dispositivo de medição.",
     "overall": "Geral",
     "feelings": "Sentimentos",
     "symptoms": "Sintomas",

@@ -465,7 +465,7 @@
     "reading": "Odczyt",
     "bloodOxygen": "Saturacja krwi",
     "bloodOxygenExample": "np. 95",
-    "bloodOxygenNote": "Poranny odczyt z aplikacji Fitbit (Google Health nie udostępnia saturacji w Health Connect).",
+    "bloodOxygenNote": "Odczyt saturacji z aplikacji zdrowotnej lub urządzenia pomiarowego.",
     "overall": "Ogólnie",
     "feelings": "Odczucia",
     "symptoms": "Objawy",

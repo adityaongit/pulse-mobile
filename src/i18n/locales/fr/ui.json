@@ -457,7 +457,7 @@
     "reading": "Relevé",
     "bloodOxygen": "Oxygène sanguin",
     "bloodOxygenExample": "ex. 95",
-    "bloodOxygenNote": "Le relevé du matin de l’app Fitbit (Google Health ne partage pas l’oxygène sanguin avec Health Connect).",
+    "bloodOxygenNote": "Un relevé d’oxygène sanguin de ton application de santé ou de ton appareil de mesure.",
     "overall": "Global",
     "feelings": "Ressentis",
     "symptoms": "Symptômes",
