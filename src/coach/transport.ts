@@ -6,6 +6,7 @@
 import { generateId, isStepCount, streamText, toUIMessageStream, validateUIMessages, type ChatTransport, type LanguageModel, type UIMessage, type UIMessageChunk } from "ai";
 import { report } from "@/lib/telemetry";
 import type { QueryCtx } from "@/queries/ctx";
+import type { CoachMemoryRow } from "@/data/store";
 import { failureToken, providerFailure, type FailureCode } from "./failure";
 import { coachHistory } from "./history";
 import { coachInstructions } from "./instructions";
@@ -29,6 +30,10 @@ export type CoachDeps = {
   /** The saved chat, to carry the summary checkpoint on its first message forward. */
   load: (id: string) => Promise<UIMessage[] | null>;
   save: (id: string, messages: UIMessage[]) => Promise<void>;
+  /** The person's remembered facts, folded into the instructions for this turn. */
+  memories?: () => Promise<CoachMemoryRow[] | null>;
+  /** Fire-and-forget capture of the turn's newest user message, called after the chat is saved. */
+  remember?: (chatId: string, text: string, model: LanguageModel, provider: string) => void;
   texts?: Texts;
   /** The per-minute guard (default: 10 a minute, in memory). */
   allow?: () => boolean;
@@ -109,7 +114,7 @@ async function turn(deps: CoachDeps, chatId: string, messages: UIMessage[], abor
   }
   const result = streamText({
     model: m.model,
-    instructions: coachInstructions(ctx, texts, m.instructions) + (activity ? "\nThis conversation was opened for the selected activity supplied as data. Analyze that exact session, not a list or a different session, unless the user asks for another date or comparison. Sleep dates are wake-up dates; a nap is its own session, not the main night's sleep. If data is unavailable, say so." : ""),
+    instructions: coachInstructions(ctx, texts, m.instructions, (await deps.memories?.()) ?? undefined) + (activity ? "\nThis conversation was opened for the selected activity supplied as data. Analyze that exact session, not a list or a different session, unless the user asks for another date or comparison. Sleep dates are wake-up dates; a nap is its own session, not the main night's sleep. If data is unavailable, say so." : ""),
     messages: history.modelMessages,
     tools,
     stopWhen: isStepCount(6),
@@ -121,6 +126,13 @@ async function turn(deps: CoachDeps, chatId: string, messages: UIMessage[], abor
     generateMessageId: () => generateId(),
     onEnd: async ({ messages: all }) => {
       await deps.save(chatId, all).catch((e) => deps.onSaveError?.(e));
+      const lastUser = [...all].reverse().find((message) => message.role === "user");
+      const text = lastUser?.parts
+        .filter((part): part is { type: "text"; text: string } => part.type === "text")
+        .map((part) => part.text)
+        .join("")
+        .trim();
+      if (text) deps.remember?.(chatId, text, m.model, m.provider);
     },
     // A code plus the HTTP status, never the provider's text: its body can echo the request.
     onError: (e) => {
