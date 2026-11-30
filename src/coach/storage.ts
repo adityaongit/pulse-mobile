@@ -36,6 +36,9 @@ export function subscribe(fn: () => void): () => void {
   return () => void listeners.delete(fn);
 }
 
+/** Notify general memory/chat/setup subscribers after a write outside the storage wrappers. */
+export const memoriesChanged = (): void => emit();
+
 const now = () => Math.floor(Date.now() / 1000);
 
 // ── Setup and key ────────────────────────────────────────────────────────────

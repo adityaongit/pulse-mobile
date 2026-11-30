@@ -7,7 +7,7 @@ import { deviceFetch } from "./net";
 import { coachReady, modelFor } from "./providers";
 import { MEMORY_INSTRUCTIONS } from "./memory";
 import { memoriesWhen, rememberTurn } from "./remember";
-import { apiKey, chatCount, coachSetup, lastCaptured, loadChat, notifyCaptured, saveChat, subscribe, subscribeCaptured, type CaptureNotice, type CoachSetup } from "./storage";
+import { apiKey, chatCount, coachSetup, lastCaptured, loadChat, memoriesChanged, notifyCaptured, saveChat, subscribe, subscribeCaptured, type CaptureNotice, type CoachSetup } from "./storage";
 import { CoachTransport, rateGuard, reportCoach, type CoachModel } from "./transport";
 import { testKey, type ProviderInput } from "./validate";
 import { createActivityGlance, type CoachActivity } from "./activity";
@@ -49,7 +49,10 @@ async function captureTurn(chatId: string, text: string, model: LanguageModel, p
     allow: captureGuard,
     enabled: async () => (await coachSetup()).memory !== false,
     today: () => currentCtx()?.today ?? new Date().toISOString().slice(0, 10),
-    notify: notifyCaptured,
+    notify: (notice) => {
+      notifyCaptured(notice);
+      memoriesChanged();
+    },
     onError: (e) => reportCoach("memory_extract_failed", provider, e),
   }, chatId, text);
 }
