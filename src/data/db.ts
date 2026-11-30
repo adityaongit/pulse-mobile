@@ -5,7 +5,7 @@ import { SqliteWorkoutStore } from "./workoutDb";
 // row per 1 Hz sample is far too slow over months. Every batch write runs in one exclusive transaction.
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { isDeadConnection } from "./deadConnection";
-import type { CoachChatRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
+import type { CoachChatRow, CoachMemoryRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
 import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
@@ -71,6 +71,12 @@ create index if not exists blood_pressure_day on blood_pressure_readings (day);
 create index if not exists blood_pressure_ts on blood_pressure_readings (ts);
 create table if not exists coach_chats (id text primary key, title text not null, messages text not null, created_at integer not null, updated_at integer not null);
 create index if not exists coach_chats_recent on coach_chats (updated_at desc, id desc);
+create table if not exists coach_memories (
+  id text primary key, text text not null, category text not null, status text not null default 'active',
+  superseded_by text, source_chat text, source_day text not null,
+  created_at integer not null, updated_at integer not null, expires_day text
+);
+create index if not exists coach_memories_state on coach_memories (status, expires_day);
 `;
 
 /** Columns added after a release: each `alter` fails harmlessly on a database that already has it. */
@@ -849,6 +855,27 @@ class SqliteStore implements Store {
     if (id === undefined) await this.db.runAsync("delete from coach_chats");
     else await this.db.runAsync("delete from coach_chats where id = ?", [id]);
   }
+  async coachMemories() {
+    const rows = await this.db.getAllAsync<{
+      id: string; text: string; category: CoachMemoryRow["category"]; status: CoachMemoryRow["status"];
+      superseded_by: string | null; source_chat: string | null; source_day: string;
+      created_at: number; updated_at: number; expires_day: string | null;
+    }>("select id, text, category, status, superseded_by, source_chat, source_day, created_at, updated_at, expires_day from coach_memories order by created_at, id");
+    return rows.map((r): CoachMemoryRow => ({
+      id: r.id, text: r.text, category: r.category, status: r.status, supersededBy: r.superseded_by,
+      sourceChat: r.source_chat, sourceDay: r.source_day, createdAt: r.created_at, updatedAt: r.updated_at, expiresDay: r.expires_day,
+    }));
+  }
+  async putCoachMemory(row: CoachMemoryRow) {
+    await this.db.runAsync(
+      "insert into coach_memories (id, text, category, status, superseded_by, source_chat, source_day, created_at, updated_at, expires_day) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict(id) do update set text = excluded.text, category = excluded.category, status = excluded.status, superseded_by = excluded.superseded_by, source_chat = excluded.source_chat, source_day = excluded.source_day, created_at = excluded.created_at, updated_at = excluded.updated_at, expires_day = excluded.expires_day",
+      [row.id, row.text, row.category, row.status, row.supersededBy, row.sourceChat, row.sourceDay, row.createdAt, row.updatedAt, row.expiresDay],
+    );
+  }
+  async deleteCoachMemories(id?: string) {
+    if (id === undefined) await this.db.runAsync("delete from coach_memories");
+    else await this.db.runAsync("delete from coach_memories where id = ?", [id]);
+  }
 
   async clearAll() {
     await this.tx(async (db) => {
@@ -863,7 +890,7 @@ type SampleTable = "hr_days" | "steps_days" | "hrv_days";
 const TABLES = [
   "profile", "sync_state", "daily_metrics", "sleep_sessions", "sleep_segments", "exercises", "hr_days", "steps_days", "hrv_days", "daily_values",
   "journal_entries", "intraday_dirty", "daily_scores", "intraday_series", "reports", "activity_cost", "pipeline_checkpoint",
-  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings",
+  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings", "coach_memories",
 ];
 
 /** Opens (and migrates) the database. WAL with synchronous=normal: durable across crashes, no fsync per autocommit write. */

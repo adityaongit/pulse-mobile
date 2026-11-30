@@ -9,6 +9,13 @@ import type { DetectedActivity } from "@/core/algorithms/autoWorkout";
 
 export type DayRange = { from: string; to: string };
 
+export type MemoryCategory = "condition" | "medication" | "injury" | "goal" | "preference" | "other";
+export type CoachMemoryRow = {
+  id: string; text: string; category: MemoryCategory; status: "active" | "superseded";
+  supersededBy: string | null; sourceChat: string | null; sourceDay: string;
+  createdAt: number; updatedAt: number; expiresDay: string | null;
+};
+
 export interface Store {
   /** Personal recordings survive health reimports and demo/source switches. */
   readonly workouts: WorkoutStore;
@@ -132,6 +139,13 @@ export interface Store {
   putCoachChat(id: string, title: string, messages: unknown[], updatedAt: number): Promise<void>;
   /** Deletes one chat, or every chat without an id. */
   deleteCoachChats(id?: string): Promise<void>;
+
+  // Coach memories, stored oldest first (createdAt, then id).
+  coachMemories(): Promise<CoachMemoryRow[]>;
+  /** Upserts by id. */
+  putCoachMemory(row: CoachMemoryRow): Promise<void>;
+  /** Deletes one memory, or every memory without an id. */
+  deleteCoachMemories(id?: string): Promise<void>;
 
   /** Drops every row (settings › disconnect, or switching demo ↔ Health Connect). */
   clearAll(): Promise<void>;

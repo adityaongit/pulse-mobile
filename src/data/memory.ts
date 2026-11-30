@@ -2,7 +2,7 @@ import { MemoryWorkoutStore } from "./workouts";
 // An in-memory Store on Maps: the pipeline tests run on it, and "demo" mode can when nothing need survive a
 // restart. Rows are copied on the way in and out (JSON round-trip), so callers never share objects with the
 // store, as they would not with SQLite.
-import type { DayRange, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
+import type { CoachMemoryRow, DayRange, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
 import type { BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
@@ -347,6 +347,7 @@ export class MemoryStore implements Store {
   }
 
   private chats = new Map<string, { title: string; messages: unknown[]; updatedAt: number }>();
+  private memories = new Map<string, CoachMemoryRow>();
   async coachChats(limit: number, before?: { updatedAt: number; id: string }) {
     const after = (c: { id: string; updatedAt: number }) => !before || c.updatedAt < before.updatedAt || (c.updatedAt === before.updatedAt && c.id < before.id);
     return [...this.chats]
@@ -369,6 +370,16 @@ export class MemoryStore implements Store {
     if (id === undefined) this.chats.clear();
     else this.chats.delete(id);
   }
+  async coachMemories() {
+    return copy([...this.memories.values()].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+  }
+  async putCoachMemory(row: CoachMemoryRow) {
+    this.memories.set(row.id, copy(row));
+  }
+  async deleteCoachMemories(id?: string) {
+    if (id === undefined) this.memories.clear();
+    else this.memories.delete(id);
+  }
 
   async compactHr(beforeTs: number) {
     return this.hr.compact(beforeTs);
@@ -388,6 +399,7 @@ export class MemoryStore implements Store {
     this.logged.clear();
     this.records.clear();
     this.bloodPressure.clear();
+    this.memories.clear();
     this.hr.clear();
     this.steps.clear();
     this.hrv.clear();
