@@ -13,6 +13,8 @@ export type RememberDeps = {
   allow: () => boolean;
   /** The memory switch: false stops capture. */
   enabled: () => Promise<boolean>;
+  /** True when a wipe landed after this turn sampled the store; the capture is then dropped. */
+  isStale?: () => boolean;
   today: () => string;
   notify: (n: CaptureNotice) => void;
   onError: (e: unknown) => void;
@@ -22,7 +24,13 @@ export async function rememberTurn(deps: RememberDeps, chatId: string, userText:
   if (!deps.allow()) return;
   if (!(await deps.enabled())) return;
   try {
-    const out = await captureMemories(deps.store, { today: deps.today(), chatId, userText, extract: deps.extract });
+    const out = await captureMemories(deps.store, {
+      today: deps.today(),
+      chatId,
+      userText,
+      extract: deps.extract,
+      isStale: deps.isStale,
+    });
     if (out.ids.length) deps.notify({ chatId, ids: out.ids, text: out.first!, at: Math.floor(Date.now() / 1000) });
   } catch (e) {
     deps.onError(e);

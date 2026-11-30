@@ -93,6 +93,8 @@
     "off": "Erinnern ist aus. Der Coach fügt hier nichts hinzu und nutzt nichts, bis du es wieder einschaltest.",
     "until": "Bis {{date}}",
     "inUse": "In Verwendung",
+    "replaced": "Ersetzt",
+    "expired": "Abgelaufen",
     "add": "Etwas hinzufügen",
     "addPlaceholder": "z. B. Ich nehme Amoxicillin bis zum 6. Dezember",
     "editLabel": "{{text}} bearbeiten",

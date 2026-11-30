@@ -93,6 +93,8 @@
     "off": "La memorizzazione è disattivata. Il Coach non aggiungerà né userà nulla qui finché non la riattivi.",
     "until": "Fino al {{date}}",
     "inUse": "In uso",
+    "replaced": "Sostituito",
+    "expired": "Scaduto",
     "add": "Aggiungi qualcosa",
     "addPlaceholder": "es. Prendo l’amoxicillina fino al 6 dicembre",
     "editLabel": "Modifica {{text}}",

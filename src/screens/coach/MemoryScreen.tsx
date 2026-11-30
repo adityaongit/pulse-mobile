@@ -48,10 +48,11 @@ export function MemoryScreen() {
 
   const todayValue = today();
   const sorted = useMemo(() => (rows ? [...rows].sort(compareRows) : []), [rows]);
+  // Off means nothing is sent, so no row may claim it is in use while the switch is off.
   const inUse = useMemo(() => {
-    if (!rows) return new Set<string>();
+    if (!rows || enabled !== true) return new Set<string>();
     return new Set(selectedMemories(rows, todayValue).map((m) => m.id));
-  }, [rows, todayValue]);
+  }, [rows, todayValue, enabled]);
 
   const saveDraft = () => {
     const d = draft;
@@ -120,41 +121,52 @@ export function MemoryScreen() {
         />
 
         <View className="gap-2">
+          <Text className={BODY}>{t("memory.intro")}</Text>
           {sorted.length === 0 ? (
             <Text className={BODY}>{t("memory.empty")}</Text>
           ) : (
             <Card>
-              {sorted.map((row, i) => (
-                <View key={row.id} className={cn(i > 0 && "border-t border-border")}>
-                  {draft && !draft.isNew && draft.id === row.id ? (
-                    <View className="px-4 py-3">
-                      <TextField
-                        accessibilityLabel={t("memory.editLabel", { text: row.text })}
-                        value={draft.text}
-                        onChangeText={(text) => setDraft({ id: row.id, text, isNew: false })}
-                        onBlur={saveDraft}
-                        multiline
-                        autoFocus
-                        placeholder={t("memory.addPlaceholder")}
-                      />
-                    </View>
-                  ) : (
-                    <View className="flex-row items-start">
-                      <View className="min-w-0 flex-1 justify-center gap-1 py-3 pl-4 pr-1">
-                        <Text className="text-[15px] leading-5">{row.text}</Text>
-                        {row.expiresDay !== null && <Text className={HINT}>{t("memory.until", { date: row.expiresDay })}</Text>}
-                        {inUse.has(row.id) && <Text className={cn(HINT, "font-medium text-optimal-text")}>{t("memory.inUse")}</Text>}
+              {sorted.map((row, i) => {
+                // A row the coach no longer uses says why, and cannot be edited back into service; delete stays.
+                const live = row.status === "active" && (row.expiresDay === null || row.expiresDay >= todayValue);
+                return (
+                  <View key={row.id} className={cn(i > 0 && "border-t border-border")}>
+                    {draft && !draft.isNew && draft.id === row.id ? (
+                      <View className="px-4 py-3">
+                        <TextField
+                          accessibilityLabel={t("memory.editLabel", { text: row.text })}
+                          value={draft.text}
+                          onChangeText={(text) => setDraft({ id: row.id, text, isNew: false })}
+                          onBlur={saveDraft}
+                          multiline
+                          autoFocus
+                          placeholder={t("memory.addPlaceholder")}
+                        />
                       </View>
-                      <Press accessibilityRole="button" accessibilityLabel={t("memory.editLabel", { text: row.text })} onPress={() => setDraft({ id: row.id, text: row.text, isNew: false })} className="size-11 items-center justify-center">
-                        <Icon icon={SquarePen} size={16} tone="muted-foreground" />
-                      </Press>
-                      <Press accessibilityRole="button" accessibilityLabel={t("memory.deleteLabel", { text: row.text })} onPress={() => setDoomed(row)} className="size-11 items-center justify-center">
-                        <Icon icon={Trash2} size={16} tone="muted-foreground" />
-                      </Press>
-                    </View>
-                  )}
-                </View>
-              ))}
+                    ) : (
+                      <View className="flex-row items-start">
+                        <View className="min-w-0 flex-1 justify-center gap-1 py-3 pl-4 pr-1">
+                          <Text className="text-[15px] leading-5">{row.text}</Text>
+                          {row.status === "superseded" ? (
+                            <Text className={HINT}>{t("memory.replaced")}</Text>
+                          ) : row.expiresDay !== null ? (
+                            <Text className={HINT}>{row.expiresDay < todayValue ? t("memory.expired") : t("memory.until", { date: row.expiresDay })}</Text>
+                          ) : null}
+                          {inUse.has(row.id) && <Text className={cn(HINT, "font-medium text-optimal-text")}>{t("memory.inUse")}</Text>}
+                        </View>
+                        {live && (
+                          <Press accessibilityRole="button" accessibilityLabel={t("memory.editLabel", { text: row.text })} onPress={() => setDraft({ id: row.id, text: row.text, isNew: false })} className="size-11 items-center justify-center">
+                            <Icon icon={SquarePen} size={16} tone="muted-foreground" />
+                          </Press>
+                        )}
+                        <Press accessibilityRole="button" accessibilityLabel={t("memory.deleteLabel", { text: row.text })} onPress={() => setDoomed(row)} className="size-11 items-center justify-center">
+                          <Icon icon={Trash2} size={16} tone="muted-foreground" />
+                        </Press>
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
             </Card>
           )}
 

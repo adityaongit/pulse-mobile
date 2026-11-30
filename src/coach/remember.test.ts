@@ -33,6 +33,22 @@ describe("rememberTurn", () => {
     expect(d.onError).toHaveBeenCalled();
     expect(d.notify).not.toHaveBeenCalled();
   });
+  it("notifies nothing when a wipe made the capture stale", async () => {
+    const store = new MemoryStore();
+    let epoch = 0;
+    const d = base({
+      store,
+      extract: async () => {
+        epoch += 1; // "Delete all" or Turn off lands while the model is working
+        return JSON.stringify({ memories: [{ text: "Has asthma", category: "condition", durable: true }] });
+      },
+      isStale: () => epoch !== 0,
+    });
+    await rememberTurn(d, "c", "I have asthma");
+    expect(d.notify).not.toHaveBeenCalled();
+    expect(d.onError).not.toHaveBeenCalled();
+    expect(await store.coachMemories()).toEqual([]);
+  });
   it("does not even read the rows when remembering is off", async () => {
     const load = vi.fn(async () => []);
     expect(await memoriesWhen(false, load)).toEqual([]);

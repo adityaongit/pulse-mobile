@@ -93,6 +93,8 @@
     "off": "La mémorisation est désactivée. Le Coach n’ajoutera et n’utilisera rien ici tant que tu ne la réactiveras pas.",
     "until": "Jusqu’au {{date}}",
     "inUse": "Utilisé",
+    "replaced": "Remplacé",
+    "expired": "Expiré",
     "add": "Ajouter quelque chose",
     "addPlaceholder": "ex. Je prends de l’amoxicilline jusqu’au 6 décembre",
     "editLabel": "Modifier {{text}}",

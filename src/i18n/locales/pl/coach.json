@@ -95,6 +95,8 @@
     "off": "Zapamiętywanie jest wyłączone. Coach nie doda ani nie użyje tu niczego, dopóki go ponownie nie włączysz.",
     "until": "Do {{date}}",
     "inUse": "W użyciu",
+    "replaced": "Zastąpione",
+    "expired": "Wygasło",
     "add": "Dodaj coś",
     "addPlaceholder": "np. biorę amoksycylinę do 6 grudnia",
     "editLabel": "Edytuj {{text}}",

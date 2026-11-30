@@ -7,7 +7,7 @@ import { deviceFetch } from "./net";
 import { coachReady, modelFor } from "./providers";
 import { MEMORY_INSTRUCTIONS } from "./memory";
 import { memoriesWhen, rememberTurn } from "./remember";
-import { apiKey, chatCount, coachSetup, lastCaptured, loadChat, memoriesChanged, notifyCaptured, saveChat, subscribe, subscribeCaptured, type CaptureNotice, type CoachSetup } from "./storage";
+import { apiKey, chatCount, coachSetup, lastCaptured, loadChat, memoriesChanged, memoryEpochNow, notifyCaptured, saveChat, subscribe, subscribeCaptured, type CaptureNotice, type CoachSetup } from "./storage";
 import { CoachTransport, rateGuard, reportCoach, type CoachModel } from "./transport";
 import { testKey, type ProviderInput } from "./validate";
 import { createActivityGlance, type CoachActivity } from "./activity";
@@ -43,11 +43,14 @@ const extractWith = (model: LanguageModel, prompt: string) =>
 async function captureTurn(chatId: string, text: string, model: LanguageModel, provider: string): Promise<void> {
   const s = await coachSetup();
   if (s.memory === false) return;
+  // Sampled before the request: a wipe that lands while it runs makes this capture stale and drops it.
+  const epoch = memoryEpochNow();
   await rememberTurn({
     store: appStore(),
     extract: (p) => extractWith(model, p),
     allow: captureGuard,
     enabled: async () => (await coachSetup()).memory !== false,
+    isStale: () => memoryEpochNow() !== epoch,
     today: () => currentCtx()?.today ?? new Date().toISOString().slice(0, 10),
     notify: (notice) => {
       notifyCaptured(notice);

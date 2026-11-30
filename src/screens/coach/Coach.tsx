@@ -19,6 +19,7 @@ import { Icon } from "@/ui/Icon";
 import { useKeyboardInset } from "@/ui/keyboard";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
+import { toast } from "@/ui/Toast";
 import { useTheme } from "@/ui/theme";
 import { Evidence } from "./Evidence";
 import { Prose } from "./Prose";
@@ -296,7 +297,10 @@ export function Coach({ id, initial, prefill, auto, activity, providerLabel, sug
           <Remembered
             text={notice.text}
             more={notice.ids.length - 1}
-            onUndo={() => void forgetMemories(notice.ids).then(clearCaptured)}
+            onUndo={() => {
+              // A failed Undo keeps the bar (the facts are still remembered) and says so.
+              forgetMemories(notice.ids).then(clearCaptured, () => toast.error(t("memory.deleteFailed")));
+            }}
             onDismiss={clearCaptured}
           />
         )}

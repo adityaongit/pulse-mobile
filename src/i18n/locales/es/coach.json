@@ -93,6 +93,8 @@
     "off": "Recordar está desactivado. El Coach no añadirá ni usará nada aquí hasta que lo vuelvas a activar.",
     "until": "Hasta {{date}}",
     "inUse": "En uso",
+    "replaced": "Reemplazado",
+    "expired": "Caducado",
     "add": "Añadir algo",
     "addPlaceholder": "p. ej. Tomo amoxicilina hasta el 6 de diciembre",
     "editLabel": "Editar {{text}}",

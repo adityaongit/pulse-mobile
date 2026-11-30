@@ -93,6 +93,8 @@
     "off": "Remembering is off. The coach won’t add or use anything here until you turn it back on.",
     "until": "Until {{date}}",
     "inUse": "In use",
+    "replaced": "Replaced",
+    "expired": "Expired",
     "add": "Add something",
     "addPlaceholder": "e.g. I take amoxicillin until 6 December",
     "editLabel": "Edit {{text}}",

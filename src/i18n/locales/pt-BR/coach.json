@@ -95,6 +95,8 @@
     "off": "Lembrar está desativado. O Coach não vai adicionar nem usar nada aqui até você reativar.",
     "until": "Até {{date}}",
     "inUse": "Em uso",
+    "replaced": "Substituído",
+    "expired": "Expirado",
     "add": "Adicionar algo",
     "addPlaceholder": "ex.: Tomo amoxicilina até 6 de dezembro",
     "editLabel": "Editar {{text}}",

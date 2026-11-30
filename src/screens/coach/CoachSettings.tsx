@@ -9,7 +9,7 @@ import { i18n } from "@/i18n/config";
 import { MAX_NOTES } from "@/coach/instructions";
 import { providerLabel, providerOf } from "@/coach/providers";
 import { useCoachSetup } from "@/coach/session";
-import { deleteAllChats, forgetAllMemories, removeProvider, setAutoAnalysis, setConsent, setInstructions, setMemory } from "@/coach/storage";
+import { clearCaptured, deleteAllChats, forgetAllMemories, removeProvider, setAutoAnalysis, setConsent, setInstructions, setMemory } from "@/coach/storage";
 import { Card } from "@/ui/Card";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
@@ -76,7 +76,7 @@ export function CoachSettings() {
       ? { title: t("settings.disconnectTitle"), description: t("settings.disconnectBody"), label: t("settings.disconnect"), go: () => run(removeProvider, t("settings.disconnected")) }
       : { title: t("settings.removeKeyTitle"), description: t("settings.removeKeyBody"), label: t("settings.removeKey"), go: () => run(removeProvider, t("settings.keyRemoved")) },
     chats: { title: t("settings.deleteChatsTitle"), description: t("settings.deleteChatsBody"), label: t("settings.deleteChats"), go: () => run(deleteAllChats, t("settings.chatsDeleted")) },
-    off: { title: t("settings.turnOffTitle"), description: t("settings.turnOffBody"), label: t("settings.turnOff"), go: () => run(async () => { await removeProvider(); await setConsent(false); await forgetAllMemories(); }, t("settings.turnedOff")) },
+    off: { title: t("settings.turnOffTitle"), description: t("settings.turnOffBody"), label: t("settings.turnOff"), go: () => run(async () => { await removeProvider(); await setConsent(false); await forgetAllMemories(); clearCaptured(); }, t("settings.turnedOff")) },
   } as const;
 
   const body =

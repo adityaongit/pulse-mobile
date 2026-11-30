@@ -45,7 +45,9 @@ but that path is not scrubbed the way JS events are.
 
 - Health data: no values, no records, no dates of readings, no scores.
 - Names, emails, the profile, photos, the journal.
-- Memory text: the facts the coach remembers are never sent; only a capture failure's code and its `provider`/`status` tags leave the phone.
+- Memory text: the facts the coach remembers are never sent to telemetry; only a capture failure's code and its
+  `provider`/`status` tags leave the phone. They do go to the chosen provider (not to Pulse): every active memory is
+  sent with each chat turn and each activity card, which the memory screen and the consent copy say.
 - URLs, hosts, query strings, API keys, model ids or prompts. The AI Coach talks to providers whose URLs can hold the
   key (Gemini's `?key=`), so URLs are cut to their path and key-like strings are redacted.
 - Breadcrumbs (console lines, network requests, taps), screenshots, the view hierarchy, session replays, profiles.

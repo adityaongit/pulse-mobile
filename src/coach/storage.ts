@@ -132,14 +132,23 @@ export async function putCoachMemory(row: CoachMemoryRow): Promise<void> {
   emit();
 }
 
+/**
+ * Bumped by every wipe. A capture samples it before extracting and drops its facts if it changed, so a write that
+ * resolves after "Turn off" or "Delete all" cannot resurrect what the person just removed.
+ */
+let memoryEpoch = 0;
+export const memoryEpochNow = (): number => memoryEpoch;
+
 /** Forgets the named memories and restores any superseded rows those ids had replaced. */
 export async function forgetMemories(ids: string[]): Promise<void> {
   await forgetMemoryRows(appStore(), ids);
+  memoryEpoch += 1;
   emit();
 }
 
 export async function forgetAllMemories(): Promise<void> {
   await appStore().deleteCoachMemories();
+  memoryEpoch += 1;
   emit();
 }
 
