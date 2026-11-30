@@ -74,7 +74,7 @@ const extractedMemorySchema = z.object({
 const extractionSchema = z.object({ memories: z.array(extractedMemorySchema).max(5) });
 
 export function parseExtraction(raw: string): ExtractedMemory[] {
-  const match = raw.match(/\{[\s\S]*\}/);
+  const match = raw.match(/\{[\s\S]*?"memories"\s*:\s*\[[\s\S]*?\]\s*\}/);
   if (!match) return [];
   try {
     const parsed = extractionSchema.safeParse(JSON.parse(match[0]));

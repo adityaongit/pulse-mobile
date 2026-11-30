@@ -55,6 +55,9 @@ describe("extraction reply", () => {
   it("reads fenced JSON and ignores prose", () => {
     const raw = '```json\n{"memories":[{"text":"Has asthma","category":"condition","durable":true}]}\n```';
     expect(parseExtraction(raw)).toEqual([{ text: "Has asthma", category: "condition", durable: true }]);
+    expect(parseExtraction('Reply: {"memories":[{"text":"Has asthma","category":"condition","durable":true}]} then {noise}')).toEqual([
+      { text: "Has asthma", category: "condition", durable: true },
+    ]);
     expect(parseExtraction("I can’t help with that.")).toEqual([]);
     expect(parseExtraction('{"memories":[{"text":"","category":"condition","durable":true}]}')).toEqual([]);
   });
