@@ -40,7 +40,7 @@ export function selectedMemories(rows: CoachMemoryRow[], today: string): CoachMe
   for (const memory of activeMemories(rows, today)) {
     if (selected.length >= MAX_FACTS) break;
     const line = memoryLine(memory);
-    if (chars + line.length > MAX_CHARS) continue;
+    if (chars + line.length > MAX_CHARS) break;
     selected.push(memory);
     chars += line.length;
   }

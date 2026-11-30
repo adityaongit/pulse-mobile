@@ -41,6 +41,17 @@ describe("memory block", () => {
     expect(selectedMemories(long, today)).toHaveLength(1);
     expect((memoryBlock(long, today).match(/^- /gm) ?? []).length).toBe(1);
   });
+
+  it("stops at the first fact that would exceed the character budget", () => {
+    const rows = [
+      row("h1", { text: "x".repeat(1000), category: "condition", createdAt: 100 }),
+      row("h2", { text: "y".repeat(1000), category: "condition", createdAt: 99 }),
+      row("p1", { text: "x", category: "preference", createdAt: 1 }),
+    ];
+
+    expect(selectedMemories(rows, today).map((memory) => memory.id)).toEqual(["h1"]);
+    expect((memoryBlock(rows, today).match(/^- /gm) ?? []).length).toBe(1);
+  });
 });
 
 describe("expiry", () => {
