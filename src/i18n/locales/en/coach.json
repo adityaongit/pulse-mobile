@@ -57,7 +57,11 @@
     "placeholder": "Message Coach",
     "askLabel": "Ask Coach",
     "stop": "Stop",
-    "send": "Send"
+    "send": "Send",
+    "remembered": "Remembered: {{text}}",
+    "rememberedMore": " (+{{count}})",
+    "undo": "Undo",
+    "rememberedLabel": "Remembered {{text}}. Undo."
   },
   "bar": {
     "chats": "Chats",
@@ -82,8 +86,32 @@
     "deleteConfirm": "Delete chat",
     "deleting": "Deleting…"
   },
+  "memoryTitle": "What the coach remembers",
+  "memory": {
+    "intro": "Facts you said in a chat that the coach keeps for later chats. It sends them to your provider each time it answers.",
+    "empty": "Nothing yet. Say something like “I’ve been unwell this week” in a chat and it appears here.",
+    "off": "Remembering is off. The coach won’t add or use anything here until you turn it back on.",
+    "until": "Until {{date}}",
+    "inUse": "In use",
+    "add": "Add something",
+    "addPlaceholder": "e.g. I take amoxicillin until 6 December",
+    "editLabel": "Edit {{text}}",
+    "deleteLabel": "Delete {{text}}",
+    "delete": "Delete",
+    "deleteAll": "Delete all memories",
+    "deleteAllTitle": "Delete every memory?",
+    "deleteAllBody": "The coach forgets everything it remembers about you on this phone. This can’t be undone.",
+    "deleteAllConfirm": "Delete memories",
+    "saved": "Saved.",
+    "saveFailed": "Couldn’t save that on this phone. Try again.",
+    "deleted": "Deleted.",
+    "deleteFailed": "Couldn’t delete that. Try again."
+  },
   "settings": {
     "saveFailed": "Couldn’t save that on this phone. Try again.",
+    "remember": "Let the coach remember things",
+    "rememberHint": "Facts you mention in a chat are kept on this phone and used in later chats. Turn this off to stop adding and using them.",
+    "memories": "What the coach remembers",
     "aboutYou": "About you",
     "aboutHint": "How you’d like the coach to talk and what it should know. It never changes the coach’s safety rules.",
     "aboutPlaceholder": "Short and direct. I lift four days a week and I'm training for a half marathon.",
@@ -100,7 +128,7 @@
     "deleteChats": "Delete chats",
     "chatsDeleted": "Chats deleted.",
     "turnOffTitle": "Turn off the coach?",
-    "turnOffBody": "Your key is removed and the coach asks for consent again. Your chats stay until you delete them.",
+    "turnOffBody": "Your key is removed, the coach asks for consent again, and everything it remembers about you is deleted. Your chats stay until you delete them.",
     "turnOff": "Turn off",
     "turnedOff": "Coach turned off.",
     "provider": "Provider",
@@ -120,7 +148,7 @@
   },
   "setup": {
     "consentTitle": "Before you start",
-    "consentSend": "To answer, the coach sends your questions and the Pulse numbers it looks up (scores, vitals, workouts, journal behaviours) to the AI provider you choose next, straight from this phone, with your own key. Nothing identifies you.",
+    "consentSend": "To answer, the coach sends your questions, the Pulse numbers it looks up (scores, vitals, workouts, journal behaviours) and anything you’ve asked it to remember to the AI provider you choose next, straight from this phone, with your own key. Nothing identifies you.",
     "consentTerms": "Your provider’s terms and pricing apply. Pulse adds no cost.",
     "consentLocal": "Chats are saved on this phone, visible only to you. Delete them any time.",
     "consentAccuracy": "Answers can be wrong, and they are not medical advice.",

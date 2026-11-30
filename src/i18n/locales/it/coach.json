@@ -57,7 +57,11 @@
     "placeholder": "Scrivi al Coach",
     "askLabel": "Chiedi al Coach",
     "stop": "Ferma",
-    "send": "Invia"
+    "send": "Invia",
+    "remembered": "Ricordato: {{text}}",
+    "rememberedMore": " (+{{count}})",
+    "undo": "Annulla",
+    "rememberedLabel": "{{text}} ricordato. Annulla."
   },
   "bar": {
     "chats": "Chat",
@@ -82,8 +86,32 @@
     "deleteConfirm": "Elimina chat",
     "deleting": "Eliminazione…"
   },
+  "memoryTitle": "Cosa ricorda il Coach",
+  "memory": {
+    "intro": "Fatti che hai detto in una chat e che il Coach conserva per le chat successive. Li invia al tuo provider ogni volta che risponde.",
+    "empty": "Ancora niente. Di’ qualcosa come «Non mi sono sentito bene questa settimana» in una chat e apparirà qui.",
+    "off": "La memorizzazione è disattivata. Il Coach non aggiungerà né userà nulla qui finché non la riattivi.",
+    "until": "Fino al {{date}}",
+    "inUse": "In uso",
+    "add": "Aggiungi qualcosa",
+    "addPlaceholder": "es. Prendo l’amoxicillina fino al 6 dicembre",
+    "editLabel": "Modifica {{text}}",
+    "deleteLabel": "Elimina {{text}}",
+    "delete": "Elimina",
+    "deleteAll": "Elimina tutti i ricordi",
+    "deleteAllTitle": "Eliminare tutti i ricordi?",
+    "deleteAllBody": "Il Coach dimentica tutto ciò che ricorda su di te su questo telefono. Non si può annullare.",
+    "deleteAllConfirm": "Elimina ricordi",
+    "saved": "Salvato.",
+    "saveFailed": "Impossibile salvarlo su questo telefono. Riprova.",
+    "deleted": "Eliminato.",
+    "deleteFailed": "Impossibile eliminarlo. Riprova."
+  },
   "settings": {
     "saveFailed": "Impossibile salvarlo su questo telefono. Riprova.",
+    "remember": "Lascia che il Coach ricordi le cose",
+    "rememberHint": "I fatti che menzioni in una chat vengono conservati su questo telefono e usati nelle chat successive. Disattiva questa opzione per smettere di aggiungerli e usarli.",
+    "memories": "Cosa ricorda il Coach",
     "aboutYou": "Su di te",
     "aboutHint": "Come vuoi che parli il Coach e cosa dovrebbe sapere. Non cambia mai le regole di sicurezza del Coach.",
     "aboutPlaceholder": "Breve e diretto. Mi alleno con i pesi quattro giorni a settimana e preparo una mezza maratona.",
@@ -100,7 +128,7 @@
     "deleteChats": "Elimina chat",
     "chatsDeleted": "Chat eliminate.",
     "turnOffTitle": "Disattivare il Coach?",
-    "turnOffBody": "La tua chiave viene rimossa e il Coach chiede di nuovo il consenso. Le tue chat restano finché non le elimini.",
+    "turnOffBody": "La tua chiave viene rimossa, il Coach chiede di nuovo il consenso e tutto ciò che ricorda su di te viene eliminato. Le tue chat restano finché non le elimini.",
     "turnOff": "Disattiva",
     "turnedOff": "Coach disattivato.",
     "provider": "Provider",
@@ -120,7 +148,7 @@
   },
   "setup": {
     "consentTitle": "Prima di iniziare",
-    "consentSend": "Per rispondere, il Coach invia le tue domande e i numeri Pulse che cerca (punteggi, parametri vitali, allenamenti, abitudini del diario) al provider di IA che sceglierai ora, direttamente da questo telefono, con la tua chiave. Nulla ti identifica.",
+    "consentSend": "Per rispondere, il Coach invia le tue domande, i numeri Pulse che cerca (punteggi, parametri vitali, allenamenti, abitudini del diario) e tutto ciò che gli hai chiesto di ricordare al provider di IA che sceglierai ora, direttamente da questo telefono, con la tua chiave. Nulla ti identifica.",
     "consentTerms": "Valgono i termini e i prezzi del tuo provider. Pulse non aggiunge costi.",
     "consentLocal": "Le chat sono salvate su questo telefono, visibili solo a te. Eliminale quando vuoi.",
     "consentAccuracy": "Le risposte possono essere sbagliate e non sono consigli medici.",
