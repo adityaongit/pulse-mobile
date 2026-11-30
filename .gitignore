@@ -55,3 +55,6 @@ modules/*/android/.gradle/
 
 # Sentry build plugin credentials (docs/telemetry.md)
 .env.sentry-build-plugin
+
+# Superpowers SDD workspace
+.superpowers/
