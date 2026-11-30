@@ -180,7 +180,8 @@ describe("parity with the web app", () => {
     // 30: Pulse Age's VO2 max falls back to the estimate (the seed has Fitbit's, so only the version moves). Version 29's value was "22839852f7ee4661".
     // 31: Blood pressure in Health Monitor (causal spot readings persisted in health_monitor). Version 30's value was "25a36d10947fc464".
     // 32: HRV Status from 21 nights (its baseline needs 14 before the week). Version 31's value was "9d8a77fc84882991".
-    "daily_scores.scoring_version": "ae95b29d44b502c1",
+    // 33: Sleep Needed's WHOOP strain sigmoid and half-bank debt (fix 19). Version 32's value was "ae95b29d44b502c1".
+    "daily_scores.scoring_version": "d67ef409b32b162f",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -198,13 +199,16 @@ describe("parity with the web app", () => {
     // Scores move 2.1 points on average, 7.4 at most (today's 78.3 → 79.0); over the seed the mean is 59.3 with 15 % red
     // and 41 % green (was 58.6, 14 %, 37 %). Version 16's value was "238d071f788df5f8".
     // Version 29: HRV and resting HR are Fitbit's nightly HRV and the day's resting HR (dayRestingHr), baselines pooled from them. Version 28's value was "b3aa02f4aeed76aa".
-    "daily_scores.recovery": "d3b2d626013150ba",
+    // Version 33: Recovery follows the Sleep Score's new need. Version 32's value was "d3b2d626013150ba".
+    "daily_scores.recovery": "2e9143cc3ee931db",
     // Version 16: Sleep Performance is WHOOP's 2025 four parts (hours against the night's full need, WHOOP-style 4-day
     // consistency, efficiency against 95 %, 100 − Sleep Stress) with restorative sleep left out; rows gain `parts`,
     // `needMin`, `stressPct` and the night's `latencyMin`, `consistency` is the 4-day measure (SRI stays in `sri`), and debt
     // looks back 28 nights. Today’s 89.83 → 86.46 (7 h 13 min asleep against an 8 h 53 min need). Version 15's value was
     // "ccb090c5c5766471".
-    "daily_scores.sleep": "f145dca5e4ad925d",
+    // Version 33: the night's need follows WHOOP's strain sigmoid and half-bank debt (fix 19); today's Sleep Performance
+    // 86.4 → 77.3 (7 h 13 min asleep against a 475 min need). Version 32's value was "f145dca5e4ad925d".
+    "daily_scores.sleep": "9c998fced2d796b8",
     // A worn day too short of heart rate for an Effort is missing, not 0 (src/pipeline/scores.ts scoreTrainingLoad): the
     // band-back day 2026-09-10 (32 samples) no longer pulls the acute load down, so from that day on the ACWR differs
     // (0.82 there, was 0.73) and the run of days restarts one day later. The web's value was "c6a22d117dfa06bc".
@@ -226,13 +230,16 @@ describe("parity with the web app", () => {
     // Version 18: the cap reads Garmin's ratio, from 1.5 (was 1.3), and the lift under 0.8 fires on the livelier ratio:
     // 42 days' ranges move (today's 9.2–11.4 is unchanged). Version 17's value was "58d9671c01a08352".
     // Version 29: follows Recovery. Version 28's value was "a2f03bec24de4bfb".
-    "daily_scores.strain_target": "1c4d8fff1ac51dd9",
+    // Version 33: follows the new Sleep Performance and Recovery. Version 32's value was "1c4d8fff1ac51dd9".
+    "daily_scores.strain_target": "5a1c117e28105c08",
     // Version 15: the planner's strain term reads the recalibrated Effort against its 28-day mean (2026-10-01's need 506 →
     // 502 minutes). Version 14's value was "bf57a92ddfecd8e0".
     // Version 16: need = baseline + WHOOP's patented strain sigmoid + half the debt (at most an hour) − naps, in 6.5–11 h,
     // and bedtimes leave the typical minutes to fall asleep (tonight's need 492 → 515 minutes; the seed's average need is
     // now 514, WHOOP's published member average is 8 h 34 min). Version 15's value was "b1b372539fa00d58".
-    "daily_scores.sleep_planner": "21ded9d9241c7d3c",
+    // Version 33: the planner's parts read the same need now (the seed's heaviest day, 2026-09-24 at 87 %, asks 60.6 min
+    // for strain and the debt cap of 60; today's plan 462 → 478 minutes). Version 32's value was "21ded9d9241c7d3c".
+    "daily_scores.sleep_planner": "1318c3c508b3c5a1",
     // Version 16: each morning starts from 0.6 × Recovery + 0.4 × Sleep Performance, both moved by the new Sleep
     // Performance (today's start 83.6 → 81.6). Version 15's value was "f822e67fed343673".
     // Version 17: its start follows the new Recovery (today's 81.6 → 82.0). Version 16's value was "6e4699097a6c6d00".
@@ -289,7 +296,8 @@ describe("parity with the web app", () => {
     // Training Status (productive 58 days, maintaining 77, recovery 26, no status 19).
     // Version 29: Training Readiness follows Recovery and HRV. Version 28's value was "bd09a22c06111df2".
     // Version 32: Training Status reads HRV Status a week sooner. Version 31's value was "b366c75557cc378a".
-    "daily_scores.training": "f07bb976141eaa91",
+    // Version 33: Training Readiness follows the new Recovery. Version 32's value was "f07bb976141eaa91".
+    "daily_scores.training": "fb4c2024e66778db",
     // Version 16: the curve follows its start level (above). Version 15's value was "237320b091a7a358".
     // Version 17: likewise. Version 16's value was "081d84cb00f2d1a6". Version 18: the curve runs from midnight (the night's
     // recharge included) on the new rates. Version 17's value was "ea5921ebc2c6e657".
@@ -304,7 +312,8 @@ describe("parity with the web app", () => {
     // Version 18: the training balance is the period's last Garmin ratio, banded at 0.8 / 1.5 / 2.0. Version 17's was
     // "60efbad5a80cb17c".
     // Version 29: HRV, resting HR and Recovery averages follow Fitbit's vitals. Version 28's value was "1d3f0b8d953960c6".
-    reports: "f8047bb194a9f3e4",
+    // Version 33: sleep and Recovery averages follow the new need. Version 32's value was "f8047bb194a9f3e4".
+    reports: "0ed0219dfbb7b139",
   };
   const canon = (v: unknown): unknown =>
     typeof v === "number"
@@ -393,6 +402,18 @@ describe("the last 30 days", () => {
     }
     // The short-sleep week builds debt.
     expect(col(dayAt(SCENARIO.shortSleep.end), "sleep").debtMin).toBeGreaterThan(col(dayAt(SCENARIO.shortSleep.start - 1), "sleep").debtMin);
+  });
+
+  it("raises the need with the day's absolute strain and repays half its debt, capped at an hour (fix 19)", () => {
+    const hard = col(dayAt(SCENARIO.shortSleep.end - 1), "sleep_planner");
+    const easy = col(dayAt(SCENARIO.shortSleep.start - 2), "sleep_planner");
+    if (hard.reason !== null || easy.reason !== null) throw new Error(`planner reason: ${hard.reason ?? easy.reason}`);
+    expect(hard.parts.strainMin).toBeGreaterThan(50);
+    expect(easy.parts.strainMin).toBeLessThan(5);
+    expect(hard.parts.strainMin - easy.parts.strainMin).toBeGreaterThan(50);
+    expect(hard.parts.debtMin).toBe(60);
+    // The night it plans is scored against the same need.
+    expect(col(dayAt(SCENARIO.shortSleep.end), "sleep").needMin).toBeCloseTo(hard.needMin, 0);
   });
 
   it("have Strain's effort on 0–100 whenever the band was on", () => {

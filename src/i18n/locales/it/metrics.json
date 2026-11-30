@@ -98,7 +98,7 @@
     "sleepConsistency": "Quanto concordano gli orari in cui dormi negli ultimi 7 giorni.",
     "restorativeSleep": "Tempo trascorso in sonno profondo e REM, le fasi raggruppate qui come sonno rigenerante.",
     "sleepEfficiency": "Tempo di sonno come percentuale della durata della sessione di sonno principale.",
-    "sleepDebt": "Il tuo deficit di sonno negli ultimi 7 giorni, con le notti recenti che contano di più. Un quarto si aggiunge al tuo fabbisogno di sonno.",
+    "sleepDebt": "Il tuo deficit di sonno negli ultimi 7 giorni, con le notti recenti che contano di più. Metà si aggiunge al tuo fabbisogno di sonno, al massimo un’ora.",
     "restorativeSleepPct": "La quota del tuo tempo di sonno trascorsa in sonno profondo e REM.",
     "restorativeSleepHours": "Tempo trascorso in sonno profondo e REM, le fasi raggruppate qui come sonno rigenerante.",
     "dayStrain": "Il carico della tua giornata in percentuale, da 0 a 100 nella maggior parte dei giorni. Contribuiscono sia gli allenamenti sia l’attività quotidiana.",

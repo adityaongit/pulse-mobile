@@ -84,8 +84,11 @@ import type { LoadStatus } from "@/core/engine/strain";
  * 31: Blood pressure in Health Monitor (causal spot readings persisted in health_monitor, AHA/ACC classifications).
  * 32: HRV Status shows from 21 nights of HRV, as its copy says: its baseline needs 14 nights before the 7-night week (it
  * needed 21 there, so 28 in all).
+ * 33: Sleep Needed follows WHOOP's published structure (fix 19, issue #71): a sigmoid on the day's absolute strain in
+ * place of the study's 2 %-per-SD z-score, and half the bank in place of a quarter, capped at an hour. Every Sleep Score,
+ * the need and the planner move with it.
  */
-export const SCORING_VERSION = 32;
+export const SCORING_VERSION = 33;
 
 export type PipelineOptions = {
   timeZone: string;

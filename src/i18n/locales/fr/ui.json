@@ -297,7 +297,7 @@
     "strainTargetTitle": "Strain Target",
     "strainTargetBody": "Ta Strain Target est une plage pour aujourd’hui, fixée selon ta Recovery et ton Strain des 14 derniers jours. Dedans, l’entraînement développe ta forme sans creuser un déficit de récupération.",
     "sleepTitle": "Comment fonctionne le sommeil",
-    "sleepIntro": "Sleep Performance note ta nuit par rapport à ton besoin selon six éléments : temps endormi, sommeil profond et REM, baisse de ta fréquence cardiaque, efficacité et rareté des réveils. Ton besoin est un objectif de 7,5 heures, plus un peu après une journée plus dure que d’habitude, plus un quart de ta Sleep Debt.",
+    "sleepIntro": "Sleep Performance note ta nuit par rapport à ton besoin selon six éléments : temps endormi, sommeil profond et REM, baisse de ta fréquence cardiaque, efficacité et rareté des réveils. Ton besoin est un objectif de 7,5 heures, jusqu’à 1,7 heure de plus après une journée de Strain élevé, plus la moitié de ta Sleep Debt (au maximum une heure).",
     "sleepDebt": "La Sleep Debt vient du sommeil des 7 derniers jours, siestes comprises, par rapport à 7,5 heures chacun, les nuits récentes comptant le plus. La Sleep Consistency mesure à quel point tes heures de sommeil concordent d’un jour à l’autre.",
     "tonightTitle": "Sommeil de ce soir",
     "tonightBody": "Les heures de coucher sont calculées à rebours depuis ton heure de réveil habituelle et ton efficacité de sommeil. Pic couvre 100% du besoin de ce soir, Performance 85%, Tenir 70%.",

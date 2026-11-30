@@ -46,8 +46,7 @@ export const newEngineFold = () => ({
   aggs: [] as DayAggRow[],
   /** Seconds asleep (main sleep and naps) per day, the last 7, for the bank. */
   asleepS: [] as number[],
-  /** Strain per day, the last 30, for the need's strain term. */
-  strains: [] as number[],
+  /** The day before's Daily Strain (a percent), for the need's strain term. */
   prevStrain: null as number | null,
   /** The last 8 days' primary sleep: its day bounds and asleep spans, for Consistency. */
   nights: [] as { dayStart: number; dayEnd: number; spans: [number, number][] | null }[],
@@ -116,7 +115,7 @@ export function scoreEngineSleep(f: Fold, d: Day, inputs: Inputs, opts: Pipeline
   const e = f.engine;
   const goal = goalHours(opts);
   const previousBank = sleepBank(e.asleepS, goal);
-  const need = sleepNeeded(goal, e.prevStrain, e.strains, previousBank);
+  const need = sleepNeeded(goal, e.prevStrain, previousBank);
   const { segs, staged } = mainSegments(d, inputs);
   const sums = stageSums(segs);
   const sleepingHr = d.s1.engine?.restingHR?.avg ?? null;
@@ -282,8 +281,7 @@ function drivers(
 /** Tonight's need from the engine (sleep.md § Tonight planner), in the planner's parts. */
 export function engineTonight(f: Fold, s: EngineSleep, strainToday: number | null) {
   const e = f.engine;
-  const strains = strainToday == null ? e.strains : [...e.strains, strainToday].slice(-30);
-  const need = sleepNeeded(s.need.goalS / 3600, strainToday, strains, s.bankMin);
+  const need = sleepNeeded(s.need.goalS / 3600, strainToday, s.bankMin);
   return tonightNeeded(need, e.effs, e.lats);
 }
 
@@ -301,7 +299,6 @@ export function foldEngineDay(f: Fold, d: Day, s: EngineSleep, strain: number | 
     temp: temp == null ? null : { avg: temp, sd: 0, count: 1 },
   }, 60);
   push(e.asleepS, s.asleepS, 7);
-  if (strain != null) push(e.strains, strain, 30);
   e.prevStrain = strain;
   push(e.nights, { dayStart: d.start, dayEnd: d.end, spans: s.spans }, 8);
   if (d.main) {
