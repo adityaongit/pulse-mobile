@@ -974,3 +974,7 @@ any Kotlin module. The libraries are 16 KB page-aligned (check with the NDK's `l
 to `0x4000`), which Android 15+ needs on 16 KB-page phones. Only arm64 is bundled; elsewhere `System.loadLibrary`
 throws, the read fails with `NATIVE_UNAVAILABLE` and the header keeps the sync age. The native code finds its Kotlin
 classes by JNI name, so the module's `consumer-rules.pro` keeps `com.fitbit.goldengate.bindings.**` from R8.
+
+## Coach memory captured after the turn
+
+The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.
