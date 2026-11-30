@@ -107,6 +107,7 @@
   --dim: rgb(16 21 24 / 0.45);
   --dim-strong: rgb(16 21 24 / 0.7);
   --card-edge: rgb(255 255 255 / 0);
+  --card-ring: rgb(255 255 255 / 0);
   --on-media: 255 255 255;
   --media-ground: 0 0 0;
   --orb-green: 35 168 101;
@@ -283,6 +284,7 @@
   --dim: rgb(0 0 0 / 0.65);
   --dim-strong: rgb(0 0 0 / 0.85);
   --card-edge: rgb(255 255 255 / 0.06);
+  --card-ring: rgb(255 255 255 / 0);
   --on-media: 255 255 255;
   --media-ground: 0 0 0;
   --orb-green: 76 212 140;
@@ -351,19 +353,41 @@
 }
 
 /*
- * Pure black (Settings › Appearance): the dark theme with the page ground at #000, for OLED screens. The app's root view
- * takes this class (src/ui/providers.tsx) only while the dark theme is on, and every view under it reads these values in
- * place of .dark:root's. Only the ground tokens change; cards, sheets and text keep the dark palette. src/ui/palette.ts
- * holds the same values as BLACK.
+ * AMOLED black (Settings › App › Theme, stored as "black"): the dark theme for OLED screens, where a black pixel is off
+ * and draws no power. The app's root view takes this class (src/ui/providers.tsx) only while the dark theme is on, and
+ * every view under it reads these values in place of .dark:root's. The ground, cards, menus and the glass bars are
+ * #000 and take their shape from a 1 px ring (--card-ring, transparent in the other themes); only small controls
+ * (buttons, fields, rows inside a card, dial tracks) keep a dim fill so they read. Colours and text keep the dark
+ * palette. src/ui/palette.ts holds the same values as BLACK.
  */
-/* The app's root view always has this class, so it holds a variable from its first render (src/ui/providers.tsx). */
-.ground-root {
-  --ground-root: 1;
-}
-
 .pure-black {
   --background-top: 0 0 0;
   --background-mid: 0 0 0;
   --background: 0 0 0;
   --ground-healthspan: 0 0 0;
+  --card: 0 0 0;
+  --card-top: 0 0 0;
+  --card-hover: 16 16 17;
+  --card-peek: rgb(0 0 0 / 0.6);
+  --card-edge: rgb(255 255 255 / 0);
+  --card-ring: rgb(255 255 255 / 0.13);
+  --popover: 0 0 0;
+  --popover-top: 0 0 0;
+  --overlay-ring: rgb(255 255 255 / 0.16);
+  --popover-ring: rgb(255 255 255 / 0.16);
+  --primary-foreground: 0 0 0;
+  --secondary: 30 30 32;
+  --muted: 20 20 22;
+  --accent: 40 40 43;
+  --inset: 14 14 15;
+  --field: 24 24 26;
+  --on-color: 0 0 0;
+  --key-foreground: 0 0 0;
+  --dial-track: 32 32 34;
+  --dial-target: 72 72 76;
+  --glass-top: rgb(0 0 0 / 0.86);
+  --glass-bottom: rgb(0 0 0 / 0.92);
+  --glass-action-top: rgb(0 0 0 / 0.86);
+  --glass-action-bottom: rgb(0 0 0 / 0.92);
+  --action-face: 0 0 0;
 }

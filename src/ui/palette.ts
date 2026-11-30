@@ -94,6 +94,7 @@ export const LIGHT = {
   "dim": "rgba(16, 21, 24, 0.45)",
   "dim-strong": "rgba(16, 21, 24, 0.7)",
   "card-edge": "rgba(255, 255, 255, 0)",
+  "card-ring": "rgba(255, 255, 255, 0)",
   "on-media": "#ffffff",
   "media-ground": "#000000",
   "orb-green": "#23a865",
@@ -242,6 +243,7 @@ export const DARK = {
   "dim": "rgba(0, 0, 0, 0.65)",
   "dim-strong": "rgba(0, 0, 0, 0.85)",
   "card-edge": "rgba(255, 255, 255, 0.06)",
+  "card-ring": "rgba(255, 255, 255, 0)",
   "on-media": "#ffffff",
   "media-ground": "#000000",
   "orb-green": "#4cd48c",
@@ -330,10 +332,41 @@ export const VALUES = {
 } as const;
 
 /**
- * Pure black (Settings › Appearance): the dark theme with the page ground at #000, for OLED screens. Only the ground
- * tokens change, as global.css's `.pure-black` block sets them for the views under the app's root.
+ * AMOLED black (Settings › App › Theme): the dark theme for OLED screens, black surfaces outlined by `card-ring`, as
+ * global.css's `.pure-black` block sets them for the views under the app's root.
  */
-export const BLACK = { ...DARK, "background-top": "#000000", "background-mid": "#000000", background: "#000000", "ground-healthspan": "#000000" } as const;
+export const BLACK = {
+  ...DARK,
+  "background-top": "#000000",
+  "background-mid": "#000000",
+  "background": "#000000",
+  "ground-healthspan": "#000000",
+  "card": "#000000",
+  "card-top": "#000000",
+  "card-hover": "#101011",
+  "card-peek": "rgba(0, 0, 0, 0.6)",
+  "card-edge": "rgba(255, 255, 255, 0)",
+  "card-ring": "rgba(255, 255, 255, 0.13)",
+  "popover": "#000000",
+  "popover-top": "#000000",
+  "overlay-ring": "rgba(255, 255, 255, 0.16)",
+  "popover-ring": "rgba(255, 255, 255, 0.16)",
+  "primary-foreground": "#000000",
+  "secondary": "#1e1e20",
+  "muted": "#141416",
+  "accent": "#28282b",
+  "inset": "#0e0e0f",
+  "field": "#18181a",
+  "on-color": "#000000",
+  "key-foreground": "#000000",
+  "dial-track": "#202022",
+  "dial-target": "#48484c",
+  "glass-top": "rgba(0, 0, 0, 0.86)",
+  "glass-bottom": "rgba(0, 0, 0, 0.92)",
+  "glass-action-top": "rgba(0, 0, 0, 0.86)",
+  "glass-action-bottom": "rgba(0, 0, 0, 0.92)",
+  "action-face": "#000000",
+} as const;
 
 export type Palette = typeof LIGHT | typeof DARK | typeof BLACK;
 export type Scheme = "light" | "dark";

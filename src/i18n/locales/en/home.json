@@ -89,8 +89,7 @@
     "label": "Energy",
     "wokeAt": "Woke at <t>{{time}}</t> with <t>{{level}}%</t>",
     "charged": "Charged",
-    "drained": "Drained",
-    "drainAt": "{{label}} at <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Drained"
   },
   "heartRate": {
     "title": "Heart rate",

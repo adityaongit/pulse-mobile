@@ -91,8 +91,7 @@
     "label": "Energía",
     "wokeAt": "Despertaste a las <t>{{time}}</t> con <t>{{level}}%</t>",
     "charged": "Carga",
-    "drained": "Descarga",
-    "drainAt": "{{label}} a las <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Descarga"
   },
   "heartRate": {
     "title": "Frecuencia cardíaca",

@@ -93,8 +93,7 @@
     "label": "Energia",
     "wokeAt": "Pobudka o <t>{{time}}</t> z <t>{{level}}%</t>",
     "charged": "Naładowanie",
-    "drained": "Rozładowanie",
-    "drainAt": "{{label}} o <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Rozładowanie"
   },
   "heartRate": {
     "title": "Tętno",

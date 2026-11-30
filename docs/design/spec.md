@@ -407,10 +407,12 @@ Rem values assume 16 px root. "Caps" means the source string is sentence case an
 - Settings › App › Display holds Theme, Units and Clock as rows (`SelectRow`): the label, the choice and a chevron; a
   tap opens the choices in the kit's dropdown (`MenuPanel`), the current one ticked. The dropdown shows and goes at
   once, with no fade.
-- Theme is System, Light, Dark or Pure black. Pure black is the dark theme with the page ground at `#000` for OLED
-  screens: the root view takes `global.css`'s `.pure-black` class, which sets only `--background`, `--background-top`,
-  `--background-mid` and `--ground-healthspan` to black (`BLACK` in `src/ui/palette.ts` for Skia and native chrome).
-  Cards, sheets, popovers and text keep the dark palette, so they stand off the black ground.
+- Theme is System, Light, Dark or AMOLED black (stored as `black`). AMOLED black is the dark theme for OLED screens,
+  where a black pixel is off: the root view takes `global.css`'s `.pure-black` class (`BLACK` in `src/ui/palette.ts`
+  for Skia and native chrome). The ground, cards, menus and the glass bars are `#000`; cards and menus take their shape
+  from a 1 px white ring at 13–16 % (`--card-ring`, transparent in the other themes). Only small controls keep a dim
+  fill so they read: buttons `#1e1e20`, fields `#18181a`, rows inside a card `#0e0e0f`, dial tracks `#202022`. Colours
+  and text keep the dark palette.
 - No data: `--` in the same role as the value would have been, `text-muted-foreground`.
 - Large text: never below `tracking-[-0.04em]`; `text-balance` on titles; `text-pretty` on body; `truncate` with `min-w-0` on every flex child holding a name.
 
@@ -1117,6 +1119,14 @@ Purpose: another app's Energy Bank in the reference app's language: intraday res
 - Annotations: the three biggest drains as `ReferenceDot` at their start (`r={3} fill="var(--color-warning)"`) with `label={{ value: "−18 Run", position: "top", fill: "var(--color-warning)", fontSize: 11 }}`; naps as `ReferenceArea` `--sleep` 12% labelled "Nap"; "now" dot `r={4}` in the current band colour.
 
 States: loading (`h-[140px]` skeleton); empty: "Energy Bank starts once you wake up."; reason (no Recovery or no sleep yet): ReasonPlaceholder md; provisional: inherits Recovery's provisional flag (tag on the card header); value as anatomy.
+
+Home's Energy Bank card is the summary: the level on its meter, "Woke at", the chart and Charged / Drained, with no drain
+list. The whole card opens **Energy Bank** (`/health/energy?d=`, `src/screens/health/EnergyScreen.tsx`, after
+pulse-android's EnergyScreen): the same summary as the hero (with the provisional note), "Higher / Lower than usual /
+About usual" against the same minute on up to 14 earlier days (three or more needed, ±3 points is "about"), the day's
+chart, **Charged by** (sleep up to waking, each nap, and calm time as the rest of the charge) and **Biggest drains** (the
+three largest, in time order, each with its icon, its span and the points it took). The view model is
+`getEnergy` in `src/queries/energyExtras.ts`.
 
 ### 5.10 StressChart (`charts/StressChart.tsx`)
 

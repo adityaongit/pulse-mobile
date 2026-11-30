@@ -89,8 +89,7 @@
     "label": "Energie",
     "wokeAt": "Um <t>{{time}}</t> mit <t>{{level}}%</t> aufgewacht",
     "charged": "Aufgeladen",
-    "drained": "Verbraucht",
-    "drainAt": "{{label}} um <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Verbraucht"
   },
   "heartRate": {
     "title": "Herzfrequenz",
