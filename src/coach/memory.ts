@@ -1,5 +1,6 @@
+import { generateId } from "ai";
 import { z } from "zod";
-import type { CoachMemoryRow, MemoryCategory } from "@/data/store";
+import type { Store, CoachMemoryRow, MemoryCategory } from "@/data/store";
 import { addDays } from "@/lib/time";
 
 export const MAX_FACTS = 20;
@@ -81,5 +82,72 @@ export function parseExtraction(raw: string): ExtractedMemory[] {
     return parsed.success ? parsed.data.memories : [];
   } catch {
     return [];
+  }
+}
+
+export type Extract = (prompt: string) => Promise<string>;
+
+export async function captureMemories(store: Store, input: {
+  today: string;
+  chatId: string;
+  userText: string;
+  extract: Extract;
+  now?: () => number;
+  newId?: () => string;
+}): Promise<{ ids: string[]; first: string | null }> {
+  const rows = await store.coachMemories();
+  const active = activeMemories(rows, input.today);
+  const existingFacts = active.map((memory) => `- id=${memory.id}: ${memory.text}`).join("\n");
+  const prompt = [
+    MEMORY_INSTRUCTIONS,
+    existingFacts ? `Existing memories:\n${existingFacts}` : "",
+    `User message:\n${input.userText.slice(0, MAX_CHARS)}`,
+  ].filter(Boolean).join("\n\n");
+  const facts = parseExtraction(await input.extract(prompt));
+  const ids: string[] = [];
+  let first: string | null = null;
+  const seenFacts = new Set(active.map((memory) => memory.text.trim().toLocaleLowerCase()));
+
+  for (const fact of facts.slice(0, 5)) {
+    const normalized = fact.text.trim().toLocaleLowerCase();
+    if (seenFacts.has(normalized)) continue;
+    seenFacts.add(normalized);
+
+    const id = input.newId?.() ?? generateId();
+    const nowSec = input.now?.() ?? Math.floor(Date.now() / 1000);
+    const row: CoachMemoryRow = {
+      id,
+      text: fact.text,
+      category: fact.category,
+      status: "active",
+      supersededBy: null,
+      sourceChat: input.chatId,
+      sourceDay: input.today,
+      createdAt: nowSec,
+      updatedAt: nowSec,
+      expiresDay: expiryFor(fact, input.today),
+    };
+    await store.putCoachMemory(row);
+    ids.push(id);
+    if (first === null) first = fact.text;
+
+    const replaced = fact.supersedes && active.find((memory) => memory.id === fact.supersedes);
+    if (replaced) {
+      await store.putCoachMemory({ ...replaced, status: "superseded", supersededBy: id, updatedAt: nowSec });
+    }
+  }
+
+  return { ids, first };
+}
+
+export async function forgetMemories(store: Store, ids: string[]): Promise<void> {
+  const rows = await store.coachMemories();
+  for (const id of ids) {
+    for (const row of rows) {
+      if (row.supersededBy === id && row.status === "superseded") {
+        await store.putCoachMemory({ ...row, status: "active", supersededBy: null });
+      }
+    }
+    await store.deleteCoachMemories(id);
   }
 }

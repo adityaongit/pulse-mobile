@@ -1,11 +1,63 @@
 import { describe, expect, it } from "vitest";
+import { MemoryStore } from "@/data/memory";
 import type { CoachMemoryRow } from "@/data/store";
-import { activeMemories, expiryFor, MAX_FACTS, memoryBlock, parseExtraction, selectedMemories } from "./memory";
+import { activeMemories, captureMemories, expiryFor, forgetMemories, MAX_FACTS, memoryBlock, parseExtraction, selectedMemories } from "./memory";
 
 const today = "2026-11-29";
 const row = (id: string, o: Partial<CoachMemoryRow> = {}): CoachMemoryRow => ({
   id, text: `Fact ${id}`, category: "condition", status: "active", supersededBy: null,
   sourceChat: "c", sourceDay: "2026-11-01", createdAt: 1, updatedAt: 1, expiresDay: null, ...o,
+});
+
+const seed = (s: MemoryStore, r: Partial<CoachMemoryRow> & { id: string }) =>
+  s.putCoachMemory({ text: "Takes amoxicillin", category: "medication", status: "active", supersededBy: null,
+    sourceChat: "old", sourceDay: "2026-11-01", createdAt: 1, updatedAt: 1, expiresDay: null, ...r });
+const reply = (facts: object[]) => async () => JSON.stringify({ memories: facts });
+
+describe("capture", () => {
+  it("writes facts, skips an identical active fact, and stamps the local day", async () => {
+    const s = new MemoryStore();
+    await seed(s, { id: "med" });
+    const out = await captureMemories(s, {
+      today, chatId: "c1", userText: "I've been unwell this week",
+      extract: reply([{ text: "Takes amoxicillin", category: "medication", durable: true },
+                      { text: "Unwell this week", category: "condition", durable: false }]),
+      now: () => 100, newId: () => "new1",
+    });
+    expect(out).toEqual({ ids: ["new1"], first: "Unwell this week" });
+    const rows = await s.coachMemories();
+    expect(rows.map((r) => [r.id, r.sourceChat, r.sourceDay, r.expiresDay])).toEqual([
+      ["med", "old", "2026-11-01", null],
+      ["new1", "c1", today, "2026-12-06"],
+    ]);
+  });
+
+  it("supersedes an existing fact and restores it on forget", async () => {
+    const s = new MemoryStore();
+    await seed(s, { id: "med" });
+    await captureMemories(s, {
+      today, chatId: "c2", userText: "I stopped the amoxicillin",
+      extract: reply([{ text: "Stopped amoxicillin", category: "medication", durable: true, supersedes: "med" }]),
+      now: () => 100, newId: () => "stopped",
+    });
+    expect((await s.coachMemories()).find((r) => r.id === "med")).toMatchObject({ status: "superseded", supersededBy: "stopped" });
+
+    await forgetMemories(s, ["stopped"]);
+    const rows = await s.coachMemories();
+    expect(rows.map((r) => [r.id, r.status, r.supersededBy])).toEqual([["med", "active", null]]);
+  });
+
+  it("saves the fact when supersedes names an unknown id, and returns nothing on a bad reply", async () => {
+    const s = new MemoryStore();
+    const out = await captureMemories(s, {
+      today, chatId: "c3", userText: "I broke my wrist",
+      extract: reply([{ text: "Broken wrist", category: "injury", durable: true, supersedes: "deleted-row" }]),
+      newId: () => "wrist",
+    });
+    expect(out.ids).toEqual(["wrist"]);
+    expect((await s.coachMemories())[0]).toMatchObject({ id: "wrist", status: "active" });
+    expect(await captureMemories(s, { today, chatId: "c4", userText: "hi", extract: async () => "no json" })).toEqual({ ids: [], first: null });
+  });
 });
 
 describe("active memories", () => {
