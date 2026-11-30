@@ -7,8 +7,8 @@
   "noBand": {
     "title": "No band data yet",
     "short": "No band data yet",
-    "scored": "Sleep, Recovery and Strain are scored from your Fitbit’s heart rate, which your phone can’t measure.",
-    "phoneShows": "Until your Fitbit syncs, Home shows what your phone counts: steps, distance, calories and active minutes.",
+    "scored": "Sleep, Recovery and Strain need sleep and heart rate data from a compatible wearable.",
+    "phoneShows": "Until your wearable syncs, Home shows what your phone counts: steps, distance, calories and active minutes.",
     "plannerNeeds": "Sleep Planner needs 7 nights to learn your wake time."
   },
   "vital": {
@@ -36,7 +36,7 @@
     "other": "Activities",
     "all": "All activities",
     "add": "Add activity",
-    "emptyToday": "No activities yet today. Workouts appear after Fitbit syncs them.",
+    "emptyToday": "No activities yet today. Workouts appear after they sync through Health Connect.",
     "emptyDay": "No activities on this day."
   },
   "add": {

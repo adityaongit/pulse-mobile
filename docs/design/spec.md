@@ -3085,3 +3085,24 @@ Open items for U17 (not design changes): `src/lib/header-state.ts` with its unit
 The phone bar has five destinations: Home, Health, Workout (dumbbell), Journal, More. Keep the 62 px glass bar and existing check-in action. Workout uses the tab page shell, circular HR hero, recorder controls, summary, chart and saved history. Navigation never stops the native recorder. Existing `/workout-live` links return onboarded owners to Workout; first-run owners retain the standalone recorder.
 
 During recording or pause, an ongoing notification shows state, active elapsed time and Pause/Resume plus Finish. Tapping it returns to Workout. Missing HR keeps the timer and Pause available; finishing removes the notification. Ask for notification permission at Start/Resume, with a visible explanation and system-settings action when blocked.
+
+### Device-agnostic source copy (2026-11-29, issue #28)
+
+Current mobile copy describes Health Connect as the import source and uses device, wearable or companion app where
+the hardware brand is irrelevant. This applies to onboarding, Settings, empty states, metric explanations, goals,
+nutrition and live-workout help in every existing translation. It supersedes generic Fitbit-only messages quoted
+earlier in this document; historical design comparisons and research references remain as provenance.
+
+Imported foods are labelled "From Health Connect", and editing them points to the app that shared the record.
+Duplicate-food help describes imported records rather than assuming Fitbit wrote them. VO2 max labels say "Daily
+estimate"; HRV and sleep explanations describe the readings available from the source without assuming a particular
+sampling frequency or stage coverage. Default goal values and all import/scoring behavior stay the same.
+
+Fitbit remains named for its Air battery, explicitly identified Air setup steps, and the Fitbit rules approximated
+by derived daily metrics. Bluetooth help starts with sensor-independent instructions, followed by the Air-specific
+example where useful. Saving a recorded workout promises a write to Health Connect; another app's receipt of that
+record is not guaranteed by Pulse.
+
+Compatible Health Connect export is a requirement, not proof that every device supplies every score input.
+Gadgetbridge is linked as an example of documented export capability, not as a claim of tested device support.
+No layout, token, navigation or scoring changes are part of this copy update.

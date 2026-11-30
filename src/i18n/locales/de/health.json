@@ -151,9 +151,9 @@
   "fitness": {
     "noLoad": "Training Load braucht Workouts an etwa 10 der letzten 42 Tage, einige davon aktuell.",
     "noFfs": "Fitness, Ermüdung und Form brauchen Workouts mit Herzfrequenz.",
-    "noVo2": "Noch kein VO2 max. Fitbit schätzt ihn aus Läufen und Ruheherzfrequenz.",
+    "noVo2": "Noch kein VO2 max. Der Wert erscheint, wenn eine kompatible Quelle eine Messung mit Health Connect teilt.",
     "fromRun": "Aus einem Lauf am {{day}}",
-    "daily": "Tägliche Schätzung von Fitbit",
+    "daily": "Tägliche Schätzung",
     "percentileLabel": "VO2 max Perzentil",
     "describe": "{{category}} für {{sex}} {{ageBand}}",
     "percentileLine": "{{ordinal}} Perzentil für {{sex}} {{ageBand}} (FRIEND-Register).",
@@ -194,8 +194,8 @@
     "healthspanTitle": "Über Healthspan",
     "healthspanBody": "Pulse Age schätzt, wie alt sich dein Körper verhält, aus neun Gewohnheiten und Vitalwerten der 28 Tage bis zu jedem Sonntag. Pace of Aging ist dein Pulse Age geteilt durch dein Alter: 1,0x heißt, dein Körper verhält sich wie dein Alter, unter 1,0x jünger, über 1,0x älter. Beides sind Schätzungen für persönliche Einblicke, keine medizinische Beurteilung.",
     "hrTitle": "Über die Herzfrequenz",
-    "hrBody1": "Dein Band zeichnet die Herzfrequenz den ganzen Tag auf. Die Google Health App teilt sie mit Health Connect, und Pulse liest sie von dort.",
-    "hrBody2": "Solange dieser Bildschirm für heute geöffnet ist, prüft Pulse jede Minute auf neue Werte. Ein Wert kommt meist ein bis drei Minuten nach der Messung durch dein Band an, der neueste ist also nie ganz jetzt.",
+    "hrBody1": "Dein Wearable zeichnet die Herzfrequenz über den Tag auf. Seine Begleit-App teilt sie mit Health Connect, und Pulse liest sie von dort.",
+    "hrBody2": "Solange dieser Bildschirm heute geöffnet ist, prüft Pulse jede Minute auf neue Messwerte. Wie schnell ein Wert ankommt, hängt von deinem Gerät und seiner Begleit-App ab.",
     "hrBody3": "Das Diagramm zeigt den Durchschnitt jeder Minute. Minuten ohne Wert, in denen das Band aus war oder nicht synchronisiert hat, bleiben leer."
   },
   "hrv": {
@@ -279,7 +279,7 @@
     "zone45": "Intensive Aktivität bringt zusätzlichen Nutzen zur moderaten. Die Referenz sind 10 Minuten pro Woche; etwas mehr hilft, und der Nutzen flacht schnell ab. Gezählt aus deiner Herzfrequenz in Zone 4 und Zone 5.",
     "strength": "Muskelkräftigende Aktivität (Krafttraining, Gewichte, Calisthenics oder HIIT) hängt mit geringerer Sterblichkeit zusammen. Die Referenz sind 10 Minuten pro Woche, und der Nutzen flacht ab etwa 40 ab.",
     "steps": "Mehr tägliche Schritte gehen mit geringerer Sterblichkeit einher. Die Referenz sind 8.000 pro Tag (6.000 ab 60), und die Anrechnung endet bei 10.000 (8.000 ab 60). Tage ohne Herzfrequenz oder Schritte bleiben außen vor, damit ein Band am Ladegerät nicht als fauler Tag gilt.",
-    "vo2max": "Eine höhere kardiorespiratorische Fitness ist einer der stärksten Prädiktoren für ein längeres Leben. Die Referenz stammt aus einer Tabelle für dein Alter und Geschlecht; jedes ml/kg/min darüber nimmt etwa 0,4 Jahre ab, jedes darunter fügt etwa genauso viel hinzu. Aus den VO2 max Werten von Fitbit.",
+    "vo2max": "Eine höhere kardiorespiratorische Fitness ist einer der stärksten Prädiktoren für ein längeres Leben. Die Referenz stammt aus einer Tabelle für dein Alter und Geschlecht; jedes ml/kg/min darüber nimmt etwa 0,4 Jahre ab, jedes darunter fügt etwa genauso viel hinzu. Aus VO2 max Messwerten, die mit Health Connect geteilt werden.",
     "restingHr": "Eine höhere Ruheherzfrequenz hängt mit höherer Sterblichkeit zusammen. Die Referenz stammt aus einer Tabelle für dein Alter und Geschlecht; je 10 bpm darüber kommen etwa 1,2 Jahre hinzu.",
     "leanMass": "Der Anteil deines Gewichts ohne Fett, berechnet aus deinen Körperfettwerten. Der Zielwert hängt von Alter und Geschlecht ab. Ein Wert darunter erhöht dein Pulse Age. Mit 35 Jahren oder jünger trägt das Erreichen oder Übertreffen des Ziels 0,0 Jahre bei; es senkt dein Pulse Age nicht. Über 35 kann ein Wert über dem Ziel dein Pulse Age senken, mit zunehmendem Alter stärker."
   },
@@ -287,7 +287,7 @@
     "source": "Bevölkerungsstudien zur Sterblichkeit",
     "unitSteps": "Schritte",
     "vo2Run": "Gemessen",
-    "vo2Daily": "Fitbit-Schätzung",
+    "vo2Daily": "Tägliche Schätzung",
     "vo2Estimate": "Geschätzt aus Ruheherzfrequenz und Aktivität",
     "leanNeeds": "Braucht Körperfett (eine smarte Waage oder Journal › Log › Body fat) oder dein Gewicht mit deiner Größe im Profil. Fehlt im Pulse Age.",
     "leanBodyFat": "{{pct}}% Körperfett",

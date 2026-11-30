@@ -100,11 +100,11 @@
     "zones452": "Un peu de temps ici chaque semaine relève ton plafond de forme ; trop sans repos ajoute du Strain plus vite que tu ne récupères.",
     "strength1": "Le temps de renforcement musculaire est le temps passé en entraînement contre résistance : poids, exercices au poids du corps, CrossFit et séances similaires.",
     "strength2": "Un travail de force régulier construit muscle et os et favorise un vieillissement en bonne santé. La plupart des recommandations suggèrent au moins deux séances par semaine.",
-    "steps1": "Les pas sont comptés par ton Fitbit tout au long de la journée. C’est une mesure simple de ce que tu bouges hors entraînements.",
+    "steps1": "Ton appareil compte les pas tout au long de la journée. C’est une mesure simple de ce que tu bouges hors entraînements.",
     "calories1": "Les calories sont tout ce que tu as brûlé dans la journée : ta dépense au repos plus le mouvement et les entraînements.",
-    "vo2max1": "Le VO2 max est le maximum d’oxygène que ton corps peut utiliser pendant un effort intense, en millilitres par kilogramme de poids corporel par minute. Fitbit l’estime à partir de tes courses, ou de ta fréquence cardiaque au repos quand tu ne cours pas.",
+    "vo2max1": "Le VO2 max est le maximum d’oxygène que ton corps peut utiliser pendant un effort intense, en millilitres par kilogramme de poids corporel par minute. Ton appareil ou ton application de santé peut l’estimer ; Pulse utilise les relevés partagés avec Health Connect.",
     "vo2max2": "C’est l’un des meilleurs signes de santé à long terme : une meilleure forme va avec une vie plus longue. Un entraînement aérobie régulier le fait monter sur des semaines et des mois.",
-    "lean_mass1": "La masse maigre est ton poids moins ta masse grasse : muscle, os, organes et eau. Pulse la calcule à partir du poids et de la masse grasse enregistrés par ta balance ou l’app Fitbit.",
+    "lean_mass1": "La masse maigre est ton poids moins ta masse grasse : muscle, os, organes et eau. Pulse la calcule à partir de tes mesures de poids et de masse grasse.",
     "lean_mass2": "Plus de masse maigre pour ta taille est lié à une vie plus longue, quelle que soit ta masse grasse. La musculation et assez de protéines la construisent."
   },
   "viewCard": {
@@ -170,7 +170,7 @@
     "steps": "Pas comptés tout au long de la journée.",
     "calories": "Tout ce que tu as brûlé : ta dépense au repos plus le mouvement. Le repos est le total moins les calories actives, car la source n’envoie pas de cumul de repos séparé.",
     "hrv": "Variation de temps entre les battements de cœur pendant le sommeil, mesurée en millisecondes. Compare-la à ta propre plage habituelle.",
-    "rhr": "Ta fréquence cardiaque au repos telle que Fitbit la transmet à Health Connect, ou l’estimation de Pulse à partir de ton sommeil quand Fitbit n’en a pas pour le jour. Recovery et Health Monitor notent ce même chiffre.",
+    "rhr": "Ta fréquence cardiaque au repos depuis Health Connect, ou l’estimation de Pulse à partir de ton sommeil si aucun relevé n’est disponible pour le jour. Recovery et Health Monitor évaluent ce même chiffre.",
     "resp": "Respirations par minute pendant le sommeil, mesurées par ton bracelet.",
     "spo2": "Saturation en oxygène du sang estimée pendant le sommeil, mesurée par ton bracelet.",
     "skin": "Température cutanée nocturne au-dessus ou en dessous de ta référence personnelle. C’est un écart de température, pas ta température corporelle.",
@@ -198,7 +198,7 @@
   "metricSource": {
     "activity": "Le cumul quotidien de ton app santé, compté par ton bracelet ou ton téléphone. Pulse l’affiche tel quel et ne le note pas.",
     "body": "Relevés synchronisés depuis ton app santé. Un jour sans relevé affiche le dernier avant lui.",
-    "nutrition": "Le total quotidien de tes enregistrements dans ton app santé, plus ce que tu enregistres dans le Journal de Pulse. Un repas enregistré dans Pulse et dans Fitbit compte une seule fois.",
+    "nutrition": "Les aliments importés de Health Connect, plus ceux notés dans le Journal de Pulse. Un aliment correspondant présent dans les deux est compté une fois.",
     "vitals": "La valeur quotidienne de ton app santé, d’après ton bracelet ou un appareil connecté. Pulse grise ta plage habituelle sur les 90 derniers jours.",
     "monitor": "Depuis Health Connect. La zone ombrée correspond à Health Monitor : votre moyenne ± 1 SD sur les 30 dernières nuits, nuit sélectionnée comprise.",
     "monitorUnavailable": "Depuis Health Connect. Aucune plage Health Monitor n’est disponible pour ce jour."
@@ -427,8 +427,8 @@
     "title": "Mesure",
     "noScreen": "Il n’y a pas d’écran pour cette mesure.",
     "history": "Historique",
-    "noneLogged": "Aucun {{label}} enregistré pour l’instant. Enregistre-le dans le Journal ou dans Fitbit, et il s’affiche ici.",
-    "noneHealthConnect": "Aucun {{label}} de Health Connect pour l’instant. Il s’affiche ici dès que ton téléphone, Fitbit ou un appareil connecté l’enregistre et se synchronise.",
+    "noneLogged": "Aucun relevé de {{label}}. Note-le dans le Journal ou une application qui le partage avec Health Connect.",
+    "noneHealthConnect": "Pas encore de {{label}} depuis Health Connect. Il apparaît lorsqu’un appareil ou une application compatible l’enregistre et le synchronise.",
     "openJournal": "Ouvrir le Journal",
     "about": "À propos de {{label}}",
     "latestReading": "Dernier relevé, {{day}}",

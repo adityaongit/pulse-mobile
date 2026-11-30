@@ -55,6 +55,11 @@ checklist or Settings.
 
 ## Connecting Health Connect
 
+Before connecting Pulse, enable sharing to Health Connect in the device's companion app. Pulse reads compatible
+records regardless of the device brand: Fitbit through Google Health is one source, and other companion apps can
+provide supported measurements too. A connection does not guarantee every score; what appears depends on which
+sleep, heart rate, HRV and other records are available. Fitbit Air Bluetooth setup is separate from this import.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Explainer: Connect Health Connect

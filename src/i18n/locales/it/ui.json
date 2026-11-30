@@ -74,7 +74,7 @@
     "duration": "Durata",
     "highlightStage": "Evidenzia una fase del sonno",
     "rowAria": "{{stage}}, {{pct}} percento, {{duration}}. Tipico da {{low}} a {{high}} percento",
-    "empty": "Nessun dato sulle fasi per questo sonno. Fitbit calcola le fasi solo per i sonni più lunghi di circa 3 ore."
+    "empty": "Nessun dato sulle fasi per questo sonno. La tua fonte potrebbe non fornire le fasi per ogni sessione di sonno."
   },
   "dayStrip": {
     "chooseDay": "Scegli un giorno",
@@ -280,7 +280,7 @@
     "summary_other": "Strain e Recovery negli ultimi {{count}} giorni: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Punteggi di Pulse, calcolati dai tuoi dati Fitbit.",
+    "sourceNote": "Punteggi Pulse, calcolati dai tuoi dati di Health Connect.",
     "recoveryTitle": "Come funziona Recovery",
     "recoveryIntro": "Recovery mostra quanto il tuo corpo è pronto ad affrontare lo Strain, da 1 a 100%. Pulse lo calcola ogni mattina dalla variabilità della frequenza cardiaca di stanotte (40%), dalla frequenza cardiaca a riposo (30%) e da Sleep Performance (30%), le prime due rispetto ai tuoi ultimi 60 giorni. Respirare più in fretta del solito, o avere la temperatura alta, lo abbassa.",
     "recoveryGreen": "Verde, 67-100%: il tuo corpo è pronto per lo Strain.",
@@ -310,8 +310,8 @@
     "strainRecovery1": "I tuoi ultimi 7 giorni affiancati: Day Strain in blu sulla scala a sinistra, da 0 a 100%, e Recovery sulla scala a destra, da 0 a 100%.",
     "strainRecovery2": "Uno Strain alto in un giorno spesso si vede come Recovery più basso la mattina dopo. I giorni senza punteggio restano vuoti.",
     "addActivityTitle": "Aggiungi un’attività",
-    "addActivity1": "Pulse legge i tuoi allenamenti da Fitbit tramite Health Connect, quindi non può aggiungerne uno qui.",
-    "addActivity2": "Avvia o registra l’allenamento nell’app Fitbit. Compare tra le tue attività dopo la prossima sincronizzazione, con il suo Strain."
+    "addActivity1": "Pulse legge gli allenamenti condivisi con Health Connect da dispositivi e app compatibili.",
+    "addActivity2": "Registra un allenamento in Pulse o inseriscilo nell’app del tuo dispositivo. Dopo la sincronizzazione tramite Health Connect, appare nelle tue attività con il suo Strain."
   },
   "legend": {
     "todayVs": "<b>Oggi</b> vs. {{period}}"
@@ -457,7 +457,7 @@
     "reading": "Lettura",
     "bloodOxygen": "Ossigeno nel sangue",
     "bloodOxygenExample": "es. 95",
-    "bloodOxygenNote": "La lettura del mattino dall’app Fitbit (Google Health non condivide l’ossigeno nel sangue con Health Connect).",
+    "bloodOxygenNote": "Una lettura di ossigeno nel sangue dalla tua app salute o dal dispositivo di misurazione.",
     "overall": "In generale",
     "feelings": "Sensazioni",
     "symptoms": "Sintomi",

@@ -50,7 +50,7 @@
     "nutrition": "Nutrition",
     "vitals": "Vitals"
   },
-  "derivedNote": "From a Google account, Fitbit's own number. From Health Connect, which doesn't carry it, Pulse computes it from your band's heart rate and steps, following Fitbit's rules as closely as Health Connect allows, so Fitbit's number may differ a little.",
+  "derivedNote": "Health Connect does not provide this daily figure. Pulse estimates it from your wearable’s heart rate and steps, approximating Fitbit’s rules; it may differ from your device’s own figure.",
   "info": {
     "stress": "How hard your body is working, from 0 to 100, from heart rate against your usual range and HRV at night. Workouts are left out.",
     "hoursOfSleep": "Time asleep during your main sleep session, excluding awake periods.",
@@ -61,8 +61,8 @@
     "heartRate": "Heartbeats per minute recorded throughout the day. Gaps mean no reading was available.",
     "heartRateVariability": "Variation in time between heartbeats during sleep, in milliseconds. Compare it with your own usual range.",
     "restingHeartRate": "Your heart rate at rest. Recovery uses your average heart rate while asleep.",
-    "respiratoryRate": "Breaths per minute during sleep, measured by your Fitbit.",
-    "bloodOxygen": "Estimated oxygen saturation during sleep, measured by your Fitbit. Compare changes with your usual readings.",
+    "respiratoryRate": "Breaths per minute during sleep, recorded by your device.",
+    "bloodOxygen": "Estimated oxygen saturation during sleep, recorded by your device. Compare changes with your usual readings.",
     "skinTemperature": "Nightly temperature difference from your personal baseline, not your absolute body temperature.",
     "sleepPerformance": "How your sleep met tonight's need: time asleep, deep and REM sleep, heart-rate dip, efficiency and how rarely you woke.",
     "recovery": "Your readiness for the day, from last night's HRV, resting heart rate and Sleep Performance against your last 60 days.",

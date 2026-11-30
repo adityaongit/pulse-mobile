@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Noch keine Banddaten",
     "short": "Noch keine Banddaten",
-    "scored": "Schlaf, Recovery und Strain werden aus der Herzfrequenz deines Fitbit bewertet, die dein Handy nicht messen kann.",
-    "phoneShows": "Bis dein Fitbit synchronisiert, zeigt der Start, was dein Handy zählt: Schritte, Distanz, Kalorien und aktive Minuten.",
+    "scored": "Schlaf, Recovery und Strain benötigen Schlaf- und Herzfrequenzdaten von einem kompatiblen Wearable.",
+    "phoneShows": "Bis dein Wearable synchronisiert, zeigt der Start, was dein Handy zählt: Schritte, Strecke, Kalorien und aktive Minuten.",
     "plannerNeeds": "Der Sleep Planner braucht 7 Nächte, um deine Aufwachzeit zu lernen."
   },
   "vital": {
@@ -36,7 +36,7 @@
     "other": "Aktivitäten",
     "all": "Alle Aktivitäten",
     "add": "Aktivität hinzufügen",
-    "emptyToday": "Heute noch keine Aktivitäten. Workouts erscheinen, nachdem Fitbit sie synchronisiert hat.",
+    "emptyToday": "Heute noch keine Aktivitäten. Trainings erscheinen nach der Synchronisierung über Health Connect.",
     "emptyDay": "Keine Aktivitäten an diesem Tag."
   },
   "add": {

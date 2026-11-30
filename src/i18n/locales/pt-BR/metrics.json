@@ -50,7 +50,7 @@
     "nutrition": "Nutrição",
     "vitals": "Sinais vitais"
   },
-  "derivedNote": "Com uma conta Google, o número do próprio Fitbit. Pelo Health Connect, que não o traz, o Pulse calcula a partir da frequência cardíaca e dos passos da sua pulseira, seguindo as regras do Fitbit o mais perto que o Health Connect permite, então o número do Fitbit pode diferir um pouco.",
+  "derivedNote": "O Health Connect não fornece este valor diário. O Pulse o estima pela frequência cardíaca e pelos passos do seu dispositivo, aproximando as regras do Fitbit; pode diferir do valor do dispositivo.",
   "info": {
     "stress": "Quanto o seu corpo está se esforçando, de 0 a 100, a partir da frequência cardíaca em relação à sua faixa normal e do HRV à noite. Treinos ficam de fora.",
     "hoursOfSleep": "Tempo dormindo na sua sessão principal de sono, sem os períodos acordado.",
@@ -61,8 +61,8 @@
     "heartRate": "Batimentos por minuto registrados ao longo do dia. Lacunas significam que não havia leitura.",
     "heartRateVariability": "Variação no tempo entre batimentos durante o sono, em milissegundos. Compare com a sua própria faixa normal.",
     "restingHeartRate": "Sua frequência cardíaca em repouso. A Recovery usa sua frequência cardíaca média durante o sono.",
-    "respiratoryRate": "Respirações por minuto durante o sono, medidas pelo seu Fitbit.",
-    "bloodOxygen": "Saturação de oxigênio estimada durante o sono, medida pelo seu Fitbit. Compare as mudanças com as suas leituras habituais.",
+    "respiratoryRate": "Respirações por minuto durante o sono, registradas pelo seu dispositivo.",
+    "bloodOxygen": "Saturação de oxigênio estimada durante o sono, registrada pelo seu dispositivo. Compare as mudanças com suas leituras habituais.",
     "skinTemperature": "Diferença de temperatura noturna em relação à sua linha de base pessoal, não a sua temperatura corporal absoluta.",
     "sleepPerformance": "Quanto o seu sono atendeu à necessidade de hoje: tempo dormindo, sono profundo e REM, queda da frequência cardíaca, eficiência e quão poucas vezes você acordou.",
     "recovery": "Sua prontidão para o dia, a partir do HRV, da frequência cardíaca em repouso e da Sleep Performance da noite passada em relação aos seus últimos 60 dias.",

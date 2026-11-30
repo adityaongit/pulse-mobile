@@ -50,7 +50,7 @@
     "nutrition": "Odżywianie",
     "vitals": "Parametry życiowe"
   },
-  "derivedNote": "Z konta Google: liczba od Fitbit. Z Health Connect, który jej nie przekazuje, Pulse liczy ją z tętna i kroków z Twojej opaski, według zasad Fitbit tak dokładnie, jak pozwala Health Connect, więc liczba Fitbit może się trochę różnić.",
+  "derivedNote": "Health Connect nie udostępnia tej wartości dziennej. Pulse szacuje ją z tętna i kroków urządzenia, przybliżając zasady Fitbit; wynik może się różnić od wartości urządzenia.",
   "info": {
     "stress": "Jak mocno pracuje Twoje ciało, od 0 do 100, na podstawie tętna względem Twojego zwykłego zakresu i HRV w nocy. Treningi są pomijane.",
     "hoursOfSleep": "Czas snu podczas Twojej głównej sesji snu, bez okresów czuwania.",
@@ -61,8 +61,8 @@
     "heartRate": "Uderzenia serca na minutę zapisane w ciągu dnia. Luki oznaczają brak odczytu.",
     "heartRateVariability": "Zmienność czasu między uderzeniami serca podczas snu, w milisekundach. Porównuj ją ze swoim zwykłym zakresem.",
     "restingHeartRate": "Twoje tętno w spoczynku. Recovery używa średniego tętna podczas snu.",
-    "respiratoryRate": "Oddechy na minutę podczas snu, mierzone przez Twój Fitbit.",
-    "bloodOxygen": "Szacowana saturacja tlenem podczas snu, mierzona przez Twój Fitbit. Porównuj zmiany ze swoimi zwykłymi odczytami.",
+    "respiratoryRate": "Oddechy na minutę podczas snu, zapisane przez Twoje urządzenie.",
+    "bloodOxygen": "Szacowana saturacja podczas snu, zapisana przez Twoje urządzenie. Porównuj zmiany ze swoimi zwykłymi odczytami.",
     "skinTemperature": "Nocna różnica temperatury względem Twojej osobistej bazy, nie bezwzględna temperatura ciała.",
     "sleepPerformance": "Jak Twój sen sprostał dzisiejszej potrzebie: czas snu, sen głęboki i REM, spadek tętna, wydajność i jak rzadko następowały przebudzenia.",
     "recovery": "Twoja gotowość na dzień, na podstawie wczorajszej nocy: HRV, tętna spoczynkowego i Sleep Performance względem ostatnich 60 dni.",

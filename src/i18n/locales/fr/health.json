@@ -151,9 +151,9 @@
   "fitness": {
     "noLoad": "Le Training Load demande des entraînements sur environ 10 des 42 derniers jours, dont quelques-uns récents.",
     "noFfs": "La forme, la fatigue et la fraîcheur demandent des entraînements avec fréquence cardiaque.",
-    "noVo2": "Pas encore de VO2 max. Fitbit l’estime à partir des courses et de la fréquence cardiaque au repos.",
+    "noVo2": "Pas encore de VO2 max. Il apparaît lorsqu’une source compatible partage un relevé avec Health Connect.",
     "fromRun": "D’après une course le {{day}}",
-    "daily": "Estimation quotidienne de Fitbit",
+    "daily": "Estimation quotidienne",
     "percentileLabel": "Percentile du VO2 max",
     "describe": "{{category}} pour {{sex}} {{ageBand}}",
     "percentileLine": "{{ordinal}} percentile pour {{sex}} {{ageBand}} (registre FRIEND).",
@@ -195,8 +195,8 @@
     "healthspanTitle": "À propos de Healthspan",
     "healthspanBody": "Pulse Age estime l’âge auquel ton corps se comporte, à partir de neuf habitudes et constantes sur les 28 jours se terminant chaque dimanche. Pace of Aging est ton Pulse Age divisé par ton âge : 1,0x signifie que ton corps se comporte selon son âge, en dessous de 1,0x plus jeune, au-dessus de 1,0x plus vieux. Ce sont deux estimations pour mieux te connaître, pas une évaluation médicale.",
     "hrTitle": "À propos de la fréquence cardiaque",
-    "hrBody1": "Ton bracelet enregistre la fréquence cardiaque toute la journée. L’app Google Health la partage avec Health Connect, et Pulse la lit à partir de là.",
-    "hrBody2": "Tant que cet écran est ouvert sur aujourd’hui, Pulse cherche de nouveaux relevés chaque minute. Un relevé arrive en général une à trois minutes après la mesure du bracelet, donc le plus récent n’est jamais tout à fait l’instant présent.",
+    "hrBody1": "Ton appareil enregistre le pouls tout au long de la journée. Son application le partage avec Health Connect et Pulse le lit depuis cette plateforme.",
+    "hrBody2": "Quand cet écran est ouvert sur aujourd’hui, Pulse recherche de nouveaux relevés chaque minute. Le délai dépend de ton appareil et de son application.",
     "hrBody3": "Le graphique montre la moyenne de chaque minute. Les minutes sans relevé, quand le bracelet était retiré ou ne synchronisait pas, restent vides."
   },
   "hrv": {
@@ -280,7 +280,7 @@
     "zone45": "L’activité intense apporte un bénéfice en plus de l’activité modérée. La référence est de 10 minutes par semaine ; un peu plus aide, et le bénéfice plafonne vite. Comptée à partir de ta fréquence cardiaque en Zone 4 et Zone 5.",
     "strength": "Le travail de renforcement musculaire (musculation, haltères, callisthénie ou HIIT) est lié à une mortalité plus basse. La référence est de 10 minutes par semaine, et le bénéfice plafonne au-delà d’environ 40.",
     "steps": "Plus de pas par jour va de pair avec une mortalité plus basse. La référence est de 8 000 par jour (6 000 à partir de 60 ans), et le crédit s’arrête à 10 000 (8 000 à partir de 60 ans). Les jours sans fréquence cardiaque ni pas sont exclus, donc un bracelet resté sur son chargeur n’est pas lu comme une journée paresseuse.",
-    "vo2max": "Une meilleure condition cardiorespiratoire est l’un des meilleurs prédicteurs d’une vie plus longue. La référence vient d’un tableau pour ton âge et ton sexe ; chaque ml/kg/min au-dessus retire environ 0,4 an, chacun en dessous en ajoute autant. D’après les relevés de VO2 max de Fitbit.",
+    "vo2max": "Une meilleure condition cardiorespiratoire est l’un des meilleurs prédicteurs d’une vie plus longue. La référence vient d’un tableau pour ton âge et ton sexe ; chaque ml/kg/min au-dessus retire environ 0,4 an, chacun en dessous en ajoute autant. D’après les relevés de VO2 max partagés avec Health Connect.",
     "restingHr": "Une fréquence cardiaque au repos plus élevée est liée à une mortalité plus élevée. La référence vient d’un tableau pour ton âge et ton sexe ; chaque tranche de 10 bpm au-dessus ajoute environ 1,2 an.",
     "leanMass": "La part de ton poids sans graisse, calculée à partir de tes relevés de masse grasse. La cible dépend de ton âge et de ton sexe. Être en dessous ajoute des années à Pulse Age. À 35 ans ou moins, atteindre ou dépasser la cible contribue à hauteur de 0,0 an ; cela ne réduit pas Pulse Age. Après 35 ans, la dépasser peut réduire Pulse Age, avec un effet plus marqué avec l’âge."
   },
@@ -288,7 +288,7 @@
     "source": "Études de mortalité en population",
     "unitSteps": "pas",
     "vo2Run": "Mesuré",
-    "vo2Daily": "Estimation Fitbit",
+    "vo2Daily": "Estimation quotidienne",
     "vo2Estimate": "Estimé à partir de la fréquence cardiaque au repos et de l’activité",
     "leanNeeds": "Demande la masse grasse (balance connectée, ou Journal › Enregistrer › Masse grasse), ou ton poids avec ta taille dans Profil. Exclu de Pulse Age.",
     "leanBodyFat": "{{pct}}% de masse grasse",

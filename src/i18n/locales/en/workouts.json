@@ -6,7 +6,7 @@
     "findSensor": "Find heart-rate sensor",
     "scanning": "Looking for sensors…",
     "sensor": "Heart-rate sensor",
-    "sharingHint": "In Google Health, open Connections → Fitbit Air → Share heart rate. Connect the sensor here before starting.",
+    "sharingHint": "Enable heart-rate sharing on your sensor or in its companion app, then connect it here. For Fitbit Air, open Google Health → Fitbit Air → Connections → Share heart rate.",
     "types": {
       "walk": "Walking",
       "run": "Running",
@@ -23,7 +23,7 @@
       "bluetoothPermission": "Connect a sensor and allow Nearby devices access before starting.",
       "bluetoothOff": "Bluetooth is off. Turn it on, then reconnect.",
       "connectionLost": "The heart-rate connection was lost. Unobserved time does not add Training Load.",
-      "sharingUnavailable": "No heart rate is arriving. Check Share heart rate in Google Health, then reconnect.",
+      "sharingUnavailable": "No heart rate is arriving. Enable heart-rate sharing on the sensor or in its companion app, then reconnect.",
       "interrupted": "Recording was interrupted. The last saved samples are kept; resume starts a new segment.",
       "activeWorkout": "Finish the current workout before starting another or resetting Pulse.",
       "invalidSession": "The recording could not be read. Existing data has been kept.",
@@ -108,11 +108,11 @@
     "keyStats": "Key statistics",
     "trainingLoad": "Training load",
     "deleteTitle": "Delete activity?",
-    "deleteBody": "This deletes the activity from this phone, and from Health Connect and Google Health if Pulse saved it there. It can't be undone.",
+    "deleteBody": "This deletes the activity from this phone and from Health Connect if Pulse saved it there. It can't be undone.",
     "delete": "Delete",
     "deleting": "Deleting…",
-    "importing": "Saved to Health Connect and Google Health. The full activity opens here once Pulse imports it on the next sync.",
-    "phoneOnly": "Kept on this phone only: Pulse needs permission to write workouts to Health Connect to save it to Google Health.",
+    "importing": "Saved to Health Connect. The full activity opens here once Pulse imports it on the next sync.",
+    "phoneOnly": "Kept on this phone only: Pulse needs permission to write workouts to Health Connect to share it with compatible apps.",
     "zoneNoteOwn": "Your own zones, set in Settings › Profile."
   }
 }

@@ -2,7 +2,7 @@
   "title": "Nutrição",
   "info": {
     "title": "Como o Pulse conta a comida",
-    "body": "Os totais somam o que você registra no Pulse à comida registrada no Fitbit (lida do Health Connect). Uma comida registrada nos dois apps conta uma vez: quando o Fitbit tem a mesma comida na mesma refeição, ou as mesmas calorias em até uma hora e meia, o Pulse deixa o próprio registro de fora. As estimativas por foto e descrição vêm do seu próprio provedor de IA e são aproximadas. O Pulse nunca guarda a foto."
+    "body": "Os totais somam o que você registra no Pulse à comida importada do Health Connect. Um alimento correspondente conta uma vez: se um registro importado tem o mesmo alimento na mesma refeição, ou as mesmas calorias dentro de uma hora e meia, o Pulse deixa sua própria entrada de fora. Estimativas por foto e descrição vêm do seu provedor de IA e são aproximadas. O Pulse nunca guarda a foto."
   },
   "target": {
     "kcal": "Calorias",
@@ -41,8 +41,8 @@
     "fiber": "Fibras {{g}} g, da comida registrada no Pulse"
   },
   "row": {
-    "fitbit": "Registrado no Fitbit",
-    "duplicate": "Também no registro do Fitbit: contado uma vez",
+    "fitbit": "Do Health Connect",
+    "duplicate": "Também no Health Connect: contado uma vez",
     "separate": "Contado como comida separada",
     "photo": "De uma foto",
     "description": "De uma descrição",
@@ -73,9 +73,9 @@
     "addFood": "Adicionar comida",
     "todaysFood": "Comida de hoje",
     "emptyToday": "Nada registrado hoje. Adicione uma refeição com uma foto, algumas palavras ou os números.",
-    "overlap": "{{meal}} está registrado no Pulse e no Fitbit com nomes diferentes. Se for a mesma comida, apague o registro do Pulse para contar uma vez.",
-    "unlistedTitle": "Mais do registro de comida do Fitbit",
-    "unlistedNote": "O total diário do Fitbit tem mais do que as comidas listadas aqui, então o resto conta como uma linha.",
+    "overlap": "{{meal}} está registrado no Pulse e importado do Health Connect com nomes diferentes. Se for a mesma comida, apague a entrada do Pulse para contar uma vez.",
+    "unlistedTitle": "Mais do Health Connect",
+    "unlistedNote": "O total diário importado inclui mais comida que as entradas listadas aqui, então o restante conta como uma só linha.",
     "targets": "Metas diárias",
     "deleteTitle": "Apagar esta comida?",
     "deleteBody": "{{food}}, {{numbers}}. Ela é apagada do Pulse.",
@@ -85,7 +85,7 @@
     "deleted": "Apagado",
     "changeFailed": "Não foi possível alterar isso. Tente de novo.",
     "nowCounts": "{{title}} agora conta também",
-    "rematched": "O Pulse associa {{title}} ao Fitbit de novo"
+    "rematched": "O Pulse associa {{title}} aos registros do Health Connect de novo"
   },
   "food": {
     "titleEdit": "Editar comida",

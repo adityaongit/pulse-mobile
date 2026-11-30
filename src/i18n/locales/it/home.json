@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Ancora nessun dato dal braccialetto",
     "short": "Ancora nessun dato dal braccialetto",
-    "scored": "Sonno, Recovery e Strain si calcolano dalla frequenza cardiaca del tuo Fitbit, che il telefono non può misurare.",
-    "phoneShows": "Finché il tuo Fitbit non si sincronizza, Home mostra ciò che conta il telefono: passi, distanza, calorie e minuti attivi.",
+    "scored": "Sonno, Recovery e Strain richiedono dati sul sonno e sulla frequenza cardiaca da un dispositivo indossabile compatibile.",
+    "phoneShows": "Finché il tuo dispositivo non si sincronizza, Home mostra ciò che conta il telefono: passi, distanza, calorie e minuti attivi.",
     "plannerNeeds": "Il Sleep Planner ha bisogno di 7 notti per imparare l’ora in cui ti svegli."
   },
   "vital": {
@@ -36,7 +36,7 @@
     "other": "Attività",
     "all": "Tutte le attività",
     "add": "Aggiungi attività",
-    "emptyToday": "Ancora nessuna attività oggi. Gli allenamenti compaiono dopo la sincronizzazione di Fitbit.",
+    "emptyToday": "Nessuna attività oggi. Gli allenamenti appaiono dopo la sincronizzazione tramite Health Connect.",
     "emptyDay": "Nessuna attività in questo giorno."
   },
   "add": {

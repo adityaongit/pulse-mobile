@@ -1,5 +1,5 @@
 {
-  "sourceNote": "Punteggi Pulse, calcolati dai tuoi dati Fitbit.",
+  "sourceNote": "Punteggi Pulse, calcolati dai tuoi dati di Health Connect.",
   "training": {
     "readiness": "Training Readiness",
     "status": "Training Status",
@@ -12,9 +12,9 @@
     "readinessP2": "95-100 Ottima, 75-94 Alta, 50-74 Moderata, 25-49 Bassa, 1-24 Scarsa. Viene fissata al risveglio e scende dopo l’allenamento man mano che si accumula il tempo di recupero.",
     "readinessP3": "Il tempo di recupero è il tempo che manca prima di essere pronto per un’altra sessione intensa: ogni allenamento aggiunge ore in base al suo Training Effect (circa un giorno a 3,5, tre a 5), fino a 96. Scende più in fretta durante un buon sonno e più piano nelle ore di stress o dopo una notte scarsa.",
     "readinessP4": "Garmin non pubblica i suoi pesi: questi sono quelli di Pulse.",
-    "statusP1": "Cosa sta facendo il tuo allenamento recente, sul modello del Training Status di Garmin: in base al tuo rapporto di carico (il carico acuto rispetto a quello cronico di Garmin), all’andamento del VO2 max di Fitbit su 28 giorni e al tuo HRV Status.",
+    "statusP1": "Cosa sta facendo il tuo allenamento recente, sul modello del Training Status di Garmin: in base al tuo rapporto di carico (il carico acuto rispetto a quello cronico di Garmin), all’andamento del tuo VO2 max su 28 giorni e al tuo HRV Status.",
     "statusP2": "Produttivo: carico pari o superiore al solito, con VO2 max in crescita o HRV stabile. Mantenimento: abbastanza per tenere la forma. Recovery: un periodo più leggero. Picco: forma in crescita mentre il carico cala. Improduttivo: carico stabile ma VO2 max in calo. Sovraccarico: carico molto alto che inizia a costarti. Sotto sforzo: HRV basso sotto carico. Perdita di forma: carico ben sotto il solito per una settimana.",
-    "statusP3": "Il VO2 max di Fitbit si muove lentamente, quindi l’andamento si legge su 28 giorni, non sui 14 di Garmin. Servono circa 3 settimane di dati e un VO2 max o un HRV Status.",
+    "statusP3": "Pulse legge l’andamento del VO2 max su 28 giorni, anziché i 14 di Garmin. Richiede circa 3 settimane di dati e un VO2 max o un HRV Status.",
     "effectP1": "Quanto questo allenamento migliora la tua forma aerobica, da 0 a 5, sul modello dell’Aerobic Training Effect di Garmin. Pulse stima l’EPOC della sessione (l’ossigeno extra che il corpo usa dopo per recuperare) dalla tua frequenza cardiaca e dal VO2 max, e lo confronta con ciò che la tua forma e i tuoi allenamenti recenti rendono normale: la stessa corsa conta meno quanto più sei allenato e impegnato.",
     "effectP2": "0-0,9 Nessun beneficio, 1-1,9 Lieve, 2-2,9 Mantenimento, 3-3,9 Miglioramento, 4-4,9 Grande miglioramento, 5 Sovraccarico.",
     "effectP3": "Garmin stima l’EPOC con dati battito per battito e costanti che non pubblica; quella di Pulse deriva dalla sola frequenza cardiaca, calibrata sui valori pubblicati da Firstbeat. Non c’è un Training Effect anaerobico: servirebbero ritmo o potenza."
@@ -40,7 +40,7 @@
   },
   "status": {
     "calibrating": "Il Training Status richiede circa 3 settimane di dati di allenamento.",
-    "noData": "Il Training Status richiede un VO2 max da Fitbit o un HRV Status.",
+    "noData": "Training Status richiede un VO2 max o un HRV Status.",
     "loadRatio": "Rapporto di carico",
     "spokenLoad": "Rapporto di carico {{value}}",
     "spokenLoadNone": "Rapporto di carico non disponibile",
@@ -300,7 +300,7 @@
     "kindStrength": "Forza",
     "kindWorkout": "Allenamenti",
     "recoveryCost": "Costo di Recovery",
-    "empty": "Nessun allenamento nell’ultimo mese. Gli allenamenti che registri con il tuo Fitbit o il telefono compaiono qui dopo la sincronizzazione.",
+    "empty": "Nessun allenamento nell’ultimo mese. Gli allenamenti di dispositivi e app compatibili appaiono qui dopo la sincronizzazione tramite Health Connect.",
     "showOlder": "Mostra precedenti",
     "noOlder": "Nessuna attività precedente",
     "lastDays_one": "Ultimo {{count}} giorno",
@@ -313,7 +313,7 @@
     "statAvgStrain": "Strain medio",
     "steps": "{{value}} passi",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Ancora nessuna attività oggi. Gli allenamenti compaiono dopo la sincronizzazione di Fitbit."
+    "noneToday": "Nessuna attività oggi. Gli allenamenti appaiono dopo la sincronizzazione tramite Health Connect."
   },
   "activity": {
     "title": "Attività",
@@ -340,7 +340,7 @@
   "live": {
     "title": "Allenamento live",
     "infoTitle": "Info sull’allenamento live",
-    "infoBody": "Strain Coach sulla frequenza cardiaca live del tuo braccialetto. Il Day Strain cresce mentre ti alleni, con lo stesso calcolo dello Strain del resto di Pulse, partendo da quanto contiene già la giornata. Il Coach lo confronta con lo Strain Target di oggi, e la tua frequenza cardiaca con una fascia stabilita dalla Recovery di oggi: ti dice di spingere quando sei leggero per la giornata e di rallentare quando sei nell’intervallo o stai superando ciò che la Recovery può permettersi. Nulla qui viene salvato nei tuoi punteggi: l’allenamento conta quando Fitbit lo sincronizza.",
+    "infoBody": "Strain Coach sulla frequenza cardiaca live del tuo braccialetto. Il Day Strain cresce mentre ti alleni, con lo stesso calcolo dello Strain del resto di Pulse, partendo da quanto contiene già la giornata. Il Coach lo confronta con lo Strain Target di oggi, e la tua frequenza cardiaca con una fascia stabilita dalla Recovery di oggi: ti dice di spingere quando sei leggero per la giornata e di rallentare quando sei nell’intervallo o stai superando ciò che la Recovery può permettersi. Questa vista non modifica i punteggi salvati; i dettagli degli allenamenti compaiono dopo la sincronizzazione tramite Health Connect.",
     "dayStrain": "Day Strain",
     "end": "Termina allenamento",
     "start": "Inizia allenamento",
@@ -349,7 +349,7 @@
     "haptics": "Segnali tattili",
     "hapticsHint": "Un tocco per spingere, due per rallentare, una vibrazione al raggiungimento dell’obiettivo",
     "recent": "Allenamenti live recenti",
-    "recentEmpty": "Gli allenamenti che segui qui sono riassunti su questo telefono. Fitbit sincronizza l’allenamento stesso con i tuoi punteggi.",
+    "recentEmpty": "I riepiloghi degli allenamenti restano su questo telefono. Gli allenamenti sincronizzati compaiono nelle tue attività tramite Health Connect.",
     "guidanceSpoken": "{{title}}. {{body}}",
     "elapsed": "Trascorso",
     "heartRate": "Frequenza cardiaca",
@@ -374,7 +374,7 @@
     "recoveryLine": "La Recovery {{value}}% stabilisce fino a dove il Coach ti lascia spingere.",
     "notSynced": "La frequenza cardiaca di oggi non è ancora sincronizzata, quindi il Day Strain parte da questo allenamento.",
     "connect": "Collega il tuo braccialetto",
-    "connectBody": "L’allenamento live richiede la frequenza cardiaca del braccialetto via Bluetooth. Attiva Condividi frequenza cardiaca in Google Health, poi collega.",
+    "connectBody": "L’allenamento live richiede la frequenza cardiaca del sensore via Bluetooth. Attiva la condivisione sul sensore o nella sua app, poi connettilo.",
     "noHeartRate": "Ancora nessuna frequenza cardiaca",
     "workoutStrain": "Strain dell’allenamento",
     "time": "Tempo",
@@ -386,7 +386,7 @@
     "rowSpoken": "{{label}}: {{value}}",
     "to": "a",
     "timeInZones": "Tempo nelle zone",
-    "keptOnPhone": "Conservato su questo telefono; Fitbit sincronizza l’allenamento stesso con i tuoi punteggi.",
+    "keptOnPhone": "Conservato su questo telefono; gli allenamenti sincronizzati compaiono nelle tue attività tramite Health Connect.",
     "when": "{{day}}, {{time}}",
     "recentSpoken": "{{when}}: {{duration}}, Strain dell’allenamento {{value}} percento",
     "recentLine": "{{duration}} · {{bpm}} bpm medi",

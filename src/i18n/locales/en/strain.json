@@ -1,5 +1,5 @@
 {
-  "sourceNote": "Pulse scores, computed from your Fitbit data.",
+  "sourceNote": "Pulse scores, computed from your Health Connect data.",
   "training": {
     "readiness": "Training Readiness",
     "status": "Training Status",
@@ -12,9 +12,9 @@
     "readinessP2": "95-100 Prime, 75-94 High, 50-74 Moderate, 25-49 Low, 1-24 Poor. It is set at wake and drops after training as recovery time builds.",
     "readinessP3": "Recovery time is how long until you are ready for another hard session: each workout adds hours from its Training Effect (about a day at 3.5, three at 5), up to 96. It counts down faster during good sleep and slower in stressful hours or after a poor night.",
     "readinessP4": "Garmin doesn’t publish its weights; these are Pulse’s.",
-    "statusP1": "What your recent training is doing, in the manner of Garmin’s Training Status: from your load ratio (Garmin’s acute against chronic load), the trend of Fitbit’s VO2 max over 28 days, and your HRV Status.",
+    "statusP1": "What your recent training is doing, in the manner of Garmin’s Training Status: from your load ratio (Garmin’s acute against chronic load), the trend of your VO2 max over 28 days, and your HRV Status.",
     "statusP2": "Productive: load at your usual or above, with VO2 max rising or HRV steady. Maintaining: enough to hold fitness. Recovery: a lighter stretch. Peaking: fitness up while load eases. Unproductive: steady load but VO2 max falling. Overreaching: very high load that is starting to cost you. Strained: HRV low under load. Detraining: far below your usual load for a week.",
-    "statusP3": "Fitbit’s VO2 max moves slowly, so the trend is read over 28 days, not Garmin’s 14. Needs about 3 weeks of data, and a VO2 max or an HRV Status.",
+    "statusP3": "Pulse reads the VO2 max trend over 28 days, rather than Garmin’s 14. Needs about 3 weeks of data, and a VO2 max or an HRV Status.",
     "effectP1": "How much this workout improves your aerobic fitness, from 0 to 5, in the manner of Garmin’s Aerobic Training Effect. Pulse estimates the session’s EPOC (the extra oxygen your body uses afterwards to recover) from your heart rate and VO2 max, and compares it with what your fitness and recent training make routine: the same run counts for less the fitter and busier you are.",
     "effectP2": "0-0.9 No benefit, 1-1.9 Minor, 2-2.9 Maintaining, 3-3.9 Improving, 4-4.9 Highly improving, 5 Overreaching.",
     "effectP3": "Garmin estimates EPOC with beat-to-beat data and constants it doesn’t publish; Pulse’s comes from heart rate alone, fitted to Firstbeat’s published figures. There is no anaerobic Training Effect: it needs pace or power."
@@ -39,7 +39,7 @@
   },
   "status": {
     "calibrating": "Training Status needs about 3 weeks of training data.",
-    "noData": "Training Status needs a VO2 max from Fitbit or an HRV Status.",
+    "noData": "Training Status needs a VO2 max or an HRV Status.",
     "loadRatio": "Load ratio",
     "spokenLoad": "Load ratio {{value}}",
     "spokenLoadNone": "Load ratio not available",
@@ -288,7 +288,7 @@
     "kindStrength": "Strength",
     "kindWorkout": "Workouts",
     "recoveryCost": "Recovery cost",
-    "empty": "No workouts in the last month. Workouts you record on your Fitbit or phone appear here after they sync.",
+    "empty": "No workouts in the last month. Workouts from compatible devices and apps appear here after they sync through Health Connect.",
     "showOlder": "Show older",
     "noOlder": "No older activities",
     "lastDays_one": "Last {{count}} day",
@@ -299,7 +299,7 @@
     "statAvgStrain": "Avg strain",
     "steps": "{{value}} steps",
     "dayStrain": "Day strain <b>{{value}}</b>",
-    "noneToday": "No activities yet today. Workouts appear after Fitbit syncs them."
+    "noneToday": "No activities yet today. Workouts appear after they sync through Health Connect."
   },
   "activity": {
     "title": "Activity",
@@ -326,7 +326,7 @@
   "live": {
     "title": "Live workout",
     "infoTitle": "About Live Workout",
-    "infoBody": "Strain Coach on your band’s live heart rate. Day Strain builds as you train, on the same Strain math as the rest of Pulse, starting from what today already holds. The coach compares it with today’s Strain Target, and your heart rate with a band set by today’s Recovery: it says push when you’re easy for the day and ease off once you’re in range or climbing past what Recovery can pay for. Nothing here is saved to your scores: the workout counts when Fitbit syncs it.",
+    "infoBody": "Strain Coach on your band’s live heart rate. Day Strain builds as you train, on the same Strain math as the rest of Pulse, starting from what today already holds. The coach compares it with today’s Strain Target, and your heart rate with a band set by today’s Recovery: it says push when you’re easy for the day and ease off once you’re in range or climbing past what Recovery can pay for. This view does not change your stored scores; workout details appear after they sync through Health Connect.",
     "dayStrain": "Day strain",
     "end": "End workout",
     "start": "Start workout",
@@ -335,7 +335,7 @@
     "haptics": "Haptic cues",
     "hapticsHint": "A tap to push, two to ease off, a buzz at your target",
     "recent": "Recent live workouts",
-    "recentEmpty": "Workouts you coach here are summed up on this phone. Fitbit syncs the workout itself to your scores.",
+    "recentEmpty": "Workout summaries are kept on this phone. Synced workouts appear in your activities through Health Connect.",
     "guidanceSpoken": "{{title}}. {{body}}",
     "elapsed": "Elapsed",
     "heartRate": "Heart rate",
@@ -360,7 +360,7 @@
     "recoveryLine": "Recovery {{value}}% sets how hard the coach lets you go.",
     "notSynced": "Today’s heart rate hasn’t synced yet, so Day Strain starts from this workout.",
     "connect": "Connect your band",
-    "connectBody": "Live Workout needs your band’s heart rate over Bluetooth. Turn on Share heart rate in Google Health, then connect.",
+    "connectBody": "Live Workout needs your sensor’s heart rate over Bluetooth. Enable heart-rate sharing on the sensor or in its companion app, then connect.",
     "noHeartRate": "No heart rate yet",
     "workoutStrain": "Workout strain",
     "time": "Time",
@@ -372,7 +372,7 @@
     "rowSpoken": "{{label}}: {{value}}",
     "to": "to",
     "timeInZones": "Time in zones",
-    "keptOnPhone": "Kept on this phone; Fitbit syncs the workout itself to your scores.",
+    "keptOnPhone": "Kept on this phone; synced workouts appear in your activities through Health Connect.",
     "when": "{{day}}, {{time}}",
     "recentSpoken": "{{when}}: {{duration}}, workout strain {{value}} percent",
     "recentLine": "{{duration}} · {{bpm}} bpm avg",
