@@ -180,7 +180,7 @@ describe("active memories", () => {
       row("injury", { category: "injury", createdAt: 2 }),
       row("gone", { status: "superseded" }),
       row("old-flu", { category: "condition", expiresDay: "2026-11-28" }),
-      row("flu", { category: "condition", expiresDay: today }),
+      row("flu", { category: "condition", expiresDay: today, createdAt: 0 }),
     ];
     expect(activeMemories(rows, today).map((m) => m.id)).toEqual(["injury", "med", "flu", "goal", "pref-old"]);
   });
@@ -600,7 +600,8 @@ git commit -s -m "feat(coach): capture memories after a turn"
 **Files:**
 - Modify: `src/i18n/locales/*/coach.json` (all eight)
 - Modify: `docs/telemetry.md`
-- Modify: `src/screens/coach/CoachSetup.tsx` (only the translation key it already uses stays; the English value changes)
+
+No component changes: `CoachSetup.tsx` already renders `setup.consentSend`, so only the locale value changes.
 
 **Interfaces:**
 - Produces the keys later tasks call: `memoryTitle`, `memory.*`, `settings.remember`, `settings.rememberHint`, `settings.memories`, `chat.remembered`, `chat.rememberedMore`, `chat.undo`, `chat.rememberedLabel`, and a revised `setup.consentSend`.
@@ -786,7 +787,7 @@ Expected: typecheck 0, lint 0 errors (warnings allowed), tests all pass except t
 Run: `npx expo export --platform android --output-dir "$env:COMMANDCODE_SCRATCHPAD\bundle-check"`, then delete the output directory.
 Expected: Metro builds the Android bundle with no unresolved import.
 
-- [ ] **Step 3: Confirm on the phone**
+- [ ] **Step 3: Owner verification on the phone (human step, not run by a subagent)**
 
 Open a new chat, say "I've been unwell this week", confirm the Undo bar appears; start another chat and confirm the coach references it; toggle remembering off and confirm a new chat does not; open Settings › Coach › What the coach remembers and edit/delete a row.
 
