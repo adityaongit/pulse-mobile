@@ -47,6 +47,26 @@ describe("capture", () => {
     expect(rows.map((r) => [r.id, r.status, r.supersededBy])).toEqual([["med", "active", null]]);
   });
 
+  it("does not resurrect a forgotten row in a supersession chain", async () => {
+    const seedChain = async (s: MemoryStore) => {
+      await seed(s, { id: "A", status: "superseded", supersededBy: "B" });
+      await seed(s, { id: "B", status: "superseded", supersededBy: "C" });
+      await seed(s, { id: "C", status: "active" });
+    };
+    const remainingState = async (s: MemoryStore) => (await s.coachMemories())
+      .map(({ id, status, supersededBy }) => [id, status, supersededBy]);
+
+    const forward = new MemoryStore();
+    await seedChain(forward);
+    await forgetMemories(forward, ["B", "C"]);
+    expect(await remainingState(forward)).toEqual([["A", "active", null]]);
+
+    const reversed = new MemoryStore();
+    await seedChain(reversed);
+    await forgetMemories(reversed, ["C", "B"]);
+    expect(await remainingState(reversed)).toEqual([["A", "active", null]]);
+  });
+
   it("saves the fact when supersedes names an unknown id, and returns nothing on a bad reply", async () => {
     const s = new MemoryStore();
     const out = await captureMemories(s, {

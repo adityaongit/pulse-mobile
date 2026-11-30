@@ -142,9 +142,10 @@ export async function captureMemories(store: Store, input: {
 
 export async function forgetMemories(store: Store, ids: string[]): Promise<void> {
   const rows = await store.coachMemories();
+  const idsToDelete = new Set(ids);
   for (const id of ids) {
     for (const row of rows) {
-      if (row.supersededBy === id && row.status === "superseded") {
+      if (!idsToDelete.has(row.id) && row.supersededBy === id && row.status === "superseded") {
         await store.putCoachMemory({ ...row, status: "active", supersededBy: null });
       }
     }
