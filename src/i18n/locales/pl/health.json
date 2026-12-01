@@ -263,6 +263,17 @@
     "trendInfoTitle": "Dzienny trend stresu",
     "trendInfoBody": "Średnie pobudzenie z ocenionego czasu każdego dnia z ostatnich 30 dni. Dni bez wystarczających danych pozostają przerwami."
   },
+  "whatIf": {
+    "title": "Plan zmian",
+    "intro": "Każdy cel pokazuje, jak zmieniłby się szacowany Pulse Age, gdyby średnia osiągnęła podaną wartość. Kolejność uwzględnia tę zmianę oraz częstość osiągania celu w analizowanych 28 dniach.",
+    "steps": "Dzienna liczba kroków · {{target}}",
+    "sleepHours": "Sen · {{target}} godz. na noc",
+    "zone13": "Umiarkowany trening aerobowy · {{target}} min tygodniowo",
+    "strength": "Trening siłowy · {{target}} min tygodniowo",
+    "benefit": "Szacowana zmiana Pulse Age · −{{years}} r.",
+    "days": "Dni z osiągniętym celem · {{reached}}/{{observed}} z danymi",
+    "weeks": "Tygodnie z osiągniętym celem · {{reached}}/{{observed}} z pełnymi danymi"
+  },
   "hsLabel": {
     "sleepHours": "Godziny snu",
     "sri": "Regularność snu",
@@ -275,14 +286,14 @@
     "leanMass": "Beztłuszczowa masa ciała"
   },
   "hsText": {
-    "sleepHours": "Zarówno krótki, jak i długi sen wiążą się z wyższą śmiertelnością. Najniższe ryzyko to około 7,5 do 9 godzin na noc; 7 godzin kosztuje około pół roku, 6 godzin lub mniej około 2 lat.",
+    "sleepHours": "Pulse Age porównuje średni czas snu z wartością 7,5 godziny. Zarówno krótki, jak i długi sen może zwiększyć szacowany wiek.",
     "sri": "Spanie o tych samych porach każdego dnia wiąże się z dłuższym życiem, niezależnie od długości snu. Punkt odniesienia to regularność 70: poniżej niej lata ubywają szybko, powyżej niewiele się odejmuje. To ta sama regularność snu co na ekranie snu, uśredniona z okna.",
     "zone13": "Umiarkowana aktywność wiąże się z wyraźnie niższą śmiertelnością; punkt odniesienia to 150 minut tygodniowo, a korzyść wypłaszcza się znacznie powyżej. Pulse liczy ją z Twojego tętna w Zone 2 i Zone 3 (60 do 80% tętna maksymalnego), jako tygodniową średnią z 28 dni.",
     "zone45": "Intensywna aktywność dodaje korzyść ponad umiarkowaną. Punkt odniesienia to 10 minut tygodniowo; trochę więcej pomaga, a korzyść szybko się wypłaszcza. Liczona z Twojego tętna w Zone 4 i Zone 5.",
     "strength": "Ćwiczenia wzmacniające mięśnie (trening siłowy, ciężary, kalistenika lub HIIT) wiążą się z niższą śmiertelnością. Punkt odniesienia to 10 minut tygodniowo, a korzyść wypłaszcza się powyżej około 40.",
     "steps": "Więcej kroków dziennie wiąże się z niższą śmiertelnością. Punkt odniesienia to 8 000 dziennie (6 000 od 60. roku życia), a zaliczanie kończy się na 10 000 (8 000 od 60). Dni bez tętna lub kroków są pomijane, więc opaska zostawiona na ładowarce nie jest odczytywana jako leniwy dzień.",
     "vo2max": "Wyższa wydolność krążeniowo-oddechowa to jeden z najsilniejszych predyktorów dłuższego życia. Punkt odniesienia pochodzi z tabeli dla Twojego wieku i płci; każdy ml/kg/min powyżej odejmuje około 0,4 roku, każdy poniżej dodaje tyle samo. Z odczytów VO2 max z Fitbit.",
-    "restingHr": "Wyższe tętno spoczynkowe wiąże się z wyższą śmiertelnością. Punkt odniesienia pochodzi z tabeli dla Twojego wieku i płci; każde 10 bpm powyżej dodaje około 1,2 roku.",
+    "restingHr": "Pulse Age porównuje tętno spoczynkowe z wartością odniesienia dla Twojego wieku i płci. Maksymalna obniżka przypada na 10 bpm poniżej tej wartości.",
     "leanMass": "Część Twojej masy ciała bez tłuszczu, obliczona z odczytów tkanki tłuszczowej. Cel zależy od wieku i płci. Wynik poniżej celu dodaje lata do Pulse Age. W wieku 35 lat lub mniej osiągnięcie albo przekroczenie celu daje wkład 0,0 lat; nie obniża Pulse Age. Powyżej 35 lat przekroczenie celu może obniżyć Pulse Age, a efekt rośnie z wiekiem."
   },
   "hs": {
@@ -291,7 +302,7 @@
     "vo2Run": "Zmierzone",
     "vo2Daily": "Szacunek Fitbit",
     "vo2Estimate": "Szacowane z tętna spoczynkowego i aktywności",
-    "leanNeeds": "Wymaga tkanki tłuszczowej (inteligentna waga lub Dziennik › Zapis › Tkanka tłuszczowa) albo wagi i wzrostu w Profilu. Pominięte w Pulse Age.",
+    "leanNeeds": "Pulse Age wykorzystuje pomiar zawartości tkanki tłuszczowej z inteligentnej wagi lub dziennika.",
     "leanBodyFat": "{{pct}}% tkanki tłuszczowej",
     "leanMass": "{{lean}} {{unit}} beztłuszczowej, {{fat}} {{unit}} tłuszczu",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",
@@ -309,7 +320,7 @@
     "paceIs": "Twój Pace of Aging to {{pace}}x: Twój Pulse Age względem Twojego wieku.",
     "boost": "Największy zysk daje: {{label}}, wart {{years}} lat.",
     "adds": "{{label}} dodaje najwięcej, {{years}} lat.",
-    "termsSome": "Na podstawie {{used}} z {{total}} danych wejściowych; obecne są przeskalowane, by reprezentować wszystkie {{total}}.",
+    "termsSome": "Uwzględnione dane · {{used}} z {{total}}. Brakujące dane wnoszą zero lat.",
     "termsAll": "Na podstawie wszystkich {{total}} danych wejściowych."
   },
   "vital": {

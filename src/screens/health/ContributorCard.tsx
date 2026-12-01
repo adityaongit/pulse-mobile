@@ -120,7 +120,7 @@ export function ContributorCard({ title, items }: { title: string; items: Health
                       <Text className="text-[15px] leading-[22px] text-foreground-secondary">{factorCopy(c.label, c.years).body}</Text>
                     </View>
                   )}
-                  <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>
+                  {c.metric.value !== null && <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>}
                   {!!c.caption && c.metric.value !== null && <Text className={CAPTION}>{c.caption}</Text>}
                   <Text className="text-[15px] leading-[22px]">{c.explanation}</Text>
                   <Text className={CAPTION}>{t("contributor.source", { source: c.source })}</Text>

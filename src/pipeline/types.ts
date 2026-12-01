@@ -19,6 +19,7 @@ import type { TrainingStatus } from "@/core/algorithms/trainingStatus";
 import type { RestingHrSource } from "./restingHr";
 import type { RecoveryBand } from "@/core/scoring/recovery";
 import type { DayAggs } from "@/core/engine/days";
+import type { PulseAgePlanItem } from "@/core/engine/pulseAge";
 import type { LoadStatus } from "@/core/engine/strain";
 
 /**
@@ -82,8 +83,9 @@ import type { LoadStatus } from "@/core/engine/strain";
  * the sleep-session estimate) instead of the engine's own aggregates of the night's samples.
  * 30: Pulse Age's VO2 max falls back to Pulse's own daily estimate when the 28 days have no Fitbit VO2 max.
  * 31: Blood pressure in Health Monitor (causal spot readings persisted in health_monitor, AHA/ACC classifications).
+ * 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores each week's what-if plan.
  */
-export const SCORING_VERSION = 31;
+export const SCORING_VERSION = 34;
 
 export type PipelineOptions = {
   timeZone: string;
@@ -371,7 +373,7 @@ export type HealthMonitorRow =
  * `paceOfAging` is the weekly value (published on Mondays, with 21 of the last 31 days scored for Recovery; `paceDays`
  * counts those days), `paceDaily` the day's own and `paceAsOf` the Monday it was published.
  */
-export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null }) | { reason: ReasonCode; dataDays: number }) & {
+export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null; plan?: PulseAgePlanItem[] }) | { reason: ReasonCode; dataDays: number }) & {
   fitnessEstimate?: FitnessEstimate | null;
 };
 

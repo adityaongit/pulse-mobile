@@ -203,7 +203,7 @@
     "s0R8Term": "Magermasse",
     "s0R8Detail": "100 minus dein Körperfett in %. Referenz: 100 minus das typische Körperfett für dein Alter und Geschlecht.",
     "s1Title": "Wie gewichtet wird",
-    "s1P0": "Jeder Faktor wird gegenüber seiner Referenz einer Veränderung des Sterblichkeitsrisikos zugeordnet, und diese Veränderung wird zu Jahren: 10 × der natürliche Logarithmus des Risikoverhältnisses. An der Referenz fügt ein Faktor nichts hinzu; besser nimmt Jahre ab, schlechter fügt sie hinzu. Die vorhandenen Faktoren werden hochgerechnet, damit sie für alle neun stehen.",
+    "s1P0": "Pulse rechnet das Risikoverhältnis jedes Faktors in Jahre um, indem es seinen natürlichen Logarithmus mit 10 multipliziert. Feste Gewichte verringern Überschneidungen zwischen Schlafdauer, Schritten, Zeit in Herzfrequenzzonen und Ruhepuls. Fehlende Faktoren tragen null Jahre bei.",
     "s1P1": "Pace of Aging ist dein Pulse Age geteilt durch dein Alter, von 0,6x bis 1,6x.",
     "s2Title": "Was die Bereiche bedeuten",
     "s2R0Term": "Jünger als dein Alter",

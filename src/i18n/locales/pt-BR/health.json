@@ -262,6 +262,17 @@
     "trendInfoTitle": "Tendência diária de estresse",
     "trendInfoBody": "Ativação média do tempo avaliado de cada dia nos últimos 30 dias. Dias sem dados suficientes ficam como lacunas."
   },
+  "whatIf": {
+    "title": "Plano de simulação",
+    "intro": "Cada meta mostra como sua Pulse Age estimada mudaria se você atingisse essa média. A ordem considera essa mudança e a frequência com que você atingiu a meta nesses 28 dias.",
+    "steps": "{{target}} passos por dia",
+    "sleepHours": "{{target}} horas de sono por noite",
+    "zone13": "{{target}} minutos de exercício aeróbico moderado por semana",
+    "strength": "{{target}} minutos de treino de força por semana",
+    "benefit": "Mudança estimada na Pulse Age · −{{years}} anos",
+    "days": "Dias em que atingiu a meta · {{reached}}/{{observed}} registrados",
+    "weeks": "Semanas em que atingiu a meta · {{reached}}/{{observed}} com registros completos"
+  },
   "hsLabel": {
     "sleepHours": "Horas de sono",
     "sri": "Sleep Consistency",
@@ -274,14 +285,14 @@
     "leanMass": "Massa magra"
   },
   "hsText": {
-    "sleepHours": "Tanto o sono curto quanto o longo estão ligados a maior mortalidade. Dormir de 7,5 a 9 horas por noite traz o menor risco; 7 horas custam cerca de meio ano, 6 horas ou menos cerca de 2 anos.",
+    "sleepHours": "A Pulse Age compara sua duração média de sono com 7,5 horas. Dormir pouco ou por muito tempo pode aumentar a estimativa.",
     "sri": "Dormir nos mesmos horários todo dia está ligado a uma vida mais longa, além de quanto tempo você dorme. A referência é uma regularidade de 70: abaixo dela, a idade sobe rápido; acima, desce um pouco. É a mesma Sleep Consistency da tela de Sono, calculada como média no período.",
     "zone13": "A atividade moderada está ligada a uma mortalidade muito menor, com a referência em 150 minutos por semana e o benefício se estabilizando bem depois disso. Contada pelo Pulse a partir da sua frequência cardíaca nas Zone 2 e Zone 3 (60 a 80% da frequência cardíaca máxima), como média semanal dos 28 dias.",
     "zone45": "A atividade intensa soma benefício além da moderada. A referência é de 10 minutos por semana; um pouco mais ajuda, e o benefício se estabiliza rápido. Contada a partir da sua frequência cardíaca nas Zone 4 e Zone 5.",
     "strength": "O trabalho de fortalecimento muscular (treino de força, pesos, calistenia ou HIIT) está ligado a menor mortalidade. A referência é de 10 minutos por semana, e o benefício se estabiliza depois de cerca de 40.",
     "steps": "Mais passos por dia estão associados a menor mortalidade. A referência é 8.000 por dia (6.000 a partir dos 60), e o benefício para em 10.000 (8.000 a partir dos 60). Dias sem frequência cardíaca ou passos ficam de fora, então uma pulseira esquecida no carregador não é lida como um dia preguiçoso.",
     "vo2max": "Um condicionamento cardiorrespiratório maior é um dos preditores mais fortes de uma vida mais longa. A referência vem de uma tabela para a sua idade e sexo; cada ml/kg/min acima dela tira cerca de 0,4 ano, cada um abaixo soma o mesmo tanto. Com base nas leituras de VO2 max do Fitbit.",
-    "restingHr": "Uma frequência cardíaca em repouso mais alta está ligada a maior mortalidade. A referência vem de uma tabela para a sua idade e sexo; cada 10 bpm acima dela soma cerca de 1,2 ano.",
+    "restingHr": "A Pulse Age compara sua frequência cardíaca de repouso com a referência para sua idade e sexo. A redução atinge o máximo a 10 bpm abaixo dessa referência.",
     "leanMass": "A proporção do seu peso sem gordura, calculada pelas suas leituras de gordura corporal. A meta depende da sua idade e sexo. Ficar abaixo da meta acrescenta anos à Pulse Age. Aos 35 anos ou menos, atingir ou superar a meta contribui com 0,0 anos; não reduz a Pulse Age. Acima dos 35, superar a meta pode reduzir a Pulse Age, com um efeito maior conforme a idade aumenta."
   },
   "hs": {
@@ -290,7 +301,7 @@
     "vo2Run": "Medido",
     "vo2Daily": "Estimativa do Fitbit",
     "vo2Estimate": "Estimado a partir da frequência cardíaca em repouso e da atividade",
-    "leanNeeds": "Precisa de gordura corporal (uma balança inteligente, ou Diário › Registrar › Gordura corporal), ou do seu peso com a sua altura no Perfil. Fica de fora do Pulse Age.",
+    "leanNeeds": "A Pulse Age usa uma medida de gordura corporal de uma balança inteligente ou do diário.",
     "leanBodyFat": "{{pct}}% de gordura corporal",
     "leanMass": "{{lean}} {{unit}} de massa magra, {{fat}} {{unit}} de gordura",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",
@@ -308,7 +319,7 @@
     "paceIs": "Seu Pace of Aging é {{pace}}x: seu Pulse Age sobre a sua idade.",
     "boost": "Seu maior impulso é {{label}}, que vale {{years}} anos.",
     "adds": "{{label}} soma mais, {{years}} anos.",
-    "termsSome": "Com base em {{used}} de {{total}} indicadores; os disponíveis são escalados para representar todos os {{total}}.",
+    "termsSome": "O cálculo usa {{used}} de {{total}} dados. Os dados ausentes contribuem com zero anos.",
     "termsAll": "Com base em todos os {{total}} indicadores."
   },
   "vital": {

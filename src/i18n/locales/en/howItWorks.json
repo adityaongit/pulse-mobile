@@ -203,7 +203,7 @@
     "s0R8Term": "Lean body mass",
     "s0R8Detail": "100 less your body fat %. Reference: 100 less the typical body fat for your age and sex.",
     "s1Title": "How it is weighted",
-    "s1P0": "Each factor maps to a change in mortality risk against its reference, and that change becomes years: 10 × the natural log of the risk ratio. At the reference a factor adds nothing; better takes years off, worse adds them. The factors present are scaled up to stand for all nine.",
+    "s1P0": "Pulse converts each factor’s risk ratio into years using 10 × its natural logarithm. Fixed weights reduce overlap among sleep duration, steps, time in heart rate zones and resting heart rate. Missing factors contribute zero years.",
     "s1P1": "Pace of Aging is your Pulse Age divided by your age, from 0.6x to 1.6x.",
     "s2Title": "What the bands mean",
     "s2R0Term": "Younger than your age",
