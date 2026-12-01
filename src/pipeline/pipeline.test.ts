@@ -207,7 +207,7 @@ describe("parity with the web app", () => {
     // looks back 28 nights. Today’s 89.83 → 86.46 (7 h 13 min asleep against an 8 h 53 min need). Version 15's value was
     // "ccb090c5c5766471".
     // Version 33: the night's need follows WHOOP's strain sigmoid and half-bank debt (fix 19); today's Sleep Performance
-    // 86.4 → 77.3 (7 h 13 min asleep against a 475 min need). Version 32's value was "f145dca5e4ad925d".
+    // 86.4 → 77.3 (7 h 13 min asleep against a 521 min need). Version 32's value was "f145dca5e4ad925d".
     "daily_scores.sleep": "9c998fced2d796b8",
     // A worn day too short of heart rate for an Effort is missing, not 0 (src/pipeline/scores.ts scoreTrainingLoad): the
     // band-back day 2026-09-10 (32 samples) no longer pulls the acute load down, so from that day on the ACWR differs

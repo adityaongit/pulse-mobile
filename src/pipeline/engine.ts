@@ -278,7 +278,7 @@ function drivers(
   return out.sort((a, b) => Math.abs(b.deltaPoints) - Math.abs(a.deltaPoints));
 }
 
-/** Tonight's need from the engine (sleep.md § Tonight planner), in the planner's parts. */
+/** Tonight's need from the engine: the goal, today's strain and half the bank, plus the usual efficiency loss and latency. */
 export function engineTonight(f: Fold, s: EngineSleep, strainToday: number | null) {
   const e = f.engine;
   const need = sleepNeeded(s.need.goalS / 3600, strainToday, s.bankMin);
@@ -310,7 +310,7 @@ export function foldEngineDay(f: Fold, d: Day, s: EngineSleep, strain: number | 
 }
 
 /**
- * Tonight's plan on the engine's need (goal, strain and a quarter of the debt; naps count through the bank): halo's
+ * Tonight's plan on the engine's need (goal, strain and half the debt; naps count through the bank): halo's
  * planner turns it into bedtimes through the usual efficiency and time to fall asleep, and its parts become the engine's.
  */
 export function enginePlan(f: Fold, d: Day, s: EngineSleep, planner: ReturnType<typeof scorePlanner>, strainToday: number | null) {

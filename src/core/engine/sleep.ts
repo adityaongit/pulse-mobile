@@ -145,12 +145,18 @@ export const SLEEP_NEED = {
   rangeH: [6.5, 11],
 } as const;
 
+/**
+ * The engine's Day Strain percent on WHOOP's 0–21 scale: its ring fills at 100, the scale's maximum is 21 (the same
+ * mapping as halo's Effort, core/scoring/strain.ts toStrainScale). Values above 100 stay above 21.
+ */
+const STRAIN_21_PER_PERCENT = 21 / 100;
+
 /** The strain term, seconds, from the day's Daily Strain in percent (0–100 on most days, up to about 129). */
 export function strainNeedS(dayStrain: number | null): number {
   if (dayStrain == null) return 0;
-  const s = (Math.max(0, dayStrain) * 21) / 100;
-  const c = SLEEP_NEED;
-  return (c.strainMaxH * 3600) / (1 + Math.exp((c.strainMid - s) / c.strainWidth));
+  const { strainMaxH, strainMid, strainWidth } = SLEEP_NEED;
+  const strain21 = Math.max(0, dayStrain) * STRAIN_21_PER_PERCENT;
+  return (strainMaxH * 3600) / (1 + Math.exp((strainMid - strain21) / strainWidth));
 }
 
 /** The debt term, seconds: half the negative bank, at most an hour. A surplus never lowers the need. */

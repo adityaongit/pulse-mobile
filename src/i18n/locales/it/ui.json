@@ -297,7 +297,7 @@
     "strainTargetTitle": "Strain Target",
     "strainTargetBody": "Il tuo Strain Target è un intervallo per oggi, definito dal tuo Recovery e dal tuo Strain degli ultimi 14 giorni. Al suo interno, l’allenamento costruisce la forma senza scavare un debito di recupero.",
     "sleepTitle": "Come funziona il sonno",
-    "sleepIntro": "Sleep Performance valuta la notte scorsa rispetto al tuo bisogno con sei componenti: tempo di sonno, sonno profondo e REM, quanto è scesa la tua frequenza cardiaca, efficienza e quanto raramente ti sei svegliato. Il tuo bisogno è un obiettivo di 7,5 ore, fino a 1,7 ore in più dopo un giorno con Strain elevato, più metà del tuo debito di sonno (al massimo un’ora).",
+    "sleepIntro": "Sleep Performance valuta la notte scorsa rispetto al tuo bisogno con sei componenti: tempo di sonno, sonno profondo e REM, quanto è scesa la tua frequenza cardiaca, efficienza e quanto raramente ti sei svegliato. Il tuo bisogno è un obiettivo di 7,5 ore, fino a 1,7 ore in più per lo Strain del giorno, più metà del tuo debito di sonno (al massimo un’ora).",
     "sleepDebt": "Sleep Debt deriva dal sonno degli ultimi 7 giorni, pisolini inclusi, rispetto a 7,5 ore ciascuno, con le notti recenti che contano di più. Sleep Consistency è quanto si somigliano gli orari in cui dormi in quei giorni.",
     "tonightTitle": "Il sonno di stanotte",
     "tonightBody": "Gli orari per andare a letto si calcolano a ritroso dal tuo orario di risveglio tipico e da quanto dormi in modo efficiente. Peak ti dà il 100% del bisogno di stanotte, Perform l’85%, Get by il 70%.",

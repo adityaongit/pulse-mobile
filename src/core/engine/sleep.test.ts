@@ -80,14 +80,17 @@ describe("Sleep Bank", () => {
 describe("Sleep Needed", () => {
   it("WHOOP's strain sigmoid: the day's absolute strain, up to 1.7 h (fix 19)", () => {
     expect(strainNeedS(null)).toBe(0);
-    expect(strainNeedS(0) / 60).toBeCloseTo(0.8, 1);
-    expect(strainNeedS(80) / 60).toBeCloseTo(49.5, 1);
-    expect(strainNeedS(100) / 60).toBeCloseTo(77.3, 1);
+    expect(strainNeedS(0) / 60).toBeCloseTo(0.79, 2);
+    expect(strainNeedS(74.8) / 60).toBeCloseTo(41.69, 1);
+    expect(strainNeedS(80) / 60).toBeCloseTo(49.54, 1);
+    expect(strainNeedS(100) / 60).toBeCloseTo(77.34, 1);
     expect(strainNeedS(80)).toBeGreaterThan(strainNeedS(60));
   });
   it("repays half the bank, at most an hour; a surplus never lowers the need", () => {
     expect(sleepNeeded(7.5, 60, 0).debtS).toBe(0);
+    expect(sleepNeeded(7.5, 60, -30).debtS).toBe(15 * 60);
     expect(sleepNeeded(7.5, 60, -90).debtS).toBe(45 * 60);
+    expect(sleepNeeded(7.5, 60, -120).debtS).toBe(60 * 60);
     expect(sleepNeeded(7.5, 60, -500).debtS).toBe(60 * 60);
   });
   it("a hard day asks for about 50 more minutes, and the need stays in 6.5–11 h", () => {

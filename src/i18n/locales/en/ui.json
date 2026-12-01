@@ -290,7 +290,7 @@
     "strainTargetTitle": "Strain Target",
     "strainTargetBody": "Your Strain Target is a range for today, set from your Recovery and your Strain over the last 14 days. Inside it, training builds fitness without digging a recovery hole.",
     "sleepTitle": "How Sleep works",
-    "sleepIntro": "Sleep Performance scores last night against your need from six parts: time asleep, deep and REM sleep, how far your heart rate dipped, efficiency and how rarely you woke. Your need is a 7.5-hour goal, plus up to 1.7 hours for the day's Strain, plus half your sleep debt (at most an hour).",
+    "sleepIntro": "Sleep Performance scores last night against your need from six parts: time asleep, deep and REM sleep, how far your heart rate dipped, efficiency and how rarely you woke. Your need is a 7.5-hour goal, plus up to 1.7 hours for the day’s Strain, plus half your sleep debt (at most an hour).",
     "sleepDebt": "Sleep debt comes from the last 7 days’ sleep, naps included, against 7.5 hours each, recent nights counting most. Sleep consistency is how closely the times you are asleep agree across those days.",
     "tonightTitle": "Tonight’s sleep",
     "tonightBody": "Bedtimes are worked back from your typical wake time and how efficiently you sleep. Peak gets you 100% of tonight’s need, Perform 85%, Get by 70%.",
