@@ -54,6 +54,32 @@ describe("refreshAirBattery", () => {
     expect(store.has(m.KEY)).toBe(false);
   });
 
+  it("remembers when the band was last seen charging, across later readings", async () => {
+    const m = await fresh();
+    const charged = () => JSON.parse(store.get(m.KEY)!).chargedAt;
+    await m.refreshAirBattery(); // 37%, not charging, nothing before it
+    expect(charged()).toBeNull();
+
+    vi.setSystemTime(Date.now() + HOUR);
+    air.readBattery.mockResolvedValueOnce({ percent: 60, charging: true });
+    await m.refreshAirBattery();
+    const seen = Date.now();
+    expect(charged()).toBe(seen);
+
+    vi.setSystemTime(Date.now() + HOUR);
+    air.readBattery.mockResolvedValueOnce({ percent: 58, charging: false });
+    await m.refreshAirBattery();
+    expect(charged()).toBe(seen);
+  });
+
+  it("counts a rise between readings as a charge, not a 1-2 point wobble", async () => {
+    const { chargeSeen } = await fresh();
+    const prev = { percent: 40, charging: false, at: 0 };
+    expect(chargeSeen(prev, { percent: 42, charging: null, at: 1 })).toBeNull();
+    expect(chargeSeen(prev, { percent: 43, charging: null, at: 1 })).toBe(1);
+    expect(chargeSeen(null, { percent: 90, charging: false, at: 1 })).toBeNull();
+  });
+
   it("shows a reading for 12 hours", async () => {
     const { shownBattery, SHOW_FOR_MS } = await fresh();
     const r = { percent: 50, charging: null, at: 0 };

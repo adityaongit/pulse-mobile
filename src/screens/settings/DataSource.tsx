@@ -1,7 +1,7 @@
 // Settings › Data source: Health Connect, as halo's src/screens/settings/sections.tsx shows it, in Pulse's section look.
 // The source row (availability, last sync), what needs doing (access revoked, permissions missing, the last failure),
 // the running import, Sync now (the one button), then quiet rows for Health Connect, Re-import and the sample data, the
-// data check (development builds only), and every record type's permission folded underneath. The state is the app's (src/state/app.ts); permissions are re-read whenever the
+// Fitbit Air's battery and last charge, the data check (development builds only), and every record type's permission folded underneath. The state is the app's (src/state/app.ts); permissions are re-read whenever the
 // app comes back from Health Connect's settings.
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -11,7 +11,8 @@ import { Check, ChevronDown, ChevronRight, Minus, RefreshCw, TriangleAlert } fro
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
-import { ago } from "@/lib/format";
+import { LOW_PERCENT, useAirBattery, useAirLastCharged } from "@/health/airBattery";
+import { ago, FORMATS } from "@/lib/format";
 import { appState, appStore, exploreSample, refresh, reimport, stepLabel, useApp } from "@/state/app";
 import { BandIcon } from "@/ui/brand";
 import { HealthConnectMark } from "@/ui/HealthConnectMark";
@@ -28,7 +29,7 @@ import { useTheme } from "@/ui/theme";
 import { DURATION } from "@/ui/motion";
 import { Press } from "@/ui/Press";
 import { syncErrorText } from "./syncError";
-import { BODY, ConfirmDialog, HINT, ProgressBar, ROW, ROW_LABEL, ROW_RULE, SmallButton } from "./controls";
+import { BODY, ConfirmDialog, HINT, ProgressBar, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton } from "./controls";
 
 /** Health Connect's record types as Settings lists them: the key of each label in `settings:recordType`. The words resolve at use. */
 const TYPE_KEY = {
@@ -278,6 +279,7 @@ export function DataSource({ now }: { now: number }) {
           </Button>
         )}
       </View>
+      <AirBattery now={now} />
       {/* The data check is a diagnostic: development builds only. */}
       {hc && __DEV__ && (
         <View className={cn(ROW, "mt-4 border-t border-border")}>
@@ -318,6 +320,32 @@ export function DataSource({ now }: { now: number }) {
         }}
       />
     </SectionShell>
+  );
+}
+
+/** The Fitbit Air's last battery reading and last charge (src/health/airBattery.ts), once Pulse has read it at all. */
+function AirBattery({ now }: { now: number }) {
+  const { t } = useTranslation("settings");
+  const battery = useAirBattery();
+  const charged = useAirLastCharged();
+  if (!battery) return null;
+  const when = (ms: number) => ago(ms, Math.max(now, ms));
+  const percent = FORMATS.pct(battery.percent);
+  const low = !battery.charging && battery.percent <= LOW_PERCENT;
+  return (
+    <View className="mt-4 border-t border-border">
+      <View className={ROW}>
+        <View className="min-w-0 flex-1">
+          <Text className={ROW_LABEL}>{t("source.airBattery")}</Text>
+          <Text className={HINT}>{t("source.readAgo", { ago: when(battery.at) })}</Text>
+        </View>
+        <Text className={cn(ROW_VALUE, low && "text-warning-text")}>{battery.charging ? t("source.batteryCharging", { percent }) : percent}</Text>
+      </View>
+      <View className={cn(ROW, ROW_RULE)}>
+        <Text className={ROW_LABEL}>{t("source.lastCharged")}</Text>
+        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? when(charged) : t("source.notSeenCharging")}</Text>
+      </View>
+    </View>
   );
 }
 

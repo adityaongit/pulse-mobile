@@ -4,6 +4,11 @@ The header's band (`src/ui/shells/SyncStatus.tsx`) shows the Fitbit Air's batter
 Without a reading under 12 hours old it shows the sync's age ("12m") as before. A charging band shows a bolt; 20 % or
 less (not charging) turns the number to the warning colour. The dot keeps showing the sync's state.
 
+Tapping the band opens Settings › Data source, which lists the last reading with its age ("37%, read 20 minutes ago",
+shown at any age) and **Last charged**. Pulse can't ask the band when it last charged, so it notes the time of the
+last reading that saw it charging, or whose percent had risen 3 points or more since the reading before. With hourly
+reads after syncs, that time is right to within about an hour of the sync that caught it.
+
 ## Where the number comes from
 
 The Air has no standard Bluetooth Battery Service. Its battery lives behind Fitbit's private Golden Gate channel, the

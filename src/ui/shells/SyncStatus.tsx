@@ -58,8 +58,8 @@ export function SyncStatus({ hideText = false }: { hideText?: boolean }) {
   const low = battery && !battery.charging && battery.percent <= LOW_PERCENT;
   return (
     <Press activeScale={0.96} accessibilityRole="button" accessibilityLabel={battery ? `${v.label}, ${batteryLabel(battery)}` : v.label} onPress={() => push("/settings?s=source")} className="h-11 min-w-11 flex-row items-center justify-end gap-1.5 rounded-full pl-2 pr-0.5">
-      {!hideText && battery?.charging && <Zap size={13} color={c.optimal} fill={c.optimal} strokeWidth={0} />}
-      {!hideText && <Text className={cn("min-w-[3ch] whitespace-nowrap text-right font-numeric text-[15px] font-semibold leading-5 tabular-nums", low ? "text-warning-text" : "text-muted-foreground")}>{short}</Text>}
+      {!hideText && battery?.charging && <Zap size={11} color={c.optimal} fill={c.optimal} strokeWidth={0} />}
+      {!hideText && <Text className={cn("min-w-[3ch] whitespace-nowrap text-right font-numeric text-[13px] font-semibold leading-[18px] tabular-nums", low ? "text-warning-text" : "text-muted-foreground")}>{short}</Text>}
       {/* The band with its dot at the top right, ringed in the header's colour (the web's Band). */}
       <View className="ml-1 size-6 items-center justify-center">
         <BandIcon size={22} color={c.foreground} />
