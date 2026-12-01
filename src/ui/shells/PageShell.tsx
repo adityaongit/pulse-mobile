@@ -45,14 +45,13 @@ export type PageShellProps = {
   headerRight?: ReactNode;
   /** Pull to refresh (see ScreenScroll): wire it to "sync now". */
   onRefresh?: ScreenScrollProps["onRefresh"];
-  onSwipe?: ScreenScrollProps["onSwipe"];
   /** A route's loading state: says "Loading…" to screen readers while skeletons show. */
   loading?: boolean;
   children?: ReactNode;
 };
 
 /** Tab roots: Home, Health, Journal, More (spec §4.5). */
-export function PageShell({ title, dateSwitcher, actions, layout = "stack", slots, rings, headerRight, loading, onRefresh, onSwipe, children }: PageShellProps) {
+export function PageShell({ title, dateSwitcher, actions, layout = "stack", slots, rings, headerRight, loading, onRefresh, children }: PageShellProps) {
   const { scrollY, threshold, onScroll, progress } = useCollapse();
   const home = layout === "home";
   const top = useHeaderHeight(HEADER_ROW + (dateSwitcher && !home ? 40 : 0));
@@ -73,7 +72,7 @@ export function PageShell({ title, dateSwitcher, actions, layout = "stack", slot
   const body = useBodyShown();
   const header = home ? <HomeHeader rings={rings} progress={progress} right={headerRight} streak={streak} /> : <TitleHeader title={title} dateSwitcher={dateSwitcher} left={<SearchButton />} right={right} />;
   return (
-    <ScreenScroll header={header} top={top} onScroll={onScroll} onRefresh={onRefresh ?? shellSync?.syncNow} onSwipe={onSwipe}>
+    <ScreenScroll header={header} top={top} onScroll={onScroll} onRefresh={onRefresh ?? shellSync?.syncNow}>
       {body && <View className="w-full px-4 pt-2" accessibilityState={{ busy: !!loading }}>
         {loading && <Text accessibilityLiveRegion="polite" className="absolute h-px w-px opacity-0">{title.trim() ? i18n.t("ui:loadingTitle", { title }) : i18n.t("common:loading")}</Text>}
         {!!actions && <View className="mb-4 flex-row justify-end gap-2">{actions}</View>}
