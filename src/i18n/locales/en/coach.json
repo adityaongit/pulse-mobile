@@ -196,6 +196,7 @@
     "previousPeriod": "Previous period",
     "daysMeasured": "{{observed}} of {{calendar}} days measured",
     "dayTitle": "Recovery, Sleep and Strain · {{day}}",
+    "nutritionTitle": "Nutrition · {{day}}",
     "sleepTitle": "Sleep · {{day}}",
     "timeAsleep": "Time asleep",
     "sleepDebt": "Sleep debt",

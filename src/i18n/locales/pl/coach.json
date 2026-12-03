@@ -198,6 +198,7 @@
     "previousPeriod": "Poprzedni okres",
     "daysMeasured": "Zmierzono {{observed}} z {{calendar}} dni",
     "dayTitle": "Recovery, sen i Strain · {{day}}",
+    "nutritionTitle": "Nutrition · {{day}}",
     "sleepTitle": "Sen · {{day}}",
     "timeAsleep": "Czas snu",
     "sleepDebt": "Sleep Debt",

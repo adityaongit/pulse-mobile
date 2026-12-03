@@ -198,6 +198,7 @@
     "previousPeriod": "Предыдущий период",
     "daysMeasured": "Измерено {{observed}} из {{calendar}} дней",
     "dayTitle": "Recovery, сон и Strain · {{day}}",
+    "nutritionTitle": "Nutrition · {{day}}",
     "sleepTitle": "Сон · {{day}}",
     "timeAsleep": "Время сна",
     "sleepDebt": "Sleep Debt",

@@ -42,6 +42,10 @@ example
 /ios
 /android
 
+# signing keys and their passwords, and the APKs built from them
+/keystores
+/dist
+
 # local SQLite files from tests and scripts
 *.db
 .vitest/
