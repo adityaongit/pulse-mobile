@@ -183,5 +183,8 @@
     "saveFailed": "Nie udało się zapisać ekranu głównego. Spróbuj ponownie.",
     "todayOnly": "Tylko dziś",
     "saved": "Ekran główny zapisany"
+  },
+  "share": {
+    "title": "Wyniki dnia"
   }
 }

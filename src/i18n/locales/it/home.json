@@ -177,5 +177,8 @@
     "saveFailed": "Impossibile salvare la Home. Riprova.",
     "todayOnly": "Solo oggi",
     "saved": "Home salvata"
+  },
+  "share": {
+    "title": "Punteggi del giorno"
   }
 }

@@ -481,5 +481,11 @@
     "bootDatabase": "Nie udało się otworzyć bazy danych: {{error}}",
     "profileTitle": "Profil"
   },
-  "trainingLoad": "Training Load"
+  "trainingLoad": "Training Load",
+  "share": {
+    "open": "Udostępnij: {{title}}",
+    "send": "Udostępnij",
+    "close": "Zamknij",
+    "failed": "Nie udało się utworzyć obrazu"
+  }
 }

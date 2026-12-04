@@ -465,5 +465,11 @@
     "bootDatabase": "Die Datenbank konnte nicht geöffnet werden: {{error}}",
     "profileTitle": "Profil"
   },
-  "trainingLoad": "Training Load"
+  "trainingLoad": "Training Load",
+  "share": {
+    "open": "{{title}} teilen",
+    "send": "Teilen",
+    "close": "Schließen",
+    "failed": "Das Bild konnte nicht erstellt werden"
+  }
 }

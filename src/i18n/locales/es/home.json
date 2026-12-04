@@ -177,5 +177,8 @@
     "saveFailed": "No se pudo guardar Inicio. Inténtalo de nuevo.",
     "todayOnly": "Solo hoy",
     "saved": "Inicio guardado"
+  },
+  "share": {
+    "title": "Puntuaciones del día"
   }
 }

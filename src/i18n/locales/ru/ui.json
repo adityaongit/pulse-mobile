@@ -481,5 +481,11 @@
     "bootDatabase": "Не удалось открыть базу данных: {{error}}",
     "profileTitle": "Профиль"
   },
-  "trainingLoad": "Training Load"
+  "trainingLoad": "Training Load",
+  "share": {
+    "open": "Поделиться: {{title}}",
+    "send": "Поделиться",
+    "close": "Закрыть",
+    "failed": "Не удалось создать изображение"
+  }
 }

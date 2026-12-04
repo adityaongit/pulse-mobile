@@ -171,5 +171,8 @@
     "saveFailed": "Start konnte nicht gespeichert werden. Versuch es noch mal.",
     "todayOnly": "Nur heute",
     "saved": "Startseite gespeichert"
+  },
+  "share": {
+    "title": "Tageswerte"
   }
 }

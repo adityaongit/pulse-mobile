@@ -177,5 +177,8 @@
     "saveFailed": "Não foi possível salvar o Início. Tente de novo.",
     "todayOnly": "Só hoje",
     "saved": "Início salvo"
+  },
+  "share": {
+    "title": "Pontuações do dia"
   }
 }

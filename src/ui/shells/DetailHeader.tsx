@@ -23,6 +23,8 @@ export type DetailHeaderProps = {
   align?: "center" | "start";
   titleIcon?: ReactNode;
   action?: ReactNode;
+  /** The share button, left of the action or info button. */
+  share?: ReactNode;
   /** Replaces what Back does (a sheet page that asks first, the Journal's "Dismiss journal?"). */
   onBack?: () => void;
 };
@@ -39,14 +41,15 @@ function goBack(backHref?: string) {
  */
 export const detailRowHeight = ({ subtitle, dateTitle }: Pick<DetailHeaderProps, "subtitle" | "dateTitle">) => (subtitle && !dateTitle ? 52 : HEADER_ROW);
 
-export function DetailHeaderRow({ title, subtitle, info, backHref, dateTitle, dismiss = "back", align = "center", titleIcon, action, onBack, className, centerStyle }: DetailHeaderProps & { className?: string; centerStyle?: ComponentProps<typeof Animated.View>["style"] }) {
+export function DetailHeaderRow({ title, subtitle, info, backHref, dateTitle, dismiss = "back", align = "center", titleIcon, action, share, onBack, className, centerStyle }: DetailHeaderProps & { className?: string; centerStyle?: ComponentProps<typeof Animated.View>["style"] }) {
   const close = dismiss === "close";
   const back = (
     <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={i18n.t(close ? "common:actions.close" : "common:actions.back")} onPress={onBack ?? (() => goBack(backHref))} className="size-11 items-center justify-center rounded-full">
       <Icon icon={close ? X : ChevronLeft} size={close ? 24 : 26} tone="foreground" strokeWidth={1.75} />
     </Press>
   );
-  const right = action ?? (info && <InfoButton info={info} label={title} variant="header" />);
+  const end = action ?? (info && <InfoButton info={info} label={title} variant="header" />);
+  const right = share ? (end ? <View className="flex-row items-center">{share}{end}</View> : share) : end;
 
   if (align === "start")
     return (

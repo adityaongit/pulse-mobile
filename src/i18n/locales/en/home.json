@@ -171,5 +171,8 @@
     "saveFailed": "Couldn’t save Home. Try again.",
     "todayOnly": "Today only",
     "saved": "Home saved"
+  },
+  "share": {
+    "title": "Daily scores"
   }
 }

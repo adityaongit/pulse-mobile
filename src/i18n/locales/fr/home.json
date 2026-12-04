@@ -177,5 +177,8 @@
     "saveFailed": "Impossible d’enregistrer l’accueil. Réessaie.",
     "todayOnly": "Aujourd’hui seulement",
     "saved": "Accueil enregistré"
+  },
+  "share": {
+    "title": "Scores du jour"
   }
 }

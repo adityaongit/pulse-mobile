@@ -3,7 +3,7 @@
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
-import { AGE_LABEL, formatValue, MISSING } from "@/lib/format";
+import { AGE_LABEL, formatValue, MISSING, rangeLabel } from "@/lib/format";
 import { getHealthspan } from "@/queries/health";
 import type { HealthspanVM } from "@/queries/types";
 import { TrendChart, TrendChartSkeleton } from "@/ui/charts/TrendChart";
@@ -14,6 +14,7 @@ import { CAPTION } from "@/ui/metrics/primitives";
 import { TickScale, TickScaleSkeleton } from "@/ui/metrics/TickScale";
 import { cardInfo } from "@/ui/shells/cardInfo";
 import { DetailShell } from "@/ui/shells/DetailShell";
+import { ShareButton } from "@/ui/share/ShareButton";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { useNarrow } from "@/ui/shells/layout";
 import { SkeletonText } from "@/ui/Skeleton";
@@ -75,6 +76,13 @@ export function HealthspanScreen() {
       subtitle={n > 0 ? t("healthspan.nextUpdate", { count: n }) : undefined}
       dateSwitcher={{ mode: "week" }}
       info={HEALTHSPAN_INFO}
+      share={
+        r && (
+          <ShareButton title={t("title.healthspan")} date={rangeLabel(vm.weekStart, vm.weekEnd)}>
+            <AgeOrb age={r.pulseAge} deltaYears={r.deltaYears} provisional={vm.result.provisional} reason={vm.result.reason} size={240} />
+          </ShareButton>
+        )
+      }
       ground="healthspan"
       hero={<Orb vm={vm} />}
       stats={stats}

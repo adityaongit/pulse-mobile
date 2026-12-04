@@ -18,6 +18,7 @@ import { getHome } from "@/queries/home";
 import { dashboardKeys, getHomeDashboard, type HomeDashboard } from "@/queries/homeExtras";
 import type { HomeVM, KeyStat, StressLevel } from "@/queries/types";
 import { Wordmark } from "@/ui/brand";
+import { ShareButton } from "@/ui/share/ShareButton";
 import { EnergySummary } from "@/screens/health/EnergySummary";
 import { StrainRecoveryChart } from "@/ui/charts/StrainRecoveryChart";
 import { StressChart } from "@/ui/charts/StressChart";
@@ -204,8 +205,22 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         top: (
           <View className="-mt-2">
             <View className="gap-3">
-              <View accessibilityElementsHidden className="items-center">
-                <Wordmark height={17} tone="foreground-secondary" />
+              {/* The wordmark centred, the share icon at the row's right end (the reference app's Home). */}
+              <View className="h-11 flex-row items-center justify-center">
+                <View accessibilityElementsHidden>
+                  <Wordmark height={17} tone="foreground-secondary" />
+                </View>
+                {(dials.sleep.value ?? dials.recovery.value ?? dials.strain.value) !== null && (
+                  <View className="absolute right-0">
+                    <ShareButton title={t("share.title")} date={formatDay(d, DAY.short)}>
+                      <View className="w-full flex-row items-start justify-around">
+                        <View className="flex-1 items-center"><ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} /></View>
+                        <View className="flex-1 items-center"><ScoreDial variant="recovery" size="md" value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} /></View>
+                        <View className="flex-1 items-center"><ScoreDial variant="strain" size="md" value={dials.strain.value} reason={dials.strain.reason} target={dials.strainTarget} /></View>
+                      </View>
+                    </ShareButton>
+                  </View>
+                )}
               </View>
               <FirstSync />
               {/* No provisional or other tags under the dials, as WHOOP's Home (owner, 2026-10-13); the dials' own pages show them. */}

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { useLocalSearchParams } from "expo-router"
 import { Activity, Flame } from "lucide-react-native"
 import { cardInfo } from "@/ui/shells/cardInfo"
-import { formatValue } from "@/lib/format"
+import { DAY, formatDay, formatValue } from "@/lib/format"
 import { reasonCopy } from "@/lib/reasons"
 import { activityHref, parseDay, trendHref } from "@/lib/url"
 import { type QueryCtx, todayOf } from "@/queries/common"
@@ -22,6 +22,7 @@ import { ActivityCard, TimelineSkeleton } from "@/ui/metrics/ActivityCard"
 import { InsightCard } from "@/ui/metrics/InsightCard"
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow"
 import { ScoreDial } from "@/ui/metrics/ScoreDial"
+import { ShareButton } from "@/ui/share/ShareButton"
 import { DetailShell } from "@/ui/shells/DetailShell"
 import { EmptyState } from "@/ui/shells/EmptyState"
 import { InfoButton } from "@/ui/shells/InfoButton"
@@ -67,6 +68,7 @@ export function StrainScreen() {
   const { d, today, timeZone, vm, weekly } = data
   const s = vm.strain
   const t = vm.target.value
+  const dial = <ScoreDial variant="strain" size="lg" value={s.value} reason={s.reason} target={t ? [t.low, t.high] : null} extraTags={vm.soFar && s.value !== null ? ["so_far"] : undefined} />
 
   return (
     <DetailShell
@@ -75,7 +77,8 @@ export function StrainScreen() {
       info={STRAIN_INFO}
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
       notch
-      hero={<ScoreDial variant="strain" size="lg" value={s.value} reason={s.reason} target={t ? [t.low, t.high] : null} extraTags={vm.soFar && s.value !== null ? ["so_far"] : undefined} />}
+      share={s.value !== null && <ShareButton title={tr("screen.title")} date={formatDay(d, DAY.short)}>{dial}</ShareButton>}
+      hero={dial}
       summary={
         <Card className="gap-0 px-4 py-1">
           <Divided>
