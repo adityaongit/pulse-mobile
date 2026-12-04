@@ -50,7 +50,9 @@ export type KeyStatRowProps = {
   className?: string;
 };
 
-const TILE_LABEL = "text-[10px] font-bold uppercase leading-3 tracking-[0.1em]";
+// Capitals in the string, not \`uppercase\`: Android measures the text before the transform, so a long label ("Heart Rate
+// Variability") measured as one line, drew wider in capitals and was cut off instead of wrapping.
+const TILE_LABEL = "text-[10px] font-bold leading-3 tracking-[0.1em]";
 const TILE_CHIP = "min-h-5 px-1.5 py-0.5";
 const STATUS_ACTIVE: Record<SleepStatus, string> = { poor: "bg-warning", sufficient: "bg-foreground-secondary", optimal: "bg-optimal" };
 
@@ -168,7 +170,7 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
           {!!p.icon && <View className="size-5 shrink-0 items-center justify-center">{p.icon}</View>}
           {p.label ? (
             <Text className={cn(TILE_LABEL, "min-w-0 shrink text-foreground-secondary")} numberOfLines={3}>
-              {p.label}
+              {p.label.toLocaleUpperCase()}
             </Text>
           ) : (
             <SkeletonText className="w-24" lh={12} fs={10} />
