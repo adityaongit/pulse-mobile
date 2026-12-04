@@ -98,7 +98,7 @@
     "sleepConsistency": "Qué tan parecidos son los horarios en que duermes en los últimos 7 días.",
     "restorativeSleep": "Tiempo en sueño profundo y REM, las fases agrupadas aquí como sueño reparador.",
     "sleepEfficiency": "Tiempo dormido como porcentaje de la duración de la sesión principal de sueño.",
-    "sleepDebt": "Tu déficit de sueño en los últimos 7 días, con más peso en las noches recientes. Una cuarta parte se suma a tu Sleep Need.",
+    "sleepDebt": "Tu déficit de sueño en los últimos 7 días, con más peso en las noches recientes. La mitad se suma a tu Sleep Need, como máximo una hora.",
     "restorativeSleepPct": "La parte de tu tiempo dormido que pasas en sueño profundo y REM.",
     "restorativeSleepHours": "Tiempo en sueño profundo y REM, las fases agrupadas aquí como sueño reparador.",
     "dayStrain": "La carga de tu día en porcentaje, de 0 a 100 la mayoría de los días. Contribuyen tanto los entrenamientos como la actividad diaria.",

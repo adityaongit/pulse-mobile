@@ -98,7 +98,7 @@
     "sleepConsistency": "How closely the times you are asleep agree across the last 7 days.",
     "restorativeSleep": "Time spent in deep and REM sleep, the stages grouped here as restorative sleep.",
     "sleepEfficiency": "Time asleep as a percentage of the main sleep session's duration.",
-    "sleepDebt": "Your sleep shortfall over the last 7 days, recent nights counting most. A quarter of it adds to your sleep need.",
+    "sleepDebt": "Your sleep shortfall over the last 7 days, recent nights counting most. Half of it adds to your sleep need, at most an hour.",
     "restorativeSleepPct": "The share of your time asleep spent in deep and REM sleep.",
     "restorativeSleepHours": "Time spent in deep and REM sleep, the stages grouped here as restorative sleep.",
     "dayStrain": "The load of your day as a percent, 0 to 100 on most days. Workouts and everyday activity both contribute.",

@@ -63,7 +63,8 @@ path, and Energy Bank on that Stress.
 ## Fixes to the source
 
 The study lists 18 behaviours that look like bugs or quirks (`pulse-gaps.md` § Decisions for the user). The owner
-chose to fix them. Each fix needs a test that fails on the source behaviour.
+chose to fix them. Each fix needs a test that fails on the source behaviour. Fix 19 is Pulse's own correction after users
+compared Sleep Needed with WHOOP (issue #71).
 
 | # | Source behaviour | The Pulse engine |
 |---|---|---|
@@ -85,6 +86,7 @@ chose to fix them. Each fix needs a test that fails on the source behaviour.
 | 16 | TRIMP summed in dictionary order (Float32) | Sum in time order, in doubles |
 | 17 | Calibration badges never change the score | Show the score from the first day it can be computed, marked `provisional` (honest states) until the calibration span is met: Recovery 60 days with 5 data days, Stress 30 days |
 | 18 | Float32 arithmetic | Doubles throughout |
+| 19 | Sleep Needed's strain term is relative (2 % per SD of the last 30 days), so a hard day adds almost nothing when it is ordinary for that person, and its debt repays a quarter | WHOOP's published structure: 1.7 h / (1 + e^((17 − S) / 3.5)) on the day's absolute strain (0–21), half the bank (at most an hour), and the need held to 6.5–11 h (issue #71) |
 
 ## Phases
 

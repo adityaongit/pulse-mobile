@@ -299,7 +299,7 @@
     "strainTargetTitle": "Strain Target",
     "strainTargetBody": "Tu Strain Target es un rango para hoy, definido a partir de tu Recovery y tu Strain de los últimos 14 días. Dentro de él, entrenar mejora tu condición sin crear un déficit de recuperación.",
     "sleepTitle": "Cómo funciona el sueño",
-    "sleepIntro": "Sleep Performance puntúa tu noche frente a tu necesidad con seis partes: tiempo dormido, sueño profundo y REM, cuánto bajó tu frecuencia cardíaca, eficiencia y lo poco que te despertaste. Tu necesidad es una meta de 7.5 horas, un poco más tras un día más exigente de lo normal, más una cuarta parte de tu Sleep Debt.",
+    "sleepIntro": "Sleep Performance puntúa tu noche frente a tu necesidad con seis partes: tiempo dormido, sueño profundo y REM, cuánto bajó tu frecuencia cardíaca, eficiencia y lo poco que te despertaste. Tu necesidad es una meta de 7.5 horas, hasta 1.7 horas más por el Strain del día, más la mitad de tu Sleep Debt (como máximo una hora).",
     "sleepDebt": "La Sleep Debt sale del sueño de los últimos 7 días, siestas incluidas, frente a 7.5 horas cada día, y pesan más las noches recientes. Sleep Consistency es qué tan parecidas son las horas en que duermes a lo largo de esos días.",
     "tonightTitle": "Sueño de esta noche",
     "tonightBody": "Las horas de acostarte se calculan a partir de tu hora típica de despertar y de qué tan eficiente es tu sueño. Máximo cubre el 100% de lo que necesitas esta noche, Rendir el 85% y Salir del paso el 70%.",
