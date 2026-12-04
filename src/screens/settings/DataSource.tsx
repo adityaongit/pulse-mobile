@@ -85,7 +85,7 @@ function DataTypes({ perms }: { perms: PermissionState }) {
   const [open, setOpen] = useState(missing > 0);
   const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: withTiming(open ? "180deg" : "0deg", { duration: DURATION.base }) }] }), [open]);
   return (
-    <View className="mt-4 border-t border-border">
+    <View className={ROW_RULE}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -93,7 +93,7 @@ function DataTypes({ perms }: { perms: PermissionState }) {
           haptic.toggle(!open);
           setOpen(!open);
         }}
-        className="min-h-13 flex-row items-center justify-between gap-3 rounded-md py-2"
+        className={cn(ROW, "rounded-md")}
       >
         <Text className={ROW_LABEL}>{t("source.dataTypes")}</Text>
         <View className="shrink flex-row items-center gap-2">
@@ -283,7 +283,7 @@ export function DataSource({ now }: { now: number }) {
       <AirBattery now={now} />
       {/* The data check is a diagnostic: development builds only. */}
       {hc && __DEV__ && (
-        <View className={cn(ROW, "mt-4 border-t border-border")}>
+        <View className={cn(ROW, ROW_RULE)}>
           <View className="min-w-0 flex-1">
             <Text className={ROW_LABEL}>{t("source.dataCheck")}</Text>
             <Text className={HINT}>{t("source.dataCheckHint")}</Text>
@@ -338,7 +338,7 @@ function AirBattery({ now }: { now: number }) {
   const percent = FORMATS.pct(battery.percent);
   const low = !battery.charging && battery.percent <= LOW_PERCENT;
   return (
-    <View className="mt-4 border-t border-border">
+    <View className={ROW_RULE}>
       <View className={ROW}>
         <View className="min-w-0 flex-1">
           <Text className={ROW_LABEL}>{t("source.airBattery")}</Text>

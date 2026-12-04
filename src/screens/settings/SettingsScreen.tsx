@@ -48,7 +48,7 @@ function SectionSkeleton({ section }: { section: SectionId }) {
           </View>
         </View>
         {buttons}
-        <View className={`${ROW} mt-4 border-t border-border`}>
+        <View className={`${ROW} border-t border-border`}>
           <View className="flex-row"><SkeletonText lh={22} fs={15} className="w-24" /></View>
           <SkeletonText lh={18} fs={13} className="w-24" />
         </View>

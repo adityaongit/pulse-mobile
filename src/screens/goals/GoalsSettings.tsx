@@ -11,7 +11,7 @@ import { i18n } from "@/i18n/config";
 import { GOAL_KEYS, GOAL_META, type GoalKey } from "@/queries/goals";
 import { PLAN_KEYS, PLAN_META, type PlanKey } from "@/queries/weeklyPlan";
 import { STAT_ICON } from "@/screens/_lib/view";
-import { BODY, ChoiceMenu, ROW_LABEL, ROW_RULE, TextField, type SelectOption } from "@/screens/settings/controls";
+import { BODY, ChoiceMenu, ROW, ROW_LABEL, ROW_RULE, TextField, type SelectOption } from "@/screens/settings/controls";
 import { hmm, unitLabel } from "@/lib/format";
 import { quantity } from "@/lib/units";
 import { useGoals, isDefaultGoals, parseTarget, TARGET_LIMITS, targetText, withEnabled, withTarget, type TargetKey } from "@/state/goals";
@@ -35,13 +35,13 @@ import { PLAN_ICON } from "./WeeklyPlan";
  */
 function TargetField({ icon, label, on, error, field, rule }: { icon: LucideIcon; label: string; on: boolean; error?: string; field: ReactNode; rule: boolean }) {
   return (
-    <View className={cn("py-3", rule && ROW_RULE)}>
-      <View className="flex-row items-center gap-3">
+    <View className={cn(rule && ROW_RULE)}>
+      <View className={cn(ROW, "justify-start")}>
         <Icon icon={icon} size={20} tone={on ? "foreground" : "muted-foreground"} />
         <Text className={cn(ROW_LABEL, "min-w-0 flex-1", !on && "text-muted-foreground")}>{label}</Text>
         <View className={BOX_WIDTH}>{field}</View>
       </View>
-      {!!error && <Text accessibilityRole="alert" className="pl-8 pt-1 text-[13px] font-medium leading-[18px] text-recovery-red-text">{error}</Text>}
+      {!!error && <Text accessibilityRole="alert" className="pb-2 pl-8 text-[13px] font-medium leading-[18px] text-recovery-red-text">{error}</Text>}
     </View>
   );
 }

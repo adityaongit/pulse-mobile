@@ -5,6 +5,7 @@ import { formatValue } from "@/lib/format";
 import { getJournalInsights } from "@/queries/journal";
 import { insightsInfo, MetricToggle, parseMetric, WORD } from "@/screens/journal/insights";
 import { useScreen } from "@/screens/useScreen";
+import { ROW, ROW_RULE } from "@/screens/settings/controls";
 import { cn } from "@/ui/cn";
 import { DriverList } from "@/ui/metrics/DriverList";
 import { InfoButton } from "@/ui/shells/InfoButton";
@@ -53,7 +54,7 @@ export default function ImpactPage() {
         </View>
         <View>
           {rows.map(([k, v], i) => (
-            <View key={k} className={cn("min-h-11 flex-row items-center justify-between gap-3 border-border", i > 0 && "border-t")}>
+            <View key={k} className={cn(ROW, i > 0 && ROW_RULE)}>
               <Text className="text-[15px] leading-[22px] text-foreground-secondary">{k}</Text>
               <Text className="font-numeric text-[15px] font-semibold leading-[22px] tabular-nums">{v}</Text>
             </View>

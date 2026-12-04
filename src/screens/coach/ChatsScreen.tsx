@@ -17,6 +17,7 @@ import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { GROUP_LABEL } from "@/ui/shells/LinkList";
+import { cn } from "@/ui/cn";
 import { BODY, ConfirmDialog, SmallButton } from "@/screens/settings/controls";
 
 const GROUP_KEYS = { Today: "today", Yesterday: "yesterday", "Previous 7 days": "previous7", Earlier: "earlier" } as const;
@@ -94,7 +95,7 @@ export function ChatsScreen() {
                 <Card>
                   {g.chats.map((chat, i) => (
                     <View key={chat.id} className={i > 0 ? "flex-row items-center border-t border-border" : "flex-row items-center"}>
-                      <Press accessibilityRole="link" onPress={() => open(`/coach?c=${encodeURIComponent(chat.id)}`)} className="min-h-13 flex-1 justify-center py-3 pl-4">
+                      <Press accessibilityRole="link" onPress={() => open(`/coach?c=${encodeURIComponent(chat.id)}`)} className={cn(i > 0 ? "min-h-[51px]" : "min-h-13", "flex-1 justify-center py-3 pl-4")}>
                         <Text numberOfLines={1} className="text-[15px] font-medium leading-5">
                           {chatTitle(chat.title)}
                         </Text>
