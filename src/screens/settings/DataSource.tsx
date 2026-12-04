@@ -12,7 +12,8 @@ import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES,
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
 import { LOW_PERCENT, OPEN_EVERY_MS, refreshAirBattery, useAirBattery, useAirLastCharged } from "@/health/airBattery";
-import { ago, FORMATS } from "@/lib/format";
+import { ago, clock, dayLabel, FORMATS } from "@/lib/format";
+import { localDay } from "@/lib/time";
 import { appState, appStore, exploreSample, refresh, reimport, stepLabel, useApp } from "@/state/app";
 import { BandIcon } from "@/ui/brand";
 import { HealthConnectMark } from "@/ui/HealthConnectMark";
@@ -331,6 +332,9 @@ function AirBattery({ now }: { now: number }) {
   useEffect(() => void refreshAirBattery(OPEN_EVERY_MS), []);
   if (!battery) return null;
   const when = (ms: number) => ago(ms, Math.max(now, ms));
+  // The charge as a moment ("Today, 4:12 PM"), on the phone's clock: when Pulse last saw the band charging.
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const moment = (ms: number) => `${dayLabel(localDay(ms / 1000, zone), localDay(Math.max(now, ms) / 1000, zone))}, ${clock(ms)}`;
   const percent = FORMATS.pct(battery.percent);
   const low = !battery.charging && battery.percent <= LOW_PERCENT;
   return (
@@ -344,7 +348,7 @@ function AirBattery({ now }: { now: number }) {
       </View>
       <View className={cn(ROW, ROW_RULE)}>
         <Text className={ROW_LABEL}>{t("source.lastCharged")}</Text>
-        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? when(charged) : t("source.notSeenCharging")}</Text>
+        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? moment(charged) : t("source.notSeenCharging")}</Text>
       </View>
     </View>
   );
