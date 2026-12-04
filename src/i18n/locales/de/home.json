@@ -134,9 +134,9 @@
     "highStress": "Du hast {{duration}} unter hohem Stress verbracht."
   },
   "edit": {
-    "customizeLabel": "Mein Dashboard bearbeiten",
-    "customize": "Dashboard bearbeiten",
-    "pageTitle": "Dashboard bearbeiten",
+    "customizeLabel": "Mein Dashboard anpassen",
+    "customize": "Anpassen",
+    "pageTitle": "Dashboard anpassen",
     "saveFailed": "Dein Dashboard konnte nicht gespeichert werden. Versuch es noch einmal.",
     "saving": "Wird gespeichert…",
     "myDashboard": "Mein Dashboard",
@@ -170,6 +170,7 @@
     "empty": "Nichts unter den Ringen. Füge unten eine Karte hinzu.",
     "saveFailed": "Start konnte nicht gespeichert werden. Versuch es noch mal.",
     "todayOnly": "Nur heute",
+    "alert": "Gesundheitswarnungen",
     "saved": "Startseite gespeichert"
   },
   "share": {

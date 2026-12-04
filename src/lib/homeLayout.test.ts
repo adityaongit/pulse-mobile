@@ -17,9 +17,9 @@ describe("resolveLayout", () => {
   });
 
   it("places a module missing from a saved layout after the one it follows by default", () => {
-    const saved = HOME_MODULES.filter((k) => k !== "journal" && k !== "heartRate");
+    const saved = HOME_MODULES.filter((k) => k !== "journal" && k !== "alert");
     const l = resolveLayout({ order: ["energy", ...saved.filter((k) => k !== "energy")], hidden: [] });
-    expect(l.order[0]).toBe("heartRate");
+    expect(l.order[0]).toBe("alert"); // a layout saved before the alert was a module gets it on top
     expect(l.order.indexOf("journal")).toBe(l.order.indexOf("tonight") + 1);
     expect(l.order).toHaveLength(HOME_MODULES.length);
   });

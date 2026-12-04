@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useRef, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { useLocalSearchParams, usePathname } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, usePathname } from "expo-router";
 import Animated, { runOnJS, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useScrollViewOffset, useSharedValue, withTiming } from "react-native-reanimated";
 import { Ground, HealthspanGround } from "../Ground";
 import { useKeyboardInset, useRevealFocused } from "../keyboard";
@@ -97,14 +97,23 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
   const content = useRef<View>(null);
   const reveal = useRevealFocused({ scroll, content, offset: () => offset.value, top: top + HEADER_FADE });
   const viewport = useRef(0);
+  const height = useRef(0);
   // Content that shrinks under a scrolled page (a new day at midnight, a sync that drops a card) leaves the offset past
   // its end on Android, a blank screen until the next scroll; the clipped sections come back only on a scroll event too.
   // So the offset is pulled back to the new end, which is that scroll.
-  const onContentSizeChange = (_w: number, h: number) => {
-    reveal.onContentSizeChange();
-    const end = Math.max(0, h - viewport.current);
+  const clampToEnd = () => {
+    const end = Math.max(0, height.current - viewport.current);
     if (viewport.current && offset.value > end + 1) scroll.current?.scrollTo({ y: end, animated: false });
   };
+  const onContentSizeChange = (_w: number, h: number) => {
+    reveal.onContentSizeChange();
+    height.current = h;
+    clampToEnd();
+  };
+  // Content can also shrink while another screen covers this one (Edit Home hides modules, then Back): Android drops a
+  // scrollTo on a covered screen, so Home came back scrolled past its new end, a blank stretch under the last card.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and a shared value; clampToEnd reads them when it runs
+  useFocusEffect(useCallback(() => clampToEnd(), []));
   const onLayout = (e: LayoutChangeEvent) => {
     viewport.current = e.nativeEvent.layout.height;
     reveal.onLayout(e);

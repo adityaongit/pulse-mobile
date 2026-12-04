@@ -140,9 +140,9 @@
     "highStress": "Pasaste {{duration}} con estrés alto."
   },
   "edit": {
-    "customizeLabel": "Editar Mi panel",
-    "customize": "Editar panel",
-    "pageTitle": "Editar panel",
+    "customizeLabel": "Personalizar Mi panel",
+    "customize": "Personalizar",
+    "pageTitle": "Personalizar panel",
     "saveFailed": "No se pudo guardar tu panel. Inténtalo de nuevo.",
     "saving": "Guardando…",
     "myDashboard": "Mi panel",
@@ -176,6 +176,7 @@
     "empty": "Nada bajo los anillos. Añade una tarjeta abajo.",
     "saveFailed": "No se pudo guardar Inicio. Inténtalo de nuevo.",
     "todayOnly": "Solo hoy",
+    "alert": "Alertas de salud",
     "saved": "Inicio guardado"
   },
   "share": {

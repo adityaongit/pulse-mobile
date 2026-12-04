@@ -134,9 +134,9 @@
     "highStress": "You spent {{duration}} in high stress."
   },
   "edit": {
-    "customizeLabel": "Edit My Dashboard",
-    "customize": "Edit dashboard",
-    "pageTitle": "Edit dashboard",
+    "customizeLabel": "Customize My Dashboard",
+    "customize": "Customize",
+    "pageTitle": "Customize dashboard",
     "saveFailed": "Couldn’t save your dashboard. Try again.",
     "saving": "Saving…",
     "myDashboard": "My Dashboard",
@@ -170,6 +170,7 @@
     "empty": "Nothing under the dials. Add a card below.",
     "saveFailed": "Couldn’t save Home. Try again.",
     "todayOnly": "Today only",
+    "alert": "Health alerts",
     "saved": "Home saved"
   },
   "share": {

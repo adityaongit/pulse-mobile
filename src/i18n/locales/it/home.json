@@ -140,9 +140,9 @@
     "highStress": "Hai passato {{duration}} in stress elevato."
   },
   "edit": {
-    "customizeLabel": "Modifica la mia dashboard",
-    "customize": "Modifica dashboard",
-    "pageTitle": "Modifica dashboard",
+    "customizeLabel": "Personalizza la mia dashboard",
+    "customize": "Personalizza",
+    "pageTitle": "Personalizza la dashboard",
     "saveFailed": "Impossibile salvare la tua dashboard. Riprova.",
     "saving": "Salvataggio…",
     "myDashboard": "La mia dashboard",
@@ -176,6 +176,7 @@
     "empty": "Niente sotto gli anelli. Aggiungi una scheda qui sotto.",
     "saveFailed": "Impossibile salvare la Home. Riprova.",
     "todayOnly": "Solo oggi",
+    "alert": "Avvisi sulla salute",
     "saved": "Home salvata"
   },
   "share": {
