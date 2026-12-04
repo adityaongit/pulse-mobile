@@ -8,7 +8,7 @@ import { useKeyboardInset, useRevealFocused } from "../keyboard";
 import { useTheme } from "../theme";
 import { FloatingCheckIn, showsCheckIn } from "./CheckInAction";
 import { HEADER_FADE } from "./Header";
-import { useBottomClearance } from "./layout";
+import { TAB_ROOTS, useBottomClearance } from "./layout";
 import { usePullToSync } from "./PullToSync";
 import { DURATION } from "../motion";
 
@@ -77,6 +77,9 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
   const clearance = useBottomClearance();
   const pathname = usePathname();
   const checkIn = floatingAction && showsCheckIn(pathname);
+  // Clipping is for pushed detail screens (the perf note below). A tab root is never pushed, and on Android its detached
+  // sections keep their old place when a card above them goes (a dismissed Home card): a blank hole at the bottom.
+  const clip = !TAB_ROOTS.includes(pathname);
   const { section } = useLocalSearchParams<{ section?: string }>();
   const scroll = useAnimatedRef<Animated.ScrollView>();
   const offset = useScrollViewOffset(scroll);
@@ -144,10 +147,10 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
           // Off-screen sections are detached from the native tree, so a push records only what shows. Measured on the
           // owner's phone: navigation's worst frames went from 65-77 ms to 32-36 ms (halo: 36 ms). The wrappers in
           // DetailShell pass it down; RN clips only children of views that set it.
-          removeClippedSubviews
+          removeClippedSubviews={clip}
         >
           <AnchorContext.Provider value={register}>
-            <View ref={content} collapsable={false} removeClippedSubviews>
+            <View ref={content} collapsable={false} removeClippedSubviews={clip}>
               {children}
             </View>
           </AnchorContext.Provider>

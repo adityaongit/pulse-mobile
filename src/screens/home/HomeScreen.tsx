@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { cloneElement, Fragment, isValidElement, useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
@@ -266,11 +266,17 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         main: (
           <View>
             {vm.monitorAlert && <View className="mb-6"><MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} /></View>}
-            {placed.map(({ key, node }, i) => (
+            {placed.map(({ key, node }, i) => {
               // A module with its own heading (My Day, My Dashboard) or the week banner sits 32 px from the one above;
               // the cards that follow it read as part of it, 12 px apart, as when Home's order was fixed.
-              <View key={key} className={i === 0 ? undefined : SPACED.has(key) || (key === "monitor" && vm.phone) ? "mt-8" : "mt-3"}>{node}</View>
-            ))}
+              const space = i === 0 ? undefined : SPACED.has(key) || (key === "monitor" && vm.phone) ? "mt-8" : "mt-3";
+              // The insights stack can dismiss itself to nothing: it takes the spacing, so no empty margin stays behind.
+              return key === "insights" && isValidElement<{ className?: string }>(node) ? (
+                <Fragment key={key}>{cloneElement(node, { className: space })}</Fragment>
+              ) : (
+                <View key={key} className={space}>{node}</View>
+              );
+            })}
           </View>
         ),
         bottom: <CardButtonLink href="/edit-home" icon={Pencil} label={t("layout.edit")} />,

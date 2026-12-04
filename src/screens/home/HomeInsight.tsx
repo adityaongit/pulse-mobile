@@ -18,6 +18,7 @@ import { Text } from "@/ui/Text";
 import { Press } from "@/ui/Press";
 import { push } from "@/ui/navigate";
 import { DURATION } from "@/ui/motion";
+import { cn } from "@/ui/cn";
 
 export type HomeInsightItem = { key: string; title: string; body: string; href: string };
 
@@ -45,7 +46,7 @@ function Slide({ active, onHeight, children, label }: { active: boolean; onHeigh
 /** `{ day, keys }`: the cards dismissed on `day`. */
 const DISMISSED_KEY = "pulse.home.insights.dismissed";
 
-export function HomeInsight({ day, items: all }: { day: string; items: HomeInsightItem[] }) {
+export function HomeInsight({ day, items: all, className }: { day: string; items: HomeInsightItem[]; className?: string }) {
   const { t } = useTranslation("home");
   const [dismissed, setDismissed] = useState<string[] | null>(null);
   const [heights, setHeights] = useState<number[]>([]);
@@ -76,7 +77,7 @@ export function HomeInsight({ day, items: all }: { day: string; items: HomeInsig
     AsyncStorage.setItem(DISMISSED_KEY, JSON.stringify({ day, keys })).catch(() => {});
   };
   return (
-    <View accessibilityLabel={t("insights.label")} className={several ? "pb-2" : undefined}>
+    <View accessibilityLabel={t("insights.label")} className={cn(className, several && "pb-2")}>
       {several && <View accessibilityElementsHidden className="absolute inset-x-5 bottom-0 h-8 rounded-b-2xl bg-card-peek" />}
       {/* The reference app's card: text inset 20 px, the counter pill 8 px from the top and right corner (spec §11 F6). */}
       <View className={`${CARD_CLASS} p-5 pr-12`} style={shadow}>

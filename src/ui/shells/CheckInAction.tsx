@@ -13,9 +13,12 @@ import { useShellCalendar } from "./ShellStatus";
 import { push } from "../navigate";
 import { Press } from "../Press";
 import { GLASS_RADIUS } from "../radius";
+import { MessageCircle } from "lucide-react-native";
+import { useHasCoachKey } from "@/coach/session";
+import { Icon } from "../Icon";
 
 /** The reference app's ringed monogram, with Pulse's mark in a 30 px circle with the indigo-to-blue rim. */
-function Monogram() {
+function Monogram({ coach }: { coach: boolean }) {
   const { c } = useTheme();
   return (
     <View accessibilityElementsHidden className="size-[30px] items-center justify-center">
@@ -28,22 +31,24 @@ function Monogram() {
         </Defs>
         <Circle cx={15} cy={15} r={14.25} fill={c["action-face"]} stroke="url(#rim)" strokeWidth={1.5} />
       </Svg>
-      <Mark size={16} />
+      {coach ? <Icon icon={MessageCircle} size={15} tone="foreground" strokeWidth={2} /> : <Mark size={16} />}
     </View>
   );
 }
 
 /**
- * The "Check in" action (spec §4.2.1): indigo-rimmed glass with Pulse's mark. It opens the check-in sheet, the route
+ * The round action (spec §4.2.1): indigo-rimmed glass. With the Coach set up it opens the Coach (a chat glyph), as the
+ * reference app's button does. Otherwise it is "Check in" with Pulse's mark: it opens the check-in sheet, the route
  * app/checkin.tsx, over the screen you are on, for the day that screen shows: `/checkin?d=` carries the screen's
  * `d` as the web keeps `?d=` beside `?checkin=1`. (The tab bar sits in the tabs layout, so the day is the focused route's:
- * the global params, not the layout's own.) It is always Check-in: Coach has its own entry in More.
+ * the global params, not the layout's own.)
  */
 export function CheckInAction({ onPress }: { onPress?: () => void }) {
   const { today } = useShellCalendar();
   const { d: raw } = useGlobalSearchParams<{ d?: string }>();
   const { d } = parseDay(raw, today);
-  const label = i18n.t("ui:checkIn.forDay", { day: dayLabel(d, today) });
+  const coach = useHasCoachKey();
+  const label = coach ? i18n.t("coach:title") : i18n.t("ui:checkIn.forDay", { day: dayLabel(d, today) });
   return (
     <Press
       activeScale={0.96}
@@ -51,11 +56,11 @@ export function CheckInAction({ onPress }: { onPress?: () => void }) {
       accessibilityLabel={label}
       onPress={() => {
         haptic.tap();
-        (onPress ?? (() => push(`/checkin?d=${d}`)))();
+        (onPress ?? (() => push(coach ? "/coach" : `/checkin?d=${d}`)))();
       }}
     >
       <Glass radius={GLASS_RADIUS} action style={{ width: FAB_SIZE, height: FAB_SIZE, alignItems: "center", justifyContent: "center" }}>
-        <Monogram />
+        <Monogram coach={coach} />
       </Glass>
     </Press>
   );
