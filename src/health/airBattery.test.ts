@@ -4,7 +4,7 @@ const store = new Map<string, string>();
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async (k: string) => store.get(k) ?? null, setItem: async (k: string, v: string) => void store.set(k, v) },
 }));
-vi.mock("react-native", () => ({ Platform: { OS: "android", Version: 35 }, PermissionsAndroid: { check: vi.fn(async () => true), PERMISSIONS: { BLUETOOTH_CONNECT: "c" } } }));
+vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: vi.fn() }, Platform: { OS: "android", Version: 35 }, PermissionsAndroid: { check: vi.fn(async () => true), PERMISSIONS: { BLUETOOTH_CONNECT: "c" } } }));
 vi.mock("@/lib/telemetry", () => ({ report: vi.fn() }));
 const air = { hasAir: vi.fn(() => true), readBattery: vi.fn() };
 vi.mock("../../modules/pulse-air", () => air);
@@ -85,5 +85,15 @@ describe("refreshAirBattery", () => {
     const r = { percent: 50, charging: null, at: 0 };
     expect(shownBattery(r, SHOW_FOR_MS - 1)).toBe(r);
     expect(shownBattery(r, SHOW_FOR_MS)).toBeNull();
+  });
+});
+
+describe("dueForRead", () => {
+  it("paces reads by the caller's interval: hourly by default, minutes while Pulse is open", async () => {
+    const { dueForRead, LIVE_EVERY_MS } = await fresh();
+    const s = { reading: null, triedAt: 0 };
+    expect(dueForRead(s, 6 * 60_000)).toBe(false);
+    expect(dueForRead(s, 6 * 60_000, LIVE_EVERY_MS)).toBe(true);
+    expect(dueForRead(s, HOUR)).toBe(true);
   });
 });

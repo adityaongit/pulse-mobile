@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { Zap } from "lucide-react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
-import { LOW_PERCENT, shownBattery, useAirBattery, type AirBattery } from "@/health/airBattery";
+import { LOW_PERCENT, shownBattery, useAirBattery, useLiveAirBattery, type AirBattery } from "@/health/airBattery";
 import { agoShort, ago, FORMATS } from "@/lib/format";
 import { BandIcon } from "../brand";
 import { cn } from "../cn";
@@ -51,6 +51,7 @@ export function SyncStatus({ hideText = false }: { hideText?: boolean }) {
   const s = useShellSync();
   const now = useMinute();
   const { c } = useTheme();
+  useLiveAirBattery();
   const battery = shownBattery(useAirBattery(), now);
   if (!s) return null;
   const v = syncView(s, now);

@@ -6,8 +6,7 @@ less (not charging) turns the number to the warning colour. The dot keeps showin
 
 Tapping the band opens Settings › Data source, which lists the last reading with its age ("37%, read 20 minutes ago",
 shown at any age) and **Last charged**. Pulse can't ask the band when it last charged, so it notes the time of the
-last reading that saw it charging, or whose percent had risen 3 points or more since the reading before. With hourly
-reads after syncs, that time is right to within about an hour of the sync that caught it.
+last reading that saw it charging, or whose percent had risen 3 points or more since the reading before.
 
 ## Where the number comes from
 
@@ -18,7 +17,7 @@ one Google Health syncs over. `modules/pulse-air` carries Golden Gate's open-sou
 
 ```mermaid
 flowchart TD
-  Sync[A sync finishes: app or background task] --> Due{an hour since the last try?<br>Nearby devices granted?<br>a Fitbit Air paired?}
+  Sync[Pulse open: every minute<br>Data source opened<br>background task] --> Due{due? 5 min while open, 2 while charging,<br>1 on Data source, 60 from the background<br>Nearby devices granted? a Fitbit Air paired?}
   Due -->|no| Keep[keep the saved reading]
   Due -->|yes| Connect[connect to the bonded Air<br>subscribe to its tracker channel]
   Connect --> Quiet{Google Health syncing?}
@@ -34,8 +33,10 @@ flowchart TD
 
 - **Google Health glitch.** Any secure session, even a clean battery read, leaves Google Health's Alarms and band
   settings saying they can't sync for about a minute (found by AirBuzz, 0.9.11). Google Health's own data sync is
-  not affected. So Pulse tries at most once an hour, after a sync (opening Pulse syncs, so the hourly limit is what
-  keeps reads rare).
+  not affected. So reads are paced: every 5 minutes while Pulse is open, every 2 while the band charges (it is off
+  the wrist then), on opening Data source when the last read is over a minute old, and at most hourly from the
+  background task. There is no cheaper source: bonded to Google Health the Air does not advertise, so there is no
+  broadcast to listen to.
 - **Permission.** It reads only when Nearby devices is already granted (Settings › Live heart rate asks for it). It
   never asks on its own.
 - **Unofficial.** The channel is private and a firmware update could break it. Failures leave the header on the sync

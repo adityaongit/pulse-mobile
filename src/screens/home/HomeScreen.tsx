@@ -214,17 +214,26 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
           <View className="-mt-2">
             <View className="gap-3">
               {/* The wordmark centred, the share icon at the row's right end (the reference app's Home). */}
-              <View className="h-11 flex-row items-center justify-center">
+              <View className="items-center justify-center">
                 <View accessibilityElementsHidden>
                   <Wordmark height={17} tone="foreground-secondary" />
                 </View>
                 {(dials.sleep.value ?? dials.recovery.value ?? dials.strain.value) !== null && (
-                  <View className="absolute right-0">
-                    <ShareButton title={t("share.title")} date={formatDay(d, DAY.short)}>
-                      <View className="w-full flex-row items-start justify-around">
-                        <View className="flex-1 items-center"><ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} /></View>
-                        <View className="flex-1 items-center"><ScoreDial variant="recovery" size="md" value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} /></View>
-                        <View className="flex-1 items-center"><ScoreDial variant="strain" size="md" value={dials.strain.value} reason={dials.strain.reason} target={dials.strainTarget} /></View>
+                  <View className="absolute -right-3" style={{ top: (17 - 44) / 2 }}>
+                    <ShareButton variant="inline" title={t("share.title")} date={formatDay(d, DAY.short)}>
+                      <View className="w-full gap-5">
+                        {(
+                          [
+                            ["sleep", <ScoreDial key="s" variant="sleep" size="md" compact value={dials.sleep.value} reason={dials.sleep.reason} />],
+                            ["recovery", <ScoreDial key="r" variant="recovery" size="md" compact value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} />],
+                            ["strain", <ScoreDial key="t" variant="strain" size="md" compact value={dials.strain.value} reason={dials.strain.reason} target={dials.strainTarget} />],
+                          ] as const
+                        ).map(([key, dial]) => (
+                          <View key={key} className="flex-row items-center gap-5">
+                            {dial}
+                            <Text className="text-[15px] font-bold uppercase leading-5 tracking-[0.1em]">{i18n.t(`ui:rings.${key}Label`)}</Text>
+                          </View>
+                        ))}
                       </View>
                     </ShareButton>
                   </View>

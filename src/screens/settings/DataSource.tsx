@@ -11,7 +11,7 @@ import { Check, ChevronDown, ChevronRight, Minus, RefreshCw, TriangleAlert } fro
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
-import { LOW_PERCENT, useAirBattery, useAirLastCharged } from "@/health/airBattery";
+import { LOW_PERCENT, OPEN_EVERY_MS, refreshAirBattery, useAirBattery, useAirLastCharged } from "@/health/airBattery";
 import { ago, FORMATS } from "@/lib/format";
 import { appState, appStore, exploreSample, refresh, reimport, stepLabel, useApp } from "@/state/app";
 import { BandIcon } from "@/ui/brand";
@@ -328,6 +328,7 @@ function AirBattery({ now }: { now: number }) {
   const { t } = useTranslation("settings");
   const battery = useAirBattery();
   const charged = useAirLastCharged();
+  useEffect(() => void refreshAirBattery(OPEN_EVERY_MS), []);
   if (!battery) return null;
   const when = (ms: number) => ago(ms, Math.max(now, ms));
   const percent = FORMATS.pct(battery.percent);

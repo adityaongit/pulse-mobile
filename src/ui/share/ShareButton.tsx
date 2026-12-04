@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, View } from "react-native";
-import { Share2, X } from "lucide-react-native";
+import { Share, X } from "lucide-react-native";
 import { makeImageFromView } from "@shopify/react-native-skia";
 import { Button } from "../Button";
+import { useTheme } from "../theme";
 import { Ground } from "../Ground";
 import { Icon } from "../Icon";
 import { Press } from "../Press";
@@ -18,6 +19,8 @@ export type ShareCard = {
   date: string;
   /** The score: the page's dial(s), without links. */
   children: ReactNode;
+  /** `header`: beside a detail header's (i), the same weight. `inline`: Home's wordmark row, small and muted. */
+  variant?: "header" | "inline";
 };
 
 /**
@@ -25,14 +28,17 @@ export type ShareCard = {
  * the card to the system share sheet as a PNG. The card is captured from the preview itself, so what is shared is what
  * was seen.
  */
-export function ShareButton(card: ShareCard) {
+export function ShareButton({ variant = "header", ...card }: ShareCard) {
   const { t } = useTranslation("ui");
+  const { c } = useTheme();
   const [open, setOpen] = useState(false);
+  const header = variant === "header";
   return (
     <>
-      <Button variant="ghost" size="icon-touch" haptic={false} onPress={() => setOpen(true)} accessibilityLabel={t("share.open", { title: card.title })}>
-        <Icon icon={Share2} size={22} tone="foreground" strokeWidth={1.75} />
-      </Button>
+      {/* The reference app's share glyph (a box with an arrow), drawn small: a 44 px hit area around a 18-20 px icon. */}
+      <Press activeScale={0.92} accessibilityRole="button" accessibilityLabel={t("share.open", { title: card.title })} onPress={() => setOpen(true)} className="size-11 items-center justify-center rounded-full">
+        <Share size={header ? 20 : 18} color={header ? c.foreground : c["foreground-secondary"]} strokeWidth={1.75} style={header ? { opacity: 0.8 } : undefined} />
+      </Press>
       {open && <SharePreview card={card} onClose={() => setOpen(false)} />}
     </>
   );
@@ -66,14 +72,19 @@ function SharePreview({ card, onClose }: { card: ShareCard; onClose: () => void 
       <Pressable accessibilityLabel={t("share.close")} onPress={onClose} className="flex-1 items-center justify-center gap-6 bg-dim-strong px-6">
         {/* The rounded frame is only for the preview; the captured card inside is square, so no corners turn black in chat apps. */}
         <Pressable accessible={false} onPress={() => {}} className="w-full max-w-[340px] overflow-hidden rounded-3xl">
-          <View ref={ref} collapsable={false} className="items-center gap-5 px-6 pb-7 pt-6">
+          {/* A 4:5 poster (the shape feeds and stories crop least): brand and day on top, the score with room around it. */}
+          <View ref={ref} collapsable={false} className="aspect-[4/5] justify-between px-7 pb-8 pt-7">
             <Ground />
-            <Wordmark height={16} tone="foreground-secondary" />
-            <View className="items-center gap-1">
-              <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{card.title}</Text>
-              <Text className="text-[13px] leading-4 tabular-nums text-foreground-secondary">{card.date}</Text>
+            <View className="flex-row items-center justify-between">
+              <Wordmark height={14} tone="foreground" />
+              <Text className="text-[13px] font-medium leading-4 tabular-nums text-foreground-secondary">{card.date}</Text>
             </View>
-            <View pointerEvents="none" className="w-full items-center">{card.children}</View>
+            <View pointerEvents="none" className="items-center gap-6">
+              <Text className="text-xs font-bold uppercase leading-4 tracking-[0.14em] text-foreground-secondary">{card.title}</Text>
+              {card.children}
+            </View>
+            {/* Balances the top row, so the score sits in the optical middle. */}
+            <View className="h-4" />
           </View>
         </Pressable>
         <View className="flex-row items-center gap-3">
