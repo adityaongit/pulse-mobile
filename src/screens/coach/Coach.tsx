@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChat } from "@ai-sdk/react";
 import type { CoachActivity } from "@/coach/activity";
 import type { UIMessage } from "ai";
-import { Activity, ArrowUp, ChevronRight, Dumbbell, Moon, NotebookPen, RefreshCw, RotateCcw, Share2, Square, type LucideIcon } from "lucide-react-native";
+import { Activity, ArrowUp, ChevronRight, Dumbbell, Moon, NotebookPen, RefreshCw, RotateCcw, Share2, Square, X, type LucideIcon } from "lucide-react-native";
 import type { CoachSuggestion as CoreSuggestion } from "@/core/algorithms/coachSuggestions";
 import { plainText } from "@/coach/chats";
 import { failureText } from "@/coach/failure";
 import { i18n } from "@/i18n/config";
-import { deviceTransport } from "@/coach/session";
+import { deviceTransport, useLastCaptured } from "@/coach/session";
+import { clearCaptured, forgetMemories } from "@/coach/storage";
 import { Mark } from "@/ui/brand";
 import { cn } from "@/ui/cn";
 import { Gradient } from "@/ui/Gradient";
@@ -18,6 +19,7 @@ import { Icon } from "@/ui/Icon";
 import { useKeyboardInset } from "@/ui/keyboard";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
+import { toast } from "@/ui/Toast";
 import { useTheme } from "@/ui/theme";
 import { Evidence } from "./Evidence";
 import { Prose } from "./Prose";
@@ -150,6 +152,25 @@ function AssistantMessage({ m, done, onRegenerate }: { m: UIMessage; done: boole
   );
 }
 
+/** What the coach just remembered from this chat: the fact, how many more came with it, Undo and a dismiss. */
+function Remembered({ text, more, onUndo, onDismiss }: { text: string; more: number; onUndo: () => void; onDismiss: () => void }) {
+  const { t } = useTranslation("coach");
+  return (
+    <View accessibilityLiveRegion="polite" className="mb-1.5 flex-row items-center gap-1 rounded-xl bg-secondary py-1 pl-3 pr-1">
+      <Icon icon={NotebookPen} size={14} tone="coach-text" />
+      <Text numberOfLines={2} className="flex-1 px-1.5 py-1 text-[13px] leading-[18px] text-foreground-secondary">
+        {t("chat.remembered", { text }) + (more > 0 ? t("chat.rememberedMore", { count: more }) : "")}
+      </Text>
+      <Press accessibilityRole="button" accessibilityLabel={t("chat.rememberedLabel", { text })} onPress={onUndo} activeScale={0.96} className="min-h-10 justify-center rounded-lg px-2.5">
+        <Text className="text-[13px] font-semibold text-coach-text">{t("chat.undo")}</Text>
+      </Press>
+      <Press accessibilityRole="button" accessibilityLabel={t("actions.close", { ns: "common" })} onPress={onDismiss} activeScale={0.96} className="size-10 items-center justify-center rounded-lg">
+        <Icon icon={X} size={15} tone="muted-foreground" />
+      </Press>
+    </View>
+  );
+}
+
 function Empty({ providerLabel, suggestions, today, onAsk }: { providerLabel: string; suggestions: CoachSuggestion[]; today: string; onAsk: (text: string) => void }) {
   const { t } = useTranslation("coach");
   return (
@@ -239,6 +260,9 @@ export function Coach({ id, initial, prefill, auto, activity, providerLabel, sug
     void regenerate(messageId ? { messageId } : undefined);
   };
   const lastAnswer = messages.at(-1)?.role === "assistant" ? messages.at(-1)!.id : null;
+  // The capture notice is global (session.ts); only this chat's own shows here.
+  const captured = useLastCaptured();
+  const notice = captured?.chatId === id ? captured : null;
 
   return (
     // The keyboard lifts the chat and the composer by however much of the screen it covers (src/ui/keyboard.ts).
@@ -269,6 +293,17 @@ export function Coach({ id, initial, prefill, auto, activity, providerLabel, sug
       </ScrollView>
       {/* The composer: a rounded field with Send (or Stop while answering), over the safe area. */}
       <View className="shrink-0 px-4 pt-2" style={{ paddingBottom: keyboardInset ? COMPOSER_GAP : bottom }}>
+        {!!notice && (
+          <Remembered
+            text={notice.text}
+            more={notice.ids.length - 1}
+            onUndo={() => {
+              // A failed Undo keeps the bar (the facts are still remembered) and says so.
+              forgetMemories(notice.ids).then(clearCaptured, () => toast.error(t("memory.deleteFailed")));
+            }}
+            onDismiss={clearCaptured}
+          />
+        )}
         <View className="flex-row items-end gap-1.5 rounded-[28px] border border-border bg-card p-1.5">
           <TextInput
             value={input}

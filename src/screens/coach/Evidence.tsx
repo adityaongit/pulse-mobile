@@ -95,10 +95,21 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
   if (!output || typeof output !== "object") return null;
   if (name === "get_day") {
     const d = output as DayDigest;
+    const n = d.nutrition;
+    const logged = n.kcal.value !== null || n.protein.value !== null || n.carbs.value !== null || n.fat.value !== null;
+    // Readiness, Sleep and Strain always; the day's food too when any was logged, so a question about macros has its
+    // evidence on screen without the card cluttering a readiness answer.
     return (
       <View className="gap-2">
         <DayCard d={d} />
-        <BasedOn href={`/recovery?d=${d.day}`}>{t("evidence.dayTitle", { day: day(d.day) })}</BasedOn>
+        {logged && (
+          <EvidenceCard title={t("evidence.nutritionTitle", { day: day(d.day) })}>
+            {(["kcal", "protein", "carbs", "fat"] as const).map((k) => (
+              <KeyStatRow key={k} variant="row" label={i18n.t(`nutrition:target.${k}`)} metric={metric(n[k])} unit={n[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />
+            ))}
+          </EvidenceCard>
+        )}
+        <BasedOn href={logged ? "/nutrition" : `/recovery?d=${d.day}`}>{logged ? t("evidence.nutritionTitle", { day: day(d.day) }) : t("evidence.dayTitle", { day: day(d.day) })}</BasedOn>
       </View>
     );
   }

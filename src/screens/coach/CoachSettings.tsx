@@ -1,6 +1,7 @@
 // Coach settings `/coach/settings` (spec §7.21 Settings › Coach), ported from pulse src/app/(app)/coach/CoachSettings.tsx
-// via halo: Provider, Model and the key as ••••last4; Change, Remove key, Delete chats, Turn off; and About you, up to
-// 500 characters of the person's own notes for the coach. Without consent or a provider, the setup steps instead.
+// via halo: Provider, Model and the key as ••••last4; Change, Remove key, Delete chats, Turn off; the memory switch and a
+// link to what the coach remembers; and About you, up to 500 characters of the person's own notes for the coach. Without
+// consent or a provider, the setup steps instead.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -8,10 +9,11 @@ import { i18n } from "@/i18n/config";
 import { MAX_NOTES } from "@/coach/instructions";
 import { providerLabel, providerOf } from "@/coach/providers";
 import { useCoachSetup } from "@/coach/session";
-import { deleteAllChats, removeProvider, setAutoAnalysis, setConsent, setInstructions } from "@/coach/storage";
+import { clearCaptured, deleteAllChats, forgetAllMemories, removeProvider, setAutoAnalysis, setConsent, setInstructions, setMemory } from "@/coach/storage";
 import { Card } from "@/ui/Card";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
+import { push } from "@/ui/navigate";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { GROUP_LABEL } from "@/ui/shells/LinkList";
 import { ConfirmDialog, Field, HINT, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton, SwitchRow, TextField } from "@/screens/settings/controls";
@@ -74,7 +76,7 @@ export function CoachSettings() {
       ? { title: t("settings.disconnectTitle"), description: t("settings.disconnectBody"), label: t("settings.disconnect"), go: () => run(removeProvider, t("settings.disconnected")) }
       : { title: t("settings.removeKeyTitle"), description: t("settings.removeKeyBody"), label: t("settings.removeKey"), go: () => run(removeProvider, t("settings.keyRemoved")) },
     chats: { title: t("settings.deleteChatsTitle"), description: t("settings.deleteChatsBody"), label: t("settings.deleteChats"), go: () => run(deleteAllChats, t("settings.chatsDeleted")) },
-    off: { title: t("settings.turnOffTitle"), description: t("settings.turnOffBody"), label: t("settings.turnOff"), go: () => run(async () => (await removeProvider(), await setConsent(false)), t("settings.turnedOff")) },
+    off: { title: t("settings.turnOffTitle"), description: t("settings.turnOffBody"), label: t("settings.turnOff"), go: () => run(async () => { await removeProvider(); await setConsent(false); await forgetAllMemories(); clearCaptured(); }, t("settings.turnedOff")) },
   } as const;
 
   const body =
@@ -98,6 +100,12 @@ export function CoachSettings() {
           <View className="flex-row flex-wrap gap-2">
             <SmallButton label={t("settings.change")} onPress={() => setChanging(true)} />
             <SmallButton label={custom ? t("settings.disconnect") : t("settings.removeKey")} onPress={() => setConfirm("key")} />
+          </View>
+        </View>
+        <View className="gap-2">
+          <SwitchRow rule={false} label={t("settings.remember")} hint={t("settings.rememberHint")} value={setup.memory} onChange={(on) => void setMemory(on).catch(failed)} />
+          <View className="flex-row flex-wrap gap-2">
+            <SmallButton label={t("settings.memories")} onPress={() => push("/coach/memory")} />
           </View>
         </View>
         <Notes key={setup.instructions ?? ""} saved={setup.instructions} />

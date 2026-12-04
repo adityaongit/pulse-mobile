@@ -984,3 +984,7 @@ Global search (`src/lib/search.ts`) ranks destinations with `match-sorter`, a sm
 prefix, contains, acronym, then letters in order. Its accent table misses ł, ß and Cyrillic ё, so the code folds the
 query and every name itself (NFD, strip combining marks, ł → l, ß → ss) and passes `keepDiacritics: true`. The
 `sorter` option replaces its alphabetical tie-break with catalogue order.
+
+## Coach memory captured after the turn
+
+The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.

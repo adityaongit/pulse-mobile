@@ -45,6 +45,9 @@ but that path is not scrubbed the way JS events are.
 
 - Health data: no values, no records, no dates of readings, no scores.
 - Names, emails, the profile, photos, the journal.
+- Memory text: the facts the coach remembers are never sent to telemetry; only a capture failure's code and its
+  `provider`/`status` tags leave the phone. They do go to the chosen provider (not to Pulse): every active memory is
+  sent with each chat turn and each activity card, which the memory screen and the consent copy say.
 - URLs, hosts, query strings, API keys, model ids or prompts. The AI Coach talks to providers whose URLs can hold the
   key (Gemini's `?key=`), so URLs are cut to their path and key-like strings are redacted.
 - Breadcrumbs (console lines, network requests, taps), screenshots, the view hierarchy, session replays, profiles.
@@ -79,6 +82,7 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 | `import.empty.<type>` | | A granted core type has no record at all in the last 30 days |
 | `state.stuck.<score>` | `reason`, `days` | Recovery, Sleep Performance or Strain has shown the same reason instead of a value for 3 or more days while the band was worn |
 | `coach.<problem>` | `provider`, `status` | The AI Coach failed: `problem` is `key_test_failed`, `key`, `unavailable`, `refused` (the provider answered 400, 404 or 422), `provider`, `network`, or a pre-stream code (`bad_request` is Pulse's own saved chat failing validation); `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0 |
+| `coach.memory_extract_failed` | `provider`, `status` | Extracting a memory from a chat turn failed; `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0 |
 | `workout.command_failed` | `code`, `kind` | A workout start, pause, resume or finish failed |
 | `workout.storage_failed` | `kind` | The recorder could not read or write its storage |
 | `workout.ingest_failed` | `kind` | Recorded samples could not be stored |

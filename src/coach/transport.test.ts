@@ -176,6 +176,14 @@ describe("coach turn", () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
+  it("calls remember with the newest user message after the turn is saved", async () => {
+    const remember = vi.fn();
+    const d = deps({ remember });
+    await last(await coachTurn(d, "chat-0003", [user("u1", "I've been unwell this week")]));
+    await vi.waitFor(() => expect(remember).toHaveBeenCalledTimes(1));
+    expect(remember).toHaveBeenCalledWith("chat-0003", "I've been unwell this week", expect.anything(), "anthropic");
+  });
+
   it("the per-minute guard allows ten requests a minute", () => {
     const allow = rateGuard();
     for (let i = 0; i < 10; i++) expect(allow(1000 + i)).toBe(true);

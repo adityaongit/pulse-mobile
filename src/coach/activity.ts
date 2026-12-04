@@ -1,5 +1,6 @@
 import { generateText } from "ai";
 import type { QueryCtx } from "@/queries/ctx";
+import type { CoachMemoryRow } from "@/data/store";
 import { getNap, getActivityExtras } from "@/queries/mobileExtras";
 import { coachInstructions } from "./instructions";
 import { coachTools, sleepDigest } from "./tools";
@@ -7,7 +8,7 @@ import { defaultTexts } from "./texts";
 import { allowRequest, reportCoach, type CoachModel } from "./transport";
 
 export type CoachActivity = { kind: "workout" | "sleep" | "nap"; id: string };
-export type GlanceDeps = { ctx: () => QueryCtx | null; model: () => Promise<CoachModel | null>; allow?: () => boolean };
+export type GlanceDeps = { ctx: () => QueryCtx | null; model: () => Promise<CoachModel | null>; allow?: () => boolean; memory?: () => Promise<CoachMemoryRow[] | null> };
 
 export async function activityFacts(ctx: QueryCtx, activity: CoachActivity): Promise<unknown | null> {
   if (activity.kind === "workout") {
@@ -70,7 +71,7 @@ export function createActivityGlance() {
     if (!ctx) throw new Error("profile");
     const facts = await activityFacts(ctx, activity);
     if (!facts) throw new Error("not_found");
-    const instructions = coachInstructions(ctx, defaultTexts, model.instructions);
+    const instructions = coachInstructions(ctx, defaultTexts, model.instructions, (await deps.memory?.()) ?? undefined);
     const key = JSON.stringify([activity, model.cacheKey, model.provider, typeof model.model === "string" ? model.model : model.model.modelId, instructions, facts]);
     let cache = stores.get(ctx.store);
     if (!cache) stores.set(ctx.store, (cache = new Map()));
