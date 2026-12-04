@@ -69,11 +69,11 @@ function SharePreview({ card, onClose }: { card: ShareCard; onClose: () => void 
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <Pressable accessibilityLabel={t("share.close")} onPress={onClose} className="flex-1 items-center justify-center gap-6 bg-dim-strong px-6">
+      <Pressable accessibilityLabel={t("share.close")} onPress={onClose} className="flex-1 items-center justify-center gap-6 bg-dim-strong px-4">
         {/* The rounded frame is only for the preview; the captured card inside is square, so no corners turn black in chat apps. */}
-        <Pressable accessible={false} onPress={() => {}} className="w-full max-w-[340px] overflow-hidden rounded-3xl">
-          {/* A 4:5 poster (the shape feeds and stories crop least): brand and day on top, the score with room around it. */}
-          <View ref={ref} collapsable={false} className="aspect-[4/5] justify-between px-7 pb-8 pt-7">
+        <Pressable accessible={false} onPress={() => {}} className="w-full max-w-[400px] overflow-hidden rounded-3xl">
+          {/* Brand and day on top, then the score as Home draws it: as wide as Home's row, so three dials keep Home's spacing. */}
+          <View ref={ref} collapsable={false} className="gap-8 px-5 pb-8 pt-6">
             <Ground />
             <View className="flex-row items-center justify-between">
               <Wordmark height={14} tone="foreground" />
@@ -83,8 +83,6 @@ function SharePreview({ card, onClose }: { card: ShareCard; onClose: () => void 
               <Text className="text-xs font-bold uppercase leading-4 tracking-[0.14em] text-foreground-secondary">{card.title}</Text>
               {card.children}
             </View>
-            {/* Balances the top row, so the score sits in the optical middle. */}
-            <View className="h-4" />
           </View>
         </Pressable>
         <View className="flex-row items-center gap-3">
