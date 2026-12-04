@@ -221,7 +221,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
                 </View>
                 {(dials.sleep.value ?? dials.recovery.value ?? dials.strain.value) !== null && (
                   <View className="absolute -right-3" style={{ top: (17 - 44) / 2 }}>
-                    <ShareButton variant="inline" title={t("share.title")} date={formatDay(d, DAY.short)}>
+                    <ShareButton variant="inline" title={t("share.title")} heading={t("share.title")} date={formatDay(d, DAY.short)}>
                       <View className="w-full flex-row items-start justify-around">
                         <View className="flex-1 items-center"><ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} /></View>
                         <View className="flex-1 items-center"><ScoreDial variant="recovery" size="md" value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} /></View>

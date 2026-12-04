@@ -15,6 +15,8 @@ import { Wordmark } from "../brand";
 export type ShareCard = {
   /** What the card shows, e.g. "Recovery"; also names the button for screen readers. */
   title: string;
+  /** A line over the score, for a score that does not name itself (Home's three dials); a big dial already does. */
+  heading?: string;
   /** The day or period, e.g. "Fri, Dec 4". */
   date: string;
   /** The score: the page's dial(s), without links. */
@@ -80,7 +82,7 @@ function SharePreview({ card, onClose }: { card: ShareCard; onClose: () => void 
               <Text className="text-[13px] font-medium leading-4 tabular-nums text-foreground-secondary">{card.date}</Text>
             </View>
             <View pointerEvents="none" className="items-center gap-6">
-              <Text className="text-xs font-bold uppercase leading-4 tracking-[0.14em] text-foreground-secondary">{card.title}</Text>
+              {!!card.heading && <Text className="text-xs font-bold uppercase leading-4 tracking-[0.14em] text-foreground-secondary">{card.heading}</Text>}
               {card.children}
             </View>
           </View>
