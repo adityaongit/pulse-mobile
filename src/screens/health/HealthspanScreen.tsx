@@ -48,6 +48,22 @@ function Orb({ vm, compact }: { vm: HealthspanVM; compact?: boolean }) {
   );
 }
 
+function WhatIfPlan({ items }: { items: HealthspanVM["plan"] }) {
+  const { t } = useTranslation("health");
+  return (
+    <SectionShell variant="card" title={t("whatIf.title")}>
+      <Text className={CAPTION}>{t("whatIf.intro")}</Text>
+      {items.map(({ key, target, benefitYears, reached, observed }) => (
+        <View key={key} className="mt-3 gap-1 border-t border-border pt-3">
+          <Text className="text-[15px] font-semibold">{t(`whatIf.${key}`, { target: formatValue(key === "sleepHours" ? "decimal1" : "grouped", target) })}</Text>
+          <Text className={CAPTION}>{t("whatIf.benefit", { years: formatValue("decimal2", benefitYears) })}</Text>
+          <Text className={CAPTION}>{t(key === "steps" || key === "sleepHours" ? "whatIf.days" : "whatIf.weeks", { reached, observed })}</Text>
+        </View>
+      ))}
+    </SectionShell>
+  );
+}
+
 export function HealthspanScreen() {
   const { t } = useTranslation("health");
   const { data, error, reload } = useDayScreen("healthspan", getHealthspan);
@@ -129,6 +145,7 @@ export function HealthspanScreen() {
       secondary={
         r
           ? [
+              ...(vm.plan.length ? [<WhatIfPlan key="whatIf" items={vm.plan} />] : []),
               <ContributorCard key="sleep" title={t("group.sleep")} items={group("sleep")} />,
               <ContributorCard key="strain" title={t("group.strain")} items={group("strain")} />,
               <ContributorCard key="fitness" title={t("group.fitness")} items={group("fitness")} />,

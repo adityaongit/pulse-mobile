@@ -203,7 +203,7 @@
     "s0R8Term": "Massa magra",
     "s0R8Detail": "100 menos o seu % de gordura corporal. Referência: 100 menos a gordura corporal típica para a sua idade e sexo.",
     "s1Title": "Como é ponderado",
-    "s1P0": "Cada fator corresponde a uma mudança no risco de mortalidade em relação à sua referência, e essa mudança vira anos: 10 × o logaritmo natural da razão de risco. Na referência, um fator não soma nada; melhor tira anos, pior soma. Os fatores disponíveis são escalados para representar os nove.",
+    "s1P0": "O Pulse converte a razão de risco de cada fator em anos multiplicando seu logaritmo natural por 10. Pesos fixos reduzem a sobreposição entre duração do sono, passos, tempo em zonas de frequência cardíaca e frequência cardíaca de repouso. Fatores ausentes contribuem com zero anos.",
     "s1P1": "O Pace of Aging é o seu Pulse Age dividido pela sua idade, de 0,6x a 1,6x.",
     "s2Title": "O que significam as faixas",
     "s2R0Term": "Mais jovem do que a sua idade",

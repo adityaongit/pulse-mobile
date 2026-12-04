@@ -126,7 +126,7 @@ export function ContributorCard({ title, items }: { title: string; items: Health
                     <Text className="shrink text-[17px] font-semibold leading-6">{c.years !== null ? factorTitle(c.years) : c.label}</Text>
                     <InfoButton info={evidence(c)} label={c.label} variant="card" />
                   </View>
-                  <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>
+                  {c.metric.value !== null && <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>}
                   {/* Lean body mass without body fat or height: where to add them. */}
                   {c.key === "leanMass" && c.metric.value === null && <TextLink href="/profile">{t("contributor.openProfile")}</TextLink>}
                   {!!HS_TREND[c.key] && <TextLink href={trendHref(HS_TREND[c.key])}>{t("contributor.viewTrend")}</TextLink>}

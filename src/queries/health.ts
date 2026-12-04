@@ -321,6 +321,7 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
     insight: hs && hs.reason === null ? healthspanInsight(hs.paceOfAging, hs.deltaYears, contributions, hs.termsUsed) : null,
     history,
     contributors,
+    plan: hs?.reason === null ? hs.plan ?? [] : [],
   };
 }
 
@@ -360,7 +361,7 @@ function healthspanInsight(pace: number | null, deltaYears: number, cs: Healthsp
   ];
   if (best && best.years < 0) parts.push(i18n.t("health:insight.boost", { label: label(best), years: localeFixed(Math.abs(best.years), 1) }));
   if (worst && worst.years > 0) parts.push(i18n.t("health:insight.adds", { label: HS_META[worst.key].label, years: localeFixed(worst.years, 1) }));
-  // Say how much of Pulse Age is measured; the engine scales the inputs present to stand for all nine.
+  // Say how many factors contributed to the displayed week.
   if (termsUsed != null)
     parts.push(i18n.t(termsUsed < HEALTHSPAN_TERM_COUNT ? "health:insight.termsSome" : "health:insight.termsAll", { used: termsUsed, total: HEALTHSPAN_TERM_COUNT }));
   return { title, body: parts.join(" ") };

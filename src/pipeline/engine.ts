@@ -14,7 +14,7 @@ import { timeline } from "@/core/engine/context";
 import { DEFAULT_SLEEP_GOAL_HOURS, POOLING } from "@/core/engine/days";
 import { awakeSeconds, type Drain, energyBand, energyStep, WARMUP_DAYS } from "@/core/engine/energyBank";
 import { mean, popStats, roundHalfAway } from "@/core/engine/math";
-import { paceOf, pulseAge, type PulseAgeDay, references } from "@/core/engine/pulseAge";
+import { paceOf, pulseAge, type PulseAgeDay, references, WINDOW_DAYS } from "@/core/engine/pulseAge";
 import { recovery, type RecoveryResult } from "@/core/engine/recovery";
 import {
   hasStages,
@@ -76,7 +76,7 @@ export const newEngineFold = () => ({
   ebDays: 0,
   sleepS: [] as number[],
   /** Pulse Age: the last 28 days' inputs (with their VO2 max and lean %), and the week's result as of its Monday. */
-  ageDays: [] as { day: PulseAgeDay; vo2: number | null; vo2Run: boolean; vo2Est: number | null; lean: number | null }[],
+  ageDays: [] as { day: PulseAgeDay; vo2: number | null; vo2Run: boolean; lean: number | null }[],
   ageWeek: null as { day: string; row: HealthspanRow } | null,
 });
 
@@ -561,18 +561,16 @@ const isSunday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay() === 0
  * Pulse Age for day D. The study computes the week starting Monday W from the 28 days before W; the screens show a
  * week on its Sunday, so the value is stored on that Sunday, from the 28 days ending with it (the same days), with the
  * age at W, and every day after carries it until the next Sunday. Before the first Sunday, each day shows what its own
- * 28 days give. Fitbit's VO2 max and body-fat readings feed VO2 max and lean %; with no Fitbit VO2 max in the 28 days,
- * Pulse's own daily estimate stands in. `halo`: halo's row, for the Fitness Age estimate and body composition it also carries.
+ * 28 days give. Fitbit's VO2 max and body-fat readings feed VO2 max and lean %. Pulse's local VO2 estimate reuses
+ * activity and resting HR, so it belongs to Fitness Age only. `halo` supplies Fitness Age and body composition.
  */
 export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: HealthspanRow, opts: PipelineOptions, data: Data): HealthspanRow {
   const e = f.engine;
   const fitnessEstimate = halo.fitnessEstimate;
-  foldPulseAgeDay(f, d, s, data, fitnessEstimate?.vo2max ?? null);
+  foldPulseAgeDay(f, d, s, data);
   if (isSunday(d.day) || !e.ageWeek) {
     const age = fractionalYears(opts.profile.birthDate, addDays(d.day, 1));
-    // Fitbit's readings are the source of truth; the estimate counts only when the 28 days have none.
-    const measured = e.ageDays.flatMap((x) => (x.vo2 == null ? [] : [x.vo2]));
-    const vo2 = measured.length ? measured : e.ageDays.flatMap((x) => (x.vo2Est == null ? [] : [x.vo2Est]));
+    const vo2 = e.ageDays.flatMap((x) => (x.vo2 == null ? [] : [x.vo2]));
     const r = pulseAge({
       age,
       sex: opts.profile.sex,
@@ -596,7 +594,8 @@ export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: Healt
           contributions: r.factors.flatMap((x) =>
             x.value == null || x.years == null ? [] : [{ key: x.key, value: r2(x.value), reference: r2(refs[x.key]), years: r2(x.years) }],
           ),
-          vo2maxSource: e.ageDays.some((x) => x.vo2Run) ? "run" : measured.length ? "daily" : vo2.length ? "estimate" : null,
+          plan: r.plan,
+          vo2maxSource: e.ageDays.some((x) => x.vo2Run) ? "run" : vo2.length ? "daily" : null,
           bodyComposition: halo.reason === null ? halo.bodyComposition : null,
           dataDays,
           termsUsed: r.present,
@@ -612,12 +611,12 @@ export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: Healt
 }
 
 /** Adds day D's Pulse Age inputs to the 28-day window. */
-function foldPulseAgeDay(f: Fold, d: Day, s: EngineSleep, data: Data, vo2Est: number | null) {
-  // Steps, zone and strength minutes on every day with data (heart rate or steps), as the study's daily metrics. Steps
-  // are the day's count (reference study, `biological-age-muscular.md` § factors: HealthMetric `steps`), the total the
-  // Steps screen shows, not Strain's awake steps, which leave out workouts and sleep.
+function foldPulseAgeDay(f: Fold, d: Day, s: EngineSleep, data: Data) {
+  // Each factor uses its own source. A steps-only day has no observed time in HR zones. A logged strength session
+  // counts even on a day without wearable data.
   const covered = d.s1.engine?.strain != null;
-  const z = d.s1.engine?.strain?.zoneS;
+  const z = d.s1.hrCount > 1 ? d.s1.engine?.strain?.zoneS : null;
+  const strength = strengthMinutes(data, d);
   const bodyFat = d.dm?.bodyFatPct;
   push(
     f.engine.ageDays,
@@ -625,18 +624,17 @@ function foldPulseAgeDay(f: Fold, d: Day, s: EngineSleep, data: Data, vo2Est: nu
       day: {
         sleepHours: d.mainSession ? s.asleepS / 3600 : null,
         sri: s.consistency,
-        steps: covered ? (d.dm?.steps ?? null) : null,
-        zone13Min: covered && z ? (z[2] + z[3]) / 60 : null,
-        zone45Min: covered && z ? (z[4] + z[5]) / 60 : null,
-        strengthMin: covered ? strengthMinutes(data, d) : null,
+        steps: d.dm?.steps ?? null,
+        zone13Min: z ? (z[2] + z[3]) / 60 : null,
+        zone45Min: z ? (z[4] + z[5]) / 60 : null,
+        strengthMin: covered || strength > 0 ? strength : null,
         restingHr: d.rhr,
       },
       vo2: d.dm?.vo2maxRun ?? d.dm?.vo2maxDaily ?? null,
       vo2Run: d.dm?.vo2maxRun != null,
-      vo2Est,
       lean: bodyFat == null ? null : 100 - bodyFat,
     },
-    28,
+    WINDOW_DAYS,
   );
 }
 

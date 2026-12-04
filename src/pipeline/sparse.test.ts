@@ -84,6 +84,24 @@ describe("resting HR without Fitbit's daily value or a sleep session", () => {
 });
 
 describe("Pulse Age on sparse data", () => {
+  it("scores daily steps and a logged strength session without assigning any cardio minutes to a day without HR", async () => {
+    const bare = new MemoryStore();
+    const sunday = "2026-10-04";
+    const start = localMidnight(sunday, TZ) + 3600;
+    await bare.upsertMetrics([{ ...emptyMetrics(sunday), steps: 6000, rhrBpm: 65, vo2maxRun: 40, bodyFatPct: 23 }]);
+    await bare.putSteps([{ ts: start, v: 20 }]); // Enough for a Strain row, but no time in HR zones.
+    await runPipeline(bare, PROFILE, { today: sunday });
+    expect((await bare.getScores(sunday))!.healthspan).toMatchObject({ reason: "calibrating" });
+
+    await bare.upsertExercises([{ id: "strength", day: sunday, startTs: start, endTs: start + 1800, type: "STRENGTH_TRAINING", name: null, calories: null, distanceM: null }]);
+    await runPipeline(bare, PROFILE, { today: sunday });
+    const hs = (await bare.getScores(sunday))!.healthspan as HealthspanRow;
+    if (hs.reason !== null) throw new Error(hs.reason);
+    expect(hs.termsUsed).toBe(5);
+    expect(hs.contributions.map((c) => c.key)).toEqual(["steps", "strength", "restingHr", "vo2max", "leanMass"]);
+    expect(hs.contributions[0].value).toBe(6000);
+  });
+
   it("puts the walk (68 % of max HR) in zone 2 on the engine's zones, every full day", async () => {
     expect((await s1(40)).engine?.strain?.zoneS?.[2]).toBe(30 * 60);
     expect((await s1(SHORT_DAY)).hrMinutesAm + (await s1(SHORT_DAY)).hrMinutesPm).toBe(360);
@@ -93,9 +111,9 @@ describe("Pulse Age on sparse data", () => {
     for (const i of [10, 40]) expect(((await store.getScores(dayAt(i)))!.sleep as { sri: number | null }).sri).toBeNull();
   });
 
-  it("shows no Pulse Age on four factors (fix 9: at least five)", async () => {
-    // Steps, zones 2–3, zones 4–5 and strength; no sleep (so no sleep heart rate for resting HR or consistency), no VO2
-    // max, and the one body-fat reading is outside the 28 days.
+  it("shows no Pulse Age with fewer than five measured factors", async () => {
+    // Only steps and the two zone bands. There are no sleep or strength sessions, and the resting HR and body-fat
+    // readings are outside the 28 days. The local VO2 estimate supplies no additional measurement.
     const hs = (await store.getScores(TODAY))!.healthspan as HealthspanRow;
     expect(hs).toMatchObject({ reason: "calibrating" });
     const ctx: QueryCtx = { store, profile: PROFILE, timeZone: TZ, today: TODAY, now: localMidnight(TODAY, TZ) + 20 * 3600, sync: { lastSyncTs: null, firstDay: FIRST, lastError: null } };

@@ -203,7 +203,7 @@
     "s0R8Term": "Masse maigre",
     "s0R8Detail": "100 moins ta masse grasse en %. Référence : 100 moins la masse grasse typique pour ton âge et ton sexe.",
     "s1Title": "Comment c’est pondéré",
-    "s1P0": "Chaque facteur se traduit en variation du risque de mortalité par rapport à sa référence, et cette variation devient des années : 10 × le logarithme naturel du rapport de risque. À la référence, un facteur n’ajoute rien ; mieux retire des années, pire en ajoute. Les facteurs présents sont pondérés pour représenter les neuf.",
+    "s1P0": "Pulse convertit le rapport de risque de chaque facteur en années en multipliant son logarithme naturel par 10. Des coefficients fixes réduisent le recoupement entre la durée du sommeil, les pas, le temps en zones de fréquence cardiaque et la fréquence cardiaque au repos. Les facteurs manquants contribuent pour zéro année.",
     "s1P1": "Pace of Aging est ton Pulse Age divisé par ton âge, de 0,6x à 1,6x.",
     "s2Title": "Ce que signifient les niveaux",
     "s2R0Term": "Plus jeune que ton âge",

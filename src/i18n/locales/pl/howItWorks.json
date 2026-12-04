@@ -203,7 +203,7 @@
     "s0R8Term": "Beztłuszczowa masa ciała",
     "s0R8Detail": "100 minus Twój % tkanki tłuszczowej. Odniesienie: 100 minus typowa zawartość tłuszczu dla Twojego wieku i płci.",
     "s1Title": "Jak jest ważone",
-    "s1P0": "Każdy czynnik przekłada się na zmianę ryzyka śmiertelności względem swojego odniesienia, a ta zmiana staje się latami: 10 × logarytm naturalny ilorazu ryzyka. W punkcie odniesienia czynnik nic nie dodaje; lepiej odejmuje lata, gorzej je dodaje. Obecne czynniki są przeskalowane, by reprezentować wszystkie dziewięć.",
+    "s1P0": "Pulse przelicza iloraz hazardów każdego czynnika na lata, mnożąc jego logarytm naturalny przez 10. Stałe wagi ograniczają nakładanie się wpływu długości snu, kroków, czasu w strefach tętna i tętna spoczynkowego. Brakujące czynniki wnoszą zero lat.",
     "s1P1": "Pace of Aging to Twój Pulse Age podzielony przez Twój wiek, od 0,6x do 1,6x.",
     "s2Title": "Co znaczą progi",
     "s2R0Term": "Młodziej niż Twój wiek",

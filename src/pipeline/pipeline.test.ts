@@ -94,11 +94,11 @@ describe("runPipeline on the 180-day seed", () => {
     expect(factor.value).toBeCloseTo(counts.reduce((a, b) => a + b, 0) / counts.length, 1);
   });
 
-  it("feeds Pulse Age Fitbit's VO2 max, and Pulse's own estimate only when the 28 days have none", async () => {
+  it("keeps the local VO2 estimate available for Fitness Age without counting its inputs twice in Pulse Age", async () => {
     const sunday = allDays.filter((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0).at(-1)!;
     const measured = col(sunday, "healthspan");
     if (measured.reason !== null) throw new Error(`no Pulse Age on ${sunday}: ${measured.reason}`);
-    expect(measured.vo2maxSource).not.toBe("estimate");
+    expect(measured.vo2maxSource).toBe("run");
 
     // The same history with every Fitbit VO2 max removed.
     const bare = await seeded();
@@ -107,15 +107,10 @@ describe("runPipeline on the 180-day seed", () => {
     const bareRows = new Map((await allRows(bare)).map((r) => [r.day, r]));
     const age = bareRows.get(sunday)!.healthspan!;
     if (age.reason !== null) throw new Error(`no Pulse Age on ${sunday}: ${age.reason}`);
-    expect(age.vo2maxSource).toBe("estimate");
-    const window = allDays.filter((d) => d > dayAt(allDays.indexOf(sunday) - 28) && d <= sunday);
-    const estimates = window.flatMap((d) => {
-      const v = bareRows.get(d)?.healthspan?.fitnessEstimate?.vo2max;
-      return v == null ? [] : [v];
-    });
-    expect(estimates.length).toBeGreaterThan(0);
-    const factor = age.contributions.find((c) => c.key === "vo2max")!;
-    expect(factor.value).toBeCloseTo(estimates.reduce((a, b) => a + b, 0) / estimates.length, 1);
+    expect(age.fitnessEstimate?.vo2max).toBeGreaterThan(0);
+    expect(age.vo2maxSource).toBeNull();
+    expect(age.contributions).toEqual(measured.contributions.filter((c) => c.key !== "vo2max"));
+    expect(age.termsUsed).toBe(measured.termsUsed! - 1);
   });
 
   it("resolves the demo profile's max HR to Tanaka's 183", () => {
@@ -181,7 +176,8 @@ describe("parity with the web app", () => {
     // 31: Blood pressure in Health Monitor (causal spot readings persisted in health_monitor). Version 30's value was "25a36d10947fc464".
     // 32: HRV Status from 21 nights (its baseline needs 14 before the week). Version 31's value was "9d8a77fc84882991".
     // 33: Sleep Needed's WHOOP strain sigmoid and half-bank debt (fix 19). Version 32's value was "ae95b29d44b502c1".
-    "daily_scores.scoring_version": "d67ef409b32b162f",
+    // 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores the what-if plan. Version 33's value was "d67ef409b32b162f".
+    "daily_scores.scoring_version": "d26a5f9b186528ab",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -280,7 +276,8 @@ describe("parity with the web app", () => {
     // 17's value was "2fdf2c34ba15be9c". Version 28: Pulse Age's steps are the day's count, not Strain's awake steps.
     // Version 27's value was "a85973629b8558d7".
     // Version 29: its resting HR is the day's (dayRestingHr). Version 28's value was "441bbc0fac119709".
-    "daily_scores.healthspan": "7ed55edf8a4ceebb",
+    // Version 34: overlap-adjusted contributions, neutral gaps, revised RHR/VO2 curves and the week's what-if targets.
+    "daily_scores.healthspan": "26d3b8b3730062d8",
     // Version 19: the VO2 max categories use Garmin's percentile cut-offs, 40 / 60 / 80 / 95 (were 20 / 40 / 60 / 80), so
     // today's 45.3 at the 61st percentile reads Good, not Excellent; percentiles are unchanged. Version 18's value was
     // "cfad8d1954c878ed".
