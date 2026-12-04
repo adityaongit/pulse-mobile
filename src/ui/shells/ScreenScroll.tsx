@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useRef, type ReactNode } from "
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useLocalSearchParams, usePathname } from "expo-router";
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useScrollViewOffset, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useScrollViewOffset, useSharedValue, withTiming } from "react-native-reanimated";
 import { Ground, HealthspanGround } from "../Ground";
 import { useKeyboardInset, useRevealFocused } from "../keyboard";
 import { useTheme } from "../theme";
@@ -61,6 +61,8 @@ export type ScreenScrollProps = {
   floatingAction?: boolean;
   /** Pull to refresh: called when the user pulls down; the spinner stays until the promise settles. Wire it to "sync now". Without it the screen has no pull-to-refresh. */
   onRefresh?: () => void | Promise<unknown>;
+  /** A sideways swipe across the page: -1 to the right (back a day), 1 to the left (on a day). Home steps its day with it. */
+  onSwipe?: (dir: -1 | 1) => void;
   children: ReactNode;
 };
 
@@ -70,7 +72,7 @@ export type ScreenScrollProps = {
  * it and its fade), the check-in button floating over the foot of a detail screen, the web's pull to sync, and the keyboard:
  * the scroll view ends at its top and brings the focused field into view.
  */
-export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, floatingAction = true, onRefresh, children }: ScreenScrollProps) {
+export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, floatingAction = true, onRefresh, onSwipe, children }: ScreenScrollProps) {
   const { c } = useTheme();
   const clearance = useBottomClearance();
   const pathname = usePathname();
@@ -79,6 +81,14 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
   const scroll = useAnimatedRef<Animated.ScrollView>();
   const offset = useScrollViewOffset(scroll);
   const pull = usePullToSync(offset, onRefresh);
+  // Later than a chart's scrub (8 px) so a drag on a chart stays a scrub; a vertical drag fails it and scrolls.
+  const swipe = Gesture.Pan()
+    .enabled(!!onSwipe)
+    .activeOffsetX([-30, 30])
+    .failOffsetY([-15, 15])
+    .onEnd((e) => {
+      if (Math.abs(e.translationX) > 60 || Math.abs(e.velocityX) > 500) runOnJS(onSwipe!)(e.translationX < 0 ? 1 : -1);
+    });
   const { ref: keyboardRef, onLayout: measureKeyboard, inset: keyboardInset } = useKeyboardInset();
   const landed = useRef<string>(null);
   const content = useRef<View>(null);
@@ -116,7 +126,7 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
       {/* The scroll view ends at the keyboard's top, so a form's fields scroll clear of it (src/ui/keyboard.ts). */}
       <View style={[StyleSheet.absoluteFill, { bottom: keyboardInset }]}>
         <Ground healthspan={!!healthspan} />
-        <GestureDetector gesture={Gesture.Simultaneous(pull.gesture, Gesture.Native())}>
+        <GestureDetector gesture={Gesture.Simultaneous(pull.gesture, swipe, Gesture.Native())}>
         <Animated.ScrollView
           ref={scroll}
           onLayout={onLayout}
