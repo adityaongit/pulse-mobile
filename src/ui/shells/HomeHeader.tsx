@@ -103,7 +103,7 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
               <View
                 accessible
                 accessibilityLabel={t("home.streak", { count: streak })}
-                className="flex-row items-center rounded-full bg-foreground/[0.045]"
+                className="flex-row items-center rounded-full bg-foreground/[0.06]"
                 style={{ marginLeft: -19 * u, height: 36 * u, gap: 10 * u, paddingLeft: 32 * u, paddingRight: 12 * u }}
               >
                 <StreakFlame height={20 * u} />

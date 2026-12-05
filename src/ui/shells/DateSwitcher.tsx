@@ -78,14 +78,14 @@ export function DateSwitcher({ mode, calendar, placement = "body", narrow: narro
       disabled={disabled}
       onPress={() => by(dir * step)}
       hitSlop={bare ? { top: 4, bottom: 4, left: 2, right: 2 } : 8}
-      className={cn("items-center justify-center rounded-full", stepClass, disabled ? (bare ? "opacity-25" : "opacity-35") : bare ? "opacity-70" : "opacity-75")}
+      className={cn("items-center justify-center rounded-full", stepClass, disabled ? (bare ? "opacity-25" : "opacity-35") : bare ? "opacity-70" : "opacity-100")}
     >
-      <Icon icon={dir < 0 ? ChevronLeft : ChevronRight} size={bare ? 16 : 18} tone="foreground" strokeWidth={2.25} />
+      <Icon icon={dir < 0 ? ChevronLeft : ChevronRight} size={bare ? 16 : 18} tone="foreground" strokeWidth={bare ? 2.25 : 2.75} />
     </Press>
   );
 
   return (
-    <View className={cn("flex-row items-center self-center", bare ? "gap-1" : "h-[30px] rounded-full bg-foreground/[0.04] p-px")}>
+    <View className={cn("flex-row items-center self-center", bare ? "gap-1" : "h-[30px] rounded-full bg-foreground/[0.06] p-px")}>
       {steppers && stepper(-1, atStart)}
       <Press
         activeScale={0.96}
