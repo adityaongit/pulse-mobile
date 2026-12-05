@@ -104,7 +104,7 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
                 accessible
                 accessibilityLabel={t("home.streak", { count: streak })}
                 className="flex-row items-center rounded-full bg-foreground/[0.06]"
-                style={{ marginLeft: -19 * u, height: 36 * u, gap: 10 * u, paddingLeft: 32 * u, paddingRight: 12 * u }}
+                style={{ marginLeft: -19 * u, height: 36 * u, gap: 9 * u, paddingLeft: 28 * u, paddingRight: 11 * u }}
               >
                 <StreakFlame height={20 * u} />
                 <Text className="font-numeric font-bold tabular-nums" style={{ fontSize: 17 * u, lineHeight: 17 * u }}>
