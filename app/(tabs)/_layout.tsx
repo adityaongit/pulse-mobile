@@ -1,6 +1,10 @@
+import { useEffect } from "react";
 import { Easing } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Tabs } from "expo-router";
+import { askNotificationPermission, notificationPermission } from "@/background/notify";
+import { applyCheckIn } from "@/background/startup";
+import { readSettings } from "@/background/settings";
 import { TabBar } from "@/ui/shells/TabBar";
 import { useTheme } from "@/ui/theme";
 
@@ -10,6 +14,14 @@ import { useTheme } from "@/ui/theme";
 export default function TabsLayout() {
   const { c } = useTheme();
   const { t } = useTranslation("ui");
+  // Notifications ask once the app is past onboarding (the tabs), at each start while Android may still ask: alerts and
+  // the check-in reminder stay silent without it. A permission turned down for good (no more asking) is left alone.
+  useEffect(() => {
+    void (async () => {
+      if ((await notificationPermission()) !== "undetermined") return;
+      if ((await askNotificationPermission()) === "granted") await applyCheckIn(await readSettings());
+    })();
+  }, []);
   // `sceneStyle`: the ground behind a tab while it switches, not the navigation theme's default. `shift`: the tabs
   // cross-fade and move 50 px toward the tapped side (native driver), over the spec's base duration and standard ease.
   return (
