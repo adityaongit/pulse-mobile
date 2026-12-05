@@ -67,7 +67,7 @@ export function DateSwitcher({ mode, calendar, placement = "body", narrow: narro
   // dayLabel, not pulse's pillLabel: the date reads "THU, OCT 1", without pillLabel's periods.
   const label = week ? rangeLabel(weekStart, weekEnd) : dayLabel(d, today);
   const bare = placement === "header";
-  const stepClass = bare ? "size-9" : narrow ? "size-6" : "size-7";
+  const stepClass = bare ? "size-9" : narrow ? "size-6" : "h-full w-[35px]";
 
   const stepper = (dir: -1 | 1, disabled: boolean) => (
     <Press
@@ -85,7 +85,7 @@ export function DateSwitcher({ mode, calendar, placement = "body", narrow: narro
   );
 
   return (
-    <View className={cn("flex-row items-center self-center", bare ? "gap-1" : "h-[30px] rounded-full bg-foreground/[0.06] p-px")}>
+    <View className={cn("flex-row items-center self-center", bare ? "gap-1" : "h-[30px] rounded-xl bg-foreground/[0.08]")}>
       {steppers && stepper(-1, atStart)}
       <Press
         activeScale={0.96}
@@ -93,7 +93,7 @@ export function DateSwitcher({ mode, calendar, placement = "body", narrow: narro
         accessibilityLabel={t("dateSwitcher.openCalendar", { label })}
         onPress={() => setOpen(true)}
         hitSlop={{ top: bare ? 4 : 8, bottom: bare ? 4 : 8 }}
-        className={cn("items-center justify-center rounded-full", bare ? "h-9 min-w-28 px-2" : cn("h-7 bg-fill-hover px-4", narrow ? "min-w-0 px-2.5" : "min-w-20"))}
+        className={cn("items-center justify-center", bare ? "h-9 min-w-28 rounded-full px-2" : cn("h-full rounded-xl bg-fill-hover", narrow ? "min-w-0 px-2.5" : "min-w-[68px] px-3"))}
       >
         <Text className={cn(bare ? "whitespace-nowrap text-xs font-bold uppercase leading-4 tracking-[0.1em]" : LABEL, "tabular-nums")}>{label}</Text>
       </Press>
