@@ -4,9 +4,8 @@ import { Fragment } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Card, INSET_ROW } from "@/ui/Card";
+import { INSET_ROW } from "@/ui/Card";
 import { InsightCardSkeleton } from "@/ui/metrics/InsightCard";
-import { KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow";
 import { ScoreDialSkeleton } from "@/ui/metrics/ScoreDial";
 import { SleepStagesSkeleton } from "@/ui/metrics/SleepStages";
 import { DetailShell } from "@/ui/shells/DetailShell";
@@ -57,7 +56,7 @@ const loadingPrimary = (t: TFunction<"sleep">) => (
 
 const loadingSecondary = (t: TFunction<"sleep">) => [
   <CardSkeleton key="need" title={t("cards.hoursVsNeeded")} info={cardInfoFor("Hours vs. needed", t("cards.hoursVsNeeded"))}>
-    <MeasureSkeleton rows={[t("skeleton.healthyMinimum"), t("skeleton.recentStrain"), t("skeleton.sleepDebt")]} />
+    <MeasureSkeleton rows={[t("need.healthyMinimum"), t("need.recentStrain"), t("need.sleepDebt")]} />
   </CardSkeleton>,
   <CardSkeleton key="consistency" title={t("cards.consistency")} info={cardInfoFor("Sleep consistency", t("cards.consistency"))}>
     <View className="gap-4">
@@ -115,24 +114,11 @@ export function SleepSkeleton() {
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
       notch
       hero={<ScoreDialSkeleton size="lg" variant="sleep" />}
-      summary={
-        <Card className="gap-0 px-4 py-1">
-          {(["hours", "consistency", "efficiency"] as const).map((l, i) => (
-            <Fragment key={l}>
-              {i > 0 && <View className="h-px bg-border" />}
-              <KeyStatRowSkeleton variant="row" label={t(`stat.${l}`)} />
-            </Fragment>
-          ))}
-          <View className={cn(INSET_ROW, "mb-3 mt-1 py-2")}>
-            <SkeletonText className="w-48" />
-          </View>
-        </Card>
-      }
       insight={<InsightCardSkeleton action={false} />}
       primary={loadingPrimary(t)}
       bodySkeleton={SLEEP_BODY_SKELETON}
       secondary={loadingSecondary(t)}
-      footer={<WeeklyTrendsSkeleton titles={(["sleep", "hours", "hoursNeed", "restorative", "consistency", "timeInBed", "efficiency"] as const).map((k) => t(`weekly.${k}`))} />}
+      footer={<WeeklyTrendsSkeleton titles={(["sleep", "hoursNeed", "consistency"] as const).map((k) => t(`weekly.${k}`))} />}
     />
   );
 }

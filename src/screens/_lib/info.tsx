@@ -1,5 +1,4 @@
-// Info-card copy for the screens (spec §7.2, §7.3, §7.5, §7.15). Final copy: do not reword. The three score cards
-// end with SOURCE_NOTE. Ported from pulse src/app/(app)/_lib/info.tsx: the words are the web's; <P>
+// Info-card copy for the screens (spec §7.2, §7.3, §7.5, §7.15). Final copy: do not reword. Ported from pulse src/app/(app)/_lib/info.tsx: the words are the web's; <P>
 // is a paragraph <Text> styled as the info card's body, the swatch rows are Views.
 import type { ReactNode } from "react"
 import { View } from "react-native"
@@ -27,8 +26,6 @@ function Rows({ rows }: { rows: [swatch: string | null, text: string][] }) {
 
 const t = (k: string) => i18n.t(`ui:infoCards.${k}` as never) as string
 
-/** Under each score's explainer: these are Pulse's own scores, not the reference app's (brand guidelines audit). */
-const SourceNote = () => <Text className="text-[13px] leading-[18px] text-muted-foreground">{t("sourceNote")}</Text>
 
 // Each card is an object of getters, so the text resolves when the card opens, in the language then in use.
 export const RECOVERY_INFO: InfoContent = {
@@ -39,7 +36,6 @@ export const RECOVERY_INFO: InfoContent = {
         <P>{t("recoveryIntro")}</P>
         <Rows rows={[["bg-recovery-green", t("recoveryGreen")], ["bg-recovery-yellow", t("recoveryYellow")], ["bg-recovery-red", t("recoveryRed")]]} />
         <P>{t("recoveryNote")}</P>
-        <SourceNote />
       </>
     )
   },
@@ -53,7 +49,6 @@ export const STRAIN_INFO: InfoContent = {
         <P>{t("strainIntro")}</P>
         <Rows rows={[[null, t("strainLight")], [null, t("strainModerate")], [null, t("strainStrenuous")], [null, t("strainAllOut")]]} />
         <P>{t("strainNote")}</P>
-        <SourceNote />
       </>
     )
   },
@@ -71,7 +66,6 @@ export const SLEEP_INFO: InfoContent = {
       <>
         <P>{t("sleepIntro")}</P>
         <P>{t("sleepDebt")}</P>
-        <SourceNote />
       </>
     )
   },
@@ -106,15 +100,3 @@ export const STRAIN_RECOVERY_INFO: InfoContent = {
   },
 }
 
-/** "Add activity" (Home's card button and the "+" menu): Pulse imports workouts, so this explains where they come from (§11 R2). */
-export const ADD_ACTIVITY_INFO: InfoContent = {
-  get title() { return t("addActivityTitle") },
-  get body() {
-    return (
-      <>
-        <P>{t("addActivity1")}</P>
-        <P>{t("addActivity2")}</P>
-      </>
-    )
-  },
-}

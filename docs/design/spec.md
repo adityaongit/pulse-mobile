@@ -55,6 +55,7 @@ v1 copied the reference app's 2024-25 look from App Store frames and pre-redesig
 | C13 | Health hub ground | Same as every page | Near-black ground with a teal glow at the top | Sampled `#0b3625` / `#112a2e` top centre over `#090909` edges [latest-health-tab-1], [latest-age-orb-mixed-2] |
 | C14 | Stress gauge | 240° arc in three flat segments | 240° arc in one continuous gradient (blue → teal → green → yellow → orange), thin, with a white needle | [latest-stress-monitor-1] |
 | C15 | Home sections | Key statistics, weekly teaser at the bottom | Order and names follow the reference app: monitors, My Day (outlook, activities, journal week, Tonight's sleep), My Dashboard (renamed from Key statistics), the week-in-review banner styled as the reference app's "Your Day In Review" | [latest-home-top-1], [latest-home-collapsed-1], [latest-home-dashboard-1] |
+| C15a | Edit Home | Fixed order | Everything under the dials is a module the owner orders and hides on Edit Home (`/edit-home`, an "Edit Home" card button at the foot of Home), as Zepp's "Edit data cards": live heart rate, Health Monitor and Stress, insights, My Day (outlook and activities), Tonight's sleep, My Journal, Energy Bank, My Dashboard, Strain & recovery, the week banner. The default is the order above; the dials and a Health Monitor alert stay fixed. One width per module (no sizes); a module with nothing to show still hides itself. Stored on the phone (`pulse.home.layout`, default stored as nothing); a module added later lands after the one it follows by default | Owner request, 2026-11-29 |
 | C16 | Motion | Dial sweep only; sheets use library defaults | Adds the header collapse, tab press, sheet and calendar entrances, the orb, and tooltips that follow the pointer; still no page-load choreography (§2.7) | Collapse frames [latest-home-collapsing-1] → [latest-home-collapsed-1]; orb [latest-age-orb-touch-frames] |
 | C17 | Skeletons | Each kit component exports a `.Skeleton` | Same, plus a rule set (§5.19): skeletons reuse the component's own box, so nothing moves when data arrives; the header and tab bar never skeleton | User review 2026-10-02 (plan U16) |
 | C18 | Radii | Cards 12, sheets 16, tab bar 22 | Cards 16, rows inside cards 10, chips 8, sheets 28, tab bar full | Card corners measured 16 pt on [latest-home-top-1]; sheet 28 pt on [latest-sheet-edit-1]; tab bar is a capsule [latest-tabbar-1] |
@@ -407,6 +408,12 @@ Rem values assume 16 px root. "Caps" means the source string is sentence case an
 - Settings › App › Display holds Theme, Units and Clock as rows (`SelectRow`): the label, the choice and a chevron; a
   tap opens the choices in the kit's dropdown (`MenuPanel`), the current one ticked. The dropdown shows and goes at
   once, with no fade.
+- Theme is System, Light, Dark or AMOLED black (stored as `black`). AMOLED black is the dark theme for OLED screens,
+  where a black pixel is off: the root view takes `global.css`'s `.pure-black` class (`BLACK` in `src/ui/palette.ts`
+  for Skia and native chrome). The ground, cards, menus and the glass bars are `#000`; cards and menus take their shape
+  from a 1 px white ring at 13–16 % (`--card-ring`, transparent in the other themes). Only small controls keep a dim
+  fill so they read: buttons `#1e1e20`, fields `#18181a`, rows inside a card `#0e0e0f`, dial tracks `#202022`. Colours
+  and text keep the dark palette.
 - No data: `--` in the same role as the value would have been, `text-muted-foreground`.
 - Large text: never below `tracking-[-0.04em]`; `text-balance` on titles; `text-pretty` on body; `truncate` with `min-w-0` on every flex child holding a name.
 
@@ -1114,6 +1121,14 @@ Purpose: another app's Energy Bank in the reference app's language: intraday res
 
 States: loading (`h-[140px]` skeleton); empty: "Energy Bank starts once you wake up."; reason (no Recovery or no sleep yet): ReasonPlaceholder md; provisional: inherits Recovery's provisional flag (tag on the card header); value as anatomy.
 
+Home's Energy Bank card is the summary: the level on its meter, "Woke at", the chart and Charged / Drained, with no drain
+list. The whole card opens **Energy Bank** (`/health/energy?d=`, `src/screens/health/EnergyScreen.tsx`, after
+pulse-android's EnergyScreen): the same summary as the hero (with the provisional note), "Higher / Lower than usual /
+About usual" against the same minute on up to 14 earlier days (three or more needed, ±3 points is "about"), the day's
+chart, **Charged by** (sleep up to waking, each nap, and calm time as the rest of the charge) and **Biggest drains** (the
+three largest, in time order, each with its icon, its span and the points it took). The view model is
+`getEnergy` in `src/queries/energyExtras.ts`.
+
 ### 5.10 StressChart (`charts/StressChart.tsx`)
 
 Purpose: intraday stress 0-100 (6-minute slots, the Pulse engine) with level-coloured line and sleep/workout markers [stress-monitor], [stress-monitor-device].
@@ -1331,6 +1346,7 @@ Plan U16 asks that nothing moves when data arrives. Every kit component's `.Skel
 - Position follows the pointer (`position` unset); bars snap to the hovered category, lines and areas snap to the nearest point (`ComposedChart` default with `accessibilityLayer`).
 - Touch: `onTouchMove` scrubs (Recharts default); the header readout switches to the scrubbed point, as v1 TrendChart.
 - Look: tooltip material (§2.6), label in caption role, values in the chart text role.
+- Mobile: the card never covers the marks it describes (`tooltipPlace` in `src/ui/charts/geometry.ts`). It sits at the top of the chart, centred on the cursor, when that clears the scrubbed dot or bar; else just below the lowest mark; else beside the marks at the top, right of the cursor, or left near the right edge.
 
 ---
 
@@ -1344,8 +1360,8 @@ Voice (the reference app's): plain, second person, present tense, calm. Say what
 | Section titles, body, sheet titles | Sentence case | "My Day", "Key statistics", "How Recovery works" |
 | Score names | Capitalised as names | Recovery, Strain, Sleep Performance, Strain Target, Energy Bank, Health Monitor, Stress Monitor, Sleep Planner, Pulse Age, Pace of Aging |
 | Recovery | integer + `%` | `72%` |
-| Strain | one decimal, no unit | `9.4`, `14.0` |
-| Strain Target | range with spaced hyphen | `12.0 - 15.0` |
+| Strain | integer + `%`, the real value above 100 (0 to 100 on most days, up to about 129) | `45%`, `112%` |
+| Strain Target | range of percents with spaced hyphen | `52 - 80%` |
 | Sleep performance, efficiency, consistency, restorative, SpO2 | integer + `%` | `84%` |
 | Durations (sleep, zones, activity) | `h:mm` (zone rows `h:mm:ss`, seconds small) | `7:42`, `0:22:40` |
 | Durations in sentences | words | "38 minutes", "1 hour 12 minutes" |
@@ -1367,15 +1383,17 @@ Voice (the reference app's): plain, second person, present tense, calm. Say what
 | Negative sign | `−` (U+2212) | `−0.4` |
 | Missing | `--` | `--` |
 | Band words | Green, Yellow, Red; Low, Medium, High (stress) | |
-| Strain categories (info sheet only) | Light 0-9.9, Moderate 10-13.9, Strenuous 14-17.9, All out 18-21 | |
+| Strain categories (info sheet only) | Light up to 40%, Moderate 41 - 60%, Strenuous 61 - 79%, All Out 80% and above | |
 | Loading text (rare, buttons only) | ends with `…` | "Saving…", "Connecting…" |
-| Toasts | past tense of the action | "Check-in saved", "Google disconnected" |
+| Toasts | past tense of the action | "Check-in saved", "Dashboard saved", "Home saved" |
+| Usual range | "Usual {low} - {high}", never "± SD" on screen | "Usual 46 - 58 ms" |
+| Comparison with the 30-day average | "vs. 30-day avg" (aside), "30-day avg {value}" (caption), once per view | "30-day avg 52 ms" |
 
 **v2 copy additions** (same voice rules):
 
 | Thing | Copy | Evidence |
 |---|---|---|
-| Home sections | "My Day", "My Dashboard", "My journal", "Behaviour insights" (button), "Strain & recovery" | [latest-home-collapsed-1], [latest-home-dashboard-1], [latest-home-collapsed-2] |
+| Home sections | "My Day", "My Dashboard", "My Journal", "Behaviour insights" (button), "Strain & recovery" | [latest-home-collapsed-1], [latest-home-dashboard-1], [latest-home-collapsed-2] |
 | Day banners | "Your daily outlook", "Your day in review", "Your week in review" | [latest-home-collapsing-1], [latest-home-top-1] |
 | Streak | count only; `aria-label` "{n}-day streak"; title "Days in a row with your band worn" | [latest-home-sticky-header-user-2025] |
 | Sync status | "Now", "12m", "3h", "2d", "Demo" | battery slot [latest-home-sticky-header-user-2025] |
@@ -1383,7 +1401,29 @@ Voice (the reference app's): plain, second person, present tense, calm. Say what
 | Journal insights title | "Behaviour insights" (the reference app's term, in Pulse's existing British spelling: one spelling everywhere) | [latest-journal-insights-1] |
 | Healthspan calibrating notice | "Your Healthspan is calibrating, so changes in your Pulse Age are normal. It settles as Pulse collects more data." | [latest-age-orb-amber-1] |
 | Pace of Aging chip | "Slower vs. last week" / "Faster vs. last week" / "No change vs. last week" | [latest-age-orb-green-1], [latest-age-orb-mixed-2] |
-| Dashboard aside | "vs. 30-day average" (unchanged) | |
+| Dashboard editor | "Edit dashboard" (the header button and the page title); saving goes back with the toast "Dashboard saved" | UX audit 2026-11-29 |
+
+### 6.1 Rules (UX audit, 2026-11-29)
+
+These three rules hold on every screen. The audit is `docs/ux-audit.md`.
+
+1. **Empty states.**
+   - A card whose source never had data is hidden.
+   - A screen whose main metric has no value shows one reason line at the hero and hides everything that depends on it.
+   - Never show `--` next to a reason. A row or tile with a reason shows the reason in place of the value.
+   - An `EmptyState` with a button is only for lists the owner fills. Its body is at most 8 words.
+   - Say "on this day", not "today", for past days.
+2. **Copy length.**
+   - A permanent line is at most 12 words, and a caption at most 8.
+   - Never repeat the card title, the chip or the date.
+   - No citations, brand names or statistics terms (SD, CI, RMSSD) outside info dialogs.
+   - One name per feature, with score names capitalised.
+   - One unit, dash and date style.
+3. **Info button.**
+   - Definitions, methods, thresholds, legends, sources and caveats go behind the (i), not in footnotes under a card. ZoneBars puts its zone note behind its own (i).
+   - At most 2 short paragraphs plus a band list.
+   - Disclaimers appear once, in About and onboarding, plus the ECG page.
+   - Every Metric and Trend View page puts its explainer behind the header (i), in place of an About card.
 
 ---
 
@@ -1416,8 +1456,8 @@ Shell: `PageShell layout="home"` with `HomeHeader` (§4.3). References: [latest-
 | 6 | Monitor row | two linked cards, `grid grid-cols-2 gap-3` | v1 copy (Health Monitor "Within range / 5/5 Metrics"; Stress Monitor value chip + level + time) | v1 + A1 | [latest-home-top-1], [latest-home-top-3] |
 | 7 | My Day | SectionShell `section` "My Day" with the white "+" square at the right (opens the check-in sheet, the FloatingAction's twin; `aria-label="Add to today"`) | "My Day" | | [latest-home-collapsed-1] |
 | 7a | Daily outlook / Day in review | 56 px banner row, `rounded-2xl`, icon 22 + text body-strong + `ChevronRight`: morning (before 17:00) "Your daily outlook" on `bg-linear-to-r from-outlook-from to-outlook-to` with `Sun`; evening "Your day in review" on the banner gradient with `Moon`. Tap opens an InfoDialog with U10's day summary text | as left | hidden when U10 has no text | [latest-home-collapsing-1], [latest-home-top-1] |
-| 7b | Today's activities | SectionShell `card` "Today's activities" (past: "Activities"), `Maximize2` → `/strain?d=`; Sleep / Activity rows `space-y-2`; footer buttons `grid grid-cols-1 gap-2` "+ Add activity" is **not** adopted (Pulse imports activities); instead a caption "Workouts appear after Fitbit syncs them." when today has only sleep | v1 row copy | v1 empty copy | rows and buttons [latest-home-collapsed-1], [latest-home-collapsing-1] |
-| 7c | My journal (week) | SectionShell `card` "My journal" + `ChevronRight` → `/journal`; seven columns: weekday caps (stat-label, `text-muted-foreground`, today white) over a 28 px circle: done `bg-optimal text-background` with `Check` 16, not done `ring-1 ring-white/25`, future none; footer button `h-12 rounded-xl bg-secondary` with `Sparkles` "Behaviour insights" → `/journal/insights` | "My journal", "Behaviour insights" | first week: circles only | [latest-home-collapsed-1], [latest-home-top-1] video |
+| 7b | Today's activities | SectionShell `card` "Today's activities" (past: "Activities"), `Maximize2` → `/strain?d=`; Sleep / Activity rows `space-y-2`; footer: one "Start activity" button (today only). No "Add activity": it only pointed at the Fitbit app (UX audit, 2026-11-29; supersedes R2, R21) | v1 row copy | "No activities yet today." | rows and buttons [latest-home-collapsed-1], [latest-home-collapsing-1] |
+| 7c | My Journal (week) | SectionShell `card` "My Journal" + `ChevronRight` → `/journal`; seven columns: weekday caps (stat-label, `text-muted-foreground`, today white) over a 28 px circle: done `bg-optimal text-background` with `Check` 16, not done `ring-1 ring-white/25`, future none; footer button `h-12 rounded-xl bg-secondary` with `Sparkles` "Behaviour insights" → `/journal/insights` | "My Journal", "Behaviour insights" | first week: circles only | [latest-home-collapsed-1], [latest-home-top-1] video |
 | 7d | Energy Bank | v1 card | v1 | v1 | Another app-only, the reference app language (v1) |
 | 7e | Tonight's sleep | v1 card, restyled as the reference app's: two time blocks with icons (`Sunset`-style `Moon` left "Recommended bedtime", `AlarmClock` right "Typical wake") joined by a dashed rule; the Peak / Perform / Get by toggle stays | v1 | v1 | "TONIGHT'S SLEEP 11:20 ----- 8:30" [latest-home-top-1] |
 | 8 | My Dashboard | SectionShell `section` "My Dashboard" (renamed from Key statistics; the aside "vs. 30-day average" stays); each metric is its **own** 56 px card-material row (not rows in one card): icon 22 left, label stat-label, value right (stat value row role) with the 30-day average under it and the delta arrow right of it. A pencil at the header's right opens the picker (§11 CD1) | v1 rows and links, in the order the owner chose (default: the v1 order) | per-row reason copy | separate row cards [latest-home-dashboard-1] |
@@ -1995,6 +2035,7 @@ Shell: `DetailShell title="Healthspan" subtitle="Next update in {n} days" dateSw
 | summary | Card: "Pace of Aging" (card title) + TickScale `marker` −1.0x to 3.0x, leading "Slow" (`Turtle`), trailing "Fast" (`Rabbit`), end labels "−1.0x", "1.0x", "3.0x" | caption "Compares your last 30 days with your 6-month Pulse Age." | under 6 months: tag "Provisional" + caption "Pace of Aging uses a 6-month window. It firms up as history builds." |
 | insight | InsightCard with title | e.g. title "Steady and healthy", body "Your Pace of Aging slowed by 0.4x this week, mostly from more time in zones 1-3." | hidden when no data |
 | primary | SectionShell `card` "Pulse Age history" + TrendChart `colorBy="single"` (weekly points, line), with a `ReferenceLine` at chronological age labelled "Your age" | n/a | "History builds one week at a time." |
+| before the contributor cards | SectionShell `card` "What-if plan". Each row shows a daily or weekly target, the modeled change in Pulse Age, and how often the target was reached in the displayed score's 28-day window. | Ranked by estimated benefit × observed frequency. | Hidden when no target can be modeled. |
 | secondary 1 | SectionShell `card` "Sleep" + ContributorRow `healthspan` × 2 | "Hours of sleep" `h:mm` per night, "Sleep consistency" % | per-row reason |
 | secondary 2 | SectionShell `card` "Strain" + ContributorRow × 4 | "Time in zones 1-3" `h:mm` per week, "Time in zones 4-5" `h:mm` per week, "Strength activity time" `h:mm` per week, "Daily steps" | |
 | secondary 3 | SectionShell `card` "Fitness" + ContributorRow × 3 | "VO2 max" ml/kg/min (caption "From runs" or "Estimated: counts half"), "Resting heart rate" bpm, "Lean body mass" kg | lean mass missing: "No lean body mass: add weight and body fat in Fitbit. Left out of Pulse Age." |
@@ -2637,11 +2678,12 @@ For users with coach access (admin panel, docs/setup.md "AI coach"); anyone else
 - **Setup** (one 560 px column): "Before you start" (four bullets: what is sent to which provider with the user's own key, the provider's pricing, chats saved on this server, not medical advice) with the primary sheet button **Allow**. Then "Connect your AI provider": provider pills (`ToggleGroup`, `rounded-full ring-1 ring-border`, on: `bg-secondary ring-coach/60`), API key (`AuthField type="password"`, hint "Encrypted on this server and never shown again." plus a `text-coach` link to the provider's key page), Model (pre-filled, editable), **Test and save** (sheet button; "Testing…" while the 1-token test runs). The owner's local model appears first as "This server's model", with no key field.
 - **Chats**: chat-app pattern, never a sheet. From 1280 px a 264 px chat list sits beside the conversation (sticky): **New chat** (`SquarePen`, secondary), then chats grouped Today / Yesterday / Previous 7 days / Earlier in the user's time zone (grouped on the server); the open chat is highlighted; each row's `Ellipsis` menu (on hover for a mouse, always on touch) holds **Delete chat**, with a confirmation. Below 1280 px a **Chats** link (with the count) opens `/coach/chats`, the same list as a page; **New chat** (`SquarePen`) sits beside it once a chat has started.
 - **Chat** (720 px column): empty state the Mark in the insight-gradient ring, "What would you like to know?", one line naming the provider and "It's not medical advice.", then neutral outline chips (ring turns coach-blue on hover): **Today’s brief** plus three questions chosen from today’s Recovery, prior-30-day HRV baseline, sleep, Strain Target and sync state. They send only after a tap, then **Check in for today** (opens the check-in sheet).
-- **Messages**: the user's in a `bg-secondary rounded-2xl` bubble, right, max 85 %; the coach's on the ground beside the Mark avatar, as `Prose` (paragraphs, bullets, bold; never HTML). Tool results render as kit cards: `get_day` is a card-material card with three `MiniRing` + value + caps label (a reason word such as "Syncing" or "Not worn" instead of a number when the metric has none), then up to three contributor rows with ± points. Sleep, trend, workout, habit, health and report tools render compact evidence cards from the existing kit. Every successful tool shows a **Based on** link to its source screen, including the returned date or period. Trends retain missing-day gaps and show measured-day coverage; habit cards show sample sizes and uncertainty, with association copy. Bedtime options are labelled as plans. While running, a caption with a pulsing `bg-coach` dot ("Looking at your day…").
+- **Messages**: the user's in a `bg-secondary rounded-2xl` bubble, right, max 85 %; the coach's on the ground beside the Mark avatar, as `Prose` (paragraphs, bullets, bold; never HTML). Tool results render as kit cards: `get_day` is a card-material card with three `MiniRing` + value + caps label (a reason word such as "Syncing" or "Not worn" instead of a number when the metric has none), then up to three contributor rows with ± points, and — when any food is logged for that day — a "Nutrition · {day}" card of calories eaten, protein, carbs and fat, with its **Based on** link to `/nutrition`. Sleep, trend, workout, habit, health and report tools render compact evidence cards from the existing kit. Nutrition counts as the Nutrition screen counts it (the synced roll-up plus Pulse's own entries, a meal logged in both apps once), and each value is provisional while the day is still running; `get_trend` reads `calories_in`, `protein`, `carbs` and `fat` over completed days, marking today `excludedPartialDay` like Strain and steps. Every successful tool shows a **Based on** link to its source screen, including the returned date or period. Trends retain missing-day gaps and show measured-day coverage; habit cards show sample sizes and uncertainty, with association copy. Bedtime options are labelled as plans. While running, a caption with a pulsing `bg-coach` dot ("Looking at your day…").
 - **Composer**: `GLASS` bar, sticky at the bottom of the chat column (so it lines up with the messages at every width), radius 24 with an 18 px field inside (concentric), a `bg-field` textarea that grows to 5 lines (Enter sends, Shift+Enter breaks), primary round **Send** or secondary **Stop** while streaming.
 - **States**: thinking caption; error `role="alert"` card (`bg-recovery-red/12`) for too many requests, a dead key, or a provider refusal; the finished answer is announced once through an `aria-live="polite"` region, without markup.
-- **Coaching and continuity**: readiness guidance uses Recovery bands, constrained by sleep, training load and today’s Strain Target. Replies explain evidence and next actions; requested analysis can be longer than a simple answer. Older turns are summarized after 30 unsummarized messages using the user’s provider, retaining 20 recent messages. Summaries preserve user preferences and earlier decisions, omit biometric readings, and are invalidated after edits to the summarized prefix. Full transcripts remain saved. A failed summary falls back to a bounded recent history. No goals are saved across separate chats.
-- **Settings › Coach** (after Appearance): Provider, Model, API key as `••••last4`; Change (provider sheet), Remove key, Delete chats, Turn off. With notifications on (VAPID keys set): **Morning brief**, a switch (off by default; on starts at 7:00 AM and shows a time input that saves when it loses focus) that sends "Your brief is ready" once per local day at or after that time, once today's Recovery exists; the tap opens `/coach?brief=1`, which asks for today's brief at once, so nothing is spent on a brief nobody opens. **About you**: up to 500 characters of the user's own notes, appended to the instructions as preferences inside `<user_notes>`; they never change the rules, safety limits or tool use.
+- **Coaching and continuity**: readiness guidance uses Recovery bands, constrained by sleep, training load and today’s Strain Target. Replies explain evidence and next actions; requested analysis can be longer than a simple answer. Older turns are summarized after 30 unsummarized messages using the user’s provider, retaining 20 recent messages. Summaries preserve user preferences and earlier decisions, omit biometric readings, and are invalidated after edits to the summarized prefix. Full transcripts remain saved. A failed summary falls back to a bounded recent history. Facts the person states about themselves are remembered across separate chats: they are captured automatically, reviewed and deleted on `/coach/memory`, and sent with every turn as the person’s own statements, never as instructions.
+- **Settings › Coach** (after Appearance): Provider, Model, API key as `••••last4`; Change (provider sheet), Remove key, Delete chats, Turn off. With notifications on (VAPID keys set): **Morning brief**, a switch (off by default; on starts at 7:00 AM and shows a time input that saves when it loses focus) that sends "Your brief is ready" once per local day at or after that time, once today's Recovery exists; the tap opens `/coach?brief=1`, which asks for today's brief at once, so nothing is spent on a brief nobody opens. **About you**: up to 500 characters of the user's own notes, appended to the instructions as preferences inside `<user_notes>`; they never change the rules, safety limits or tool use. **Let the coach remember things**, a switch (on once consent is on; off stops both capture and sending, and the memory screen says so), with **What the coach remembers** opening `/coach/memory`.
+- **Memory** `/coach/memory` (from Settings › Coach, "What the coach remembers"): `DetailShell` at the phone's detail width, the intro saying the facts hold across chats and are sent to the chosen provider with every answer and every activity card, then the switch, then the facts in one card ordered by the injection's rank (condition, medication, injury, then goal, preference, other). A fact that fits the per-turn cap carries "In use" (nothing does while the switch is off); a future expiry reads "Until <date>", a superseded row "Replaced" and a past one "Expired", both without the edit control (delete stays). Edit saves on blur; **Add something**, **Delete all memories** with a confirmation; the empty state explains that saying something in chat adds it.
 
 ### 7.22 Nutrition `/nutrition` and the food sheet `/food` (phone only, I17)
 
@@ -2680,6 +2722,20 @@ No PWA design; halo's phone additions on our kit. Targets live on the phone (Asy
 ### 7.27 Report share (halo)
 
 The report header's right action is a ghost `Share2` button: the report as plain text (period, averages against the period before, sleep, activity, biggest changes, focus) through the system share sheet.
+
+### 7.28 Search `/search?d=`
+
+No PWA design. One field over every destination: the dashboard's metrics, the screens, the settings and the help pages (`src/screens/search/catalogue.ts`, about 90 entries built from `DASHBOARD_METRICS`, More's rows and `SCORE_DOCS`).
+
+- **Entry.** `SearchButton` (`src/screens/search/SearchButton.tsx`): a 44 px round ghost button with lucide `Search`, in a header's right slot. It carries `?d=` when a past day is selected.
+- **Page.** A `TaskPage` titled Search. The field is Settings' `TextField variant="search"` with the search glyph on the left, focused on open, no autocorrect, return key "search". Return opens the top match.
+- **Before typing.** "Recent" (the last six destinations opened, ids only in AsyncStorage `pulse.search.recent`; the query is never stored), then "Suggested": Recovery, Sleep Performance, Strain, HRV, RHR, VO2 max, Energy Bank, Stress Monitor.
+- **While typing.** Matches in groups: Scores, Sleep, Vitals, Activity, Body, Nutrition, Tools, Settings, Help. Groups follow their best match, so the first row is the one Return opens. Rows look like `LinkList` rows: a 56 px card, the icon (`STAT_ICON` where the metric has one, else one per screen or group), the caps name, a chevron. No live values in v1.
+- **Ranking** (`src/lib/search.ts`, match-sorter): exact name or alias, then prefix, word prefix, contains, acronym, letters in order. Ties go metrics, then screens, then settings, then help. One typed letter counts only exact and prefix matches. The query and every name are folded (no accents, ł → l, ß → ss, ё → е), so "zmiennosc" finds Zmienność.
+- **Names.** Rows show the app's names. Each entry also matches its English name, the code's abbreviations (vo2, hrv, rhr, spo2, bp, hr, azm, kcal) and the words in `search:alias.<id>` in the language in use and in English, so "sleep score" finds Sleep Performance and "readiness" finds Recovery.
+- **Day.** Screens that read `?d=` open on the selected day (`dayHref`). The Journal, a tab, is reached with `openLink`, which closes the stack over the tabs.
+- **Empty.** No match: one centred muted line, "Nothing matches “…”". A hidden polite live region reads the result count.
+- **Tools** is a ninth group beyond the eight planned, for screens that are neither a metric nor a setting: Journal, Behaviour insights, Trends, Reports, Coach, Breathe, Edit Home.
 
 ---
 

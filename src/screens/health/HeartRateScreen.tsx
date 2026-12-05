@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
-import { dayLabel, MISSING } from "@/lib/format";
+import { MISSING } from "@/lib/format";
 import { getHeartRate } from "@/queries/health";
 import type { HeartRateVM } from "@/queries/types";
 import { refreshLiveHr, useLiveHr } from "@/state/liveHr";
@@ -57,7 +57,7 @@ function HeartRateHero({ v, now }: { v: HeartRateVM; now: number }) {
   const avg = bpms.length ? Math.round(mean(bpms)) : null;
   const big = v.isToday ? (v.latest?.bpm ?? null) : avg;
   const stats = [
-    { id: "range", label: t("heartRate.range"), value: bpms.length ? `${Math.min(...bpms)}–${Math.max(...bpms)}` : MISSING, spoken: bpms.length ? `${Math.min(...bpms)} to ${Math.max(...bpms)}` : t("heartRate.noReadings") },
+    { id: "range", label: t("heartRate.range"), value: bpms.length ? `${Math.min(...bpms)}–${Math.max(...bpms)}` : MISSING, spoken: bpms.length ? t("heartRate.rangeSpoken", { low: Math.min(...bpms), high: Math.max(...bpms) }) : t("heartRate.noReadings") },
     ...(v.isToday ? [{ id: "average", label: t("heartRate.average"), value: avg === null ? MISSING : String(avg), spoken: avg === null ? t("heartRate.noReadings") : String(avg) }] : []),
     { id: "resting", label: t("heartRate.resting"), value: v.restingHr === null ? MISSING : String(v.restingHr), spoken: v.restingHr === null ? t("heartRate.notYet") : String(v.restingHr) },
   ];
@@ -108,8 +108,9 @@ export function HeartRateScreen() {
       },
     [vm],
   );
-  if (!data || !vm || !series) return error ? <ErrorView detail retry={reload} /> : <HeartRateLoading />;
-  const { d, today } = data;
+  if (!data || !vm || !series) return error ? <ErrorView detail title={t("title.heartRate")} retry={reload} /> : <HeartRateLoading />;
+  // No reading on the day: one line in the hero, and no chart or zones to show empty.
+  const empty = !vm.points.some((p) => p.v !== null) && !vm.latest && vm.restingHr === null;
   return (
     <DetailShell
       title={t("title.heartRate")}
@@ -118,25 +119,31 @@ export function HeartRateScreen() {
       info={HEART_RATE_INFO}
       hero={
         <LiveHeartRateHero isToday={vm.isToday}>
-          <HeartRateHero v={vm} now={now} />
+          {empty ? <Text className="max-w-72 py-4 text-center text-[15px] leading-[22px] text-foreground-secondary">{vm.isToday ? t("heartRate.noneToday") : t("heartRate.noneDay")}</Text> : <HeartRateHero v={vm} now={now} />}
         </LiveHeartRateHero>
       }
       primary={
-        <SectionShell variant="card" title={vm.isToday ? t("today", { ns: "common" }) : dayLabel(d, today)} info={{ title: t("heartRate.chartInfoTitle"), body: t("heartRate.chartInfoBody") }}>
-          <IntradayHrChart data={series} zoned />
-        </SectionShell>
+        empty ? undefined : (
+          <SectionShell variant="card" title={t("title.throughDay")} info={{ title: t("heartRate.chartInfoTitle"), body: t("heartRate.chartInfoBody") }}>
+            <IntradayHrChart data={series} zoned />
+          </SectionShell>
+        )
       }
-      secondary={[
-        <SectionShell key="zones" variant="card" title={t("title.timeInZones")} info={cardInfo("Time in zones")}>
-          <ZoneBars variant="rows" data={zoneBars(vm.zones)} note={vm.zoneNote} emptyCopy={vm.isToday ? t("heartRate.zonesEmptyToday") : t("heartRate.zonesEmptyDay")} />
-        </SectionShell>,
-      ]}
+      secondary={
+        empty
+          ? undefined
+          : [
+              <SectionShell key="zones" variant="card" title={t("title.timeInZones")} info={cardInfo("Time in zones")}>
+                <ZoneBars variant="rows" data={zoneBars(vm.zones)} note={vm.zoneNote} emptyCopy={vm.isToday ? t("heartRate.zonesEmptyToday") : t("heartRate.zonesEmptyDay")} />
+              </SectionShell>,
+            ]
+      }
     />
   );
 }
 
 const loadingPrimary = () => (
-  <SectionShell variant="card" title={i18n.t("common:today")}>
+  <SectionShell variant="card" title={i18n.t("health:title.throughDay")}>
     <IntradayHrChartSkeleton />
   </SectionShell>
 );

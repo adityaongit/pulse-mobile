@@ -144,7 +144,7 @@ export function HomeSkeleton({ stats = DASHBOARD_DEFAULT }: { stats?: DashboardK
           </View>
         ),
         aside: (
-          <SectionShell variant="section" title={t("section.myDashboard")} aside={t("section.vsAverageFull")} action={ICON_SLOT}>
+          <SectionShell variant="section" title={t("section.myDashboard")} action={ICON_SLOT}>
             <View accessibilityElementsHidden className="gap-2">
               {stats.map((key) => (
                 <KeyStatRowSkeleton key={key} variant="card" label={DASHBOARD_LABEL[key]} icon={statIcon(key)} />

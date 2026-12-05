@@ -1,6 +1,6 @@
 // Settings › Goals `/settings?s=goals` (halo src/screens/settings/goals.tsx and weeklyPlan.tsx), on our kit: each daily
 // goal as a row with its target in a box (its unit inside, in the person's units), the weekly Active Zone Minutes
-// target, then the Weekly plan's targets with the evidence behind each default. A cleared box turns its goal off. Saved as typed (src/state/goals.ts, src/state/weeklyPlan.ts), so the
+// target, then the Weekly plan's targets (the evidence behind each default is in the card's info). A cleared box turns its goal off. Saved as typed (src/state/goals.ts, src/state/weeklyPlan.ts), so the
 // cards and trend lines follow at once; an out-of-range number is shown in red and not saved.
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,7 @@ import { i18n } from "@/i18n/config";
 import { GOAL_KEYS, GOAL_META, type GoalKey } from "@/queries/goals";
 import { PLAN_KEYS, PLAN_META, type PlanKey } from "@/queries/weeklyPlan";
 import { STAT_ICON } from "@/screens/_lib/view";
-import { BODY, ChoiceMenu, HINT, ROW_LABEL, ROW_RULE, TextField, type SelectOption } from "@/screens/settings/controls";
+import { BODY, ChoiceMenu, ROW, ROW_LABEL, ROW_RULE, TextField, type SelectOption } from "@/screens/settings/controls";
 import { hmm, unitLabel } from "@/lib/format";
 import { quantity } from "@/lib/units";
 import { useGoals, isDefaultGoals, parseTarget, TARGET_LIMITS, targetText, withEnabled, withTarget, type TargetKey } from "@/state/goals";
@@ -22,6 +22,7 @@ import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { useMenu } from "@/ui/Menu";
 import { Press } from "@/ui/Press";
+import type { InfoContent } from "@/ui/shells/InfoButton";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
@@ -29,22 +30,18 @@ import { SleepGoal } from "./SleepGoal";
 import { PLAN_ICON } from "./WeeklyPlan";
 
 /**
- * One goal or habit: one row (icon, name, the target's box), then its error or hint under the row at full width from the
- * name's edge, so a long hint never squeezes the row. Off, the icon and name dim and the box reads "Off".
+ * One goal or habit: one row (icon, name, the target's box), then its error under the row at full width from the
+ * name's edge, so a long error never squeezes the row. Off, the icon and name dim and the box reads "Off".
  */
-function TargetField({ icon, label, on, error, hint, field, rule }: { icon: LucideIcon; label: string; on: boolean; error?: string; hint?: string; field: ReactNode; rule: boolean }) {
+function TargetField({ icon, label, on, error, field, rule }: { icon: LucideIcon; label: string; on: boolean; error?: string; field: ReactNode; rule: boolean }) {
   return (
-    <View className={cn("py-3", rule && ROW_RULE)}>
-      <View className="flex-row items-center gap-3">
+    <View className={cn(rule && ROW_RULE)}>
+      <View className={cn(ROW, "justify-start")}>
         <Icon icon={icon} size={20} tone={on ? "foreground" : "muted-foreground"} />
         <Text className={cn(ROW_LABEL, "min-w-0 flex-1", !on && "text-muted-foreground")}>{label}</Text>
         <View className={BOX_WIDTH}>{field}</View>
       </View>
-      {error ? (
-        <Text accessibilityRole="alert" className="pl-8 pt-1 text-[13px] font-medium leading-[18px] text-recovery-red-text">{error}</Text>
-      ) : hint ? (
-        <Text className={cn(HINT, "pl-8 pt-1")}>{hint}</Text>
-      ) : null}
+      {!!error && <Text accessibilityRole="alert" className="pb-2 pl-8 text-[13px] font-medium leading-[18px] text-recovery-red-text">{error}</Text>}
     </View>
   );
 }
@@ -168,15 +165,30 @@ function DailyGoals() {
         <Text className={cn(BODY, "pb-1")}>{t("settings.dailyBody")}</Text>
         <View>{GOAL_KEYS.map((k, i) => field(k, k, i > 0))}</View>
       </SectionShell>
-      <SectionShell variant="card" title={t("settings.weeklyTitle")}>
-        <Text className={cn(BODY, "pb-1")}>{t("settings.weeklyBody")}</Text>
+      <SectionShell variant="card" title={t("settings.weeklyTitle")} info={{ title: t("settings.weeklyTitle"), body: t("settings.azmWeekHint") }}>
         {field("azm", "azmWeek", false)}
-        <Text className={cn(HINT, "pt-2")}>{t("settings.azmWeekHint")}</Text>
       </SectionShell>
       <Button variant="outline-pill" disabled={isDefaultGoals(goals)} onPress={() => void doReset()}>{t("settings.resetGoals")}</Button>
     </>
   );
 }
+
+/** The Weekly plan card's (i): what the targets are for, then the evidence behind each default. */
+const planInfo = (): InfoContent => ({
+  title: i18n.t("goals:settings.planTitle"),
+  body: (
+    <>
+      <Text className={INFO_P}>{i18n.t("goals:settings.planBody")}</Text>
+      {PLAN_KEYS.map((k) => (
+        <Text key={k} className={INFO_P}>
+          <Text className={cn(INFO_P, "font-semibold")}>{PLAN_META[k].label}. </Text>
+          {i18n.t(`goals:planHint.${k}`)}
+        </Text>
+      ))}
+    </>
+  ),
+});
+const INFO_P = "text-[15px] leading-[22px] text-foreground-body";
 
 function WeeklyTargets() {
   const { t: tr } = useTranslation("goals");
@@ -189,8 +201,7 @@ function WeeklyTargets() {
   };
   return (
     <>
-      <SectionShell variant="card" title={tr("settings.planTitle")}>
-        <Text className={cn(BODY, "pb-1")}>{tr("settings.planBody")}</Text>
+      <SectionShell variant="card" title={tr("settings.planTitle")} info={planInfo()}>
         <View>
           {PLAN_KEYS.map((k, i) => (
             <TargetField
@@ -200,7 +211,6 @@ function WeeklyTargets() {
               label={PLAN_META[k].label}
               on={plan.enabled[k]}
               error={d.errors[k]}
-              hint={tr(`planHint.${k}`)}
               field={
                 <NumberField
                   value={d.drafts[k] ?? (plan.enabled[k] ? String(plan.targets[k]) : "")}

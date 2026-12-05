@@ -9,8 +9,7 @@ import { Camera, Pencil, Plus, Sparkles, Trash2, Utensils, type LucideIcon } fro
 import { i18n } from "@/i18n/config";
 import { deleteLogEntry, setFoodSeparate } from "@/actions/log";
 import { DATA_COLORS } from "@/lib/bands";
-import { clock, formatDay, FORMATS } from "@/lib/format";
-import { reasonCopy } from "@/lib/reasons";
+import { clock, DAY, formatDay, FORMATS } from "@/lib/format";
 import { TARGET_KEYS, TARGET_LIMITS } from "@/nutrition/targets";
 import { getNutrition, type Averages, type FoodItem, type NutritionVM } from "@/queries/nutrition";
 import { ErrorView } from "@/screens/health/ErrorView";
@@ -123,6 +122,11 @@ function AverageTile({ title, a }: { title: string; a: Averages }) {
   );
 }
 
+/** Any of the last seven days with calories in or out. */
+const hasDays = (vm: NutritionVM) => vm.balance.days.some((d) => d.kcalIn !== null || d.kcalOut !== null);
+/** The balance card has something to show: today's calories in or out, or a day of the last seven. */
+const hasBalance = (vm: NutritionVM) => vm.balance.kcalIn.value !== null || vm.balance.kcalOut.value !== null || hasDays(vm);
+
 /** Calories in vs. out: today as one sentence and the balance, then seven days as bars (in by zone, out grey). */
 function Balance({ vm }: { vm: NutritionVM }) {
   const { t } = useTranslation("nutrition");
@@ -144,17 +148,12 @@ function Balance({ vm }: { vm: NutritionVM }) {
           <>
             <Text className="text-[17px] font-bold leading-6 tabular-nums">{calIn === null ? t("balance.noFood") : t("balance.calIn", { in: grouped(calIn) })}</Text>
             <Text className="text-[17px] font-bold leading-6 tabular-nums">{calOut === null ? t("balance.noBurn") : t("balance.calOut", { out: grouped(calOut) })}</Text>
-            {calOut === null && <Text className={CAPTION}>{reasonCopy(kcalOut.reason).long}</Text>}
           </>
         )}
         <Text className="text-sm leading-5 tabular-nums">{t("balance.goal", { goal: grouped(goal) })}</Text>
         {net !== null && <Text className="text-sm font-semibold leading-5 tabular-nums">{net < 0 ? t("balance.deficit", { kcal: grouped(-net) }) : net > 0 ? t("balance.surplus", { kcal: grouped(net) }) : t("balance.even")}</Text>}
       </View>
-      {days.some((d) => d.kcalIn !== null || d.kcalOut !== null) ? (
-        <CalorieBalanceChart summary={t("balance.chartSummary", { goal: grouped(goal) })} data={data} goal={goal} goalLabel={t("balance.goalPill")} />
-      ) : (
-        <EmptyState body={t("balance.empty")} />
-      )}
+      {hasDays(vm) && <CalorieBalanceChart summary={t("balance.chartSummary", { goal: grouped(goal) })} data={data} goal={goal} goalLabel={t("balance.goalPill")} />}
       <View className="flex-row flex-wrap gap-x-4 gap-y-1">
         {legend.map((l) => (
           <View key={l.key} className="flex-row items-center gap-1.5">
@@ -163,7 +162,6 @@ function Balance({ vm }: { vm: NutritionVM }) {
           </View>
         ))}
       </View>
-      <Text className={CAPTION}>{t("balance.note")}</Text>
     </View>
   );
 }
@@ -174,7 +172,7 @@ function History({ vm }: { vm: NutritionVM }) {
   const { t: tr } = useTranslation("nutrition");
   const [key, setKey] = useState<ChartKey>("protein");
   const target = key === "protein" ? vm.targets.protein.value : vm.targets.kcal.value;
-  const data = vm.history.map((h) => ({ label: h.day.slice(8), title: h.day, value: h[key], highlight: h.day === vm.today }));
+  const data = vm.history.map((h) => ({ label: h.day.slice(8), title: formatDay(h.day, DAY.short), value: h[key], highlight: h.day === vm.today }));
   return (
     <View className="gap-3">
       <Segmented
@@ -192,7 +190,6 @@ function History({ vm }: { vm: NutritionVM }) {
       ) : (
         <EmptyState body={tr("history.empty")} />
       )}
-      <Text className={CAPTION}>{tr("history.note")}</Text>
     </View>
   );
 }
@@ -204,7 +201,7 @@ export function NutritionScreen() {
   const [remove, setRemove] = useState<FoodItem | null>(null);
   const [removing, setRemoving] = useState(false);
 
-  if (!vm) return error ? <ErrorView detail retry={reload} /> : <DetailShell title={t("title")} loading hero={<Skeleton className="h-64 w-full rounded-2xl" />} />;
+  if (!vm) return error ? <ErrorView detail title={t("title")} retry={reload} /> : <DetailShell title={t("title")} loading hero={<Skeleton className="h-64 w-full rounded-2xl" />} />;
 
   const confirmRemove = async () => {
     if (!remove) return;
@@ -251,11 +248,10 @@ export function NutritionScreen() {
                     </SectionShell>
                   ))}
                   {vm.unlisted && (
-                    <SectionShell variant="card" title={t("screen.unlistedTitle")} info={false}>
+                    <SectionShell variant="card" title={t("screen.unlistedTitle")} info={{ title: t("screen.unlistedTitle"), body: t("screen.unlistedNote") }}>
                       <Text className="text-sm leading-5 tabular-nums">
                         {[vm.unlisted.kcal !== null && t("numbers.kcal", { value: grouped(vm.unlisted.kcal) }), vm.unlisted.protein !== null && t("numbers.protein", { value: grams(vm.unlisted.protein) }), vm.unlisted.carbs !== null && t("numbers.carbs", { value: grams(vm.unlisted.carbs) }), vm.unlisted.fat !== null && t("numbers.fat", { value: grams(vm.unlisted.fat) })].filter(Boolean).join(" · ")}
                       </Text>
-                      <Text className={cn(CAPTION, "mt-1")}>{t("screen.unlistedNote")}</Text>
                     </SectionShell>
                   )}
                 </View>
@@ -264,24 +260,30 @@ export function NutritionScreen() {
           </View>
         }
         secondary={[
-          <SectionShell key="balance" variant="card" title={t("balance.title")} info={false}>
-            <Balance vm={vm} />
-          </SectionShell>,
-          <SectionShell key="targets" variant="card" title={t("screen.targets")} info={false}>
+          // With no food and no burn, no balance card.
+          hasBalance(vm) && (
+            <SectionShell key="balance" variant="card" title={t("balance.title")} info={{ title: t("balance.title"), body: t("balance.note") }}>
+              <Balance vm={vm} />
+            </SectionShell>
+          ),
+          // Each target's basis is in the card's (i), not under its row.
+          <SectionShell key="targets" variant="card" title={t("screen.targets")} info={{ title: t("screen.targets"), body: TARGET_KEYS.map((k) => `${t(`target.${k}`)}: ${vm.targets[k].basis}`).join("\n\n") }}>
             {TARGET_KEYS.map((k) => (
-              <KeyStatRow key={k} variant="row" label={t(`target.${k}`)} caption={vm.targets[k].basis} metric={metric(vm.targets[k].value)} unit={TARGET_LIMITS[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />
+              <KeyStatRow key={k} variant="row" label={t(`target.${k}`)} metric={metric(vm.targets[k].value)} unit={TARGET_LIMITS[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />
             ))}
           </SectionShell>,
-          <SectionShell key="averages" variant="card" title={t("averages.title")} info={{ title: t("averages.title"), body: t("averages.body") }}>
-            <View className="flex-row gap-3">
-              <AverageTile title={t("averages.last7")} a={vm.week} />
-              <AverageTile title={t("averages.last30")} a={vm.month} />
-            </View>
-          </SectionShell>,
-          <SectionShell key="history" variant="card" title={t("averages.last30")} info={false}>
+          vm.month.days > 0 && (
+            <SectionShell key="averages" variant="card" title={t("averages.title")} info={{ title: t("averages.title"), body: t("averages.body") }}>
+              <View className="flex-row gap-3">
+                <AverageTile title={t("averages.last7")} a={vm.week} />
+                <AverageTile title={t("averages.last30")} a={vm.month} />
+              </View>
+            </SectionShell>
+          ),
+          <SectionShell key="history" variant="card" title={t("history.title")} info={{ title: t("history.title"), body: t("history.note") }}>
             <History vm={vm} />
           </SectionShell>,
-        ]}
+        ].filter((x) => !!x)}
       />
       <ConfirmDialog
         open={remove !== null}

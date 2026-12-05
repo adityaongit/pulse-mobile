@@ -1,24 +1,25 @@
 // A Healthspan group (Sleep, Strain, Fitness): one row per factor that opens in place (health-03), showing how the
-// factor stands ("Outperforming"), the target for your age, the evidence and VIEW TREND. `?contributor=` opens a row on
+// factor stands ("Outperforming") with the evidence behind its (i), the target for your age and VIEW TREND. `?contributor=` opens a row on
 // arrival. Ported from pulse src/app/(app)/health/healthspan/ContributorCard.tsx (Radix Accordion, type "multiple").
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
-import { ChevronDown, CircleGauge, Dumbbell, Footprints, Heart, Moon, Timer } from "lucide-react-native";
+import { ChevronDown, CircleGauge, Dumbbell, Footprints, Heart, Moon, PersonStanding, Timer } from "lucide-react-native";
+import { i18n } from "@/i18n/config";
 import { formatValue, isSymbolUnit, NBSP, type FormatKey, unitLabel } from "@/lib/format";
 import type { HealthspanContributor } from "@/queries/types";
 import { cn } from "@/ui/cn";
 import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { ContributorRow } from "@/ui/metrics/ContributorRow";
-import { CAPTION } from "@/ui/metrics/primitives";
+import { InfoButton } from "@/ui/shells/InfoButton";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { trendHref } from "@/lib/url";
 import { TextLink } from "./CardButton";
-import { factorCopy } from "./factor";
+import { factorTitle } from "./factor";
 import { Press } from "@/ui/Press";
 import { DURATION } from "@/ui/motion";
 
@@ -27,8 +28,7 @@ const glyph = (g: Parameters<typeof Icon>[0]["icon"]): ReactNode => <Icon icon={
 const HS_TREND: Record<string, string> = {
   sleepHours: "hours",
   sri: "consistency",
-  zone13: "zones13",
-  zone45: "zones45",
+  cardio: "zones13",
   strength: "strength",
   steps: "steps",
   vo2max: "vo2max",
@@ -39,19 +39,18 @@ const HS_TREND: Record<string, string> = {
 const ICON: Record<string, ReactNode> = {
   sleepHours: glyph(Moon),
   sri: glyph(Moon),
-  zone13: glyph(Timer),
-  zone45: glyph(Timer),
+  cardio: glyph(Timer),
   strength: glyph(Dumbbell),
   steps: glyph(Footprints),
   vo2max: glyph(CircleGauge),
   restingHr: glyph(Heart),
+  leanMass: glyph(PersonStanding),
 };
 
 const SHOW: Record<string, { format: FormatKey; unit?: string; scale?: number }> = {
   sleepHours: { format: "duration", scale: 60 },
   sri: { format: "int", unit: "%" },
-  zone13: { format: "duration" },
-  zone45: { format: "duration" },
+  cardio: { format: "duration" },
   strength: { format: "duration" },
   steps: { format: "grouped" },
   vo2max: { format: "decimal1", unit: "ml/kg/min" },
@@ -71,6 +70,12 @@ function Chevron({ open }: { open: boolean }) {
     </Animated.View>
   );
 }
+
+/** A factor's (i): why it counts, its reading's detail (lean mass) and the source. */
+const evidence = (c: HealthspanContributor) => ({
+  title: c.label,
+  body: [c.explanation, c.metric.value !== null ? c.caption : null, i18n.t("health:contributor.source", { source: c.source })].filter(Boolean).join("\n\n"),
+});
 
 export function ContributorCard({ title, items }: { title: string; items: HealthspanContributor[] }) {
   const { contributor } = useLocalSearchParams<{ contributor?: string }>();
@@ -114,16 +119,13 @@ export function ContributorCard({ title, items }: { title: string; items: Health
               </Press>
               {isOpen && (
                 <Animated.View entering={FadeIn.duration(DURATION.base)} exiting={FadeOut.duration(DURATION.fast)} className="gap-3 pb-5">
-                  {c.years !== null && (
-                    <View className="gap-1">
-                      <Text className="text-[17px] font-semibold leading-6">{factorCopy(c.label, c.years).title}</Text>
-                      <Text className="text-[15px] leading-[22px] text-foreground-secondary">{factorCopy(c.label, c.years).body}</Text>
-                    </View>
-                  )}
-                  <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>
-                  {!!c.caption && c.metric.value !== null && <Text className={CAPTION}>{c.caption}</Text>}
-                  <Text className="text-[15px] leading-[22px]">{c.explanation}</Text>
-                  <Text className={CAPTION}>{t("contributor.source", { source: c.source })}</Text>
+                  <View className="flex-row items-center justify-between gap-3">
+                    <Text className="shrink text-[17px] font-semibold leading-6">{c.years !== null ? factorTitle(c.years) : c.label}</Text>
+                    <InfoButton info={evidence(c)} label={c.label} variant="card" />
+                  </View>
+                  {c.metric.value !== null && <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>}
+                  {/* Lean body mass without body fat or height: where to add them. */}
+                  {c.key === "leanMass" && c.metric.value === null && <TextLink href="/profile">{t("contributor.openProfile")}</TextLink>}
                   {!!HS_TREND[c.key] && <TextLink href={trendHref(HS_TREND[c.key])}>{t("contributor.viewTrend")}</TextLink>}
                 </Animated.View>
               )}

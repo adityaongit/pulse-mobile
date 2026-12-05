@@ -3,7 +3,9 @@
   "settingsTitle": "Coach settings",
   "chatsTitle": "Chats",
   "providerFallback": "your provider",
-  "provider": { "custom": "Your own server" },
+  "provider": {
+    "custom": "Your own server"
+  },
   "suggestions": {
     "brief": "Today's brief",
     "sync": "What can I do while last night's sleep syncs?",
@@ -35,6 +37,9 @@
     "key": "Your key stopped working. Add it again in Coach settings.",
     "profile": "Set up your profile first.",
     "provider": "Your provider refused the request (key, quota or billing). Check your account with them.",
+    "unavailable": "Your provider is busy or unavailable right now. Try again shortly.",
+    "refused": "Your provider rejected the request. The model or server may not support this chat format.",
+    "httpStatus": " (HTTP {{status}})",
     "network": "Couldn’t reach your provider. Check your connection and try again.",
     "default": "Couldn’t get an answer. Try again."
   },
@@ -47,14 +52,18 @@
     "shareAnswer": "Share answer",
     "regenerate": "Regenerate answer",
     "emptyTitle": "What would you like to know?",
-    "emptyBody": "The coach looks up your own Pulse numbers before it answers, using {{provider}}. It’s not medical advice.",
+    "emptyBody": "The coach looks up your own Pulse numbers before it answers, using {{provider}}.",
     "checkIn": "Check in for today",
     "chatLabel": "Chat with Pulse’s coach",
     "retry": "Retry",
     "placeholder": "Message Coach",
     "askLabel": "Ask Coach",
     "stop": "Stop",
-    "send": "Send"
+    "send": "Send",
+    "remembered": "Remembered: {{text}}",
+    "rememberedMore": " (+{{count}})",
+    "undo": "Undo",
+    "rememberedLabel": "Remembered {{text}}. Undo."
   },
   "bar": {
     "chats": "Chats",
@@ -79,8 +88,34 @@
     "deleteConfirm": "Delete chat",
     "deleting": "Deleting…"
   },
+  "memoryTitle": "What the coach remembers",
+  "memory": {
+    "intro": "Facts you said in a chat that the coach keeps for later chats. It sends them to your provider each time it answers.",
+    "empty": "Nothing yet. Say something like “I’ve been unwell this week” in a chat and it appears here.",
+    "off": "Remembering is off. The coach won’t add or use anything here until you turn it back on.",
+    "until": "Until {{date}}",
+    "inUse": "In use",
+    "replaced": "Replaced",
+    "expired": "Expired",
+    "add": "Add something",
+    "addPlaceholder": "e.g. I take amoxicillin until 6 December",
+    "editLabel": "Edit {{text}}",
+    "deleteLabel": "Delete {{text}}",
+    "delete": "Delete",
+    "deleteAll": "Delete all memories",
+    "deleteAllTitle": "Delete every memory?",
+    "deleteAllBody": "The coach forgets everything it remembers about you on this phone. This can’t be undone.",
+    "deleteAllConfirm": "Delete memories",
+    "saved": "Saved.",
+    "saveFailed": "Couldn’t save that on this phone. Try again.",
+    "deleted": "Deleted.",
+    "deleteFailed": "Couldn’t delete that. Try again."
+  },
   "settings": {
     "saveFailed": "Couldn’t save that on this phone. Try again.",
+    "remember": "Let the coach remember things",
+    "rememberHint": "Facts you mention in a chat are kept on this phone and used in later chats. Turn this off to stop adding and using them.",
+    "memories": "What the coach remembers",
     "aboutYou": "About you",
     "aboutHint": "How you’d like the coach to talk and what it should know. It never changes the coach’s safety rules.",
     "aboutPlaceholder": "Short and direct. I lift four days a week and I'm training for a half marathon.",
@@ -97,7 +132,7 @@
     "deleteChats": "Delete chats",
     "chatsDeleted": "Chats deleted.",
     "turnOffTitle": "Turn off the coach?",
-    "turnOffBody": "Your key is removed and the coach asks for consent again. Your chats stay until you delete them.",
+    "turnOffBody": "Your key is removed, the coach asks for consent again, and everything it remembers about you is deleted. Your chats stay until you delete them.",
     "turnOff": "Turn off",
     "turnedOff": "Coach turned off.",
     "provider": "Provider",
@@ -109,7 +144,7 @@
     "change": "Change",
     "cancel": "Cancel",
     "analyze": "Analyze each activity",
-    "analyzeHint": "A summary from your AI provider when you open an activity, including workouts, sleep and naps. Off, Coach answers only when tapped.",
+    "analyzeHint": "A short summary when you open an activity, sleep or nap.",
     "chats": "Chats",
     "chatsHint": "Saved on this phone, visible only to you.",
     "saving": "Saving…",
@@ -117,7 +152,7 @@
   },
   "setup": {
     "consentTitle": "Before you start",
-    "consentSend": "To answer, the coach sends your questions and the Pulse numbers it looks up (scores, vitals, workouts, journal behaviours) to the AI provider you choose next, straight from this phone, with your own key. Nothing identifies you.",
+    "consentSend": "To answer, the coach sends your questions, the Pulse numbers it looks up (scores, vitals, workouts, journal behaviours) and anything you’ve asked it to remember to the AI provider you choose next, straight from this phone, with your own key. Nothing identifies you.",
     "consentTerms": "Your provider’s terms and pricing apply. Pulse adds no cost.",
     "consentLocal": "Chats are saved on this phone, visible only to you. Delete them any time.",
     "consentAccuracy": "Answers can be wrong, and they are not medical advice.",
@@ -152,7 +187,6 @@
     "testFailed": "That didn’t work: check the key and the model id, and that your account has credit."
   },
   "evidence": {
-    "basedOn": "Based on {{what}}",
     "ringSleep": "Sleep",
     "ringRecovery": "Recovery",
     "ringStrain": "Strain",
@@ -163,6 +197,7 @@
     "previousPeriod": "Previous period",
     "daysMeasured": "{{observed}} of {{calendar}} days measured",
     "dayTitle": "Recovery, Sleep and Strain · {{day}}",
+    "nutritionTitle": "Nutrition · {{day}}",
     "sleepTitle": "Sleep · {{day}}",
     "timeAsleep": "Time asleep",
     "sleepDebt": "Sleep debt",
@@ -180,15 +215,17 @@
     "habitsTitle": "Habit associations · {{outcome}}",
     "habitsNote": "Differences in next-day averages, not proof of cause.",
     "withWithout": "{{yes}} days with, {{no}} without",
-    "interval": "90% interval: {{from}} to {{to}} {{unit}}.",
-    "intervalNone": "90% interval: {{from}} to {{to}} {{unit}}. No clear association.",
     "noHabits": "Not enough check-ins to compare habits yet.",
     "insights": "Behaviour insights",
     "healthTitle": "Health Monitor · {{day}}",
     "noReport": "No report available yet.",
     "reportTitle": "Report · {{start}} to {{end}}",
     "reportPartial": "Report · {{start}} to {{end}} · Partial",
-    "profile": "Your profile"
+    "profile": "Your profile",
+    "open": "Open",
+    "openLabel": "Open {{what}}",
+    "clear": "Clear effect",
+    "unclear": "Unclear"
   },
   "sleep": {
     "question": "Analyze my sleep ending on {{day}}."

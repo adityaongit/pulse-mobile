@@ -63,7 +63,8 @@ path, and Energy Bank on that Stress.
 ## Fixes to the source
 
 The study lists 18 behaviours that look like bugs or quirks (`pulse-gaps.md` § Decisions for the user). The owner
-chose to fix them. Each fix needs a test that fails on the source behaviour.
+chose to fix them. Each fix needs a test that fails on the source behaviour. Fix 19 is Pulse's own correction after users
+compared Sleep Needed with WHOOP (issue #71).
 
 | # | Source behaviour | The Pulse engine |
 |---|---|---|
@@ -75,7 +76,7 @@ chose to fix them. Each fix needs a test that fails on the source behaviour.
 | 6 | Three different rounding rules on screen | One rule everywhere: half away from zero |
 | 7 | Missing sleep goal reads 7.5 h | Keep 7.5 h as the default, but read the goal from the profile (Settings › Goals) when set. Onboarding saves the study's age default (automatic). The automatic estimate ranks stored Recovery with the Sleep Score taken as 100 (value + 30 × (1 − sleepPerf)); a new goal replays the history |
 | 8 | Recovery clamps to [1, 100] | Keep: not a bug |
-| 9 | Biological Age does not renormalize missing factors | Renormalize over the factors present, with a minimum of 5 factors before a value is shown |
+| 9 | Pulse Age combines factors drawn from separate population studies | Use fixed overlap weights. Missing factors contribute zero years. Show a value from five measured factors. |
 | 10 | Temperature = default baseline (97.9/98.1/95.7 F) + deviation; a baseline change shifts history | Use Health Connect's skin temperature delta against our own 60-day baseline; no default baseline |
 | 11 | Energy data ignored by TDEE | Not ported (TDEE left out) |
 | 12 | Sleep segment sort is not a strict ordering | Sort by start, then end, then stage |
@@ -85,6 +86,7 @@ chose to fix them. Each fix needs a test that fails on the source behaviour.
 | 16 | TRIMP summed in dictionary order (Float32) | Sum in time order, in doubles |
 | 17 | Calibration badges never change the score | Show the score from the first day it can be computed, marked `provisional` (honest states) until the calibration span is met: Recovery 60 days with 5 data days, Stress 30 days |
 | 18 | Float32 arithmetic | Doubles throughout |
+| 19 | Sleep Needed's strain term is relative (2 % per SD of the last 30 days), so a hard day adds almost nothing when it is ordinary for that person, and its debt repays a quarter | WHOOP's published structure: 1.7 h / (1 + e^((17 − S) / 3.5)) on the day's absolute strain (0–21), half the bank (at most an hour), and the need held to 6.5–11 h (issue #71) |
 
 ## Phases
 
@@ -164,8 +166,26 @@ and Stress chart keep their look; check their axes for the new ranges.
 
 ### Phase 6: Pulse Age and Muscular Load
 
-`biological-age-muscular.md`: the nine hazard terms over 28-day windows (fix 9), VO2 max and lean percentage from
+`biological-age-muscular.md`: the hazard terms over 28-day windows (fix 9), with the two zone bands merged into one cardio term, VO2 max and lean percentage from
 Health Connect. Muscular Load and Freshness: the cardio-derived part only (Health Connect has no per-set data).
+
+Pulse Age applies fixed weights to the factor years from the reference study. Sleep duration uses 0.8790, steps
+0.4773, resting HR 0.7066 and cardio 0.6950. These are the four WEAR-ME weights adapted to Pulse's curves. The study
+fitted one active-zone term, so Pulse has one cardio term too: Active Zone Minutes, with minutes in zones 2–3 counted
+once and minutes in zones 4–5 twice, on the reference study's moderate-activity curve (reference 150 a week). The
+weight applies once. Scoring the zone bands as two terms, each with the weight, counted cardio twice.
+VO2 max and sleep regularity keep unit weight, as do Pulse's strength and lean-mass terms. The published calibration
+covers the study's model. Pulse's nine-factor adaptation has no separate cohort calibration. [Lee et al., §4.1.3–4.1.5](https://arxiv.org/html/2611.08568v1#S4.SS1.SSS3)
+
+Missing measurements lower confidence. A window without a strength session leaves strength unscored. Pulse Age
+uses VO2 max supplied by Health Connect. The local Fitness Age estimate already uses resting HR and activity.
+Resting HR credit plateaus 10 bpm below the age- and sex-specific reference. VO2 max credit continues above its reference.
+
+The Healthspan what-if plan compares each below-target habit with one sustained target, keeping other factors fixed.
+The targets are 8,000 daily steps (6,000 from age 60), 7.5 hours of sleep per night, 150 cardio minutes per
+week and 40 minutes of strength per week. A target's rank is its modeled reduction in Pulse Age multiplied by the
+fraction of observed days or complete seven-day periods in which the person reached it. Each plan uses the displayed
+score's own 28-day window. The projected changes are individual scenarios and should be read separately.
 
 ### Phase 7: the rest that the screens use
 
@@ -176,6 +196,9 @@ list it here before starting.
 Done 2026-10-14: Health Monitor's band is ±1 SD of the last 30 nights (the night shown included; the study used the
 trend window on screen, and 30 nights is the Health Monitor's), and journal impact is the pooled t-test with its 70 %
 interval (delta ± t85 · SE) in place of halo's bootstrap.
+
+Done 2026-12-05 (SCORING_VERSION 36, issue #112): HRV is one-sided, like SpO2 was. A night above the band is in range;
+only a low night is flagged, since high HRV against baseline reads as good recovery.
 
 What screens still show from halo's code, with no counterpart in the reference study, kept as Pulse's own extras on
 the engine's inputs (they read the engine's Recovery, Sleep Score and strain where they read a score):

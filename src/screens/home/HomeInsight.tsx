@@ -1,4 +1,4 @@
-// Home's coach card [latest-home-top-1], [latest-home-top-3]: an opaque card with a title and body (no link) and the
+// Home's coach card [latest-home-top-1], [latest-home-top-3]: an opaque card with a title and body that opens its screen, and the
 // reference app's check-over-count pill at the right. With several cards a second card peeks out underneath. The tick
 // dismisses the card shown (the count is what is left) and the stack goes once every card is dismissed; dismissals are
 // kept on the phone for that day (AsyncStorage, a convenience: lost storage just shows them again). Ported from pulse
@@ -16,9 +16,11 @@ import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { Text } from "@/ui/Text";
 import { Press } from "@/ui/Press";
+import { push } from "@/ui/navigate";
 import { DURATION } from "@/ui/motion";
+import { cn } from "@/ui/cn";
 
-export type HomeInsightItem = { key: string; title: string; body: string };
+export type HomeInsightItem = { key: string; title: string; body: string; href: string };
 
 /** One card's text: it fades (150 ms) when it becomes the active one. */
 function Slide({ active, onHeight, children, label }: { active: boolean; onHeight: (h: number) => void; children: ReactNode; label?: string }) {
@@ -44,7 +46,7 @@ function Slide({ active, onHeight, children, label }: { active: boolean; onHeigh
 /** `{ day, keys }`: the cards dismissed on `day`. */
 const DISMISSED_KEY = "pulse.home.insights.dismissed";
 
-export function HomeInsight({ day, items: all }: { day: string; items: HomeInsightItem[] }) {
+export function HomeInsight({ day, items: all, className }: { day: string; items: HomeInsightItem[]; className?: string }) {
   const { t } = useTranslation("home");
   const [dismissed, setDismissed] = useState<string[] | null>(null);
   const [heights, setHeights] = useState<number[]>([]);
@@ -75,7 +77,7 @@ export function HomeInsight({ day, items: all }: { day: string; items: HomeInsig
     AsyncStorage.setItem(DISMISSED_KEY, JSON.stringify({ day, keys })).catch(() => {});
   };
   return (
-    <View accessibilityLabel={t("insights.label")} className={several ? "pb-2" : undefined}>
+    <View accessibilityLabel={t("insights.label")} className={cn(className, several && "pb-2")}>
       {several && <View accessibilityElementsHidden className="absolute inset-x-5 bottom-0 h-8 rounded-b-2xl bg-card-peek" />}
       {/* The reference app's card: text inset 20 px, the counter pill 8 px from the top and right corner (spec §11 F6). */}
       <View className={`${CARD_CLASS} p-5 pr-12`} style={shadow}>
@@ -88,10 +90,10 @@ export function HomeInsight({ day, items: all }: { day: string; items: HomeInsig
               onHeight={(h) => setHeights((hs) => (hs[k] === h ? hs : Object.assign([...hs], { [k]: h })))}
               label={several ? t("insights.position", { n: k + 1, total: n }) : undefined}
             >
-              <View className="gap-0.5">
+              <Press accessibilityRole="link" activeOpacity={0.7} onPress={() => (haptic.tap(), push(it.href))} className="gap-0.5">
                 <Text className="text-base font-medium leading-[22px]">{it.title}</Text>
                 <Text className="text-[15px] leading-5 text-foreground-body">{it.body}</Text>
-              </View>
+              </Press>
             </Slide>
           ))}
         </View>

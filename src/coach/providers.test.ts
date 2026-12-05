@@ -175,7 +175,54 @@ describe("key test", () => {
     expect(okJson.calls[0].body).toMatchObject({ model: "claude-opus-5-5", max_tokens: 16 });
     expect(okJson.calls[0].body.stream).toBeFalsy();
     const refused = fakeFetch([{ status: 401, json: { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } } }]);
-    expect(await testKey({ provider: "anthropic", model: "claude-opus-5-5", apiKey: KEY }, refused.fetch)).toEqual({ ok: false, error: TEST_FAILED });
+    expect(await testKey({ provider: "anthropic", model: "claude-opus-5-5", apiKey: KEY }, refused.fetch)).toEqual({ ok: false, error: `${TEST_FAILED} (HTTP 401)` });
     expect(refused.calls).toHaveLength(1);
+  });
+
+  it("names a busy provider's status instead of blaming the key, without echoing its body", async () => {
+    const busy = fakeFetch([{ status: 503, json: { type: "error", error: { type: "overloaded_error", message: "model is currently experiencing high demand" } } }]);
+    const result = await testKey({ provider: "anthropic", model: "claude-3.8-flash", apiKey: KEY }, busy.fetch);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain("busy or unavailable");
+      expect(result.error).toContain("(HTTP 503)");
+      expect(result.error).not.toContain("high demand");
+    }
+  });
+});
+
+describe("your own server on Azure OpenAI", () => {
+  const AZURE = "https://example.openai.azure.com/openai/v1";
+  const refuse = () => fakeFetch([{ status: 401, json: { error: { message: "bad key" } } }]);
+
+  it("asks an Azure OpenAI resource over the Responses API, with the key and the tools", async () => {
+    const { fetch, calls } = refuse();
+    await run("custom", "gpt-6.1-sol", fetch, { baseUrl: AZURE }).catch(() => {});
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls[0].url).toBe(`${AZURE}/responses`);
+    expect(JSON.stringify(calls[0].headers)).toContain(KEY);
+    expect(calls[0].body).toMatchObject({ model: "gpt-6.1-sol" });
+    expect((calls[0].body.tools as { name: string }[]).map((t) => t.name)).toContain("get_profile");
+  });
+
+  it("keeps chat completions for a server that only has the name inside its address", async () => {
+    const { fetch, calls } = refuse();
+    await run("custom", "llama3.1:8b", fetch, { baseUrl: "https://openai.azure.com.example.net/v1" }).catch(() => {});
+    expect(calls[0].url).toBe("https://openai.azure.com.example.net/v1/chat/completions");
+  });
+
+  it("the connection test sends an Azure OpenAI resource no max_tokens", async () => {
+    const { fetch, calls } = refuse();
+    expect(await testKey({ provider: "custom", model: "gpt-6.1-sol", apiKey: KEY, baseUrl: AZURE }, fetch)).toEqual({ ok: false, error: `${TEST_FAILED} (HTTP 401)` });
+    expect(calls[0].url).toBe(`${AZURE}/responses`);
+    expect(calls[0].body.max_tokens).toBeUndefined();
+    expect(calls[0].body.max_output_tokens).toBe(16);
+  });
+
+  it("treats the resource's Foundry address the same way", async () => {
+    const { fetch, calls } = refuse();
+    await run("custom", "gpt-6.1-sol", fetch, { baseUrl: "https://example.services.ai.azure.com/openai/v1" }).catch(() => {});
+    expect(calls[0].url).toBe("https://example.services.ai.azure.com/openai/v1/responses");
+    expect(JSON.stringify(calls[0].headers)).toContain(KEY);
   });
 });

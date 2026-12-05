@@ -9,10 +9,10 @@
     "nutrition": "Alimentazione",
     "percentile": "Percentile",
     "vo2Trend": "Andamento del VO2 max",
-    "fitnessLoad": "Fitness, affaticamento e forma",
+    "fitnessLoad": "Andamento del carico",
     "ageHistory": "Storico di Pulse Age",
     "sleep": "Sonno",
-    "totalDay": "Giornata intera",
+    "totalDay": "Tempo per livello",
     "trend30": "Andamento a 30 giorni",
     "lastNight": "Le misure di stanotte",
     "heartRhythm": "Ritmo cardiaco",
@@ -20,7 +20,13 @@
     "ecgReading": "Lettura ECG",
     "hrvStatus": "HRV Status",
     "timeInZones": "Tempo nelle zone",
-    "bloodPressure": "Pressione arteriosa"
+    "bloodPressure": "Pressione arteriosa",
+    "healthspan": "Healthspan",
+    "paceOfAging": "Pace of Aging",
+    "stressMonitor": "Stress Monitor",
+    "healthMonitor": "Health Monitor",
+    "trainingLoad": "Training Load",
+    "throughDay": "Durante la giornata"
   },
   "age": {
     "same": "Uguale alla tua età",
@@ -43,10 +49,7 @@
   "factor": {
     "outperforming": "Oltre le attese",
     "onTrack": "Sulla buona strada",
-    "roomToImprove": "Margine di miglioramento",
-    "bodyOutperforming": "Con {{name}} stai potenziando la tua salute a lungo termine. Continua così per mantenere il beneficio.",
-    "bodyUnder": "{{name}} sta aggiungendo anni al tuo Pulse Age. Avvicinarlo all’obiettivo per la tua età li toglierebbe.",
-    "bodyOnTrack": "{{name}} è vicino all’obiettivo per la tua età. Piccoli miglioramenti qui si sommano negli anni."
+    "roomToImprove": "Margine di miglioramento"
   },
   "group": {
     "sleep": "Sonno",
@@ -58,7 +61,8 @@
     "infoBody": "La barra di ogni fattore indica la tua media nei 28 giorni fino all’ultima domenica, da scarso a buono per la tua età. Gli anni accanto sono quelli che quel fattore aggiunge o toglie a Pulse Age.",
     "target": "Obiettivo per la tua età: {{value}}",
     "source": "Fonte: {{source}}.",
-    "viewTrend": "Vedi andamento"
+    "viewTrend": "Vedi andamento",
+    "openProfile": "Aggiungi nel Profilo"
   },
   "orb": {
     "ariaDelta": "Pulse Age {{age}}, {{delta}} della tua età",
@@ -69,7 +73,6 @@
   },
   "firstAge": {
     "title": "Crea il tuo primo Pulse Age",
-    "intro": "Il tuo profilo e i giorni registrati costruiscono un Pulse Age. Ciò che manca resta mancante finché non viene registrato.",
     "recordedDays": "Giorni registrati",
     "daysOf": "{{done}} giorni su {{total}}",
     "measuresReady": "{{ready}} misure su {{total}} pronte",
@@ -84,13 +87,11 @@
     "noChange": "Nessun cambiamento rispetto alla settimana scorsa",
     "slower": "Più lento rispetto alla settimana scorsa",
     "faster": "Più veloce rispetto alla settimana scorsa",
-    "younger": "più giovane della tua età",
-    "older": "più vecchio della tua età",
+    "younger": "invecchi più lentamente",
+    "older": "invecchi più velocemente",
     "normal": "invecchi al ritmo normale"
   },
   "rhythm": {
-    "none": "Ancora nessuna lettura del ritmo cardiaco",
-    "noneBody": "Le letture ECG e le notifiche di ritmo irregolare dell’app Google Health compaiono qui dopo la sincronizzazione.",
     "latest": "Ultimo ECG",
     "latestAria": "Ultimo ECG, {{when}}: {{label}}, media {{bpm}} bpm",
     "when": "{{day}}, {{time}}",
@@ -99,13 +100,13 @@
     "earlier": "Letture ECG precedenti",
     "irn": "Notifiche di ritmo irregolare",
     "irnLatest": "Ultima {{day}}",
-    "irnNone": "Nessuna. Il controllo parte di tanto in tanto quando sei fermo, quindi l’assenza di avvisi non esclude la fibrillazione atriale.",
+    "irnNone": "Nessuna. L’assenza di avvisi non esclude la FA.",
     "disclaimer": "Non è una diagnosi. L’ECG e le notifiche di ritmo irregolare non rilevano infarti, coaguli di sangue o ictus. Parla con il tuo medico di qualsiasi risultato.",
-    "pageEmpty": "Nessuna lettura ECG da mostrare. Health Connect non include le letture ECG.",
+    "pageEmpty": "Questa lettura ECG non è più disponibile.",
     "pageAt": "{{day}} alle {{time}}"
   },
   "live": {
-    "rmssd": "HRV {{rmssd}} ms · RMSSD, ultimo minuto",
+    "rmssd": "HRV {{rmssd}} ms · ultimo minuto",
     "measuring": "HRV: misurazione…",
     "noContact": "Nessun contatto con la pelle: indossa la fascia aderente.",
     "unknown": "sconosciuto",
@@ -115,11 +116,8 @@
     "ariaLostFrom": "Riconnessione in corso. Ultima lettura in tempo reale {{bpm}} battiti al minuto da {{device}}",
     "reading": "In diretta, {{ago}}"
   },
-  "vitals": {
-    "note": "Il tuo intervallo è la tua media ± 1 DS delle ultime 30 notti; la temperatura cutanea è la variazione rispetto alla tua base."
-  },
   "hub": {
-    "noHealthspan": "Pulse Age richiede almeno 5 dei suoi 9 dati nelle 4 settimane prima di un lunedì.",
+    "noHealthspan": "Pulse Age compare dopo circa 3 settimane di dati.",
     "noReading": "nessuna lettura",
     "inRange": "nella norma",
     "outRange": "fuori norma",
@@ -129,81 +127,77 @@
     "noStress": "Ancora nessuno stress calcolato oggi",
     "highStress": "Stress alto di oggi",
     "vsTypical": "vs. {{weekday}} tipico",
-    "hrs": "h",
     "percentileForAge": "{{ordinal}} percentile per la tua età",
-    "noHr": "Ancora nessuna lettura della frequenza cardiaca. Compaiono qui appena la fascia si sincronizza.",
-    "footnote": "Stime per una conoscenza personale, non consigli medici.",
-    "nutritionBody": "Il cibo di oggi rispetto ai tuoi obiettivi di calorie e proteine. Registra un pasto da una foto, da poche parole o dai suoi valori.",
     "shortResp": "Resp",
     "shortTemp": "Temp",
-    "goHealthspan": "Vai a Healthspan"
+    "goHealthspan": "Vai a Healthspan",
+    "shortRhr": "RHR",
+    "shortHrv": "HRV",
+    "shortBp": "PA"
   },
   "load": {
     "detraining": "Disallenamento",
-    "detrainingBody": "Disallenamento: il tuo carico recente è sotto il solito e la tua forma fisica sta calando.",
+    "detrainingBody": "Il tuo carico recente è sotto il solito e la tua forma fisica sta calando.",
     "optimal": "Ottimale",
-    "optimalBody": "Ottimale: il tuo carico recente corrisponde a ciò a cui sei abituato.",
+    "optimalBody": "Il tuo carico recente corrisponde a ciò a cui sei abituato.",
     "pushing": "Spinta",
-    "pushingBody": "Spinta: il carico è sopra il solito mentre il tuo Recovery è basso. Rallenta.",
+    "pushingBody": "Il carico è sopra il solito mentre il tuo Recovery è basso. Rallenta.",
     "highRisk": "Rischio alto",
-    "highRiskBody": "Rischio alto: il carico è salito ben oltre il solito. Aumentano i rischi di infortunio e malattia."
+    "highRiskBody": "Il carico è salito ben oltre il solito. Aumentano i rischi di infortunio e malattia."
   },
   "fitness": {
-    "noLoad": "Training Load richiede allenamenti in circa 10 degli ultimi 42 giorni, alcuni dei quali recenti.",
-    "noFfs": "Fitness, affaticamento e forma richiedono allenamenti con frequenza cardiaca.",
-    "noVo2": "Ancora nessun VO2 max. Fitbit lo stima da corse e frequenza cardiaca a riposo.",
+    "noLoad": "Servono allenamenti in circa 10 degli ultimi 42 giorni, alcuni recenti.",
+    "noVo2": "Ancora nessun VO2 max",
     "fromRun": "Da una corsa del {{day}}",
     "daily": "Stima giornaliera di Fitbit",
     "percentileLabel": "Percentile del VO2 max",
     "describe": "{{category}} per {{sex}} {{ageBand}}",
-    "percentileLine": "{{ordinal}} percentile per {{sex}} {{ageBand}} (registro FRIEND).",
+    "percentileLine": "{{ordinal}} percentile per {{sex}} {{ageBand}}.",
     "men": "uomini",
     "women": "donne",
-    "ffsCaption": "La fitness è il tuo carico a 42 giorni, l’affaticamento quello a 7 giorni, la forma la differenza.",
-    "chartSummary": "Training Load su 90 giorni: fitness {{ctl}}, affaticamento {{atl}}, forma {{tsb}} oggi.",
+    "ffsCaption": "Il carico a lungo termine sono i tuoi allenamenti degli ultimi 42 giorni, quello a breve termine degli ultimi 7, e la forma è la differenza.",
+    "chartSummary": "Carico in 90 giorni: lungo termine {{ctl}}, breve termine {{atl}}, forma {{tsb}} oggi.",
     "chartEmpty": "Ancora nessun dato di Training Load.",
-    "ctl": "Fitness",
-    "atl": "Affaticamento",
-    "tsb": "Forma"
+    "ctl": "Lungo termine",
+    "atl": "Breve termine",
+    "tsb": "Forma",
+    "loadInfo": "Il tuo carico di allenamento dell’ultima settimana rispetto alle ultime sei. Da 0,8 a 1,5 è ottimale; da 1,5 in su è un picco.",
+    "loadRatio": "Rapporto di oggi: {{ratio}}."
   },
   "healthspan": {
-    "needsInputs": "Pulse Age richiede almeno 5 dei suoi 9 dati nelle 4 settimane prima di un lunedì.",
     "yourAge": "La tua età: {{age}}",
     "firmsUp": "Pulse Age si consolida man mano che arrivano più dati.",
     "yearsOlder": "Anni in più",
     "yearsYounger": "Anni in meno",
-    "paceStat": "Pace of Aging",
     "nextUpdate_one": "Prossimo aggiornamento tra {{count}} giorno",
     "nextUpdate_many": "Prossimo aggiornamento tra {{count}} di giorni",
     "nextUpdate_other": "Prossimo aggiornamento tra {{count}} giorni",
     "paceProvisional": "Pace of Aging usa una finestra di 6 mesi. Si consolida man mano che lo storico cresce.",
     "paceNormal": "Confronta i tuoi ultimi 30 giorni con il tuo Pulse Age a 6 mesi.",
-    "yourAgeRef": "La tua età",
-    "historyEmpty": "Lo storico cresce una settimana alla volta."
+    "yourAgeRef": "La tua età"
   },
   "info": {
     "monitorTitle": "Informazioni su Health Monitor",
-    "monitorBody": "Health Monitor confronta i parametri vitali di stanotte con il tuo intervallo normale personale: la media delle tue ultime 30 notti più o meno una deviazione standard. L’ossigeno nel sangue segnala anche qualsiasi valore sotto il 95%. Un cambiamento in più parametri insieme può essere un segnale precoce di malattia. Pulse non è un dispositivo medico; se non ti senti bene, parla con un medico.",
+    "monitorBody": "Health Monitor confronta i parametri vitali della notte scorsa con il tuo intervallo abituale delle ultime 30 notti. Se ne cambiano diversi insieme, può essere un segnale precoce di malattia. Pulse non è un dispositivo medico; se non ti senti bene, parla con un medico.",
     "stressTitle": "Informazioni su Stress Monitor",
-    "stressIntro": "Stress Monitor valuta da 0 a 100, ogni 6 minuti, quanto è attivato il tuo corpo: la tua frequenza cardiaca rispetto a quella da sveglio negli ultimi 30 giorni e, di notte, il tuo HRV rispetto alla sua base a 30 giorni.",
+    "stressIntro": "Stress Monitor mostra ogni pochi minuti quanto lavora il tuo corpo, da 0 a 100. Confronta la tua frequenza cardiaca con quella abituale da sveglio e, di notte, la tua HRV con il suo livello abituale.",
     "stressLow": "Basso, 0 - 29: potresti sentirti calmo, rilassato o assonnato.",
     "stressMedium": "Medio, 30 - 59: neutro, vigile o leggermente attivato.",
     "stressHigh": "Alto, 60 - 100: eccitato, stressato o molto attivato.",
     "stressNote": "Allenamenti ed esercizio sono esclusi, quindi una corsa non conta mai come stress. Lo stress è provvisorio finché i tuoi dati non coprono 30 giorni.",
     "fitnessTitle": "Informazioni su Fitness",
-    "fitnessBody": "Il VO2 max è il massimo di ossigeno che il tuo corpo può usare durante uno sforzo intenso. Pulse lo confronta con persone della tua età e del tuo sesso dal registro FRIEND. Training Load divide il tuo affaticamento (circa una settimana di carico di allenamento) per la tua fitness (circa tre settimane); sopra 1,4 è un picco.",
+    "fitnessBody": "Il VO2 max è la quantità massima di ossigeno che il tuo corpo può usare durante uno sforzo intenso. Pulse lo confronta con persone della tua età e del tuo sesso dal registro FRIEND. Training Load confronta gli allenamenti dell’ultima settimana con quelli delle ultime sei; da 1,5 in su è un picco.",
     "healthspanTitle": "Informazioni su Healthspan",
-    "healthspanBody": "Pulse Age stima quanti anni dimostra il tuo corpo, da nove abitudini e parametri vitali nei 28 giorni che terminano ogni domenica. Pace of Aging è il tuo Pulse Age diviso per la tua età: 1,0x significa che il tuo corpo si comporta secondo la tua età, sotto 1,0x più giovane, sopra 1,0x più vecchio. Entrambi sono stime per una conoscenza personale, non una valutazione medica.",
+    "healthspanBody": "Pulse Age stima l’età che dimostra il tuo corpo, da nove abitudini e parametri vitali nei 28 giorni che finiscono ogni domenica. Pace of Aging indica quanto velocemente si muove il tuo Pulse Age: gli ultimi 30 giorni rispetto agli ultimi 6 mesi. 1,0x è un anno all’anno; meno è più lento. Sono stime per uso personale, non una valutazione medica.",
     "hrTitle": "Informazioni sulla frequenza cardiaca",
     "hrBody1": "La tua fascia registra la frequenza cardiaca durante il giorno. L’app Google Health la condivide con Health Connect e Pulse la legge da lì.",
-    "hrBody2": "Mentre questa schermata è aperta su oggi, Pulse cerca nuove letture ogni minuto. Una lettura di solito arriva da uno a tre minuti dopo che la fascia la rileva, quindi la più recente non è mai proprio adesso.",
+    "hrBody2": "Mentre questa schermata mostra oggi, nuove letture compaiono circa ogni minuto, qualche minuto dietro il tuo braccialetto.",
     "hrBody3": "Il grafico mostra la media di ogni minuto. I minuti senza lettura, quando la fascia era spenta o non sincronizzava, restano vuoti."
   },
   "hrv": {
     "infoTitle": "HRV Status",
-    "info1": "Il tuo HRV medio notturno delle ultime 7 notti, rispetto al tuo intervallo abituale, alla maniera di HRV Status di Garmin. Il tuo intervallo abituale deriva dalle 60 notti precedenti, su scala logaritmica, e servono 21 notti per formarlo.",
+    "info1": "La tua HRV notturna media delle ultime 7 notti, rispetto al tuo intervallo abituale. L’intervallo viene dalle 60 notti precedenti e richiede 21 notti per formarsi.",
     "info2": "Equilibrato: la media a 7 giorni è nel tuo intervallo abituale. Non equilibrato: sopra, o un po’ sotto. Basso: ben sotto, spesso segno di sforzo, malattia o poco sonno. Una singola notte lo sposta poco; una tendenza di più giorni sì.",
-    "info3": "Garmin mostra anche Scarso quando il tuo intervallo abituale è basso per la tua età; Pulse lo omette finché non ha una norma d’età pubblicata con cui confrontarsi.",
     "calibrating": "HRV Status richiede 21 notti di HRV per imparare il tuo intervallo abituale.",
     "avg7": "Media a 7 giorni",
     "spoken": "HRV Status {{status}}, media a 7 giorni {{avg}} millisecondi",
@@ -228,45 +222,48 @@
     "chartInfoTitle": "Frequenza cardiaca giornaliera",
     "chartInfoBody": "Battiti al minuto nel giorno selezionato. I vuoti indicano che non c’era nessuna lettura della frequenza cardiaca.",
     "zonesEmptyToday": "Ancora nessuna zona di frequenza cardiaca oggi.",
-    "zonesEmptyDay": "Nessuna zona di frequenza cardiaca in questo giorno."
+    "zonesEmptyDay": "Nessuna zona di frequenza cardiaca in questo giorno.",
+    "rangeSpoken": "da {{low}} a {{high}}"
   },
   "monitor": {
     "within": "Nella norma",
     "out": "Fuori norma",
-    "legend": "Ultima lettura vs. i 30 giorni precedenti",
     "priorAverage": "media dei 30 giorni precedenti",
     "countAria": "{{inRange}} metriche su {{total}} nella norma",
-    "countUnavailable": "Metriche nella norma non disponibili: {{reason}}",
     "metricsWithin": "Metriche nella norma",
     "illnessTitle": "Possibile segnale di malattia",
-    "illnessBody": "Diversi parametri vitali si sono allontanati insieme dal tuo intervallo normale, uno schema che spesso precede il malessere. Valuta una giornata più leggera e più sonno."
+    "illnessBody": "Diversi parametri vitali sono usciti insieme dal tuo intervallo normale. Valuta una giornata più leggera."
   },
   "stress": {
     "empty": "Ancora nessuno stress calcolato oggi.",
-    "typicalSame": "circa lo stesso stress alto",
-    "typicalMore": "{{duration}} in più di stress alto",
-    "typicalLess": "{{duration}} in meno di stress alto",
-    "typicalLine": "vs. il tuo {{weekday}} tipico: {{delta}}",
-    "dayStress": "Stress di {{day}}",
-    "dayStressTypical": "Stress di {{day}}<muted> vs. {{weekday}} tipico</muted>",
     "levelAria": "{{word}}: {{duration}}",
     "levelAriaTypical": "{{word}}: {{duration}}, tipico {{typical}}",
-    "typicalValue": "{{value}} tipico",
     "lastUpdated": "Ultimo aggiornamento {{time}}",
     "dayAverage": "Media del giorno",
     "trendLabel": "Stress",
     "chartInfoTitle": "Stress durante il giorno",
     "chartInfoBody": "Attivazione del corpo ogni 6 minuti, da 0 a 100. Allenamenti ed esercizio compaiono come periodi esclusi invece che come punteggi di stress.",
     "levelsInfoTitle": "Tempo a ogni livello di stress",
-    "levelsInfoBody": "Tempo valutato fuori dagli allenamenti, diviso in attivazione bassa, media e alta. Quando disponibile, la barra sfumata confronta lo stesso giorno della settimana nel tuo storico recente.",
+    "levelsInfoBody": "Tempo fuori dagli allenamenti con stress basso, medio e alto. La barra chiara è la tua ripartizione abituale in questo giorno della settimana.",
     "trendInfoTitle": "Andamento giornaliero dello stress",
-    "trendInfoBody": "Attivazione media nel tempo valutato di ogni giorno negli ultimi 30 giorni. I giorni senza dati sufficienti restano vuoti."
+    "trendInfoBody": "Attivazione media nel tempo valutato di ogni giorno negli ultimi 30 giorni. I giorni senza dati sufficienti restano vuoti.",
+    "emptyDay": "Nessuno stress rilevato in questo giorno."
+  },
+  "whatIf": {
+    "title": "Piano ipotetico",
+    "intro": "Ogni obiettivo mostra come cambierebbe la tua Pulse Age stimata se lo raggiungessi in media. L’ordine tiene conto di questa variazione e della frequenza con cui hai raggiunto l’obiettivo in questi 28 giorni.",
+    "steps": "{{target}} passi al giorno",
+    "sleepHours": "{{target}} ore di sonno a notte",
+    "cardio": "{{target}} minuti di cardio a settimana",
+    "strength": "{{target}} minuti di allenamento di forza a settimana",
+    "benefit": "Variazione stimata della Pulse Age · −{{years}} anni",
+    "days": "Giorni in cui hai raggiunto l’obiettivo · {{reached}}/{{observed}} registrati",
+    "weeks": "Settimane in cui hai raggiunto l’obiettivo · {{reached}}/{{observed}} con dati completi"
   },
   "hsLabel": {
     "sleepHours": "Ore di sonno",
     "sri": "Sleep Consistency",
-    "zone13": "Attività moderata",
-    "zone45": "Zone 4-5 della frequenza cardiaca",
+    "cardio": "Minuti di cardio",
     "strength": "Tempo di attività di forza",
     "steps": "Passi giornalieri",
     "vo2max": "VO2 max",
@@ -274,14 +271,13 @@
     "leanMass": "Massa magra"
   },
   "hsText": {
-    "sleepHours": "Sia il sonno breve sia quello lungo sono legati a una mortalità più alta. Circa 7,5-9 ore a notte comportano il rischio più basso; 7 ore costano circa mezzo anno, 6 ore o meno circa 2.",
+    "sleepHours": "Pulse Age confronta la durata media del tuo sonno con 7,5 ore. Dormire poco o a lungo può aumentare la stima.",
     "sri": "Dormire agli stessi orari ogni giorno è legato a una vita più lunga, oltre a quanto dormi. Il riferimento è una regolarità di 70: sotto costa anni in fretta, sopra ne toglie un po’. È la stessa Sleep Consistency della schermata Sonno, in media sulla finestra.",
-    "zone13": "L’attività moderata è legata a una mortalità molto più bassa, con riferimento a 150 minuti a settimana e il beneficio che si appiana ben oltre. Calcolata da Pulse dalla tua frequenza cardiaca nelle Zone 2 e 3 (dal 60 all’80% della frequenza cardiaca massima), come media settimanale dei 28 giorni.",
-    "zone45": "L’attività intensa aggiunge beneficio oltre a quella moderata. Il riferimento è 10 minuti a settimana; un po’ di più aiuta e il beneficio si appiana in fretta. Calcolata dalla tua frequenza cardiaca nelle Zone 4 e 5.",
+    "cardio": "Il cardio è legato a una mortalità molto più bassa, con riferimento a 150 minuti a settimana e il beneficio che si appiana ben oltre. Pulse conta una volta i tuoi minuti nelle Zone 2 e 3 (dal 60 all’80% della frequenza cardiaca massima) e due volte quelli nelle Zone 4 e 5, come le linee guida contano doppio lo sforzo intenso. Media settimanale dei 28 giorni.",
     "strength": "Il lavoro di rinforzo muscolare (allenamento di forza, pesi, calisthenics o HIIT) è legato a una mortalità più bassa. Il riferimento è 10 minuti a settimana e il beneficio si appiana oltre circa 40.",
     "steps": "Più passi al giorno vanno con una mortalità più bassa. Il riferimento è 8.000 al giorno (6.000 dai 60 anni) e il merito si ferma a 10.000 (8.000 dai 60). I giorni senza frequenza cardiaca o passi sono esclusi, così una fascia lasciata in carica non è letta come una giornata pigra.",
     "vo2max": "Una fitness cardiorespiratoria più alta è uno dei più forti indicatori di una vita più lunga. Il riferimento viene da una tabella per la tua età e il tuo sesso; ogni ml/kg/min sopra toglie circa 0,4 anni, ogni ml/kg/min sotto ne aggiunge altrettanti. Dalle letture del VO2 max di Fitbit.",
-    "restingHr": "Una frequenza cardiaca a riposo più alta è legata a una mortalità più alta. Il riferimento viene da una tabella per la tua età e il tuo sesso; ogni 10 bpm sopra aggiunge circa 1,2 anni.",
+    "restingHr": "Pulse Age confronta la tua frequenza cardiaca a riposo con il riferimento per la tua età e il tuo sesso. La riduzione raggiunge il massimo a 10 bpm sotto il riferimento.",
     "leanMass": "La quota del tuo peso senza grasso, calcolata dalle letture del grasso corporeo. L’obiettivo dipende dalla tua età e dal tuo sesso. Un valore inferiore aggiunge anni a Pulse Age. A 35 anni o meno, raggiungere o superare l’obiettivo contribuisce per 0,0 anni; non riduce Pulse Age. Dopo i 35 anni, superarlo può ridurre Pulse Age, con un effetto maggiore con l’età."
   },
   "hs": {
@@ -290,7 +286,7 @@
     "vo2Run": "Misurato",
     "vo2Daily": "Stima di Fitbit",
     "vo2Estimate": "Stimato da frequenza cardiaca a riposo e attività",
-    "leanNeeds": "Serve il grasso corporeo (una bilancia smart, o Diario › Registra › Grasso corporeo), oppure il tuo peso con la tua altezza nel Profilo. Escluso da Pulse Age.",
+    "leanNeeds": "Serve il grasso corporeo o l’altezza",
     "leanBodyFat": "{{pct}}% di grasso corporeo",
     "leanMass": "{{lean}} {{unit}} di massa magra, {{fat}} {{unit}} di grasso",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",
@@ -305,14 +301,14 @@
     "faster": "Invecchi più in fretta",
     "steady": "Stabile e in salute",
     "paceNone": "Pace of Aging compare quando {{days}} degli ultimi 30 giorni hanno dati.",
-    "paceIs": "Il tuo Pace of Aging è {{pace}}x: il tuo Pulse Age rispetto alla tua età.",
+    "paceIs": "Il tuo Pace of Aging è {{pace}}x, dagli ultimi 30 giorni rispetto agli ultimi 6 mesi.",
     "boost": "Il tuo maggior vantaggio è {{label}}, che vale {{years}} anni.",
     "adds": "{{label}} aggiunge di più, {{years}} anni.",
-    "termsSome": "Basato su {{used}} dati su {{total}}; quelli presenti sono riproporzionati per rappresentare tutti i {{total}}.",
+    "termsSome": "Il calcolo si basa su {{used}} dati su {{total}}. I dati mancanti contribuiscono per zero anni.",
     "termsAll": "Basato su tutti i {{total}} dati."
   },
   "vital": {
-    "skinTemp": "Temp. cutanea",
+    "skinTemp": "Temperatura cutanea",
     "below95": "Sotto il 95%",
     "within": "Tra {{lo}} - {{hi}}",
     "elevated": "Elevato, sopra {{hi}}",
@@ -360,34 +356,31 @@
     "deep": "Profondo"
   },
   "bloodPressure": {
-    "title": "Pressione arteriosa",
     "detail": "Dettaglio",
-    "noData": "Nessun dato",
-    "show": "Mostra",
-    "hide": "Nascondi",
     "systolic": "Sistolica",
     "diastolic": "Diastolica",
-    "noReadings30d": "Nessuna misurazione della pressione arteriosa registrata negli ultimi 30 giorni.",
     "trendPlotSummary": "Andamento della pressione arteriosa a 30 giorni: valori sistolici e diastolici",
-    "breakdown": "Ripartizione per categoria a 30 giorni ({{count}})",
+    "breakdown": "Ultimi 30 giorni ({{count}})",
     "readingsOnDay": " · {{count}} misurazioni nel giorno",
     "singleReading": "Basato su una sola misurazione",
     "readingsOnDate": "Misurazioni del {{date}}",
     "guidelines": "Classificazione AHA/ACC",
     "disclaimer": "Pulse non è un dispositivo diagnostico. Per la diagnosi e la gestione della tua pressione, parla con il tuo medico.",
     "prior": "Precedente: {{value}}",
-    "noReadingWithPrior": "Nessuna misurazione il {{date}}. Più recente: {{value}} mmHg il {{priorDate}}.",
-    "emptyDayHint": "Nessuna misurazione della pressione in questo giorno. Registra le misurazioni in Health Connect per seguirne l’andamento.",
     "readingMeta": "{{date}} alle {{time}}",
-    "ariaDetail": "Dettaglio pressione arteriosa: {{reading}} mmHg, {{status}}",
-    "ariaDetailNoReading": "Dettaglio pressione arteriosa: Nessuna misurazione",
     "category": {
       "normal": "Normale",
       "elevated": "Elevata",
       "stage1": "Stadio 1",
       "stage2": "Stadio 2",
       "crisis": "Ipertensione grave",
-      "hypertensiveCrisis": "Ipertensione grave"
+      "hypertensiveCrisis": "Ipertensione grave",
+      "optimal": "Ottimale",
+      "highNormal": "Normale alta",
+      "grade1": "Grado 1",
+      "grade2": "Grado 2",
+      "grade3": "Grado 3",
+      "isolatedSystolic": "Sistolica isolata"
     },
     "stageRange": {
       "normal": "< 120 e < 80 mmHg",
@@ -395,6 +388,31 @@
       "stage1": "130–139 o 80–89 mmHg",
       "stage2": "140+ o 90+ mmHg",
       "crisis": "> 180 e/o > 120 mmHg"
+    },
+    "guidelinesEsh": "Classificazione ESH",
+    "stageRangeEsh": {
+      "optimal": "< 120 e < 80 mmHg",
+      "normal": "120–129 e/o 80–84 mmHg",
+      "highNormal": "130–139 e/o 85–89 mmHg",
+      "grade1": "140–159 e/o 90–99 mmHg",
+      "isolatedSystolic": "140+ e < 90 mmHg",
+      "grade2": "160–179 e/o 100–109 mmHg",
+      "grade3": "180+ e/o 110+ mmHg"
     }
+  },
+  "energy": {
+    "chargedBy": "Ricaricata da",
+    "drains": "Maggiori consumi",
+    "charge": {
+      "sleep": "Sonno",
+      "nap": "Pisolino",
+      "calm": "Tempo tranquillo"
+    },
+    "calmNote": "Nel corso della giornata",
+    "span": "{{from}} – {{to}}",
+    "higher": "{{points}}% sopra il solito",
+    "lower": "{{points}}% sotto il solito",
+    "same": "Come al solito",
+    "versusBody": "Rispetto a quest’ora nei tuoi ultimi giorni."
   }
 }

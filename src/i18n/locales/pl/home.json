@@ -8,8 +8,7 @@
     "title": "Brak jeszcze danych z opaski",
     "short": "Brak jeszcze danych z opaski",
     "scored": "Sen, Recovery i Strain są oceniane na podstawie tętna z Twojego Fitbit, którego telefon nie potrafi zmierzyć.",
-    "phoneShows": "Dopóki Fitbit się nie zsynchronizuje, ekran główny pokazuje to, co liczy telefon: kroki, dystans, kalorie i aktywne minuty.",
-    "plannerNeeds": "Sleep Planner potrzebuje 7 nocy, by poznać Twoją porę wstawania."
+    "phoneShows": "Dopóki Fitbit się nie zsynchronizuje, ekran główny pokazuje to, co liczy telefon: kroki, dystans, kalorie i aktywne minuty."
   },
   "vital": {
     "resp": "Częstość oddechów",
@@ -27,16 +26,13 @@
     "energyBank": "Energy Bank",
     "strainRecovery": "Strain i Recovery",
     "weekReview": "Twój tydzień w skrócie",
-    "fromPhone": "Z Twojego telefonu",
-    "vsAverage": "vs. śr. z 30 dni",
-    "vsAverageFull": "vs. średnia z 30 dni"
+    "fromPhone": "Z Twojego telefonu"
   },
   "activities": {
     "today": "Dzisiejsze aktywności",
     "other": "Aktywności",
     "all": "Wszystkie aktywności",
-    "add": "Dodaj aktywność",
-    "emptyToday": "Dziś jeszcze brak aktywności. Treningi pojawiają się po synchronizacji z Fitbit.",
+    "emptyToday": "Dziś jeszcze brak aktywności.",
     "emptyDay": "Brak aktywności tego dnia."
   },
   "add": {
@@ -67,12 +63,12 @@
     "view": "Zobacz Health Monitor"
   },
   "alert": {
-    "illnessTitle": "Twoje ciało może z czymś walczyć",
+    "illnessTitle": "Możliwy sygnał choroby",
     "flaggedTitle_one": "{{count}} parametr życiowy poza Twoją normą",
     "flaggedTitle_few": "{{count}} parametry życiowe poza Twoją normą",
     "flaggedTitle_many": "{{count}} parametrów życiowych poza Twoją normą",
     "flaggedTitle_other": "{{count}} parametru życiowego poza Twoją normą",
-    "illnessBody": "Kilka parametrów życiowych jednocześnie oddaliło się od Twojej normy, co często poprzedza złe samopoczucie. Rozważ spokojniejszy dzień.",
+    "illnessBody": "Kilka parametrów życiowych jednocześnie oddaliło się od Twojej normy. Rozważ spokojniejszy dzień.",
     "flaggedBody_one": "{{names}} jest poza Twoim zwykłym zakresem. To może być wczesny znak choroby lub dużego obciążenia.",
     "flaggedBody_few": "{{names}} są poza Twoim zwykłym zakresem. To może być wczesny znak choroby lub dużego obciążenia.",
     "flaggedBody_many": "{{names}} są poza Twoim zwykłym zakresem. To może być wczesny znak choroby lub dużego obciążenia.",
@@ -84,8 +80,6 @@
     "title": "Stress Monitor",
     "notWorn": "Nie noszono",
     "noneScored": "Jeszcze nie oceniono stresu",
-    "today": "Dziś",
-    "thisDay": "Ten dzień",
     "dayAverage": "Średnia dnia",
     "lastUpdated": "Ostatnia aktualizacja <t>{{time}}</t>"
   },
@@ -93,14 +87,10 @@
     "label": "Energia",
     "wokeAt": "Pobudka o <t>{{time}}</t> z <t>{{level}}%</t>",
     "charged": "Naładowanie",
-    "drained": "Rozładowanie",
-    "drainAt": "{{label}} o <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Rozładowanie"
   },
   "heartRate": {
     "title": "Tętno",
-    "none": "Na razie brak tętna",
-    "demoNone": "Dane przykładowe nie mają jeszcze odczytów.",
-    "notSynced": "Jeszcze nic nie zsynchronizowano z Health Connect.",
     "lastMinutes": "Ostatnie {{minutes}} min",
     "live": "Tętno na żywo {{bpm}} uderzeń na minutę",
     "reconnecting": "Łączenie ponownie. Ostatni odczyt na żywo {{bpm}} uderzeń na minutę",
@@ -124,9 +114,9 @@
     "titleReview": "Twój dzień w skrócie",
     "titleOutlook": "Twoja prognoza na dziś",
     "band": {
-      "green": "zielone",
-      "yellow": "żółte",
-      "red": "czerwone"
+      "green": "czas na Strain",
+      "yellow": "spokojny dzień",
+      "red": "czas na regenerację"
     },
     "recovery": "Twoje Recovery to {{value}}%, {{band}}.",
     "strainTarget": "Dzisiejszy Strain Target to {{target}}.",
@@ -159,8 +149,6 @@
     "customizeLabel": "Dostosuj Mój pulpit",
     "customize": "Dostosuj",
     "pageTitle": "Dostosuj pulpit",
-    "success": "Gotowe",
-    "saved": "Twoje preferencje zostały zapisane.",
     "saveFailed": "Nie udało się zapisać pulpitu. Spróbuj ponownie.",
     "saving": "Zapisywanie…",
     "myDashboard": "Mój pulpit",
@@ -180,6 +168,24 @@
     "moveDown": "Przesuń w dół",
     "moved": "{{label}} przeniesiono na pozycję {{position}} z {{total}}",
     "removed": "Usunięto {{label}} z ekranu głównego",
-    "added": "Dodano {{label}} na pozycji {{position}}"
+    "added": "Dodano {{label}} na pozycji {{position}}",
+    "savedToast": "Pulpit zapisany"
+  },
+  "layout": {
+    "edit": "Edytuj ekran główny",
+    "title": "Edytuj ekran główny",
+    "onHome": "Na ekranie głównym",
+    "hidden": "Ukryte",
+    "reset": "Przywróć",
+    "resetDone": "Przywrócono domyślny układ ekranu głównego",
+    "hiddenNow": "Ukryto: {{label}}",
+    "empty": "Nic pod pierścieniami. Dodaj kartę poniżej.",
+    "saveFailed": "Nie udało się zapisać ekranu głównego. Spróbuj ponownie.",
+    "todayOnly": "Tylko dziś",
+    "alert": "Alerty zdrowotne",
+    "saved": "Ekran główny zapisany"
+  },
+  "share": {
+    "title": "Wyniki dnia"
   }
 }

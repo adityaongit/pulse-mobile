@@ -8,8 +8,7 @@
     "title": "Ancora nessun dato dal braccialetto",
     "short": "Ancora nessun dato dal braccialetto",
     "scored": "Sonno, Recovery e Strain si calcolano dalla frequenza cardiaca del tuo Fitbit, che il telefono non può misurare.",
-    "phoneShows": "Finché il tuo Fitbit non si sincronizza, Home mostra ciò che conta il telefono: passi, distanza, calorie e minuti attivi.",
-    "plannerNeeds": "Il Sleep Planner ha bisogno di 7 notti per imparare l’ora in cui ti svegli."
+    "phoneShows": "Finché il tuo Fitbit non si sincronizza, Home mostra ciò che conta il telefono: passi, distanza, calorie e minuti attivi."
   },
   "vital": {
     "resp": "Frequenza respiratoria",
@@ -27,16 +26,13 @@
     "energyBank": "Energy Bank",
     "strainRecovery": "Strain e Recovery",
     "weekReview": "La tua settimana in sintesi",
-    "fromPhone": "Dal tuo telefono",
-    "vsAverage": "rispetto alla media di 30 gg",
-    "vsAverageFull": "rispetto alla media di 30 giorni"
+    "fromPhone": "Dal tuo telefono"
   },
   "activities": {
     "today": "Le attività di oggi",
     "other": "Attività",
     "all": "Tutte le attività",
-    "add": "Aggiungi attività",
-    "emptyToday": "Ancora nessuna attività oggi. Gli allenamenti compaiono dopo la sincronizzazione di Fitbit.",
+    "emptyToday": "Ancora nessuna attività oggi.",
     "emptyDay": "Nessuna attività in questo giorno."
   },
   "add": {
@@ -67,11 +63,11 @@
     "view": "Vedi Health Monitor"
   },
   "alert": {
-    "illnessTitle": "Il tuo corpo potrebbe star combattendo qualcosa",
+    "illnessTitle": "Possibile segnale di malattia",
     "flaggedTitle_one": "{{count}} parametro vitale fuori dal tuo intervallo normale",
     "flaggedTitle_many": "{{count}} di parametri vitali fuori dal tuo intervallo normale",
     "flaggedTitle_other": "{{count}} parametri vitali fuori dal tuo intervallo normale",
-    "illnessBody": "Diversi parametri vitali si sono allontanati insieme dal tuo intervallo normale, uno schema che spesso precede il malessere. Valuta una giornata più leggera.",
+    "illnessBody": "Diversi parametri vitali si sono allontanati insieme dal tuo intervallo normale. Valuta una giornata più leggera.",
     "flaggedBody_one": "{{names}} è fuori dal tuo intervallo abituale. Può essere un segnale precoce di malattia o di grande sforzo.",
     "flaggedBody_many": "{{names}} sono fuori dal tuo intervallo abituale. Può essere un segnale precoce di malattia o di grande sforzo.",
     "flaggedBody_other": "{{names}} sono fuori dal tuo intervallo abituale. Può essere un segnale precoce di malattia o di grande sforzo.",
@@ -82,8 +78,6 @@
     "title": "Stress Monitor",
     "notWorn": "Non indossato",
     "noneScored": "Ancora nessuno stress calcolato",
-    "today": "Oggi",
-    "thisDay": "Questo giorno",
     "dayAverage": "Media del giorno",
     "lastUpdated": "Ultimo aggiornamento <t>{{time}}</t>"
   },
@@ -91,14 +85,10 @@
     "label": "Energia",
     "wokeAt": "Sveglio alle <t>{{time}}</t> con <t>{{level}}%</t>",
     "charged": "Ricarica",
-    "drained": "Consumo",
-    "drainAt": "{{label}} alle <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Consumo"
   },
   "heartRate": {
     "title": "Frequenza cardiaca",
-    "none": "Ancora nessuna frequenza cardiaca",
-    "demoNone": "I dati di esempio non hanno ancora letture.",
-    "notSynced": "Ancora nulla sincronizzato da Health Connect.",
     "lastMinutes": "Ultimi {{minutes}} min",
     "live": "Frequenza cardiaca live {{bpm}} battiti al minuto",
     "reconnecting": "Riconnessione. Ultima lettura live {{bpm}} battiti al minuto",
@@ -122,9 +112,9 @@
     "titleReview": "La tua giornata in sintesi",
     "titleOutlook": "Le tue previsioni di oggi",
     "band": {
-      "green": "verde",
-      "yellow": "gialla",
-      "red": "rossa"
+      "green": "pronto per lo sforzo",
+      "yellow": "una giornata regolare",
+      "red": "è ora di recuperare"
     },
     "recovery": "La tua Recovery è {{value}}%, {{band}}.",
     "strainTarget": "Lo Strain Target di oggi è {{target}}.",
@@ -153,8 +143,6 @@
     "customizeLabel": "Personalizza la mia dashboard",
     "customize": "Personalizza",
     "pageTitle": "Personalizza la dashboard",
-    "success": "Fatto",
-    "saved": "Le tue preferenze sono state salvate.",
     "saveFailed": "Impossibile salvare la tua dashboard. Riprova.",
     "saving": "Salvataggio…",
     "myDashboard": "La mia dashboard",
@@ -174,6 +162,24 @@
     "moveDown": "Sposta giù",
     "moved": "{{label}} spostato alla posizione {{position}} di {{total}}",
     "removed": "{{label}} rimosso dalla Home",
-    "added": "{{label}} aggiunto alla posizione {{position}}"
+    "added": "{{label}} aggiunto alla posizione {{position}}",
+    "savedToast": "Dashboard salvata"
+  },
+  "layout": {
+    "edit": "Modifica Home",
+    "title": "Modifica Home",
+    "onHome": "Nella Home",
+    "hidden": "Nascoste",
+    "reset": "Ripristina",
+    "resetDone": "Home riportata al layout predefinito",
+    "hiddenNow": "{{label}} nascosta",
+    "empty": "Niente sotto gli anelli. Aggiungi una scheda qui sotto.",
+    "saveFailed": "Impossibile salvare la Home. Riprova.",
+    "todayOnly": "Solo oggi",
+    "alert": "Avvisi sulla salute",
+    "saved": "Home salvata"
+  },
+  "share": {
+    "title": "Punteggi del giorno"
   }
 }

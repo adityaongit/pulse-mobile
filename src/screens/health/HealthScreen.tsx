@@ -5,11 +5,14 @@
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
-import { Activity, Check, Droplet, Heart, Stethoscope, Thermometer, TriangleAlert, Wind, type LucideIcon } from "lucide-react-native";
+import { Activity, Check, Heart, Stethoscope, Thermometer, TriangleAlert, Wind, type LucideIcon } from "lucide-react-native";
 import type { ChipTone } from "@/lib/bands";
 import { formatValue, hmm } from "@/lib/format";
-import type { QueryCtx } from "@/queries/common";
+import { metricLabel } from "@/lib/metricLabels";
+import { getBloodPressureSummary } from "@/queries/bloodPressure";
+import { loadDays, loadSeries, type QueryCtx, todayOf } from "@/queries/common";
 import { getHealthHub } from "@/queries/health";
+import { energyBankVM } from "@/queries/home";
 import type { HealthHubVM, VitalKey } from "@/queries/types";
 import { StressChart, StressChartSkeleton } from "@/ui/charts/StressChart";
 import { cn } from "@/ui/cn";
@@ -35,10 +38,12 @@ import { INSET_ROW } from "@/ui/Card";
 const TILE = "font-numeric text-4xl leading-10 font-bold tracking-[-0.01em]";
 const EMPTY = "text-[15px] leading-[22px] text-foreground-secondary";
 
-const VITAL_ICON: Record<VitalKey, LucideIcon> = { resp: Wind, spo2: Droplet, restingHr: Heart, hrv: Activity, skinTempDev: Thermometer, bp: Stethoscope };
-const VITAL_ORDER: VitalKey[] = ["resp", "restingHr", "hrv", "skinTempDev", "bp"];
-/** The tile's short name; RHR and HRV are glossary terms and stay as they are. */
-const shortOf = (key: VitalKey) => (key === "resp" ? i18n.t("health:hub.shortResp") : key === "skinTempDev" ? i18n.t("health:hub.shortTemp") : key === "bp" ? "BP" : key === "restingHr" ? "RHR" : "HRV");
+type HubVital = Exclude<VitalKey, "spo2">;
+const VITAL_ICON: Record<HubVital, LucideIcon> = { resp: Wind, restingHr: Heart, hrv: Activity, skinTempDev: Thermometer, bp: Stethoscope };
+const VITAL_ORDER: HubVital[] = ["resp", "restingHr", "hrv", "skinTempDev", "bp"];
+/** The tile's short name (five columns leave no room for the full one); RHR and HRV are glossary terms. */
+const SHORT_KEY = { resp: "shortResp", skinTempDev: "shortTemp", bp: "shortBp", restingHr: "shortRhr", hrv: "shortHrv" } as const satisfies Record<HubVital, string>;
+const shortOf = (key: HubVital) => i18n.t(`health:hub.${SHORT_KEY[key]}`);
 const ACWR_KEY: Record<ChipTone, "optimal" | "pushing" | "highRisk" | "detraining"> = { optimal: "optimal", warning: "pushing", alert: "highRisk", neutral: "detraining" };
 
 const skeleton = <Skeleton className="h-16 w-full" />;
@@ -62,7 +67,7 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
       metric={m}
       skeleton={skeleton}
       renderReason={() => (
-        <SectionShell variant="card" title="Healthspan" href="/health/healthspan">
+        <SectionShell variant="card" title={t("title.healthspan")} info={false} href="/health/healthspan">
           <Text className={EMPTY}>{t("hub.noHealthspan")}</Text>
         </SectionShell>
       )}
@@ -76,7 +81,8 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
             </View>
             <SectionShell
               variant="card"
-              title="Pace of Aging"
+              title={t("title.paceOfAging")}
+              info={false}
               action={
                 chip && (
                   <StatusChip tone={chip.tone} delta={chip.dir}>
@@ -88,7 +94,7 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
               <View className="gap-5">
                 <TickScale
                   variant="marker"
-                  label="Pace of Aging"
+                  label={t("title.paceOfAging")}
                   metric={v.pace === null ? { value: null, reason: "calibrating", provisional: false } : { value: v.pace, reason: null, provisional: meta.provisional }}
                   min={-1}
                   max={3}
@@ -109,51 +115,35 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
   );
 }
 
-function Monitor({ m }: { m: HealthHubVM["monitor"] }) {
+/** The five vitals against last night's range; blood pressure only once a reading exists (MonitorScreen's rule). */
+function Monitor({ m, hasBp }: { m: HealthHubVM["monitor"]; hasBp: boolean }) {
   const { t } = useTranslation("health");
-  const readings = (v?: NonNullable<HealthHubVM["monitor"]["value"]>) => (
-    <View className="flex-row">
-      {VITAL_ORDER.map((key, i) => {
-        const short = shortOf(key);
-        const status = v?.vitals.find((x) => x.key === key)?.status ?? "no_data";
-        const ok = status === "in_range";
-        const label = t("hub.vitalAria", { short, state: status === "no_data" ? t("hub.noReading") : ok ? t("hub.inRange") : t("hub.outRange") });
-        return (
-          <View key={key} accessible accessibilityLabel={label} className={cn("min-w-0 flex-1 items-center gap-2 px-1", i > 0 && "border-l border-border")}>
-            <Icon icon={VITAL_ICON[key]} size={24} tone="muted-foreground" strokeWidth={1.75} />
-            <Text accessibilityElementsHidden numberOfLines={1} className={cn(LABEL, "w-full text-center")}>
-              {short}
-            </Text>
-            <View accessibilityElementsHidden className={cn("size-5 items-center justify-center rounded-sm", status === "no_data" ? "bg-secondary" : ok ? "bg-optimal/15" : "bg-warning/15")}>
-              {status === "no_data" ? (
-                <Text className="font-numeric text-[10px] font-bold text-muted-foreground">--</Text>
-              ) : ok ? (
-                <Icon icon={Check} size={14} tone="optimal-text" strokeWidth={2.5} />
-              ) : (
-                <Icon icon={TriangleAlert} size={12} tone="warning-text" strokeWidth={2.5} />
-              )}
-            </View>
-          </View>
-        );
-      })}
-    </View>
-  );
+  const order = hasBp ? VITAL_ORDER : VITAL_ORDER.filter((k) => k !== "bp");
   return (
-    <MetricState
-      metric={m}
-      skeleton={skeleton}
-      renderReason={() => (
-        <View className="gap-3">
-          {readings()}
-          <Text className={EMPTY}>{t("hub.noReadingsLastNight")}</Text>
-        </View>
-      )}
-    >
+    <MetricState metric={m} skeleton={skeleton} renderReason={() => <Text className={EMPTY}>{t("hub.noReadingsLastNight")}</Text>}>
       {(v) => {
         const all = v.inRange === v.total;
         return (
           <View className="gap-4">
-            {readings(v)}
+            <View className="flex-row">
+              {order.map((key, i) => {
+                const short = shortOf(key);
+                const status = v.vitals.find((x) => x.key === key)?.status ?? "no_data";
+                const ok = status === "in_range";
+                const label = t("hub.vitalAria", { short, state: status === "no_data" ? t("hub.noReading") : ok ? t("hub.inRange") : t("hub.outRange") });
+                return (
+                  <View key={key} accessible accessibilityLabel={label} className={cn("min-w-0 flex-1 items-center gap-2 px-1", i > 0 && "border-l border-border")}>
+                    <Icon icon={VITAL_ICON[key]} size={24} tone="muted-foreground" strokeWidth={1.75} />
+                    <Text accessibilityElementsHidden numberOfLines={1} className={cn(LABEL, "w-full text-center")}>
+                      {short}
+                    </Text>
+                    <View accessibilityElementsHidden className={cn("size-5 items-center justify-center rounded-sm", status === "no_data" ? "bg-secondary" : ok ? "bg-optimal/15" : "bg-warning/15")}>
+                      {status === "no_data" ? null : ok ? <Icon icon={Check} size={14} tone="optimal-text" strokeWidth={2.5} /> : <Icon icon={TriangleAlert} size={12} tone="warning-text" strokeWidth={2.5} />}
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
             <View className={cn(INSET_ROW, "flex-row items-center gap-3 py-2.5")}>
               <View className={cn("size-5 shrink-0 items-center justify-center rounded-sm", all ? "bg-optimal" : "bg-warning")}>
                 {all ? <Icon icon={Check} size={14} tone="background" strokeWidth={3} /> : <Icon icon={TriangleAlert} size={12} tone="primary-foreground" strokeWidth={2.5} />}
@@ -181,7 +171,7 @@ function Stress({ m }: { m: HealthHubVM["stress"] }) {
             {/* shrink: the web's auto column, which gives way (its label and chip wrap) before it pushes past the card. */}
             <View className="shrink gap-2">
               <Text className={LABEL}>{t("hub.highStress")}</Text>
-              <ValueUnit value={hmm(v.highMin)} unit={t("hub.hrs")} className={TILE} />
+              <Text className={cn(TILE, "tabular-nums")}>{hmm(v.highMin)}</Text>
               {dir && (
                 <StatusChip tone={tone} delta={dir}>
                   {t("hub.vsTypical", { weekday: v.weekday })}
@@ -198,6 +188,7 @@ function Stress({ m }: { m: HealthHubVM["stress"] }) {
   );
 }
 
+/** VO2 max and, beside it, Training Load's status word (its ratio is on the Fitness page's info). */
 function Fitness({ m }: { m: HealthHubVM["fitness"] }) {
   const { t } = useTranslation("health");
   return (
@@ -210,9 +201,8 @@ function Fitness({ m }: { m: HealthHubVM["fitness"] }) {
             <Text className={CAPTION}>{t("hub.percentileForAge", { ordinal: ordinal(v.percentile) })}</Text>
           </View>
           {v.acwr !== null && v.acwrTone && (
-            <View className="shrink-0 items-end gap-1">
-              <Text className={LABEL}>{i18n.t("ui:trainingLoad")}</Text>
-              <Text className="font-numeric text-xl font-bold leading-6 tabular-nums">{formatValue("decimal2", v.acwr)}</Text>
+            <View className="shrink-0 items-end gap-2">
+              <Text className={LABEL}>{t("title.trainingLoad")}</Text>
               <StatusChip tone={v.acwrTone} className="self-end">{t(`load.${ACWR_KEY[v.acwrTone]}`)}</StatusChip>
             </View>
           )}
@@ -222,9 +212,7 @@ function Fitness({ m }: { m: HealthHubVM["fitness"] }) {
   );
 }
 
-function HeartRate({ hr, now }: { hr: HealthHubVM["heartRate"]; now: number }) {
-  const { t } = useTranslation("health");
-  if (!hr) return <Text className={EMPTY}>{t("hub.noHr")}</Text>;
+function HeartRate({ hr, now }: { hr: NonNullable<HealthHubVM["heartRate"]>; now: number }) {
   return (
     <View className="gap-1">
       <ValueUnit value={String(hr.bpm)} unit="bpm" className={TILE} />
@@ -236,59 +224,106 @@ function HeartRate({ hr, now }: { hr: HealthHubVM["heartRate"]; now: number }) {
   );
 }
 
-/** The way to Nutrition (spec §7.22): static, so the hub's query stays as it is. */
-function NutritionCard() {
-  const { t } = useTranslation("health");
+/** Energy Bank's level now on its meter; the card opens the page. Hidden until there is a level. */
+function EnergyCard({ level }: { level: number }) {
   return (
-    <SectionShell variant="card" title={t("title.nutrition")} info={false} href="/nutrition">
-      <Text className={CAPTION}>{t("hub.nutritionBody")}</Text>
+    <SectionShell variant="card" title={i18n.t("home:section.energyBank")} info={false} href="/health/energy">
+      <TickScale variant="meter" label={i18n.t("home:energy.label")} metric={{ value: level, reason: null, provisional: false }} min={0} max={100} format="int" unit="%" />
     </SectionShell>
   );
 }
 
+/** The way to Nutrition (spec §7.22): today's calories and protein eaten. */
+function NutritionCard({ food }: { food?: Food }) {
+  const { t } = useTranslation("health");
+  const has = !!food && (food.kcal !== null || food.protein !== null);
+  return (
+    <SectionShell variant="card" title={t("title.nutrition")} info={false} href="/nutrition">
+      {!food ? (
+        <SkeletonText lh={40} fs={36} className="w-[120px]" />
+      ) : has ? (
+        <View className="flex-row gap-6">
+          {food.kcal !== null && (
+            <View className="gap-1">
+              <Text className={LABEL}>{metricLabel("calories_in")}</Text>
+              <ValueUnit value={formatValue("grouped", food.kcal)} unit="kcal" className={TILE} />
+            </View>
+          )}
+          {food.protein !== null && (
+            <View className="gap-1">
+              <Text className={LABEL}>{metricLabel("protein")}</Text>
+              <ValueUnit value={formatValue("int", food.protein)} unit="g" className={TILE} />
+            </View>
+          )}
+        </View>
+      ) : (
+        <Text className={EMPTY}>{i18n.t("nutrition:today.nothing")}</Text>
+      )}
+    </SectionShell>
+  );
+}
+
+type Food = { kcal: number | null; protein: number | null };
+
 /** The Health tab's query and key; Home prefetches them. */
-export const healthQuery = async (ctx: QueryCtx) => ({ vm: await getHealthHub(ctx), now: ctx.now * 1000 });
+export const healthQuery = async (ctx: QueryCtx) => {
+  const today = todayOf(ctx);
+  const [vm, bp, rows, series] = await Promise.all([getHealthHub(ctx), getBloodPressureSummary(today, ctx), loadDays(ctx, today, today), loadSeries(ctx, today, "energy_bank")]);
+  const row = rows.get(today);
+  const food: Food = { kcal: row?.extra.calories_in ?? null, protein: row?.extra.protein ?? null };
+  return {
+    vm,
+    now: ctx.now * 1000,
+    // MonitorScreen's rule: a reading on the day, before it, or in the 30 days to it.
+    hasBp: !!bp.latest.value || !!bp.latestPrior || bp.history.length > 0,
+    energy: energyBankVM(ctx, row, today, true, series).value?.current ?? null,
+    food,
+  };
+};
 export const HEALTH_KEY = ["health"] as const;
 
 export function HealthScreen() {
   const { t } = useTranslation("health");
   // `now` is the query's clock (epoch ms): "2 minutes ago" is as of the load.
   const { data, error, reload } = useScreen(healthQuery, HEALTH_KEY);
-  if (!data) return error ? <ErrorView retry={reload} /> : <HealthLoading />;
-  const { vm, now } = data;
+  if (!data) return error ? <ErrorView title={t("title.health")} retry={reload} /> : <HealthLoading />;
+  const { vm, now, hasBp, energy, food } = data;
   return (
     <PageShell title={t("title.health")}>
       {/* The reference app's order (health-01, 02, 04): Stress Monitor, the age block, then Health Monitor; Pulse's
-          Fitness and Heart rate follow. */}
+          HRV Status, Energy Bank, Fitness, Heart rate and Nutrition follow. */}
       <View className="gap-3">
-        <SectionShell variant="card" title="Stress Monitor" info={false} href="/health/stress">
+        <SectionShell variant="card" title={t("title.stressMonitor")} info={false} href="/health/stress">
           <Stress m={vm.stress} />
         </SectionShell>
         <AgeBlock m={vm.healthspan} />
-        <SectionShell variant="card" title="Health Monitor" info={false} href="/health/monitor">
-          <Monitor m={vm.monitor} />
+        <SectionShell variant="card" title={t("title.healthMonitor")} info={false} href="/health/monitor">
+          <Monitor m={vm.monitor} hasBp={hasBp} />
         </SectionShell>
-        <HrvStatusCard />
+        <HrvStatusCard row />
+        {energy !== null && <EnergyCard level={energy} />}
         <SectionShell variant="card" title={t("title.fitness")} info={cardInfo("Fitness")} href="/health/fitness">
           <Fitness m={vm.fitness} />
         </SectionShell>
-        <SectionShell variant="card" title={t("title.heartRate")} info={cardInfo("Heart rate")} href="/health/heart-rate">
-          <HeartRate hr={vm.heartRate} now={now} />
-        </SectionShell>
-        <NutritionCard />
+        {/* No band reading ever: nothing to show, so no card. */}
+        {vm.heartRate && (
+          <SectionShell variant="card" title={t("title.heartRate")} info={cardInfo("Heart rate")} href="/health/heart-rate">
+            <HeartRate hr={vm.heartRate} now={now} />
+          </SectionShell>
+        )}
+        <NutritionCard food={food} />
       </View>
-      <Text className={cn(CAPTION, "text-center")}>{t("hub.footnote")}</Text>
     </PageShell>
   );
 }
 
-/** Health hub loading (spec §7.6, §5.19, R42): Stress Monitor, the orb and the Pace of Aging card, then the linked cards, each body laid out as the real one with its static labels; then the footnote. */
+/** Health hub loading (spec §7.6, §5.19, R42): Stress Monitor, the orb and the Pace of Aging card, then the linked cards, each body laid out as the real one with its static labels. */
 function HealthLoading() {
   const { t } = useTranslation("health");
   return (
     <PageShell loading title={t("title.health")}>
       <View className="gap-3">
-        <SectionShell variant="card" title="Stress Monitor" info={false} href="/health/stress">
+        <SectionShell variant="card" title={t("title.stressMonitor")} info={false} href="/health/stress">
           <View accessibilityElementsHidden className="flex-row items-end gap-4">
             <View className="gap-2">
               <Text className={LABEL}>{t("hub.highStress")}</Text>
@@ -306,14 +341,14 @@ function HealthLoading() {
               <SkeletonText lh={40} fs={40} className="w-[83px]" />
             </View>
           </View>
-          <SectionShell variant="card" title="Pace of Aging" action={<Chip />}>
+          <SectionShell variant="card" title={t("title.paceOfAging")} info={false} action={<Chip />}>
             <View className="gap-5">
               <TickScaleSkeleton variant="marker" />
               <Skeleton className="h-12 w-full rounded-xl" />
             </View>
           </SectionShell>
         </View>
-        <SectionShell variant="card" title="Health Monitor" info={false} href="/health/monitor">
+        <SectionShell variant="card" title={t("title.healthMonitor")} info={false} href="/health/monitor">
           <View accessibilityElementsHidden className="gap-4">
             <View className="flex-row">
               {Array.from({ length: 5 }, (_, i) => (
@@ -337,9 +372,8 @@ function HealthLoading() {
               <SkeletonText lh={16} fs={12} className="w-20" />
               <SkeletonText lh={16} fs={12} className="w-40" />
             </View>
-            <View className="items-end gap-1">
-              <Text className={LABEL}>{i18n.t("ui:trainingLoad")}</Text>
-              <SkeletonText lh={24} fs={20} className="w-[42px]" />
+            <View className="items-end gap-2">
+              <Text className={LABEL}>{t("title.trainingLoad")}</Text>
               <Chip />
             </View>
           </View>
@@ -352,7 +386,6 @@ function HealthLoading() {
         </SectionShell>
         <NutritionCard />
       </View>
-      <Text className={cn(CAPTION, "text-center")}>{t("hub.footnote")}</Text>
     </PageShell>
   );
 }

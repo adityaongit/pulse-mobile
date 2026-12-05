@@ -8,8 +8,7 @@
     "title": "No band data yet",
     "short": "No band data yet",
     "scored": "Sleep, Recovery and Strain are scored from your Fitbit’s heart rate, which your phone can’t measure.",
-    "phoneShows": "Until your Fitbit syncs, Home shows what your phone counts: steps, distance, calories and active minutes.",
-    "plannerNeeds": "Sleep Planner needs 7 nights to learn your wake time."
+    "phoneShows": "Until your Fitbit syncs, Home shows what your phone counts: steps, distance, calories and active minutes."
   },
   "vital": {
     "resp": "Respiratory rate",
@@ -22,21 +21,18 @@
   "section": {
     "myDay": "My Day",
     "myDashboard": "My Dashboard",
-    "myJournal": "My journal",
+    "myJournal": "My Journal",
     "tonight": "Tonight’s sleep",
     "energyBank": "Energy Bank",
     "strainRecovery": "Strain & recovery",
     "weekReview": "Your week in review",
-    "fromPhone": "From your phone",
-    "vsAverage": "vs. 30-day avg",
-    "vsAverageFull": "vs. 30-day average"
+    "fromPhone": "From your phone"
   },
   "activities": {
     "today": "Today’s activities",
     "other": "Activities",
     "all": "All activities",
-    "add": "Add activity",
-    "emptyToday": "No activities yet today. Workouts appear after Fitbit syncs them.",
+    "emptyToday": "No activities yet today.",
     "emptyDay": "No activities on this day."
   },
   "add": {
@@ -67,10 +63,10 @@
     "view": "View Health Monitor"
   },
   "alert": {
-    "illnessTitle": "Your body may be fighting something",
+    "illnessTitle": "Possible illness signal",
     "flaggedTitle_one": "{{count}} vital outside your normal range",
     "flaggedTitle_other": "{{count}} vitals outside your normal range",
-    "illnessBody": "Several vitals moved away from your normal range together, a pattern that often comes before feeling unwell. Consider an easier day.",
+    "illnessBody": "Several vitals moved off your normal range together. Consider an easier day.",
     "flaggedBody_one": "{{names}} is outside your usual range. This can be an early sign of illness or heavy strain.",
     "flaggedBody_other": "{{names}} are outside your usual range. This can be an early sign of illness or heavy strain.",
     "someVitals": "Some vitals",
@@ -80,8 +76,6 @@
     "title": "Stress Monitor",
     "notWorn": "Not worn",
     "noneScored": "No stress scored yet",
-    "today": "Today",
-    "thisDay": "This day",
     "dayAverage": "Day average",
     "lastUpdated": "Last updated <t>{{time}}</t>"
   },
@@ -89,14 +83,10 @@
     "label": "Energy",
     "wokeAt": "Woke at <t>{{time}}</t> with <t>{{level}}%</t>",
     "charged": "Charged",
-    "drained": "Drained",
-    "drainAt": "{{label}} at <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Drained"
   },
   "heartRate": {
     "title": "Heart rate",
-    "none": "No heart rate yet",
-    "demoNone": "The sample data has no readings yet.",
-    "notSynced": "Nothing synced from Health Connect yet.",
     "lastMinutes": "Last {{minutes}} min",
     "live": "Live heart rate {{bpm}} beats per minute",
     "reconnecting": "Reconnecting. Last live reading {{bpm}} beats per minute",
@@ -120,9 +110,9 @@
     "titleReview": "Your day in review",
     "titleOutlook": "Your daily outlook",
     "band": {
-      "green": "green",
-      "yellow": "yellow",
-      "red": "red"
+      "green": "ready for strain",
+      "yellow": "a steady day",
+      "red": "time to recover"
     },
     "recovery": "Your Recovery is {{value}}%, {{band}}.",
     "strainTarget": "Today’s Strain Target is {{target}}.",
@@ -147,8 +137,6 @@
     "customizeLabel": "Customize My Dashboard",
     "customize": "Customize",
     "pageTitle": "Customize dashboard",
-    "success": "Success",
-    "saved": "Your preferences have been saved.",
     "saveFailed": "Couldn’t save your dashboard. Try again.",
     "saving": "Saving…",
     "myDashboard": "My Dashboard",
@@ -168,6 +156,24 @@
     "moveDown": "Move down",
     "moved": "{{label}} moved to position {{position}} of {{total}}",
     "removed": "{{label}} removed from Home",
-    "added": "{{label}} added at position {{position}}"
+    "added": "{{label}} added at position {{position}}",
+    "savedToast": "Dashboard saved"
+  },
+  "layout": {
+    "edit": "Edit Home",
+    "title": "Edit Home",
+    "onHome": "On Home",
+    "hidden": "Hidden",
+    "reset": "Reset",
+    "resetDone": "Home reset to the default layout",
+    "hiddenNow": "{{label}} hidden",
+    "empty": "Nothing under the dials. Add a card below.",
+    "saveFailed": "Couldn’t save Home. Try again.",
+    "todayOnly": "Today only",
+    "alert": "Health alerts",
+    "saved": "Home saved"
+  },
+  "share": {
+    "title": "Daily scores"
   }
 }

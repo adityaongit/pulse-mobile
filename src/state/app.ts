@@ -10,7 +10,7 @@ import { i18n } from "@/i18n/config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
-import { markUiRuntime, registerAppStore, runSync, type Source } from "@/background/runSync";
+import { markUiRuntime, onTaskRun, registerAppStore, runSync, type Source } from "@/background/runSync";
 import { startBackground } from "@/background/startup";
 import { deleteAllPhotos, deletePhoto } from "@/actions/photo";
 import { openStore } from "@/data/db";
@@ -27,6 +27,7 @@ import { forgetChanges } from "@/health/sync";
 import { localDay } from "@/lib/time";
 import { report, resetTelemetryId } from "@/lib/telemetry";
 import type { DisplayPrefs } from "@/lib/units";
+import { refreshAirBattery } from "@/health/airBattery";
 import type { QueryCtx } from "@/queries/ctx";
 import { ensureDefaultTags } from "@/queries/journal";
 import { applyDisplay } from "./display";
@@ -53,15 +54,18 @@ export type AppInfo = {
   /** A profile, a source and a first completed run: the tabs open. Until then onboarding shows. */
   onboarded: boolean;
   /** The saved theme choice, read at boot so Settings › App opens without waiting on storage. */
-  theme: "system" | "light" | "dark";
+  theme: "system" | "light" | "dark" | "black";
 };
 
 const OWN_PROFILE_KEY = "pulse.ownProfile";
 
 export const THEME_KEY = "pulse.theme";
 const EMPTY_SYNC: SyncState = { lastSyncTs: null, firstDay: null, lastError: null };
-/** Coming back to the foreground after this long away re-imports (Health Connect gets new nights while the app sleeps). */
-const RESYNC_AWAY_MS = 10 * 60_000;
+/**
+ * Coming back to the foreground after this long away re-imports (Health Connect gets new data while the app sleeps). Short,
+ * so opening Pulse shows what a pull would; long enough that a trip to a picker or a share sheet does not resync.
+ */
+export const RESYNC_AWAY_MS = 60_000;
 
 let state: AppInfo = {
   status: "booting",
@@ -171,6 +175,8 @@ function run(scoreOnly = false): Promise<void> {
       if (!r.ran) console.log("[run] skipped:", r.skipped);
       const sync = await store.getSyncState();
       patch({ status: "ready", progress: null, sync, warnings: r.ran && !r.unchanged ? r.warnings : state.warnings, onboarded: true });
+      // Not awaited: the band's battery takes seconds and the sync's spinner shouldn't wait for it.
+      if (!scoreOnly) void refreshAirBattery();
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       console.warn("[run]", message);
@@ -206,6 +212,8 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
     // The background task reuses this connection when it fires while the app is up; the task registration and the
     // check-in reminder are made to match the saved settings.
     registerAppStore(st);
+    // A background run in this runtime stored new scores: the screens' memoised reads and the sync time move on with it.
+    onTaskRun(() => void st.getSyncState().then((sync) => { patch({ sync }); dataChanged(); }, () => {}));
     void startBackground();
     // This runtime has a screen: its syncs slice their work so taps and frames get through (src/lib/yield.ts).
     markUiRuntime();
@@ -217,7 +225,7 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
       AsyncStorage.getItem(THEME_KEY).catch(() => null),
     ]);
     if (theme) applyTheme(theme);
-    patch({ theme: theme === "light" || theme === "dark" ? theme : "system" });
+    patch({ theme: theme === "light" || theme === "dark" || theme === "black" ? theme : "system" });
     patch({ store: st, profile, source, sync, availability: avail });
     watchForeground();
     void checkForUpdate();

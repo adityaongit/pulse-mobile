@@ -1,15 +1,24 @@
-// Pulse Age: chronological age plus the years nine physiological factors add or take away, each a hazard ratio from a
+// Pulse Age: chronological age plus the years eight physiological factors add or take away, each a hazard ratio from a
 // 28-day window turned into years as 10·ln(HR). Reference study, biological-age-muscular.md § Physiological factors and
 // § Composite. Nutrition, alcohol, smoking and blood (PhenoAge) are left out: Health Connect has no data for them.
-// Fix 9: the source summed the factors present and let missing ones count as zero; the Pulse engine scales the sum to
-// all nine (the mean present factor stands in for each missing one) and shows nothing below five factors.
+// Missing factors contribute zero years. The fixed overlap weights and the five-factor gate are in docs/engine-plan.md.
 import { clamp, mean } from "./math";
 import type { Sex } from "./sleep";
 
-export const PULSE_AGE_FACTORS = ["sleepHours", "sri", "steps", "zone13", "zone45", "strength", "restingHr", "vo2max", "leanMass"] as const;
+export const PULSE_AGE_FACTORS = ["sleepHours", "sri", "steps", "cardio", "strength", "restingHr", "vo2max", "leanMass"] as const;
 export type PulseAgeFactor = (typeof PULSE_AGE_FACTORS)[number];
 export const MIN_FACTORS = 5;
 export const WINDOW_DAYS = 28;
+
+// WEAR-ME log-hazard weights (Lee et al., arXiv:2611.08568 §4.1.3). Cardio is the study's one active-zone term, so its
+// weight applies once. The study's optional factors and the Pulse-specific strength and lean-mass factors retain unit weight.
+const OVERLAP_WEIGHT: Record<PulseAgeFactor, number> = {
+  sleepHours: 0.8790, sri: 1, steps: 0.4773, cardio: 0.6950,
+  strength: 1, restingHr: 0.7066, vo2max: 1, leanMass: 1,
+};
+
+/** A day's cardio minutes on the Active Zone Minutes rule: zones 2–3 once, zones 4–5 twice. Null when either is unknown. */
+const cardioMin = (d: PulseAgeDay) => (d.zone13Min == null || d.zone45Min == null ? null : d.zone13Min + 2 * d.zone45Min);
 
 /** One day of the window; null where the day has no value. */
 export type PulseAgeDay = {
@@ -62,8 +71,7 @@ export function references(age: number, sex: Sex): Record<PulseAgeFactor, number
     sleepHours: 7.5,
     sri: 70,
     steps: age < 60 ? 8000 : 6000,
-    zone13: 246 * Math.log(0.46 / 0.25),
-    zone45: 20 * Math.log(0.08041 / 0.04877),
+    cardio: 246 * Math.log(0.46 / 0.25),
     strength: 15.14 * Math.log(0.3348 / 0.173),
     restingHr: ref(RHR_REF, age, male, [62, 64]),
     vo2max: ref(VO2_REF, age, male, [24.4, 18.3]),
@@ -71,7 +79,7 @@ export function references(age: number, sex: Sex): Record<PulseAgeFactor, number
   };
 }
 
-/** The hazard ratio of each factor at x (biological-age-muscular.md § Per-factor kernels), clamped. */
+/** Each factor's marginal hazard ratio (reference study, biological-age-muscular.md § Per-factor kernels). */
 export function hazard(f: PulseAgeFactor, x: number, age: number, sex: Sex): number {
   const male = sex === "male";
   switch (f) {
@@ -83,16 +91,14 @@ export function hazard(f: PulseAgeFactor, x: number, age: number, sex: Sex): num
       const [target, cap] = age < 60 ? [8000, 10000] : [6000, 8000];
       return clamp((clamp(x, 1, cap) / target) ** -0.26, 0.90484, 1.24608);
     }
-    case "zone13":
+    case "cardio":
       return clamp(0.75 + 0.46 * Math.exp(-x / 246), 0.74082, 1.10517);
-    case "zone45":
-      return clamp(0.95123 + 0.08041 * Math.exp(-x / 20), 0.95123, 1.03045);
     case "strength":
       return clamp(0.827 + 0.3348 * Math.exp(-x / 15.14), 0.84366, 1.10517);
     case "restingHr":
-      return clamp(Math.exp(0.012 * (x - ref(RHR_REF, age, male, [62, 64]))), 0.63763, 1.2214);
+      return Math.min(1.2214, Math.exp(0.012 * Math.max(-10, x - ref(RHR_REF, age, male, [62, 64]))));
     case "vo2max":
-      return clamp(Math.max(0.3, Math.exp(0.038 * (ref(VO2_REF, age, male, [24.4, 18.3]) - x))), 0.60653, 1.28403);
+      return Math.min(1.28403, Math.exp(0.038 * (ref(VO2_REF, age, male, [24.4, 18.3]) - x)));
     case "leanMass": {
       const bf = BF_REF.find(([lo, hi]) => lo <= age && age < hi) ?? [0, 0, 27.3, 4.89, 36.9, 5.56];
       const [m, sd] = male ? [bf[2], bf[3]] : [bf[4], bf[5]];
@@ -105,54 +111,84 @@ export function hazard(f: PulseAgeFactor, x: number, age: number, sex: Sex): num
 
 export type FactorResult = { key: PulseAgeFactor; value: number | null; hazard: number | null; years: number | null; confidence: number };
 
-export type PulseAge = { pulseAge: number; deltaYears: number; confidence: number; present: number; factors: FactorResult[] };
+const factorYears = (key: PulseAgeFactor, hr: number) => 10 * OVERLAP_WEIGHT[key] * Math.log(Math.max(Number.MIN_VALUE, hr));
+
+type PlanFactor = "steps" | "sleepHours" | "cardio" | "strength";
+/** A target in the factor's native units, its modeled score reduction, and its frequency in observed days or weeks. */
+export type PulseAgePlanItem = { key: PlanFactor; target: number; benefitYears: number; reached: number; observed: number };
+export type PulseAge = { pulseAge: number; deltaYears: number; confidence: number; present: number; factors: FactorResult[]; plan: PulseAgePlanItem[] };
+
+/** Sum complete seven-day blocks ending at the score date. An unobserved day leaves that week's total unknown. */
+function weeklyTotals(days: readonly PulseAgeDay[], of: (d: PulseAgeDay) => number | null): number[] {
+  const totals: number[] = [];
+  for (let end = days.length; end >= 7; end -= 7) {
+    const week = days.slice(end - 7, end).map(of);
+    if (week.every((v): v is number => v != null && Number.isFinite(v))) totals.push(week.reduce((sum, v) => sum + v, 0));
+  }
+  return totals;
+}
+
+/** Model one habit at a time, holding all other contributions fixed. Frequency and target use the same unit of time. */
+function whatIfPlan(age: number, sex: Sex, days: readonly PulseAgeDay[], factors: FactorResult[], rawAge: number): PulseAgePlanItem[] {
+  const refs = references(age, sex);
+  const targets = { steps: refs.steps, sleepHours: refs.sleepHours, cardio: 150, strength: 40 };
+  const plan: PulseAgePlanItem[] = [];
+  for (const { key, value, years } of factors) {
+    if (key !== "steps" && key !== "sleepHours" && key !== "cardio" && key !== "strength") continue;
+    const target = targets[key];
+    if (value == null || years == null || value >= target) continue;
+    const observations = key === "cardio" || key === "strength"
+      ? weeklyTotals(days, key === "cardio" ? cardioMin : (d) => d.strengthMin)
+      : days.map((d) => d[key]).filter((v): v is number => v != null && Number.isFinite(v));
+    const reached = observations.filter((v) => v >= target).length;
+    if (reached === observations.length) continue; // No comparable periods, or every observed period met the target.
+    const atTarget = factorYears(key, hazard(key, target, age, sex));
+    const benefitYears = clamp(rawAge, 0, 150) - clamp(rawAge - years + atTarget, 0, 150);
+    if (benefitYears < 0.005) continue; // Below the plan's display precision.
+    plan.push({ key, target, benefitYears, reached, observed: observations.length });
+  }
+  const priority = (item: PulseAgePlanItem) => item.benefitYears * item.reached / item.observed;
+  return plan.sort((a, b) => priority(b) - priority(a) || b.benefitYears - a.benefitYears);
+}
 
 /**
- * Pulse Age for the week starting W, from the 28 days before W (`days`, any order) and the VO2 max and lean-mass %
+ * Pulse Age for the week starting W, from the 28 calendar days before W (oldest first) and the VO2 max and lean-mass %
  * readings in them. `age` is chronological age at W in years (365.25-day years). Null below MIN_FACTORS factors.
  */
 export function pulseAge(a: { age: number; sex: Sex; days: readonly PulseAgeDay[]; vo2: readonly number[]; leanPct: readonly number[] }): PulseAge | null {
-  const daily = (k: keyof PulseAgeDay) => a.days.map((d) => d[k]).filter((v): v is number => v != null && Number.isFinite(v));
-  // Weekly minutes: the 28-day sum × 0.25 (minutes per week), over the days with a value.
-  const weekly = (k: keyof PulseAgeDay) => {
-    const xs = daily(k);
-    return { x: xs.length ? xs.reduce((s, v) => s + v, 0) * (7 / WINDOW_DAYS) : null, n: xs.length };
+  const finite = (xs: (number | null)[]) => xs.filter((v): v is number => v != null && Number.isFinite(v));
+  const daily = (key: keyof PulseAgeDay) => finite(a.days.map((d) => d[key]));
+  const average = (values: readonly number[], fullConfidenceDays: number) => ({
+    value: mean(values), confidence: Math.min(1, values.length / fullConfidenceDays),
+  });
+  const weekly = (values: number[], strength = false) => {
+    const total = values.reduce((sum, v) => sum + v, 0);
+    // Without a recorded strength session the watch cannot distinguish missing logs from inactivity.
+    if (!values.length || (strength && total === 0)) return { value: null, confidence: 0 };
+    return { value: total * (7 / WINDOW_DAYS), confidence: Math.min(1, values.length / 20) };
   };
-  const meanOf = (k: keyof PulseAgeDay) => {
-    const xs = daily(k);
-    return { x: mean(xs), n: xs.length };
+  const inputs = {
+    sleepHours: average(daily("sleepHours"), 20),
+    sri: average(daily("sri"), 20),
+    steps: average(daily("steps"), 20),
+    cardio: weekly(finite(a.days.map(cardioMin))),
+    strength: weekly(daily("strengthMin"), true),
+    restingHr: average(daily("restingHr"), 20),
+    vo2max: average(a.vo2.filter(Number.isFinite), 1),
+    leanMass: average(a.leanPct.filter(Number.isFinite), 1),
   };
-  const inputs: Record<PulseAgeFactor, { x: number | null; conf: number }> = {} as never;
-  const dayConf = (n: number) => Math.min(1, n / 20);
-  for (const [f, k, how] of [
-    ["sleepHours", "sleepHours", meanOf],
-    ["sri", "sri", meanOf],
-    ["steps", "steps", meanOf],
-    ["zone13", "zone13Min", weekly],
-    ["zone45", "zone45Min", weekly],
-    ["strength", "strengthMin", weekly],
-    ["restingHr", "restingHr", meanOf],
-  ] as const) {
-    const { x, n } = how(k);
-    inputs[f] = { x, conf: x == null ? 0 : dayConf(n) };
-  }
-  const vo2 = mean(a.vo2.filter(Number.isFinite));
-  const lean = mean(a.leanPct.filter(Number.isFinite));
-  inputs.vo2max = { x: vo2, conf: vo2 == null ? 0 : 1 };
-  inputs.leanMass = { x: lean, conf: lean == null ? 0 : 1 };
 
   const factors: FactorResult[] = PULSE_AGE_FACTORS.map((key) => {
-    const { x, conf } = inputs[key];
-    const hr = x == null ? null : hazard(key, x, a.age, a.sex);
-    return { key, value: x, hazard: hr, years: hr == null ? null : 10 * Math.log(hr), confidence: conf };
+    const { value, confidence } = inputs[key];
+    const hr = value == null ? null : hazard(key, value, a.age, a.sex);
+    return { key, value, hazard: hr, years: hr == null ? null : factorYears(key, hr), confidence };
   });
   const present = factors.filter((f) => f.years != null);
   if (present.length < MIN_FACTORS) return null;
-  const scale = PULSE_AGE_FACTORS.length / present.length;
-  for (const f of present) f.years = f.years! * scale;
   const delta = present.reduce((s, f) => s + f.years!, 0);
   const pulse = clamp(a.age + delta, 0, 150);
-  return { pulseAge: pulse, deltaYears: pulse - a.age, confidence: mean(factors.map((f) => f.confidence))!, present: present.length, factors };
+  const plan = whatIfPlan(a.age, a.sex, a.days, factors, a.age + delta);
+  return { pulseAge: pulse, deltaYears: pulse - a.age, confidence: mean(factors.map((f) => f.confidence))!, present: present.length, factors, plan };
 }
 
 /** The projection rate: Pulse Age over age, within 0.6–1.6 (display only, the study's projection). */

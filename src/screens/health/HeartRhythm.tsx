@@ -1,7 +1,7 @@
 // Health Monitor's Heart rhythm section: the latest ECG (result, average heart rate, date), older readings as rows, and
 // the irregular rhythm notification count. Ported from pulse src/app/(app)/health/monitor/HeartRhythm.tsx. Each reading
-// opens its sheet (`/ecg?id=`, app/ecg.tsx) where the web sets `?ecg=<id>`. With nothing recorded it is one
-// quiet row, so a screen most people see empty never looks broken.
+// opens its sheet (`/ecg?id=`, app/ecg.tsx) where the web sets `?ecg=<id>`. Health Monitor shows it only with readings;
+// the disclaimer sits on the reading's page.
 import { View } from "react-native";
 import { Activity, ChevronRight, HeartPulse } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -28,17 +28,6 @@ const open = (e: EcgReading) => push(`/ecg?id=${encodeURIComponent(e.id)}`);
 export function HeartRhythm({ rhythm }: { rhythm: HeartRhythmVM }) {
   const { ecg, irn } = rhythm;
   const { t } = useTranslation("health");
-
-  if (!ecg.length && !irn.count)
-    return (
-      <Card className={ROW}>
-        <Icon icon={HeartPulse} size={20} tone="muted-foreground" strokeWidth={1.5} />
-        <View className="min-w-0 flex-1">
-          <Text className="text-[15px] leading-5 text-foreground-secondary">{t("rhythm.none")}</Text>
-          <Text className={cn(CAPTION, "mt-0.5")}>{t("rhythm.noneBody")}</Text>
-        </View>
-      </Card>
-    );
 
   const [latest, ...older] = ecg;
   return (
@@ -96,8 +85,6 @@ export function HeartRhythm({ rhythm }: { rhythm: HeartRhythmVM }) {
         </View>
         <Text className="font-numeric text-xl leading-6 font-bold tabular-nums">{irn.count}</Text>
       </Card>
-
-      <Text className={cn(CAPTION, "px-1")}>{rhythmDisclaimer()}</Text>
     </View>
   );
 }

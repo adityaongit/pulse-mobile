@@ -25,7 +25,7 @@ const BAR = "h-3.5 rounded-[3px]";
 const signed = (min: number, sign: "+" | "−") => `${sign}${hmm(Math.abs(min))}`;
 const NUM_LG = "font-numeric text-lg font-bold leading-6 tabular-nums";
 
-/** WHOOP's card headline: the percentage large with its arrow against the prior 30 nights, and their mean under it. */
+/** The card headline: the percentage large with its arrow against the prior 30 nights, and their mean under it. */
 function Headline({ value, stat, down = false }: { value: number; stat?: Pick<KeyStat, "average" | "sd">; down?: boolean }) {
   const { t: tr } = useTranslation("sleep");
   const avg = stat?.average ?? null;
@@ -37,9 +37,7 @@ function Headline({ value, stat, down = false }: { value: number; stat?: Pick<Ke
         {t && <DeltaMark dir={t.dir} tone={t.tone} />}
       </View>
       {avg !== null && (
-        <Text accessibilityLabel={tr("need.priorAverage", { value: Math.round(avg) })} className="font-numeric text-[13px] font-medium leading-4 tabular-nums text-muted-foreground">
-          {Math.round(avg)}%
-        </Text>
+        <Text className="font-numeric text-[13px] font-medium leading-4 tabular-nums text-muted-foreground">{tr("need.priorAverage", { value: Math.round(avg) })}</Text>
       )}
     </View>
   );
@@ -280,11 +278,13 @@ export function SleepEfficiency({ vm }: { vm: Pick<SleepExtras, "efficiency"> })
           <Text className={NUM_LG}>{hmm(e.awakeMin)}</Text>
         </View>
       </View>
-      <View className="mt-4 flex-row items-center gap-3 border-t border-border pt-4">
-        <View accessibilityElementsHidden className="size-3.5 shrink-0 rounded-[3px] bg-foreground/80" />
-        <Text className={cn(LABEL, "flex-1")}>{t("efficiency.wakeEvents")}</Text>
-        <Text className="font-numeric text-xl font-bold leading-6 tabular-nums">{e.wakeEvents ?? "--"}</Text>
-      </View>
+      {e.wakeEvents != null && (
+        <View className="mt-4 flex-row items-center gap-3 border-t border-border pt-4">
+          <View accessibilityElementsHidden className="size-3.5 shrink-0 rounded-[3px] bg-foreground/80" />
+          <Text className={cn(LABEL, "flex-1")}>{t("efficiency.wakeEvents")}</Text>
+          <Text className="font-numeric text-xl font-bold leading-6 tabular-nums">{e.wakeEvents}</Text>
+        </View>
+      )}
     </View>
   );
 }

@@ -3,9 +3,11 @@
 // then the turn itself: validate the messages against the tools, summarise older turns (history.ts), stream the answer
 // with up to six steps of read-only tool calls, and save the whole chat when the stream ends.
 // Never logs message content, tool output, keys or provider bodies.
-import { APICallError, RetryError, generateId, isStepCount, streamText, toUIMessageStream, validateUIMessages, type ChatTransport, type LanguageModel, type UIMessage, type UIMessageChunk } from "ai";
+import { generateId, isStepCount, streamText, toUIMessageStream, validateUIMessages, type ChatTransport, type LanguageModel, type UIMessage, type UIMessageChunk } from "ai";
 import { report } from "@/lib/telemetry";
 import type { QueryCtx } from "@/queries/ctx";
+import type { CoachMemoryRow } from "@/data/store";
+import { failureToken, providerFailure, type FailureCode } from "./failure";
 import { coachHistory } from "./history";
 import { coachInstructions } from "./instructions";
 import { defaultTexts, type Texts } from "./texts";
@@ -15,8 +17,8 @@ import { selectedActivity } from "./activityChat";
 
 /** What a turn can fail with before any answer streams; the screen maps each to a sentence (Coach.tsx ERRORS). */
 export type CoachProblem = "limit" | "key" | "profile" | "bad_request";
-/** What a failure while streaming becomes (the UI stream's errorText). */
-export type StreamProblem = "provider" | "network";
+/** What a failure while streaming becomes (the UI stream's error code, with the status appended by `failureToken`). */
+export type StreamProblem = FailureCode;
 
 export type CoachModel = { model: LanguageModel; provider: string; instructions: string | null; cacheKey?: string };
 
@@ -28,6 +30,10 @@ export type CoachDeps = {
   /** The saved chat, to carry the summary checkpoint on its first message forward. */
   load: (id: string) => Promise<UIMessage[] | null>;
   save: (id: string, messages: UIMessage[]) => Promise<void>;
+  /** The person's remembered facts, folded into the instructions for this turn. */
+  memories?: () => Promise<CoachMemoryRow[] | null>;
+  /** Fire-and-forget capture of the turn's newest user message, called after the chat is saved. */
+  remember?: (chatId: string, text: string, model: LanguageModel, provider: string) => void;
   texts?: Texts;
   /** The per-minute guard (default: 10 a minute, in memory). */
   allow?: () => boolean;
@@ -51,11 +57,9 @@ export function rateGuard(perMinute = PER_MINUTE) {
 /** The one per-minute guard the chat and the workout glance share (the web's allowRequest). */
 export const allowRequest = rateGuard();
 
-/** A stream failure as a problem code: the provider answered with an error, or it could not be reached. */
+/** A stream failure as a stable problem code, used for telemetry; the UI gets `failureToken` with the status. */
 export function streamProblem(e: unknown): StreamProblem {
-  if (APICallError.isInstance(e)) return e.statusCode === undefined ? "network" : "provider";
-  if (e instanceof TypeError) return "network";
-  return "provider";
+  return providerFailure(e).code;
 }
 
 /** The provider's kind for telemetry: never its URL, key or model id. */
@@ -63,9 +67,7 @@ const PROVIDER_KIND: Record<string, string> = { google: "gemini", openai: "opena
 
 /** Reports a coach failure as `coach.<problem>` with the provider's kind and the HTTP status (0 without one). */
 export function reportCoach(problem: string, provider: string | null | undefined, e?: unknown): void {
-  const err = RetryError.isInstance(e) ? e.lastError : e;
-  const status = APICallError.isInstance(err) ? (err.statusCode ?? 0) : 0;
-  void report(`coach.${problem}`, { provider: PROVIDER_KIND[provider ?? ""] ?? "unknown", status });
+  void report(`coach.${problem}`, { provider: PROVIDER_KIND[provider ?? ""] ?? "unknown", status: providerFailure(e).status ?? 0 });
 }
 
 /** The saved first message's metadata (the summary checkpoint) on the first of `messages`, when it is the same message. */
@@ -112,7 +114,7 @@ async function turn(deps: CoachDeps, chatId: string, messages: UIMessage[], abor
   }
   const result = streamText({
     model: m.model,
-    instructions: coachInstructions(ctx, texts, m.instructions) + (activity ? "\nThis conversation was opened for the selected activity supplied as data. Analyze that exact session, not a list or a different session, unless the user asks for another date or comparison. Sleep dates are wake-up dates; a nap is its own session, not the main night's sleep. If data is unavailable, say so." : ""),
+    instructions: coachInstructions(ctx, texts, m.instructions, (await deps.memories?.()) ?? undefined) + (activity ? "\nThis conversation was opened for the selected activity supplied as data. Analyze that exact session, not a list or a different session, unless the user asks for another date or comparison. Sleep dates are wake-up dates; a nap is its own session, not the main night's sleep. If data is unavailable, say so." : ""),
     messages: history.modelMessages,
     tools,
     stopWhen: isStepCount(6),
@@ -124,12 +126,19 @@ async function turn(deps: CoachDeps, chatId: string, messages: UIMessage[], abor
     generateMessageId: () => generateId(),
     onEnd: async ({ messages: all }) => {
       await deps.save(chatId, all).catch((e) => deps.onSaveError?.(e));
+      const lastUser = [...all].reverse().find((message) => message.role === "user");
+      const text = lastUser?.parts
+        .filter((part): part is { type: "text"; text: string } => part.type === "text")
+        .map((part) => part.text)
+        .join("")
+        .trim();
+      if (text) deps.remember?.(chatId, text, m.model, m.provider);
     },
-    // Name only: provider errors can echo the request.
+    // A code plus the HTTP status, never the provider's text: its body can echo the request.
     onError: (e) => {
       const problem = streamProblem(e);
       if (!abortSignal?.aborted) reportCoach(problem, m.provider, e);
-      return problem;
+      return failureToken(e);
     },
   });
 }

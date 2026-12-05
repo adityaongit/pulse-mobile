@@ -11,7 +11,7 @@ import { EmptyState } from "../shells/EmptyState";
 import { MetricState } from "../shells/MetricState";
 import { Skeleton, SkeletonText } from "../Skeleton";
 import { Text } from "../Text";
-import { push } from "../navigate";
+import { InfoButton } from "../shells/InfoButton";
 import { SECONDARY_ROW } from "../Card";
 import { BAR_CORNERS } from "@/ui/radius";
 
@@ -32,11 +32,13 @@ export type ZoneBarsProps =
       variant: "rows";
       /** Zones in any order; drawn top zone first. `max: null` is the open top zone ("173+ bpm"). */
       data: Metric<ZoneRow[]> | null | undefined;
-      /** Where the zones came from, under the rows. */
+      /** Where the zones came from, behind an (i) beside the total. */
       note?: string;
-      /** A link after the note (activity-02's "View HR Settings"). */
+      /** The info card's button (activity-02's "View HR Settings"). */
       noteLink?: { label: string; href: string };
       emptyCopy?: string;
+      /** Keep the zones with no time (a live workout, whose rows should not jump as time lands in a new zone). */
+      keepEmpty?: boolean;
     }
   | {
       variant: "stacked";
@@ -52,7 +54,7 @@ function share(part: number, total: number) {
   return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
 
-function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; noteLink?: { label: string; href: string } }) {
+function Rows({ zones, note, noteLink, keepEmpty }: { zones: ZoneRow[]; note?: string; noteLink?: { label: string; href: string }; keepEmpty?: boolean }) {
   const total = zones.reduce((a, z) => a + z.seconds, 0);
   const sorted = [...zones].sort((a, b) => b.zone - a.zone);
   const typical = sorted.some((z) => z.typical);
@@ -60,31 +62,33 @@ function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; note
   const lowest = sorted.findLast((z) => z.zone > 0);
   if (!total && lowest)
     return (
-      <View>
-        <Text className={cn(SECONDARY_ROW, "px-3 py-3 text-[15px] leading-[22px] text-foreground-secondary")}>
-          {i18n.t("ui:zones.underAll", { label: lowest.label, min: lowest.min })}
-        </Text>
+      <View className={cn(SECONDARY_ROW, "flex-row items-center gap-2 px-3 py-3")}>
+        <Text className="flex-1 text-[15px] leading-[22px] text-foreground-secondary">{i18n.t("ui:zones.underAll", { label: lowest.label, min: lowest.min })}</Text>
         <Note note={note} link={noteLink} />
       </View>
     );
   const T = Math.round(total);
   return (
     <View>
-      <View accessibilityElementsHidden className="mb-2 flex-row items-baseline justify-between px-1">
-        <View className={cn("shrink flex-row items-center gap-1.5", !typical && "opacity-0")}>
+      <View className="mb-2 flex-row items-center justify-between px-1">
+        <View accessibilityElementsHidden className={cn("shrink flex-row items-center gap-1.5", !typical && "opacity-0")}>
           <Hatch className="size-2.5 rounded-xs border border-border" />
           <Text className={cn(LABEL, "text-muted-foreground")}>{i18n.t("ui:sleepStages.typicalRange")}</Text>
         </View>
-        <View className="flex-row items-baseline gap-2">
-          <Text className={cn(LABEL, "text-muted-foreground")}>{i18n.t("ui:sleepStages.duration")}</Text>
-          <Text className="font-numeric text-[15px] font-bold leading-5 tabular-nums text-foreground">
-            {hmm(Math.floor(T / 60))}
-            <Text className="text-xs text-muted-foreground">{`:${String(T % 60).padStart(2, "0")}`}</Text>
-          </Text>
+        <View className="flex-row items-center gap-2">
+          <View accessibilityElementsHidden className="flex-row items-baseline gap-2">
+            <Text className={cn(LABEL, "text-muted-foreground")}>{i18n.t("ui:sleepStages.duration")}</Text>
+            <Text className="font-numeric text-[15px] font-bold leading-5 tabular-nums text-foreground">
+              {hmm(Math.floor(T / 60))}
+              <Text className="text-xs text-muted-foreground">{`:${String(T % 60).padStart(2, "0")}`}</Text>
+            </Text>
+          </View>
+          <Note note={note} link={noteLink} />
         </View>
       </View>
       <View className="gap-2">
-        {sorted.map((z) => {
+        {/* Only the zones the day or activity reached (owner, 2026-11-29); a zone with a typical range stays, to show the gap. */}
+        {sorted.filter((z) => keepEmpty || z.seconds > 0 || z.typical).map((z) => {
           const below = z.zone === 0;
           const range = below ? `<${z.max! + 1} bpm` : z.max === null ? `${z.min}+ bpm` : `${z.min}-${z.max} bpm`;
           const spoken = below ? i18n.t("ui:zones.spokenUnder", { max: z.max! + 1 }) : z.max === null ? i18n.t("ui:zones.spokenAbove", { min: z.min }) : i18n.t("ui:zones.spokenBetween", { min: z.min, max: z.max });
@@ -125,26 +129,15 @@ function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; note
           );
         })}
       </View>
-      <Note note={note} link={noteLink} />
     </View>
   );
 }
 
+/** Where the zones came from: an (i) that opens it, with the link as the card's button (spec §6, info button). */
 function Note({ note, link }: { note?: string; link?: { label: string; href: string } }) {
   if (!note) return null;
-  return (
-    <Text className="mt-3 text-xs font-medium leading-4 text-muted-foreground">
-      {note}
-      {link && (
-        <>
-          {" "}
-          <Text accessibilityRole="link" onPress={() => push(link.href)} className="text-foreground-secondary underline">
-            {link.label}
-          </Text>
-        </>
-      )}
-    </Text>
-  );
+  const title = i18n.t("ui:zones.noteTitle");
+  return <InfoButton info={{ title, body: note, action: link }} label={title} variant="card" />;
 }
 
 function Stacked({ segments, unit }: { segments: StackedSegment[]; unit: "days" | "minutes" }) {
@@ -176,7 +169,7 @@ export function ZoneBars(p: ZoneBarsProps) {
   if (p.variant === "rows")
     return (
       <MetricState metric={p.data} skeleton={<ZoneBarsSkeleton variant="rows" />} empty={empty}>
-        {(zones) => <Rows zones={zones} note={p.note} noteLink={p.noteLink} />}
+        {(zones) => <Rows zones={zones} note={p.note} noteLink={p.noteLink} keepEmpty={p.keepEmpty} />}
       </MetricState>
     );
   return (
@@ -191,10 +184,10 @@ export function ZoneBarsSkeleton({ variant }: { variant: "rows" | "stacked" }) {
     return (
       // Each zone row's own box: the real zone name, bars for range and time, the hatched track.
       <View accessibilityElementsHidden className="gap-2">
-        {["Zone 5", "Zone 4", "Zone 3", "Zone 2", "Zone 1", "Zone 0"].map((k) => (
+        {[5, 4, 3, 2, 1, 0].map((k) => (
           <View key={k} className={cn(SECONDARY_ROW, "gap-2 px-3 py-2.5")}>
             <View className="flex-row items-center gap-3">
-              <Text className={LABEL}>{k}</Text>
+              <Text className={LABEL}>{i18n.t("ui:zones.zone", { n: k })}</Text>
               <SkeletonText className="w-20" />
               <SkeletonText className="ml-auto w-14" lh={24} fs={18} />
             </View>

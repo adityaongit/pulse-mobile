@@ -54,7 +54,9 @@ export function ConnectFlow({ sample, onCancel }: { sample?: boolean; onCancel: 
       // Granted: the app state starts the import, and onboarding shows its progress.
       setRefused(!!perms && perms.granted.length === 0);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("connect.openFailed"));
+      // A coded sentence, never the native exception's text.
+      if (__DEV__) console.warn("[connect]", e);
+      setError(t("connect.openFailed"));
       haptic.error();
     }
     setWaiting(false);

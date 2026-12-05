@@ -8,6 +8,7 @@ import { i18n } from "@/i18n/config";
 import { metricLabel } from "@/lib/metricLabels";
 import { reasonCopy } from "@/lib/reasons";
 import { dayHref, metricHref } from "@/lib/url";
+import { InfoButton } from "@/ui/shells/InfoButton";
 import { getMonitor } from "@/queries/health";
 import type { MonitorVM } from "@/queries/types";
 import { Card } from "@/ui/Card";
@@ -20,13 +21,14 @@ import { SectionShell } from "@/ui/shells/SectionShell";
 import { Skeleton, SkeletonText } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
-import { LEGEND, STAT_ICON } from "../_lib/view";
+import { STAT_ICON } from "../_lib/view";
 import { useDayScreen } from "./day";
 import { ErrorView } from "./ErrorView";
 import { HeartRhythm } from "./HeartRhythm";
 import { MONITOR_INFO } from "./info";
 import { VitalTiles, VitalTilesSkeleton } from "./VitalTiles";
-import { BloodPressureCard } from "./BloodPressureCard";
+import { BloodPressureCard, bpInfo } from "./BloodPressureCard";
+import { vitalHref } from "./vitals";
 
 const CHIP = {
   within: { tone: "optimal", key: "monitor.within" },
@@ -70,35 +72,31 @@ function Measurements({ rows, at }: { rows: MonitorVM["measurements"]; at: (href
           />
         ))}
       </Divided>
-      <Text className={LEGEND}>{t("monitor.legend")}</Text>
     </Card>
   );
 }
 
-/** "4/5": the hero. */
+/** "4/5": the hero; without a count, only why. */
 function Count({ count }: { count: MonitorVM["count"] }) {
   const { t } = useTranslation("health");
   const v = count.value;
-  const reason = v ? null : reasonCopy(count.reason);
-  const chip = v ? CHIP[v.status] : null;
+  if (!v) return <Text className="max-w-72 py-4 text-center text-[15px] leading-[22px] text-foreground-secondary">{reasonCopy(count.reason).long}</Text>;
+  const chip = CHIP[v.status];
   return (
     <View className="items-center gap-3 py-4">
       {/* One sentence for a screen reader; the parts below are hidden from it. */}
-      <View accessible accessibilityLabel={v ? t("monitor.countAria", { inRange: v.inRange, total: v.total }) : t("monitor.countUnavailable", { reason: reason!.long })} className="items-center gap-3">
-        <Text accessibilityElementsHidden className={cn("font-numeric text-[64px] font-bold leading-[64px] tracking-[-0.01em] tabular-nums", !v && "text-muted-foreground")}>
-          {v ? v.inRange : "--"}
-          <Text className="text-[35px] text-foreground-secondary">/{v?.total ?? 5}</Text>
+      <View accessible accessibilityLabel={t("monitor.countAria", { inRange: v.inRange, total: v.total })} className="items-center gap-3">
+        <Text accessibilityElementsHidden className="font-numeric text-[64px] font-bold leading-[64px] tracking-[-0.01em] tabular-nums">
+          {v.inRange}
+          <Text className="text-[35px] text-foreground-secondary">/{v.total}</Text>
         </Text>
         <Text accessibilityElementsHidden className="text-xs font-bold uppercase leading-4 tracking-[0.1em]">
           {t("monitor.metricsWithin")}
         </Text>
       </View>
-      {chip && (
-        <StatusChip tone={chip.tone} className="self-center">
-          {t(chip.key)}
-        </StatusChip>
-      )}
-      {reason && <Text className="max-w-72 text-center text-xs font-medium leading-4 text-muted-foreground">{reason.long}</Text>}
+      <StatusChip tone={chip.tone} className="self-center">
+        {t(chip.key)}
+      </StatusChip>
     </View>
   );
 }
@@ -125,11 +123,20 @@ function IllnessAlert() {
 export function MonitorScreen() {
   const { t } = useTranslation("health");
   const { data, error, reload } = useDayScreen("monitor", getMonitor);
-  if (!data) return error ? <ErrorView detail retry={reload} /> : <MonitorLoading />;
+  if (!data) return error ? <ErrorView detail title={t("title.healthMonitor")} retry={reload} /> : <MonitorLoading />;
   const { vm, d, today } = data;
+  // No blood pressure reading on the day, before it or in the 30 days to it: neither the BP tile nor its section (owner, 2026-11-29).
+  const bp = vm.bloodPressure;
+  // The history holds a point for every day of its window, readings or not: only a real reading shows the section, so
+  // with no blood pressure (none synced, or its permission off) there is no empty card.
+  const hasBp = !!bp.latest.value || !!bp.latestPrior || bp.history.some((p) => p.systolic !== null && p.diastolic !== null);
+  // Only what has a value: a tile or a row with nothing in it is left out (the hero says why when the night is missing).
+  const tiles = vm.vitals.filter((v) => v.metric.value !== null || !!v.customValue);
+  const rows = vm.measurements.filter((m) => m.metric.value !== null);
+  const bpTitle = t("title.bloodPressure");
   return (
     <DetailShell
-      title="Health Monitor"
+      title={t("title.healthMonitor")}
       dateSwitcher={{ mode: "day" }}
       info={MONITOR_INFO}
       hero={<Count count={vm.count} />}
@@ -137,12 +144,21 @@ export function MonitorScreen() {
       bodySkeleton={readingsSkeleton()}
       primary={
         <View className="gap-8">
-          <SectionShell variant="section" title={t("title.lastNight")}>
-            <VitalTiles vitals={vm.vitals} day={d} today={today} />
-          </SectionShell>
-          <SectionShell variant="section" title={t("title.bloodPressure")}>
-            <BloodPressureCard summary={vm.bloodPressure} day={d} today={today} />
-          </SectionShell>
+          {tiles.length > 0 && (
+            <SectionShell variant="section" title={t("title.lastNight")}>
+              <VitalTiles vitals={tiles} day={d} today={today} />
+            </SectionShell>
+          )}
+          {hasBp && (
+            <SectionShell
+              variant="section"
+              title={bpTitle}
+              aside={<InfoButton info={bpInfo(bp.guideline)} label={bpTitle} variant="card" />}
+              action={{ label: t("bloodPressure.detail"), href: vitalHref("bp", d, today) }}
+            >
+              <BloodPressureCard summary={bp} day={d} />
+            </SectionShell>
+          )}
         </View>
       }
       footer={
@@ -154,9 +170,11 @@ export function MonitorScreen() {
               <HeartRhythm rhythm={vm.heartRhythm} />
             </SectionShell>
           )}
-          <SectionShell variant="section" title={t("title.measurements")}>
-            <Measurements rows={vm.measurements} at={(href) => dayHref(href, d, today)} />
-          </SectionShell>
+          {rows.length > 0 && (
+            <SectionShell variant="section" title={t("title.measurements")}>
+              <Measurements rows={rows} at={(href) => dayHref(href, d, today)} />
+            </SectionShell>
+          )}
         </View>
       }
     />
@@ -170,7 +188,7 @@ const readingsSkeleton = () => (
 );
 
 /**
- * Health Monitor loading (spec §7.8, §5.19): the date row, the count hero, the five vital tiles with the note, then
+ * Health Monitor loading (spec §7.8, §5.19): the date row, the count hero, the vital tiles, then
  * the two measurements every user has (Heart rhythm shows only with readings, so it is not drawn ahead).
  */
 function MonitorLoading() {
@@ -178,7 +196,7 @@ function MonitorLoading() {
   return (
     <DetailShell
       loading
-      title="Health Monitor"
+      title={t("title.healthMonitor")}
       dateSwitcher={{ mode: "day" }}
       hero={
         <View accessibilityElementsHidden className="items-center gap-3 py-4">

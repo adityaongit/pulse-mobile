@@ -54,7 +54,7 @@ docs/         rewrite-plan.md, plan.md, design/spec.md, learning.md, onboarding.
 
 ## Rules
 
-- **Health Connect only, Android only.** No Google sign-in, no network source, no iOS config. The app reads Health Connect and writes exactly one thing back: the exercise session of a workout recorded in Pulse (`WRITE_EXERCISE`, `saveExercise` in `src/health/connect.ts`), so it reaches Google Health and returns through the import like any other workout. It writes no other type.
+- **Health Connect only, Android only.** No Google sign-in, no network source, no iOS config. The app reads Health Connect and writes exactly one thing back: the exercise session of a workout recorded in Pulse (`WRITE_EXERCISE`, `saveExercise` in `src/health/connect.ts`), so it reaches Google Health and returns through the import like any other workout. It writes no other type. Bluetooth is device status, never a scoring source: live heart rate (`src/health/ble.ts`) and the Fitbit Air's battery (`modules/pulse-air`, `docs/fitbit-air-battery.md`).
 - **No auth.** No accounts, no login screen, no user ids.
 - **Owner's own name and photo are fine.** The rule against storing a Google account's email, name or picture is about Google accounts. A display name and photo the owner types or picks (Settings › Profile) stay in the profile, the photo as a file in the app's document directory; neither leaves the phone.
 - **Only `src/data` touches SQLite.** Everything else goes through the `Store` interface (`src/data/store.ts`). Tests use the in-memory store (`src/data/memory.ts`).
@@ -78,9 +78,13 @@ docs/         rewrite-plan.md, plan.md, design/spec.md, learning.md, onboarding.
 ## Git
 
 - Use the `git` CLI only, never `gh`.
-- Commit as `adityaongit`, email `74150665+adityaongit@users.noreply.github.com`. Check `git config user.email` before committing.
+- The maintainer commits as `adityaongit`, email `74150665+adityaongit@users.noreply.github.com`. Contributors commit under their own name and email, never the maintainer's.
 - Conventional commit messages, signed off (`git commit -s`).
 - Once typecheck, lint, test and the bundle check pass and the change has been tried on the phone, fast-forward `origin/main`. Never force-push.
+
+## Pull requests
+
+- Fill in `.github/PULL_REQUEST_TEMPLATE.md`. Under **AI assistance**, a coding agent lists itself: the tool and the exact model id it runs on (for example `Claude Code with claude-opus-5-5`), and what it wrote. Do not leave it for the person to fill in.
 
 ## Testing
 

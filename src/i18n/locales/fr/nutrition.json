@@ -2,7 +2,7 @@
   "title": "Nutrition",
   "info": {
     "title": "Comment Pulse compte l’alimentation",
-    "body": "Les totaux additionnent ce que tu notes dans Pulse et l’alimentation notée dans Fitbit (lue depuis Health Connect). Un aliment noté dans les deux apps compte une fois : quand Fitbit a le même aliment au même repas, ou les mêmes calories à une heure et demie près, Pulse écarte sa propre saisie. Les estimations par photo et par description viennent de ton propre fournisseur d’IA et sont approximatives. Pulse ne garde jamais la photo."
+    "body": "Les totaux additionnent ce que tu notes dans Pulse et l’alimentation notée dans Fitbit (lue depuis Health Connect). Un aliment noté dans les deux apps compte une fois : quand Fitbit a le même aliment au même repas, ou les mêmes calories à une heure et demie près, Pulse écarte sa propre saisie. Les estimations par photo et par description viennent de ton propre fournisseur d’IA et sont approximatives."
   },
   "target": {
     "kcal": "Calories",
@@ -60,6 +60,7 @@
     "last30": "30 derniers jours"
   },
   "history": {
+    "title": "Jour par jour",
     "chart": "Graphique",
     "protein": "Protéines",
     "calories": "Calories",
@@ -73,9 +74,9 @@
     "addFood": "Ajouter un aliment",
     "todaysFood": "Alimentation du jour",
     "emptyToday": "Rien de noté aujourd’hui. Ajoute un repas avec une photo, quelques mots ou ses chiffres.",
-    "overlap": "{{meal}} est noté à la fois dans Pulse et dans Fitbit sous des noms différents. Si c’est le même aliment, supprime la saisie Pulse pour qu’il compte une fois.",
+    "overlap": "{{meal}} est peut-être noté dans les deux apps. Supprimes-en un pour qu’il compte une fois.",
     "unlistedTitle": "Plus du journal alimentaire de Fitbit",
-    "unlistedNote": "Le total quotidien de Fitbit contient plus que les aliments listés ici, donc le reste compte comme une seule ligne.",
+    "unlistedNote": "Le total quotidien de Fitbit contient plus que les aliments listés, donc le reste compte comme une ligne.",
     "targets": "Cibles quotidiennes",
     "deleteTitle": "Supprimer cet aliment ?",
     "deleteBody": "{{food}}, {{numbers}}. Il est supprimé de Pulse.",
@@ -125,7 +126,7 @@
     "todayKcal": "Aujourd’hui : {{kcal}} kcal",
     "todayKcalProtein": "Aujourd’hui : {{kcal}} kcal · {{protein}} g de protéines",
     "noKeyTitle": "Les estimations par photo utilisent ta propre clé d’IA",
-    "noKeyBody": "Ajoute une clé d’Anthropic, OpenAI, Google ou d’un autre fournisseur dans les réglages du Coach, et Pulse pourra estimer un repas à partir d’une photo ou de quelques mots. D’ici là, saisis l’aliment toi-même.",
+    "noKeyBody": "Ajoute une clé d’IA pour estimer un repas à partir d’une photo ou de quelques mots.",
     "cameraDenied": "Pulse a besoin de l’appareil photo pour prendre la photo. Autorise-le quand Android le demande, ou choisis plutôt une photo.",
     "cameraBlockedTitle": "L’appareil photo est désactivé pour Pulse",
     "cameraBlockedBody": "Autorise-le dans les réglages Android pour Pulse, ou choisis plutôt une photo.",
@@ -139,8 +140,8 @@
     "enterYourself": "Saisir toi-même",
     "estimatesNote": "Les estimations sont approximatives. Corrige tout chiffre, ou retire ce qui n’y est pas, avant d’enregistrer.",
     "noFoodsLeft": "Plus aucun aliment à enregistrer.",
-    "viaPhoto": "La photo n’a servi que pour cette estimation et n’est pas conservée.",
-    "viaText": "Ta description n’a servi que pour cette estimation.",
+    "viaPhoto": "Estimé d’après ta photo.",
+    "viaText": "Estimé d’après ta description.",
     "foods_one": "Aliment",
     "foods_many": "Aliments ({{count}})",
     "foods_other": "Aliments ({{count}})",
@@ -151,7 +152,7 @@
     "saveMany_other": "Enregistrer {{count}} aliments",
     "saveChanges": "Enregistrer les modifications",
     "whatYouAte": "Ce que tu as mangé",
-    "fromPhotoNote": "Estimé d’après une photo. La photo n’a pas été conservée.",
+    "fromPhotoNote": "Estimé d’après une photo.",
     "estimateInstead": "Estimer avec l’IA à la place",
     "estimateTitle": "Estimer avec l’IA",
     "takePhoto": "Prendre une photo",
@@ -164,7 +165,8 @@
     "estimateFromDescription": "Estimer d’après la description",
     "privacy": "Ta photo ou ta description va uniquement à {{provider}}, avec ta propre clé, pour cette estimation. Pulse n’enregistre pas la photo.",
     "enterTitle": "Ou saisis-le toi-même",
-    "typeFood": "Saisis l’aliment et ses chiffres"
+    "typeFood": "Saisis l’aliment et ses chiffres",
+    "noKeyAction": "Configurer"
   },
   "problem": {
     "timeoutTitle": "Ça a pris trop de temps",
@@ -202,22 +204,21 @@
   },
   "balance": {
     "title": "Calories consommées et dépensées",
-    "summary": "{{in}} Cal consommées — {{out}} Cal dépensées",
-    "calIn": "{{in}} Cal consommées",
-    "calOut": "{{out}} Cal dépensées",
+    "summary": "{{in}} kcal consommées · {{out}} kcal dépensées",
+    "calIn": "{{in}} kcal consommées",
+    "calOut": "{{out}} kcal dépensées",
     "noFood": "Aucun repas enregistré aujourd’hui",
     "noBurn": "Aucune calorie dépensée pour l’instant aujourd’hui",
-    "goal": "{{goal}} Cal d’objectif calorique quotidien",
-    "deficit": "{{kcal}} Cal de déficit pour l’instant",
-    "surplus": "{{kcal}} Cal d’excédent pour l’instant",
+    "goal": "Objectif quotidien {{goal}} kcal",
+    "deficit": "{{kcal}} kcal de déficit pour l’instant",
+    "surplus": "{{kcal}} kcal d’excédent pour l’instant",
     "even": "Apports et dépenses sont équilibrés pour l’instant",
     "under": "En dessous",
     "in": "Dans la zone",
     "over": "Au-dessus",
     "out": "Calories dépensées",
     "goalPill": "Objectif",
-    "chartSummary": "Calories consommées et dépensées, 7 derniers jours. Objectif quotidien : {{goal}} Cal.",
-    "empty": "Aucune calorie enregistrée ni dépensée ces 7 derniers jours.",
+    "chartSummary": "Calories consommées et dépensées, 7 derniers jours. Objectif quotidien : {{goal}} kcal.",
     "note": "En dessous : moins de 90 % de ton objectif quotidien. Dans la zone : de 90 à 110 %. Au-dessus : plus de 110 %. La journée n’est pas finie."
   }
 }

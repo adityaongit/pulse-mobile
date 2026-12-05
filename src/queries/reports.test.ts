@@ -153,13 +153,16 @@ describe("getReport", () => {
 });
 
 describe("Healthspan, Fitness and Heart rate", () => {
-  it("Healthspan: a scored week with nine inputs (lean mass % with lean and fat mass in its caption), a 26-week history and no NaN", async () => {
+  it("Healthspan: a scored week with eight inputs (lean mass % with lean and fat mass in its caption), a 26-week history and no NaN", async () => {
     for (const d of [TODAY, dayAt(170), dayAt(120), dayAt(30), dayAt(3)]) inspect(await getHealthspan(d, ctx), `healthspan@${d}`);
     const vm = await getHealthspan(TODAY, ctx);
     expect(vm).toMatchObject({ weekStart: "2026-09-28", weekEnd: "2026-10-04", asOf: "2026-09-27", nextUpdateInDays: 2 });
     expect(vm.result.value?.pulseAge).toBeTypeOf("number");
-    expect(vm.contributors).toHaveLength(9);
-    expect(vm.contributors.map((c) => c.group)).toEqual(["sleep", "sleep", "strain", "strain", "strain", "strain", "fitness", "fitness", "fitness"]);
+    const shown = (await store.getScores(vm.asOf))!.healthspan as { plan: typeof vm.plan };
+    expect(vm.plan).toEqual(shown.plan);
+    expect((await getHealthspan(vm.asOf, ctx)).plan).toEqual(vm.plan);
+    expect(vm.contributors).toHaveLength(8);
+    expect(vm.contributors.map((c) => c.group)).toEqual(["sleep", "sleep", "strain", "strain", "strain", "fitness", "fitness", "fitness"]);
     // The demo person has weight, body fat and height: lean mass is scored as a % against 80 % (20 % body fat for a man),
     // and the caption keeps lean and fat mass in kg and per m² of height.
     const lean = vm.contributors.find((c) => c.key === "leanMass")!;
@@ -175,7 +178,21 @@ describe("Healthspan, Fitness and Heart rate", () => {
     const before = await getHealthspan(addDays(ANCHOR, -7), ctx);
     inspect(before, "healthspan@before");
     expect(before.result).toMatchObject({ value: null, reason: "no_data" });
+    expect(before.plan).toEqual([]);
     expect(before.history.every((p) => p.value === null)).toBe(true);
+  });
+
+  it("can read a stored Healthspan score from before what-if plans", async () => {
+    const previous = new MemoryStore();
+    const sunday = "2026-09-27";
+    const row = (await store.getScores(sunday))!;
+    if (row.healthspan?.reason !== null) throw new Error("Expected a scored week");
+    const legacy = { ...row.healthspan };
+    delete legacy.plan;
+    await previous.putScores({ ...row, healthspan: legacy });
+    const vm = await getHealthspan(sunday, { ...ctx, store: previous });
+    expect(vm.result.value?.pulseAge).toBe(legacy.pulseAge);
+    expect(vm.plan).toEqual([]);
   });
 
   it("Fitness: VO2 max, training load and 90 days of fitness, fatigue and form", async () => {

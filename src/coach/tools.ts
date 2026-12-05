@@ -86,7 +86,12 @@ export async function trendDigest(ctx: QueryCtx, metric: TrendMetricKey, start?:
 
 export async function dayDigest(ctx: QueryCtx, day: string) {
   const [rec, sleep, strain, stress, rows] = await Promise.all([getRecovery(day, ctx), getSleep(day, ctx), getStrain(day, ctx), getStress(day, ctx), loadDays(ctx, day, day)]);
-  const bank = energyBankVM(ctx, rows.get(day), day, rec.isToday, null);
+  const row = rows.get(day);
+  const bank = energyBankVM(ctx, row, day, rec.isToday, null);
+  // The day's food as the Nutrition screen counts it: the day loader has already added Pulse's own entries to the
+  // source's roll-up, a meal logged in both apps once (src/queries/food.ts). Today is still being eaten, so it is
+  // provisional.
+  const eaten = (v: number | undefined) => num(maybe(v, "no_data", rec.isToday), 1);
   return {
     day,
     isToday: rec.isToday,
@@ -125,6 +130,12 @@ export async function dayDigest(ctx: QueryCtx, day: string) {
     },
     energyBank: { value: bank.value ? { current: round(bank.value.current), charged: round(bank.value.charged), drained: round(bank.value.drained), asOf: bank.value.until } : null, reason: bank.reason, provisional: bank.provisional },
     stress: stress.gauge.value ? { ...num({ ...stress.gauge, value: stress.gauge.value.value }), level: stress.gauge.value.level } : num({ ...stress.gauge, value: null }),
+    nutrition: {
+      kcal: { ...eaten(row?.extra.calories_in), unit: "kcal" },
+      protein: { ...eaten(row?.extra.protein), unit: "g" },
+      carbs: { ...eaten(row?.extra.carbs), unit: "g" },
+      fat: { ...eaten(row?.extra.fat), unit: "g" },
+    },
   };
 }
 

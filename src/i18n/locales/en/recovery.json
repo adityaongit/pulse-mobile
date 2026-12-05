@@ -1,9 +1,9 @@
 {
   "title": "Recovery",
   "loadError": "Couldn’t load this screen.",
-  "legendPeriod": "last 30 days",
-  "legendSkeleton": "Today vs. last 30 days",
-  "exploreInsights": "Explore your recovery insights",
+  "legendPeriod": "30-day avg",
+  "legendSkeleton": "Today vs. 30-day avg",
+  "exploreInsights": "See trend",
   "weeklyTitle": {
     "recovery": "Recovery",
     "hrv": "Heart Rate Variability",
@@ -12,8 +12,7 @@
     "sleep": "Sleep Performance"
   },
   "behaviors": {
-    "title": "Behavior insights",
-    "body": "Some of your behaviors from yesterday may have affected your Recovery score today.",
+    "title": "Behaviour insights",
     "spokenUp": "{{label}}, went with higher Recovery",
     "spokenDown": "{{label}}, went with lower Recovery",
     "spokenNeutral": "{{label}}, no clear effect"
@@ -54,6 +53,6 @@
     "lifted": "{{phrase}}, which lifted Recovery today.",
     "heldBack": "{{phrase}}, which held Recovery back today.",
     "mixed": "{{good}}, but {{bad}}. Together they shaped today’s Recovery.",
-    "steady": "Your signals sit close to your baseline, so Recovery is near your usual level."
+    "steady": "Your signals are close to your usual range, so Recovery is near its usual level."
   }
 }

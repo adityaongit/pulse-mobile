@@ -2,7 +2,7 @@
   "title": "Nutrition",
   "info": {
     "title": "How Pulse counts food",
-    "body": "Totals add what you log in Pulse to the food logged in Fitbit (read from Health Connect). A food logged in both apps counts once: when Fitbit has the same food at the same meal, or the same calories within an hour and a half, Pulse leaves its own entry out. Photo and description estimates come from your own AI provider and are approximate. Pulse never keeps the photo."
+    "body": "Totals add what you log in Pulse to the food logged in Fitbit (read from Health Connect). A food logged in both apps counts once: when Fitbit has the same food at the same meal, or the same calories within an hour and a half, Pulse leaves its own entry out. Photo and description estimates come from your own AI provider and are approximate."
   },
   "target": {
     "kcal": "Calories",
@@ -60,6 +60,7 @@
     "last30": "Last 30 days"
   },
   "history": {
+    "title": "Day by day",
     "chart": "Chart",
     "protein": "Protein",
     "calories": "Calories",
@@ -73,9 +74,9 @@
     "addFood": "Add food",
     "todaysFood": "Today’s food",
     "emptyToday": "Nothing logged today. Add a meal with a photo, a few words, or its numbers.",
-    "overlap": "{{meal}} is logged in both Pulse and Fitbit under different names. If it’s the same food, delete the Pulse entry so it counts once.",
+    "overlap": "{{meal}} may be logged in both apps. Delete one to count it once.",
     "unlistedTitle": "More from Fitbit’s food log",
-    "unlistedNote": "Fitbit’s daily total holds more than the foods listed here, so the rest counts as one line.",
+    "unlistedNote": "Fitbit’s daily total holds more than the foods it lists, so the rest counts as one line.",
     "targets": "Daily targets",
     "deleteTitle": "Delete this food?",
     "deleteBody": "{{food}}, {{numbers}}. It is deleted from Pulse.",
@@ -124,7 +125,7 @@
     "todayKcal": "Today: {{kcal}} kcal",
     "todayKcalProtein": "Today: {{kcal}} kcal · {{protein}} g protein",
     "noKeyTitle": "Photo estimates use your own AI key",
-    "noKeyBody": "Add a key from Anthropic, OpenAI, Google or another provider in the coach’s settings, and Pulse can estimate a meal from a photo or a few words. Until then, enter the food yourself.",
+    "noKeyBody": "Add an AI key to estimate a meal from a photo or a few words.",
     "cameraDenied": "Pulse needs the camera to take the photo. Allow it when Android asks, or choose a photo instead.",
     "cameraBlockedTitle": "The camera is off for Pulse",
     "cameraBlockedBody": "Allow it in Android’s settings for Pulse, or choose a photo instead.",
@@ -138,8 +139,8 @@
     "enterYourself": "Enter it yourself",
     "estimatesNote": "Estimates are approximate. Fix any number, or remove what isn’t there, before saving.",
     "noFoodsLeft": "No foods left to save.",
-    "viaPhoto": "The photo was used for this estimate only and isn’t kept.",
-    "viaText": "Your description was used for this estimate only.",
+    "viaPhoto": "Estimated from your photo.",
+    "viaText": "Estimated from your description.",
     "foods_one": "Food",
     "foods_other": "Foods ({{count}})",
     "totalA11y": "Total {{kcal}} kcal, {{protein}} g protein, {{carbs}} g carbs, {{fat}} g fat",
@@ -148,7 +149,7 @@
     "saveMany_other": "Save {{count}} foods",
     "saveChanges": "Save changes",
     "whatYouAte": "What you ate",
-    "fromPhotoNote": "Estimated from a photo. The photo wasn’t kept.",
+    "fromPhotoNote": "Estimated from a photo.",
     "estimateInstead": "Estimate with AI instead",
     "estimateTitle": "Estimate with AI",
     "takePhoto": "Take photo",
@@ -161,7 +162,8 @@
     "estimateFromDescription": "Estimate from description",
     "privacy": "Your photo or description goes only to {{provider}}, with your own key, for this estimate. Pulse doesn’t save the photo.",
     "enterTitle": "Or enter it yourself",
-    "typeFood": "Type the food and its numbers"
+    "typeFood": "Type the food and its numbers",
+    "noKeyAction": "Set up"
   },
   "problem": {
     "timeoutTitle": "That took too long",
@@ -198,22 +200,21 @@
   },
   "balance": {
     "title": "Calories in vs. out",
-    "summary": "{{in}} Cal in — {{out}} Cal out",
-    "calIn": "{{in}} Cal in",
-    "calOut": "{{out}} Cal out",
+    "summary": "{{in}} kcal in · {{out}} kcal out",
+    "calIn": "{{in}} kcal in",
+    "calOut": "{{out}} kcal out",
     "noFood": "No food logged today",
     "noBurn": "No calories burned yet today",
-    "goal": "{{goal}} Cal daily calorie goal",
-    "deficit": "{{kcal}} Cal deficit so far",
-    "surplus": "{{kcal}} Cal surplus so far",
+    "goal": "Daily goal {{goal}} kcal",
+    "deficit": "{{kcal}} kcal deficit so far",
+    "surplus": "{{kcal}} kcal surplus so far",
     "even": "Calories in and out are even so far",
     "under": "Under",
     "in": "In zone",
     "over": "Over",
     "out": "Calories out",
     "goalPill": "Goal",
-    "chartSummary": "Calories in versus calories out, last 7 days. Daily goal {{goal}} Cal.",
-    "empty": "No calories logged or burned in the last 7 days.",
+    "chartSummary": "Calories in versus calories out, last 7 days. Daily goal {{goal}} kcal.",
     "note": "Under is below 90% of your daily goal, In zone is 90 to 110%, Over is above 110%. Today is still running."
   }
 }

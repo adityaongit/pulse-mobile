@@ -224,17 +224,17 @@
     "drinks": "How many drinks?"
   },
   "checkIn": {
-    "title": "Journal",
+    "title": "Check-in",
     "selectBehaviours": "Select behaviours",
     "saved": "Saved",
-    "savedBody": "Have a great day!",
-    "saveFailed": "Couldn’t save. Check your connection and try again.",
+    "savedBody": "Check-in saved.",
+    "saveFailed": "Couldn’t save. Try again.",
     "saving": "Saving…",
-    "save": "Save journal",
-    "dayToolbar": "Journal day",
+    "save": "Save check-in",
+    "dayToolbar": "Check-in day",
     "previousDay": "Previous day, {{day}}",
     "nextDay": "Next day, {{day}}",
-    "loadFailed": "Couldn’t load your journal.",
+    "loadFailed": "Couldn’t load your check-in.",
     "loading": "Loading",
     "no": "No",
     "yes": "Yes",
@@ -250,27 +250,27 @@
     "errExists": "That behaviour already exists.",
     "errLimit": "You’ve reached the behaviour limit.",
     "errAdd": "Couldn’t add it. Try again.",
-    "headingToday": "What’s happening today, {{date}}?",
-    "headingPast": "What happened on {{date}}?"
+    "headingToday": "How was today?",
+    "headingPast": "How was that day?",
+    "headingYesterday": "How was yesterday?"
   },
   "card": {
     "checkedIn": "Checked in",
     "behavioursLogged": "Behaviours logged",
     "edit": "Edit check-in",
-    "prompt": "Log what you did today. Pulse compares it with tomorrow’s Recovery."
+    "prompt": "Log your behaviours to see how they move next-day Recovery."
   },
   "dismiss": {
-    "title": "Dismiss journal?",
-    "body": "Choosing “Yes” discards what you’ve entered. You can come back and complete this journal later.",
+    "title": "Discard check-in?",
+    "body": "What you’ve entered will be lost. You can check in again later.",
     "again": "Don’t show me this message again",
-    "keep": "No, complete journal",
-    "confirm": "Yes, dismiss journal"
+    "keep": "Keep editing",
+    "confirm": "Discard"
   },
   "history": {
     "empty": "No check-ins yet. Your first one takes under a minute.",
     "row": "{{day}}: {{behaviours}}",
     "noneSpoken": "no behaviours",
-    "none": "No behaviours",
     "showWeek": "Show last week",
     "show30": "Show 30 days"
   },
@@ -279,13 +279,13 @@
   },
   "week": {
     "label": "{{title}}, last 7 days",
-    "avg": "avg {{value}} {{unit}}",
+    "avg": "Avg {{value}} {{unit}}",
     "summary": "{{title}} per day for the 7 days to {{date}}"
   },
   "metricWord": {
     "recovery": "Recovery",
     "hrv": "HRV",
-    "sleep": "sleep performance"
+    "sleep": "Sleep Performance"
   },
   "metricTitle": {
     "recovery": "Recovery",
@@ -296,12 +296,24 @@
     "footer": "Effects are differences in averages, not proof of cause. Change one habit at a time to see what it really does.",
     "outcome": "Outcome",
     "unlockTitle": "Keep logging to unlock",
-    "unlockBody": "Log a behaviour as Yes on at least 5 days and No on at least 5 to see how it changes your next-day {{word}}.",
+    "unlockBody": "Needs 5 days with and 5 without.",
     "progress": "{{label}}: {{have}} of 10 days logged",
-    "split": "{{yes}} of 5 days with, {{no}} of 5 without"
+    "split": "{{yes}} with · {{no}} without",
+    "intro": "How each behaviour moves your next day.",
+    "effect": "Effect",
+    "clear": "Clear effect",
+    "unclear": "Unclear",
+    "higher": "Higher",
+    "lower": "Lower",
+    "title": "Behaviour insights",
+    "behaviour": "Behaviour",
+    "nextDay": "next-day {{word}}",
+    "daysWith": "Days with",
+    "daysWithout": "Days without",
+    "averageWith": "Average with",
+    "averageWithout": "Average without"
   },
   "tiles": {
-    "none": "None",
     "logged": "Logged",
     "symptomsLogged_one": "{{count}} logged",
     "symptomsLogged_other": "{{count}} logged",
@@ -313,11 +325,10 @@
   "page": {
     "log": "Log",
     "checkIn": "Check-in",
-    "loggedToday": "Logged today",
-    "insights": "Insights",
+    "insights": "Behaviour insights",
     "seeAll": "See all",
-    "thisWeek": "This week",
-    "history": "History"
+    "history": "History",
+    "last7Days": "Last 7 days"
   },
   "field": {
     "chooseDay": "Choose a day",
@@ -342,5 +353,8 @@
     "lowers": "Your strongest effect so far: {{behaviour}} lowers next-day Recovery by {{pct}}%.",
     "raises": "Your strongest effect so far: {{behaviour}} raises next-day Recovery by {{pct}}%.",
     "notReady": "Insights appear after 5 days with and 5 without a behaviour."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

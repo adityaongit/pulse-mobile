@@ -2,7 +2,7 @@
   "title": "Odżywianie",
   "info": {
     "title": "Jak Pulse liczy jedzenie",
-    "body": "Sumy dodają to, co zapisujesz w Pulse, do jedzenia zapisanego w Fitbit (odczytanego z Health Connect). Produkt zapisany w obu aplikacjach liczy się raz: gdy Fitbit ma ten sam produkt przy tym samym posiłku lub te same kalorie w ciągu półtorej godziny, Pulse pomija własny wpis. Szacunki ze zdjęcia i opisu pochodzą od Twojego własnego dostawcy AI i są przybliżone. Pulse nigdy nie zachowuje zdjęcia."
+    "body": "Sumy dodają to, co zapisujesz w Pulse, do jedzenia zapisanego w Fitbit (odczytanego z Health Connect). Produkt zapisany w obu aplikacjach liczy się raz: gdy Fitbit ma ten sam produkt przy tym samym posiłku lub te same kalorie w ciągu półtorej godziny, Pulse pomija własny wpis. Szacunki ze zdjęcia i opisu pochodzą od Twojego własnego dostawcy AI i są przybliżone."
   },
   "target": {
     "kcal": "Kalorie",
@@ -60,6 +60,7 @@
     "last30": "Ostatnie 30 dni"
   },
   "history": {
+    "title": "Dzień po dniu",
     "chart": "Wykres",
     "protein": "Białko",
     "calories": "Kalorie",
@@ -73,9 +74,9 @@
     "addFood": "Dodaj jedzenie",
     "todaysFood": "Dzisiejsze jedzenie",
     "emptyToday": "Dziś nic nie zapisano. Dodaj posiłek ze zdjęcia, kilku słów lub jego liczb.",
-    "overlap": "{{meal}} jest zapisany w Pulse i Fitbit pod różnymi nazwami. Jeśli to ten sam produkt, usuń wpis z Pulse, by liczył się raz.",
+    "overlap": "{{meal}} może być zapisany w obu aplikacjach. Usuń jeden wpis, by liczył się raz.",
     "unlistedTitle": "Więcej z dziennika jedzenia Fitbit",
-    "unlistedNote": "Dzienna suma Fitbit zawiera więcej niż wymienione tu produkty, więc reszta liczy się jako jedna linia.",
+    "unlistedNote": "Dzienna suma Fitbit obejmuje więcej niż wymienione produkty, więc reszta liczy się jako jedna pozycja.",
     "targets": "Cele dzienne",
     "deleteTitle": "Usunąć ten produkt?",
     "deleteBody": "{{food}}, {{numbers}}. Zostanie usunięty z Pulse.",
@@ -126,7 +127,7 @@
     "todayKcal": "Dziś: {{kcal}} kcal",
     "todayKcalProtein": "Dziś: {{kcal}} kcal · {{protein}} g białka",
     "noKeyTitle": "Szacunki ze zdjęć używają Twojego własnego klucza AI",
-    "noKeyBody": "Dodaj klucz od Anthropic, OpenAI, Google lub innego dostawcy w ustawieniach Coacha, a Pulse oszacuje posiłek ze zdjęcia lub kilku słów. Do tego czasu wpisz jedzenie ręcznie.",
+    "noKeyBody": "Dodaj klucz AI, aby szacować posiłek ze zdjęcia lub kilku słów.",
     "cameraDenied": "Pulse potrzebuje aparatu, by zrobić zdjęcie. Zezwól, gdy Android zapyta, lub wybierz zdjęcie.",
     "cameraBlockedTitle": "Aparat jest wyłączony dla Pulse",
     "cameraBlockedBody": "Zezwól w ustawieniach Androida dla Pulse lub wybierz zdjęcie.",
@@ -140,8 +141,8 @@
     "enterYourself": "Wpisz ręcznie",
     "estimatesNote": "Szacunki są przybliżone. Popraw każdą liczbę lub usuń to, czego nie ma, przed zapisem.",
     "noFoodsLeft": "Nie zostało nic do zapisania.",
-    "viaPhoto": "Zdjęcie posłużyło tylko do tego szacunku i nie jest zachowywane.",
-    "viaText": "Twój opis posłużył tylko do tego szacunku.",
+    "viaPhoto": "Oszacowano z Twojego zdjęcia.",
+    "viaText": "Oszacowano z Twojego opisu.",
     "foods_one": "Produkt",
     "foods_few": "Produkty ({{count}})",
     "foods_many": "Produkty ({{count}})",
@@ -154,7 +155,7 @@
     "saveMany_other": "Zapisz {{count}} produktu",
     "saveChanges": "Zapisz zmiany",
     "whatYouAte": "Co zjedzono",
-    "fromPhotoNote": "Oszacowano ze zdjęcia. Zdjęcie nie zostało zachowane.",
+    "fromPhotoNote": "Oszacowano ze zdjęcia.",
     "estimateInstead": "Oszacuj z AI",
     "estimateTitle": "Oszacuj z AI",
     "takePhoto": "Zrób zdjęcie",
@@ -167,7 +168,8 @@
     "estimateFromDescription": "Oszacuj z opisu",
     "privacy": "Twoje zdjęcie lub opis trafia tylko do: {{provider}}, z Twoim własnym kluczem, na potrzeby tego szacunku. Pulse nie zapisuje zdjęcia.",
     "enterTitle": "Albo wpisz ręcznie",
-    "typeFood": "Wpisz jedzenie i jego liczby"
+    "typeFood": "Wpisz jedzenie i jego liczby",
+    "noKeyAction": "Skonfiguruj"
   },
   "problem": {
     "timeoutTitle": "To trwało za długo",
@@ -206,22 +208,21 @@
   },
   "balance": {
     "title": "Kalorie spożyte i spalone",
-    "summary": "{{in}} Cal spożyte — {{out}} Cal spalone",
-    "calIn": "{{in}} Cal spożyte",
-    "calOut": "{{out}} Cal spalone",
+    "summary": "{{in}} kcal spożyte · {{out}} kcal spalone",
+    "calIn": "{{in}} kcal spożyte",
+    "calOut": "{{out}} kcal spalone",
     "noFood": "Dziś nie dodano jedzenia",
     "noBurn": "Dziś jeszcze brak spalonych kalorii",
-    "goal": "{{goal}} Cal dziennego celu kalorycznego",
-    "deficit": "Deficyt {{kcal}} Cal do tej pory",
-    "surplus": "Nadwyżka {{kcal}} Cal do tej pory",
+    "goal": "Dzienny cel {{goal}} kcal",
+    "deficit": "Deficyt {{kcal}} kcal do tej pory",
+    "surplus": "Nadwyżka {{kcal}} kcal do tej pory",
     "even": "Spożycie i spalanie są do tej pory wyrównane",
     "under": "Poniżej",
     "in": "W normie",
     "over": "Powyżej",
     "out": "Spalone kalorie",
     "goalPill": "Cel",
-    "chartSummary": "Kalorie spożyte i spalone, ostatnie 7 dni. Dzienny cel: {{goal}} Cal.",
-    "empty": "W ostatnich 7 dniach nie zapisano ani nie spalono kalorii.",
+    "chartSummary": "Kalorie spożyte i spalone, ostatnie 7 dni. Dzienny cel: {{goal}} kcal.",
     "note": "Poniżej to mniej niż 90% Twojego dziennego celu, W normie to 90 do 110%, Powyżej to ponad 110%. Dzień jeszcze trwa."
   }
 }

@@ -108,7 +108,7 @@ function RecoveryRow({ p, value, meta }: { p: Extract<ContributorRowProps, { var
         <Text className={CAPTION}>
           {value === null
             ? notMeasured
-            : t("contributor.baseline", { mean: formatValue(p.format, mean), sd: formatValue(p.format, sd).replace(/^\+/, ""), unit: p.unit ? (isSymbolUnit(p.unit) ? p.unit : ` ${unitLabel(p.unit)}`) : "" })}
+            : t("contributor.baseline", { low: formatValue(p.format, mean - sd), high: formatValue(p.format, mean + sd), unit: p.unit ? (isSymbolUnit(p.unit) ? p.unit : ` ${unitLabel(p.unit)}`) : "" })}
         </Text>
       </View>
     </View>

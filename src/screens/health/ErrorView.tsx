@@ -1,5 +1,6 @@
 // The web's (app)/error.tsx: the shell stays, the screen offers a retry. Pulse's copy.
 import { View } from "react-native";
+import { i18n } from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { CircleAlert } from "lucide-react-native";
 import { DetailShell } from "@/ui/shells/DetailShell";
@@ -15,7 +16,8 @@ function Body({ retry }: { retry: () => void }) {
   );
 }
 
-/** `detail`: a pushed screen keeps its Back button. */
-export function ErrorView({ retry, detail }: { retry: () => void; detail?: boolean }) {
-  return detail ? <DetailShell title="Pulse" primary={<Body retry={retry} />} /> : <PageShell title="Pulse"><Body retry={retry} /></PageShell>;
+/** `detail`: a pushed screen keeps its Back button. `title`: the screen's own; without it a pushed screen shows none and
+ *  the Health tab its tab name. */
+export function ErrorView({ retry, detail, title }: { retry: () => void; detail?: boolean; title?: string }) {
+  return detail ? <DetailShell title={title ?? ""} primary={<Body retry={retry} />} /> : <PageShell title={title ?? i18n.t("ui:tabs.health")}><Body retry={retry} /></PageShell>;
 }

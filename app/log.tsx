@@ -89,7 +89,6 @@ export default function LogPage() {
   return (
     <TaskPage
       title={title}
-      description={t("logForm.keptOnPhone")}
       footer={
         <>
           {!!error && <FormAlert>{error}</FormAlert>}
@@ -112,7 +111,7 @@ export default function LogPage() {
                   ))}
                 </View>
                 <Text accessibilityLiveRegion="polite" className={cn(CAPTION, "tabular-nums")}>
-                  {dayLabel(vm.day, vm.today)}: {quantityText(vm.water.total, "ml", "grouped")}
+                  {t("log.dayTotal", { ns: "journal", day: dayLabel(vm.day, vm.today), total: quantityText(vm.water.total, "ml", "grouped") })}
                 </Text>
               </Section>
               <Section title={t("logForm.otherAmount")}>

@@ -77,13 +77,8 @@ export function History({ history, day, today, onSelect }: { history: JournalVM[
                 {/* The selected day's 3 px marker at the row's left edge. */}
                 {selected && <View accessibilityElementsHidden className="absolute inset-y-3.5 left-0 w-[3px] rounded-full bg-foreground" />}
                 <Text className="w-28 shrink-0 text-xs font-bold uppercase leading-4 tracking-[0.1em] tabular-nums">{dayLabel(h.day, today)}</Text>
-                {h.yes.length ? (
-                  <FitTags tags={h.yes} />
-                ) : (
-                  <View accessibilityElementsHidden className="min-w-0 flex-1 flex-row justify-end">
-                    <Text className="text-xs font-medium leading-4 text-muted-foreground">{t("history.none")}</Text>
-                  </View>
-                )}
+                {/* A day answered all No has no tags: the row stays blank, as an empty log tile does. */}
+                {h.yes.length ? <FitTags tags={h.yes} /> : <View className="flex-1" />}
                 <Icon icon={ChevronRight} size={16} tone="muted-foreground" strokeWidth={1.75} />
               </Press>
             </View>

@@ -19,6 +19,7 @@ import type { TrainingStatus } from "@/core/algorithms/trainingStatus";
 import type { RestingHrSource } from "./restingHr";
 import type { RecoveryBand } from "@/core/scoring/recovery";
 import type { DayAggs } from "@/core/engine/days";
+import type { PulseAgePlanItem } from "@/core/engine/pulseAge";
 import type { LoadStatus } from "@/core/engine/strain";
 
 /**
@@ -82,8 +83,16 @@ import type { LoadStatus } from "@/core/engine/strain";
  * the sleep-session estimate) instead of the engine's own aggregates of the night's samples.
  * 30: Pulse Age's VO2 max falls back to Pulse's own daily estimate when the 28 days have no Fitbit VO2 max.
  * 31: Blood pressure in Health Monitor (causal spot readings persisted in health_monitor, AHA/ACC classifications).
+ * 32: HRV Status shows from 21 nights of HRV, as its copy says: its baseline needs 14 nights before the 7-night week (it
+ * needed 21 there, so 28 in all).
+ * 33: Sleep Needed follows WHOOP's published structure (fix 19, issue #71): a sigmoid on the day's absolute strain in
+ * place of the study's 2 %-per-SD z-score, and half the bank in place of a quarter, capped at an hour. Every Sleep Score,
+ * the need and the planner move with it.
+ * 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores each week's what-if plan.
+ * 35: Pulse Age counts cardio as one Active Zone Minutes term (zones 2–3 once, 4–5 twice) with its overlap weight once.
+ * 36: Health Monitor's HRV is one-sided: a night above the band is in range, only a low night is flagged (issue #112).
  */
-export const SCORING_VERSION = 31;
+export const SCORING_VERSION = 36;
 
 export type PipelineOptions = {
   timeZone: string;
@@ -101,6 +110,8 @@ export type PipelineOptions = {
     waistCm?: number | null;
     /** The profile's sleep goal, hours; null for the engine's 7.5 h. */
     sleepGoalHours?: number | null;
+    /** The person's own zone lower bounds, bpm (Profile.hrZones); null for 50–90 % of the engine's max HR. */
+    hrZones?: number[] | null;
   };
 };
 
@@ -169,8 +180,12 @@ export type Stage1Day = {
  * and the workouts' units; null on a day with no heart rate or steps.
  */
 export type EngineDayAggs = Pick<DayAggs, "restingHRV" | "averageHRV" | "restingHR" | "inactiveHR"> & {
-  /** `zoneS` (version 23): seconds in zones 0–5 on % of max HR, waking heart rate and workouts. */
-  strain?: { value: number; steps: number; passiveUnits: number; workoutUnits: number; zoneS?: number[]; maxHr?: number } | null;
+  /**
+   * `zoneS` (version 23): seconds in zones 0–5 on % of max HR, waking heart rate and workouts. `zones`: the lower bounds
+   * of zones 1–5 (bpm) the day was scored on, kept only when the person has their own (Profile.hrZones); without it
+   * they are zonesOf(maxHr).
+   */
+  strain?: { value: number; steps: number; passiveUnits: number; workoutUnits: number; zoneS?: number[]; maxHr?: number; zones?: number[] } | null;
   /** Version 22: the day's HRV samples as [seconds after local midnight, ms], for Stress and Energy Bank in stage 2. */
   hrv?: [number, number][];
 };
@@ -371,7 +386,7 @@ export type HealthMonitorRow =
  * `paceOfAging` is the weekly value (published on Mondays, with 21 of the last 31 days scored for Recovery; `paceDays`
  * counts those days), `paceDaily` the day's own and `paceAsOf` the Monday it was published.
  */
-export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null }) | { reason: ReasonCode; dataDays: number }) & {
+export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null; plan?: PulseAgePlanItem[] }) | { reason: ReasonCode; dataDays: number }) & {
   fitnessEstimate?: FitnessEstimate | null;
 };
 

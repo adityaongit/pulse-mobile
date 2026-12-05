@@ -58,7 +58,11 @@ type Computed = { valueText: string; avgText?: string; diffText?: string; dir?: 
 const LOADING: Computed = { valueText: "", loading: true };
 
 function compute(p: KeyStatRowProps, value: number | null, meta?: MetricMeta, reason?: ReasonCode): Computed {
-  if (value === null && !p.customValue) return { valueText: MISSING, reason: reasonCopy(reason, meta?.nightsLeft).short };
+  // A reason replaces the value: never "--" beside it. No data's short copy is "--", so it reads its long one.
+  if (value === null && !p.customValue) {
+    const r = reasonCopy(reason, meta?.nightsLeft);
+    return { valueText: "", reason: r.short === MISSING ? r.long : r.short };
+  }
   const avg = p.average ?? null;
   const t = avg !== null && value !== null && p.direction !== "none" ? deltaTone(p.direction, value, avg, p.sd) : undefined;
   const diff = avg !== null && value !== null ? value - avg : null;
@@ -125,7 +129,7 @@ function Row({ p, c }: { p: KeyStatRowProps; c: Computed }) {
             </View>
           ) : (
             // A My Dashboard card prints the number alone ("43", "5,185"), percent kept, as the reference app does (dashboard-01); the spoken sentence keeps the unit.
-            <ValueUnit value={c.valueText} unit={card && p.unit !== "%" ? undefined : p.unit} className={cn("font-numeric text-xl font-bold leading-6", c.reason && "text-muted-foreground")} />
+            !c.reason && <ValueUnit value={c.valueText} unit={card && p.unit !== "%" ? undefined : p.unit} className="font-numeric text-xl font-bold leading-6" />
           )}
           {!!c.avgText && !c.reason && (
             <Text className="font-numeric text-[13px] font-medium leading-4 tabular-nums text-muted-foreground">
@@ -163,7 +167,9 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
         <View className="flex-row items-center gap-2.5">
           {!!p.icon && <View className="size-5 shrink-0 items-center justify-center">{p.icon}</View>}
           {p.label ? (
-            <Text className={cn(TILE_LABEL, "min-w-0 shrink text-foreground-secondary")} numberOfLines={3}>
+            // flex-1, not shrink: beside the icon, Android laid the label out at its one-line width and never shrank it, so
+            // "Heart Rate Variability" ran past the tile's edge; flex-1 gives it the row's rest as its width, and it wraps.
+            <Text className={cn(TILE_LABEL, "min-w-0 flex-1 text-foreground-secondary")} numberOfLines={3}>
               {p.label}
             </Text>
           ) : (
@@ -179,7 +185,7 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
               <SkeletonText className="w-28" lh={20} fs={11} />
             </>
           ) : (
-            <ValueUnit value={c.valueText} unit={p.unit} className={cn("font-numeric text-[30px] font-bold leading-9 tracking-[-0.01em]", c.reason && "text-muted-foreground")} unitClassName="text-sm font-medium leading-5 text-foreground" />
+            !c.reason && <ValueUnit value={c.valueText} unit={p.unit} className="font-numeric text-[30px] font-bold leading-9 tracking-[-0.01em]" unitClassName="text-sm font-medium leading-5 text-foreground" />
           )}
           {c.loading ? null : c.reason ? (
             <Text className={CAPTION}>{c.reason}</Text>
@@ -209,7 +215,7 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
       )}
       {wide && !p.spark && !c.loading && !c.reason && !!(p.chip || c.avgText) && (
         <View className="shrink-0 items-end gap-1">
-          <Text className={CAPTION}>{p.chip ? "Your range" : (p.averageLabel ?? "30-day avg")}</Text>
+          <Text className={CAPTION}>{p.chip ? i18n.t("ui:keyStat.yourRange") : (p.averageLabel ?? i18n.t("ui:keyStat.avg30"))}</Text>
           {p.chip ? (
             <StatusChip tone={p.chip.tone} className={TILE_CHIP} textClassName="text-[11px]">
               {p.chip.text}

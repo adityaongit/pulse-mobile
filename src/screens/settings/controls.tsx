@@ -24,8 +24,9 @@ import { BAR_CORNERS } from "@/ui/radius";
 
 /** Body copy under a heading (web: max-w-[65ch] text-[15px] leading-[22px] text-foreground-secondary). */
 export const BODY = "text-[15px] leading-[22px] text-foreground-secondary";
-/** One settings row: label left, value right, 52 px tall (web ROW, ROW_LABEL, ROW_VALUE). */
-export const ROW = "min-h-13 flex-row items-center justify-between gap-3 py-2";
+/** One settings row: label left, value right, 52 px tall (web ROW, ROW_LABEL, ROW_VALUE). py-1.5 so a row with a one-line
+ * HINT under its label (22 + 18 + 12) is 52 px too, the same height as the rows around it. */
+export const ROW = "min-h-13 flex-row items-center justify-between gap-3 py-1.5";
 export const ROW_LABEL = "text-[15px] leading-[22px]";
 export const ROW_VALUE = "shrink text-right text-[15px] leading-[22px] text-foreground-secondary tabular-nums";
 export const HINT = "text-[13px] leading-[18px] text-muted-foreground";
@@ -193,7 +194,7 @@ export function SelectRow<T extends string>({ label, value, options, onChange, r
   const on = options.find((o) => o.value === value) ?? options[0];
   return (
     <View ref={ref} collapsable={false} className={cn(rule && ROW_RULE)}>
-      <Press activeBg="bg-fill-pressed" accessibilityRole="button" accessibilityLabel={`${label}, ${on.label}`} accessibilityState={{ expanded: !!anchor }} onPress={() => (haptic.tap(), open())} className={cn(ROW, "-mx-2 rounded-lg px-2")}>
+      <Press activeBg="bg-fill-pressed" accessibilityRole="button" accessibilityLabel={`${label}, ${on.label}`} accessibilityState={{ expanded: !!anchor }} onPress={() => (haptic.tap(), open())} className={cn(ROW, "-mx-2 rounded-lg px-2", rule && "min-h-[51px]")}>
         <Text className={ROW_LABEL}>{label}</Text>
         <View className="shrink flex-row items-center gap-1.5">
           <Text className={ROW_VALUE}>{on.label}</Text>

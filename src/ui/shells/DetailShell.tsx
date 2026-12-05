@@ -31,6 +31,8 @@ export type DetailShellProps = {
   align?: DetailHeaderProps["align"];
   titleIcon?: ReactNode;
   action?: ReactNode;
+  /** The share button (src/ui/share), left of the action or info button. */
+  share?: ReactNode;
   ground?: "default" | "healthspan";
   /** The hero component. With `collapse`, it must accept `compact` (or forward it to the component inside). */
   hero?: ReactNode;
@@ -56,11 +58,11 @@ export type DetailShellProps = {
   instant?: boolean;
 };
 
-export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
+export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, share, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
   const insets = useSafeAreaInsets();
   const side = summary ?? (hero ? insight : null);
   const inHeader = dateSwitcher?.placement === "header";
-  const headerProps = { title, subtitle, info, backHref, dismiss, align, titleIcon, action, dateTitle: inHeader ? dateSwitcher : undefined };
+  const headerProps = { title, subtitle, info, backHref, dismiss, align, titleIcon, action, share, dateTitle: inHeader ? dateSwitcher : undefined };
   const [headerHeight, setHeaderHeight] = useState(insets.top + HEADER_ROW);
   const { scrollY, threshold, onScroll, progress } = useCollapse();
   const heroBox = useRef<View>(null);

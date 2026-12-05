@@ -29,11 +29,6 @@ import { useScreen } from "../useScreen";
 function P({ children }: { children: ReactNode }) {
   return <Text className="text-[15px] leading-[22px] text-foreground-body">{children}</Text>;
 }
-function SourceNote() {
-  const { t } = useTranslation("strain");
-  return <Text className="text-[13px] leading-[18px] text-muted-foreground">{t("sourceNote")}</Text>;
-}
-export const SOURCE_NOTE = <SourceNote />;
 
 /** A meter stays quiet unless it flags something: only a weak value (warning, alert) takes a colour. */
 const TONE_FILL: Record<ChipTone, TokenName> = { optimal: "foreground-secondary", warning: "warning", alert: "recovery-red", neutral: "foreground-secondary" };
@@ -98,42 +93,35 @@ export function StatRow({
   );
 }
 
-const trainingReadinessInfo = (): InfoContent => ({
-  title: i18n.t("strain:training.readiness"),
+/** An info card: its paragraphs, by key in the strain namespace. */
+const infoOf = (title: string, keys: string[]): InfoContent => ({
+  title,
   body: (
     <>
-      <P>{i18n.t("strain:trainingInfo.readinessP1")}</P>
-      <P>{i18n.t("strain:trainingInfo.readinessP2")}</P>
-      <P>{i18n.t("strain:trainingInfo.readinessP3")}</P>
-      <P>{i18n.t("strain:trainingInfo.readinessP4")}</P>
-      {SOURCE_NOTE}
+      {keys.map((k) => (
+        <P key={k}>{i18n.t(`strain:trainingInfo.${k}` as never)}</P>
+      ))}
     </>
   ),
 });
+const trainingReadinessInfo = () => infoOf(i18n.t("strain:training.readiness"), ["readinessP1", "readinessP2", "readinessBands"]);
+const trainingStatusInfo = () => infoOf(i18n.t("strain:training.status"), ["statusP1", "statusP2", "statusBands"]);
+const trainingEffectInfo = () => infoOf(i18n.t("strain:training.effect"), ["effectP1", "effectP2", "effectBands"]);
 
-const trainingStatusInfo = (): InfoContent => ({
-  title: i18n.t("strain:training.status"),
-  body: (
-    <>
-      <P>{i18n.t("strain:trainingInfo.statusP1")}</P>
-      <P>{i18n.t("strain:trainingInfo.statusP2")}</P>
-      <P>{i18n.t("strain:trainingInfo.statusP3")}</P>
-      {SOURCE_NOTE}
-    </>
-  ),
-});
-
-const trainingEffectInfo = (): InfoContent => ({
-  title: i18n.t("strain:training.effect"),
-  body: (
-    <>
-      <P>{i18n.t("strain:trainingInfo.effectP1")}</P>
-      <P>{i18n.t("strain:trainingInfo.effectP2")}</P>
-      <P>{i18n.t("strain:trainingInfo.effectP3")}</P>
-      {SOURCE_NOTE}
-    </>
-  ),
-});
+/** A card's info with one more paragraph under it (the zones' basis, moved off the card into its (i)). */
+export function withNote(info: InfoContent | undefined, note: string, action?: InfoContent["action"]): InfoContent | undefined {
+  if (!info) return undefined;
+  return {
+    ...info,
+    action,
+    body: (
+      <>
+        {typeof info.body === "string" ? <P>{info.body}</P> : info.body}
+        <P>{note}</P>
+      </>
+    ),
+  };
+}
 
 /** "13 h" / "1 h 30 min" for recovery hours. */
 export const hoursText = (h: number) => {
@@ -186,16 +174,18 @@ function ReadinessBody({ vm, timeZone }: { vm: TrainingVM; timeZone: string }) {
                 spoken={rt.hours > 0 ? t("readiness.spokenRecoveryTime", { time: hoursText(rt.hours) }) : t("readiness.spokenRecovered")}
               />
             )}
-            {/* WHOOP's contributor rows (strain-02): icon, caps label, the value on the right. */}
-            {r.factors.map((f) => (
-              <StatRow
-                key={f.key}
-                icon={<Icon icon={FACTOR_ICON[f.key]} size={20} tone="muted-foreground" strokeWidth={1.75} />}
-                label={f.label}
-                value={f.value === null ? MISSING : String(f.value)}
-                spoken={f.value === null ? t("readiness.spokenFactorNone", { label: f.label }) : t("readiness.spokenFactor", { label: f.label, value: f.value })}
-              />
-            ))}
+            {/* WHOOP's contributor rows (strain-02): icon, caps label, the value on the right; a factor with no value is left out. */}
+            {r.factors.map((f) =>
+              f.value === null ? null : (
+                <StatRow
+                  key={f.key}
+                  icon={<Icon icon={FACTOR_ICON[f.key]} size={20} tone="muted-foreground" strokeWidth={1.75} />}
+                  label={f.label}
+                  value={String(f.value)}
+                  spoken={t("readiness.spokenFactor", { label: f.label, value: f.value })}
+                />
+              ),
+            )}
           </Divided>
         </View>
       )}
@@ -224,24 +214,18 @@ function StatusBody({ status }: { status: TrainingVM["status"] }) {
             <Text className={BAND}>{s.status}</Text>
             <Text className={LINE}>{s.line}</Text>
           </View>
+          {/* Only the inputs that have a value. */}
           <Divided>
-            <StatRow
-              label={t("status.loadRatio")}
-              value={formatValue("decimal2", s.loadRatio)}
-              spoken={s.loadRatio === null ? t("status.spokenLoadNone") : t("status.spokenLoad", { value: s.loadRatio })}
-            />
-            <StatRow
-              label={t("status.vo2Trend")}
-              value={s.vo2PerMonth === null ? MISSING : `${s.vo2PerMonth > 0 ? "+" : ""}${formatValue("decimal1", s.vo2PerMonth)}`}
-              unit={t("status.aMonth")}
-              spoken={s.vo2PerMonth === null ? t("status.spokenVo2None") : t("status.spokenVo2", { value: s.vo2PerMonth })}
-            />
-            <StatRow
-              label={t("status.hrv")}
-              value={s.hrv ?? t("status.notYet")}
-              word
-              spoken={s.hrv === null ? t("status.spokenHrvNone") : t("status.spokenHrv", { value: s.hrv })}
-            />
+            {s.loadRatio !== null && <StatRow label={t("status.loadRatio")} value={formatValue("decimal2", s.loadRatio)} spoken={t("status.spokenLoad", { value: s.loadRatio })} />}
+            {s.vo2PerMonth !== null && (
+              <StatRow
+                label={t("status.vo2Trend")}
+                value={`${s.vo2PerMonth > 0 ? "+" : ""}${formatValue("decimal1", s.vo2PerMonth)}`}
+                unit={t("status.aMonth")}
+                spoken={t("status.spokenVo2", { value: s.vo2PerMonth })}
+              />
+            )}
+            {s.hrv !== null && <StatRow label={t("status.hrv")} value={s.hrv} word spoken={t("status.spokenHrv", { value: s.hrv })} />}
           </Divided>
         </View>
       )}
@@ -249,26 +233,33 @@ function StatusBody({ status }: { status: TrainingVM["status"] }) {
   );
 }
 
-/** Strain's two training cards for day `d`, loaded on their own so the page's query is unchanged. */
+/** Strain's two training cards for day `d`, loaded on their own so the page's query is unchanged. A card with no value yet is left out. */
 export function TrainingSection({ d, timeZone }: { d: string; timeZone: string }) {
   const { t } = useTranslation("strain");
   const vm = useScreen((ctx) => getTraining(d, ctx), ["training", d]).data;
+  const readiness = !vm || vm.readiness.value !== null;
+  const status = !vm || vm.status.value !== null;
+  if (!readiness && !status) return null;
   return (
     <View className="gap-4">
-      <SectionShell variant="card" title={t("training.readiness")} info={trainingReadinessInfo()}>
-        {vm ? <ReadinessBody vm={vm} timeZone={timeZone} /> : cardSkeleton}
-      </SectionShell>
-      <SectionShell variant="card" title={t("training.status")} info={trainingStatusInfo()}>
-        {vm ? <StatusBody status={vm.status} /> : cardSkeleton}
-      </SectionShell>
+      {readiness && (
+        <SectionShell variant="card" title={t("training.readiness")} info={trainingReadinessInfo()}>
+          {vm ? <ReadinessBody vm={vm} timeZone={timeZone} /> : cardSkeleton}
+        </SectionShell>
+      )}
+      {status && (
+        <SectionShell variant="card" title={t("training.status")} info={trainingStatusInfo()}>
+          {vm ? <StatusBody status={vm.status} /> : cardSkeleton}
+        </SectionShell>
+      )}
     </View>
   );
 }
 
-/** A workout's Aerobic Training Effect, its main benefit and the recovery time it added (Activity). */
-export function TrainingEffectCard({ te }: { te: TrainingEffectVM | null }) {
+/** A workout's Aerobic Training Effect, its main benefit and the recovery time it added (Activity; shown only with a value). */
+export function TrainingEffectCard({ te }: { te: TrainingEffectVM }) {
   const { t } = useTranslation("strain");
-  const metric: Metric<TrainingEffectVM> = te ? { value: te, reason: null, provisional: false } : { value: null, reason: "insufficient_hr_data", provisional: false };
+  const metric: Metric<TrainingEffectVM> = { value: te, reason: null, provisional: false };
   return (
     <SectionShell variant="card" title={t("training.effect")} info={trainingEffectInfo()}>
       <MetricState metric={metric} skeleton={null}>

@@ -1,14 +1,15 @@
 // Settings › App (display: theme, units and clock; notifications). Ported from pulse (app)/settings/SettingsView.tsx (Appearance), SettingsClient
-// `ThemePicker` and AppSettings.tsx. The theme is system, light or dark, kept on the device (AsyncStorage `pulse.theme`, applied
+// `ThemePicker` and AppSettings.tsx. The theme is system, light, dark or AMOLED black, kept on the device (AsyncStorage `pulse.theme`, applied
 // at launch by src/state/app.ts boot). The notification toggles live in Settings › Notifications & background
 // (NotificationsSection.tsx); this section links there.
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { colorScheme } from "nativewind";
-import { Bell, Monitor, Moon, Sun } from "lucide-react-native";
+import { applyTheme } from "@/ui/theme";
+import { Bell, Monitor, Moon, MoonStar, Sun } from "lucide-react-native";
 import { saveTheme, type Theme } from "@/actions/preferences";
 import { displayPrefs, type UnitSystem } from "@/lib/units";
+import type { BpGuideline } from "@/core/scoring/bloodPressure";
 import { i18n, LANGUAGES, PSEUDO, REVIEWED, showPseudo, type LanguageChoice } from "@/i18n/config";
 import { readChoice } from "@/i18n/language";
 import { rememberTheme, setDisplay, setLanguage, useApp } from "@/state/app";
@@ -28,6 +29,7 @@ const themes = (): SelectOption<Theme>[] => [
   { value: "system", label: i18n.t("settings:app.themeSystem"), icon: Monitor },
   { value: "light", label: i18n.t("settings:app.themeLight"), icon: Sun },
   { value: "dark", label: i18n.t("settings:app.themeDark"), icon: Moon },
+  { value: "black", label: i18n.t("settings:app.themeBlack"), icon: MoonStar },
 ];
 
 const units = (): SelectOption<UnitSystem>[] => [
@@ -40,7 +42,12 @@ const hours = (): SelectOption<"24" | "12">[] => [
   { value: "12", label: i18n.t("settings:app.hours12"), detail: i18n.t("settings:app.hours12Detail") },
 ];
 
-const languageOptions = (): SelectOption<LanguageChoice>[] => [
+const bpGuidelines = (): SelectOption<BpGuideline>[] => [
+  { value: "aha", label: i18n.t("settings:app.bpAha") },
+  { value: "esh", label: i18n.t("settings:app.bpEsh") },
+];
+
+const languageOptions =(): SelectOption<LanguageChoice>[] => [
   { value: "auto", label: i18n.t("settings:app.languagePhone") },
   ...LANGUAGES.map((l) => ({ value: l.code, label: REVIEWED.has(l.code) ? l.name : i18n.t("settings:app.languageBeta", { name: l.name }) })),
   // Development builds only: English wrapped and padded, to find copy that is not in keys and layouts that overflow.
@@ -82,13 +89,14 @@ function DisplayRows({ initialTheme }: { initialTheme: Theme }) {
         options={themes()}
         onChange={(v) => {
           setTheme(v);
-          colorScheme.set(v);
+          applyTheme(v);
           rememberTheme(v);
           void saveTheme(v);
         }}
       />
       <SelectRow rule label={t("app.units")} value={display.units} options={units()} onChange={(u) => void setDisplay({ ...display, units: u })} />
       <SelectRow rule label={t("app.clock")} value={String(display.hours) as "24" | "12"} options={hours()} onChange={(h) => void setDisplay({ ...display, hours: h === "12" ? 12 : 24 })} />
+      <SelectRow rule label={t("app.bpGuideline")} value={display.bp ?? "aha"} options={bpGuidelines()} onChange={(bp) => void setDisplay({ ...display, bp })} />
       <LanguageRow />
     </View>
   );
@@ -112,7 +120,8 @@ function Updates() {
     <SectionShell variant="card" title={t("app.updates")}>
       <SwitchRow rule={false} label={t("app.checkForUpdates")} hint={t("app.checkForUpdatesHint")} value={enabled} onChange={(on) => void setUpdateCheck(on)} />
       <View className={cn(ROW, ROW_RULE)}>
-        <Text className={ROW_LABEL}>{t("app.version", { version: APP_VERSION })}</Text>
+        {/* The version itself is in More › About; this row is the check. */}
+        <Text className={ROW_LABEL}>{t("app.latestVersion")}</Text>
         {available ? <Text className={ROW_VALUE}>{t("app.isOut", { version: available.version })}</Text> : <SmallButton label={checking ? t("app.checking") : t("app.checkNow")} onPress={() => void checkNow()} />}
       </View>
     </SectionShell>

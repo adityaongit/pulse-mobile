@@ -4,6 +4,8 @@ import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { i18n } from "@/i18n/config"
 import { dayHref, parseDay, trendHref } from "@/lib/url"
+import { DAY, formatDay } from "@/lib/format"
+import { ShareButton } from "@/ui/share/ShareButton"
 import { getRecoveryExtras } from "@/queries/mobileExtras"
 import { getRecovery } from "@/queries/recovery"
 import { getWeeklyTrends, type TrendViewKey } from "@/queries/trendView"
@@ -38,9 +40,10 @@ export function RecoveryScreen() {
   const { d: raw } = useLocalSearchParams<{ d?: string }>()
   const { data, error, reload } = useScreen(recoveryQuery(raw), recoveryKey(raw))
 
-  if (!data) return error ? <ScreenError retry={reload} /> : <RecoverySkeleton />
+  if (!data) return error ? <ScreenError title={t("title")} retry={reload} /> : <RecoverySkeleton />
   const { d, today, vm, extras, weekly } = data
   const r = vm.recovery
+  const dial = <ScoreDial variant="recovery" size="lg" value={r.value} reason={r.reason} nightsLeft={r.nightsLeft} provisional={r.provisional} tags={r.tags} />
 
   return (
     <DetailShell
@@ -49,7 +52,8 @@ export function RecoveryScreen() {
       info={RECOVERY_INFO}
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
       notch
-      hero={<ScoreDial variant="recovery" size="lg" value={r.value} reason={r.reason} nightsLeft={r.nightsLeft} provisional={r.provisional} tags={r.tags} />}
+      share={r.value !== null && <ShareButton title={t("title")} date={formatDay(d, DAY.short)}>{dial}</ShareButton>}
+      hero={dial}
       summary={
         <Card className="gap-0 px-4 py-1">
           <Divided>

@@ -1,9 +1,9 @@
 {
   "title": "Recovery",
   "loadError": "Impossible de charger cet écran.",
-  "legendPeriod": "30 derniers jours",
-  "legendSkeleton": "Aujourd’hui vs 30 derniers jours",
-  "exploreInsights": "Explore tes analyses de Recovery",
+  "legendPeriod": "moy. sur 30 jours",
+  "legendSkeleton": "Aujourd’hui vs moy. sur 30 jours",
+  "exploreInsights": "Voir la tendance",
   "weeklyTitle": {
     "recovery": "Recovery",
     "hrv": "Variabilité de la fréquence cardiaque",
@@ -13,7 +13,6 @@
   },
   "behaviors": {
     "title": "Analyse des comportements",
-    "body": "Certains de tes comportements d’hier ont peut-être influencé ton score de Recovery d’aujourd’hui.",
     "spokenUp": "{{label}}, associé à une Recovery plus élevée",
     "spokenDown": "{{label}}, associé à une Recovery plus basse",
     "spokenNeutral": "{{label}}, aucun effet net"
@@ -54,6 +53,6 @@
     "lifted": "{{phrase}}, ce qui a fait monter la Recovery aujourd’hui.",
     "heldBack": "{{phrase}}, ce qui a freiné la Recovery aujourd’hui.",
     "mixed": "{{good}}, mais {{bad}}. Ensemble, ils ont façonné la Recovery d’aujourd’hui.",
-    "steady": "Tes signaux restent proches de ta référence, donc ta Recovery est proche de ton niveau habituel."
+    "steady": "Tes signaux restent proches de ta plage habituelle, donc ta Recovery est proche de son niveau habituel."
   }
 }

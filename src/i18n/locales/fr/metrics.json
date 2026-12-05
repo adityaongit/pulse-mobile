@@ -50,7 +50,7 @@
     "nutrition": "Nutrition",
     "vitals": "Constantes"
   },
-  "derivedNote": "Depuis un compte Google, c’est le chiffre propre à Fitbit. Depuis Health Connect, qui ne le fournit pas, Pulse le calcule à partir de la fréquence cardiaque et des pas de ton bracelet, en suivant les règles de Fitbit autant que Health Connect le permet, donc le chiffre de Fitbit peut différer un peu.",
+  "derivedNote": "Pulse le calcule à partir de ta fréquence cardiaque et de tes pas.",
   "info": {
     "stress": "À quel point ton corps travaille, de 0 à 100, d’après la fréquence cardiaque par rapport à ta plage habituelle et le HRV la nuit. Les séances sont exclues.",
     "hoursOfSleep": "Temps de sommeil pendant ta session principale, périodes d’éveil exclues.",
@@ -98,7 +98,7 @@
     "sleepConsistency": "À quel point tes heures de sommeil concordent sur les 7 derniers jours.",
     "restorativeSleep": "Temps passé en sommeil profond et paradoxal, les phases regroupées ici comme sommeil réparateur.",
     "sleepEfficiency": "Temps de sommeil en pourcentage de la durée de la session de sommeil principale.",
-    "sleepDebt": "Ton déficit de sommeil sur les 7 derniers jours, les nuits récentes comptant le plus. Un quart s’ajoute à ton Sleep Need.",
+    "sleepDebt": "Ton déficit de sommeil sur les 7 derniers jours, les nuits récentes comptant le plus. La moitié s’ajoute à ton Sleep Need, au maximum une heure.",
     "restorativeSleepPct": "La part de ton temps de sommeil passée en sommeil profond et paradoxal.",
     "restorativeSleepHours": "Temps passé en sommeil profond et paradoxal, les phases regroupées ici comme sommeil réparateur.",
     "dayStrain": "La charge de ta journée en pourcentage, de 0 à 100 la plupart des jours. Les séances et l’activité quotidienne y contribuent.",

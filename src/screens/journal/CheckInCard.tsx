@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { JournalVM } from "@/queries/types";
 import { Button } from "@/ui/Button";
 import { StatusChip } from "@/ui/metrics/primitives";
-import { SectionShell } from "@/ui/shells/SectionShell";
+import { Card } from "@/ui/Card";
 import { Text } from "@/ui/Text";
 import { push } from "@/ui/navigate";
 
@@ -17,12 +17,12 @@ export function TagBadge({ children }: { children: string }) {
 }
 
 /** The Journal's check-in card (spec §7.11, journey 7). Its button opens the app-wide check-in sheet. */
-export function CheckInCard({ dayLabel, day, today, checkIn }: { dayLabel: string; day: string; today: string; checkIn: JournalVM["checkIn"] }) {
+export function CheckInCard({ day, today, checkIn }: { day: string; today: string; checkIn: JournalVM["checkIn"] }) {
   const { t } = useTranslation("journal");
   const start = () => push(day === today ? "/checkin" : `/checkin?d=${day}`);
-  // The section above is headed "Check-in", so the card is titled by its day, as History's rows are (SYM2).
+  // The section above is headed "Check-in" and the date switcher names the day, so the card has no title of its own.
   return (
-    <SectionShell variant="card" title={dayLabel} fill>
+    <Card className="px-4">
       {checkIn.done ? (
         <View className="flex-1 gap-4">
           {/* Status and the day's behaviours on one wrapping line. */}
@@ -49,6 +49,6 @@ export function CheckInCard({ dayLabel, day, today, checkIn }: { dayLabel: strin
           </Button>
         </View>
       )}
-    </SectionShell>
+    </Card>
   );
 }
