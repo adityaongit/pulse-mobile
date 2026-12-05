@@ -112,9 +112,9 @@
     "titleReview": "Seu dia em resumo",
     "titleOutlook": "Sua previsão do dia",
     "band": {
-      "green": "Verde",
-      "yellow": "Amarela",
-      "red": "Vermelha"
+      "green": "pronto para o Strain",
+      "yellow": "um dia estável",
+      "red": "hora de recuperar"
     },
     "recovery": "Sua Recovery é {{value}}%, {{band}}.",
     "strainTarget": "O Strain Target de hoje é {{target}}.",

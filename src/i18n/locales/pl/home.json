@@ -114,9 +114,9 @@
     "titleReview": "Twój dzień w skrócie",
     "titleOutlook": "Twoja prognoza na dziś",
     "band": {
-      "green": "Zielone",
-      "yellow": "Żółte",
-      "red": "Czerwone"
+      "green": "czas na Strain",
+      "yellow": "spokojny dzień",
+      "red": "czas na regenerację"
     },
     "recovery": "Twoje Recovery to {{value}}%, {{band}}.",
     "strainTarget": "Dzisiejszy Strain Target to {{target}}.",

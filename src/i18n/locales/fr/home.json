@@ -112,9 +112,9 @@
     "titleReview": "Ta journée en revue",
     "titleOutlook": "Tes perspectives du jour",
     "band": {
-      "green": "Verte",
-      "yellow": "Jaune",
-      "red": "Rouge"
+      "green": "prêt pour le Strain",
+      "yellow": "une journée régulière",
+      "red": "temps de récupérer"
     },
     "recovery": "Ta Recovery est de {{value}}%, {{band}}.",
     "strainTarget": "La Strain Target du jour est {{target}}.",

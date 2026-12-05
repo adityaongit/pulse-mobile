@@ -112,9 +112,9 @@
     "titleReview": "La tua giornata in sintesi",
     "titleOutlook": "Le tue previsioni di oggi",
     "band": {
-      "green": "Verde",
-      "yellow": "Gialla",
-      "red": "Rossa"
+      "green": "pronto per lo sforzo",
+      "yellow": "una giornata regolare",
+      "red": "è ora di recuperare"
     },
     "recovery": "La tua Recovery è {{value}}%, {{band}}.",
     "strainTarget": "Lo Strain Target di oggi è {{target}}.",

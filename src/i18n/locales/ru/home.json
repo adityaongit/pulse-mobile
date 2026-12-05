@@ -114,9 +114,9 @@
     "titleReview": "Итоги твоего дня",
     "titleOutlook": "Прогноз на день",
     "band": {
-      "green": "Зелёный",
-      "yellow": "Жёлтый",
-      "red": "Красный"
+      "green": "готов к Strain",
+      "yellow": "ровный день",
+      "red": "время восстановиться"
     },
     "recovery": "Твой Recovery {{value}}%, {{band}}.",
     "strainTarget": "Strain Target на сегодня: {{target}}.",

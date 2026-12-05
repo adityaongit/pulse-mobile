@@ -110,9 +110,9 @@
     "titleReview": "Your day in review",
     "titleOutlook": "Your daily outlook",
     "band": {
-      "green": "Green",
-      "yellow": "Yellow",
-      "red": "Red"
+      "green": "ready for strain",
+      "yellow": "a steady day",
+      "red": "time to recover"
     },
     "recovery": "Your Recovery is {{value}}%, {{band}}.",
     "strainTarget": "Today’s Strain Target is {{target}}.",

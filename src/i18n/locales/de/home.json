@@ -110,9 +110,9 @@
     "titleReview": "Dein Tag im Rückblick",
     "titleOutlook": "Dein Tagesausblick",
     "band": {
-      "green": "Grün",
-      "yellow": "Gelb",
-      "red": "Rot"
+      "green": "bereit für Strain",
+      "yellow": "ein ruhiger Tag",
+      "red": "Zeit zur Erholung"
     },
     "recovery": "Deine Recovery liegt bei {{value}}%, {{band}}.",
     "strainTarget": "Das heutige Strain Target ist {{target}}.",

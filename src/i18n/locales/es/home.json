@@ -112,9 +112,9 @@
     "titleReview": "Tu día en resumen",
     "titleOutlook": "Tu panorama del día",
     "band": {
-      "green": "Verde",
-      "yellow": "Amarillo",
-      "red": "Rojo"
+      "green": "listo para el Strain",
+      "yellow": "un día tranquilo",
+      "red": "hora de recuperarte"
     },
     "recovery": "Tu Recovery es {{value}}%, {{band}}.",
     "strainTarget": "El Strain Target de hoy es {{target}}.",
