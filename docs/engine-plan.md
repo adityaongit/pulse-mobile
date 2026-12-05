@@ -197,6 +197,9 @@ Done 2026-10-14: Health Monitor's band is ±1 SD of the last 30 nights (the nigh
 trend window on screen, and 30 nights is the Health Monitor's), and journal impact is the pooled t-test with its 70 %
 interval (delta ± t85 · SE) in place of halo's bootstrap.
 
+Done 2026-12-05 (SCORING_VERSION 36, issue #112): HRV is one-sided, like SpO2 was. A night above the band is in range;
+only a low night is flagged, since high HRV against baseline reads as good recovery.
+
 What screens still show from halo's code, with no counterpart in the reference study, kept as Pulse's own extras on
 the engine's inputs (they read the engine's Recovery, Sleep Score and strain where they read a score):
 

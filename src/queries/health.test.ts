@@ -32,7 +32,9 @@ describe("getMonitor", () => {
       for (const v of vm.vitals) {
         if (v.status === "no_data" || !v.range || v.metric.value === null) continue;
         const within = v.metric.value >= v.range.low && v.metric.value <= v.range.high;
-        expect(within, `${vm.day} ${v.key}: ${v.metric.value} against [${v.range.low}, ${v.range.high}] is ${v.status}`).toBe(v.status === "in_range");
+        // HRV is one-sided (issue #112): above the range is in range too.
+        const ok = within || (v.key === "hrv" && v.metric.value > v.range.high);
+        expect(ok, `${vm.day} ${v.key}: ${v.metric.value} against [${v.range.low}, ${v.range.high}] is ${v.status}`).toBe(v.status === "in_range");
       }
       if (vm.count.value) {
         expect(vm.count.value.inRange).toBe(vm.vitals.filter((v) => v.status === "in_range").length);
