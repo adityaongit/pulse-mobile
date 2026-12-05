@@ -254,7 +254,7 @@
     "intro": "Ogni obiettivo mostra come cambierebbe la tua Pulse Age stimata se lo raggiungessi in media. L’ordine tiene conto di questa variazione e della frequenza con cui hai raggiunto l’obiettivo in questi 28 giorni.",
     "steps": "{{target}} passi al giorno",
     "sleepHours": "{{target}} ore di sonno a notte",
-    "zone13": "{{target}} minuti di cardio moderato a settimana",
+    "cardio": "{{target}} minuti di cardio a settimana",
     "strength": "{{target}} minuti di allenamento di forza a settimana",
     "benefit": "Variazione stimata della Pulse Age · −{{years}} anni",
     "days": "Giorni in cui hai raggiunto l’obiettivo · {{reached}}/{{observed}} registrati",
@@ -263,8 +263,7 @@
   "hsLabel": {
     "sleepHours": "Ore di sonno",
     "sri": "Sleep Consistency",
-    "zone13": "Attività moderata",
-    "zone45": "Zone 4-5 della frequenza cardiaca",
+    "cardio": "Minuti di cardio",
     "strength": "Tempo di attività di forza",
     "steps": "Passi giornalieri",
     "vo2max": "VO2 max",
@@ -274,8 +273,7 @@
   "hsText": {
     "sleepHours": "Pulse Age confronta la durata media del tuo sonno con 7,5 ore. Dormire poco o a lungo può aumentare la stima.",
     "sri": "Dormire agli stessi orari ogni giorno è legato a una vita più lunga, oltre a quanto dormi. Il riferimento è una regolarità di 70: sotto costa anni in fretta, sopra ne toglie un po’. È la stessa Sleep Consistency della schermata Sonno, in media sulla finestra.",
-    "zone13": "L’attività moderata è legata a una mortalità molto più bassa, con riferimento a 150 minuti a settimana e il beneficio che si appiana ben oltre. Calcolata da Pulse dalla tua frequenza cardiaca nelle Zone 2 e 3 (dal 60 all’80% della frequenza cardiaca massima), come media settimanale dei 28 giorni.",
-    "zone45": "L’attività intensa aggiunge beneficio oltre a quella moderata. Il riferimento è 10 minuti a settimana; un po’ di più aiuta e il beneficio si appiana in fretta. Calcolata dalla tua frequenza cardiaca nelle Zone 4 e 5.",
+    "cardio": "Il cardio è legato a una mortalità molto più bassa, con riferimento a 150 minuti a settimana e il beneficio che si appiana ben oltre. Pulse conta una volta i tuoi minuti nelle Zone 2 e 3 (dal 60 all’80% della frequenza cardiaca massima) e due volte quelli nelle Zone 4 e 5, come le linee guida contano doppio lo sforzo intenso. Media settimanale dei 28 giorni.",
     "strength": "Il lavoro di rinforzo muscolare (allenamento di forza, pesi, calisthenics o HIIT) è legato a una mortalità più bassa. Il riferimento è 10 minuti a settimana e il beneficio si appiana oltre circa 40.",
     "steps": "Più passi al giorno vanno con una mortalità più bassa. Il riferimento è 8.000 al giorno (6.000 dai 60 anni) e il merito si ferma a 10.000 (8.000 dai 60). I giorni senza frequenza cardiaca o passi sono esclusi, così una fascia lasciata in carica non è letta come una giornata pigra.",
     "vo2max": "Una fitness cardiorespiratoria più alta è uno dei più forti indicatori di una vita più lunga. Il riferimento viene da una tabella per la tua età e il tuo sesso; ogni ml/kg/min sopra toglie circa 0,4 anni, ogni ml/kg/min sotto ne aggiunge altrettanti. Dalle letture del VO2 max di Fitbit.",

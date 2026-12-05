@@ -167,7 +167,9 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
         <View className="flex-row items-center gap-2.5">
           {!!p.icon && <View className="size-5 shrink-0 items-center justify-center">{p.icon}</View>}
           {p.label ? (
-            <Text className={cn(TILE_LABEL, "min-w-0 shrink text-foreground-secondary")} numberOfLines={3}>
+            // flex-1, not shrink: beside the icon, Android laid the label out at its one-line width and never shrank it, so
+            // "Heart Rate Variability" ran past the tile's edge; flex-1 gives it the row's rest as its width, and it wraps.
+            <Text className={cn(TILE_LABEL, "min-w-0 flex-1 text-foreground-secondary")} numberOfLines={3}>
               {p.label}
             </Text>
           ) : (

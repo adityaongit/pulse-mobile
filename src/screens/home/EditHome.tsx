@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { BatteryCharging, BookOpen, CalendarRange, ChartLine, HeartPulse, LayoutList, Lightbulb, Moon, Plus, ShieldCheck, Sun, type LucideIcon } from "lucide-react-native";
+import { BatteryCharging, BookOpen, CalendarRange, ChartLine, HeartPulse, LayoutList, Lightbulb, Moon, Plus, ShieldCheck, Sun, TriangleAlert, type LucideIcon } from "lucide-react-native";
 import { homeLayout, saveHomeLayout } from "@/actions/homeLayout";
 import { HOME_MODULES, TODAY_ONLY, type HomeModule } from "@/lib/homeLayout";
 import { i18n } from "@/i18n/config";
@@ -22,6 +22,7 @@ import { toast } from "@/ui/Toast";
 import { CARD, moveTo, NAME, PITCH, SortableRow } from "./EditDashboard";
 
 const ICON: Record<HomeModule, LucideIcon> = {
+  alert: TriangleAlert,
   heartRate: HeartPulse,
   monitor: ShieldCheck,
   insights: Lightbulb,
@@ -37,6 +38,7 @@ const ICON: Record<HomeModule, LucideIcon> = {
 /** The module's name on Home, read when drawn so it follows the language. */
 function moduleLabel(m: HomeModule): string {
   switch (m) {
+    case "alert": return i18n.t("home:layout.alert");
     case "heartRate": return i18n.t("home:heartRate.title");
     case "monitor": return `${i18n.t("home:monitor.title")} · ${i18n.t("home:stress.title")}`;
     case "insights": return i18n.t("home:insights.label");

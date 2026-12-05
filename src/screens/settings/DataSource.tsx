@@ -11,8 +11,9 @@ import { Check, ChevronDown, ChevronRight, Minus, RefreshCw, TriangleAlert } fro
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
-import { LOW_PERCENT, useAirBattery, useAirLastCharged } from "@/health/airBattery";
-import { ago, FORMATS } from "@/lib/format";
+import { LOW_PERCENT, OPEN_EVERY_MS, refreshAirBattery, useAirBattery, useAirLastCharged } from "@/health/airBattery";
+import { ago, clock, dayLabel, FORMATS } from "@/lib/format";
+import { localDay } from "@/lib/time";
 import { appState, appStore, exploreSample, refresh, reimport, stepLabel, useApp } from "@/state/app";
 import { BandIcon } from "@/ui/brand";
 import { HealthConnectMark } from "@/ui/HealthConnectMark";
@@ -84,7 +85,7 @@ function DataTypes({ perms }: { perms: PermissionState }) {
   const [open, setOpen] = useState(missing > 0);
   const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: withTiming(open ? "180deg" : "0deg", { duration: DURATION.base }) }] }), [open]);
   return (
-    <View className="mt-4 border-t border-border">
+    <View className={ROW_RULE}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -92,7 +93,7 @@ function DataTypes({ perms }: { perms: PermissionState }) {
           haptic.toggle(!open);
           setOpen(!open);
         }}
-        className="min-h-13 flex-row items-center justify-between gap-3 rounded-md py-2"
+        className={cn(ROW, "rounded-md")}
       >
         <Text className={ROW_LABEL}>{t("source.dataTypes")}</Text>
         <View className="shrink flex-row items-center gap-2">
@@ -282,7 +283,7 @@ export function DataSource({ now }: { now: number }) {
       <AirBattery now={now} />
       {/* The data check is a diagnostic: development builds only. */}
       {hc && __DEV__ && (
-        <View className={cn(ROW, "mt-4 border-t border-border")}>
+        <View className={cn(ROW, ROW_RULE)}>
           <View className="min-w-0 flex-1">
             <Text className={ROW_LABEL}>{t("source.dataCheck")}</Text>
             <Text className={HINT}>{t("source.dataCheckHint")}</Text>
@@ -328,12 +329,16 @@ function AirBattery({ now }: { now: number }) {
   const { t } = useTranslation("settings");
   const battery = useAirBattery();
   const charged = useAirLastCharged();
+  useEffect(() => void refreshAirBattery(OPEN_EVERY_MS), []);
   if (!battery) return null;
   const when = (ms: number) => ago(ms, Math.max(now, ms));
+  // The charge as a moment ("Today, 4:12 PM"), on the phone's clock: when Pulse last saw the band charging.
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const moment = (ms: number) => `${dayLabel(localDay(ms / 1000, zone), localDay(Math.max(now, ms) / 1000, zone))}, ${clock(ms)}`;
   const percent = FORMATS.pct(battery.percent);
   const low = !battery.charging && battery.percent <= LOW_PERCENT;
   return (
-    <View className="mt-4 border-t border-border">
+    <View className={ROW_RULE}>
       <View className={ROW}>
         <View className="min-w-0 flex-1">
           <Text className={ROW_LABEL}>{t("source.airBattery")}</Text>
@@ -343,7 +348,7 @@ function AirBattery({ now }: { now: number }) {
       </View>
       <View className={cn(ROW, ROW_RULE)}>
         <Text className={ROW_LABEL}>{t("source.lastCharged")}</Text>
-        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? when(charged) : t("source.notSeenCharging")}</Text>
+        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? moment(charged) : t("source.notSeenCharging")}</Text>
       </View>
     </View>
   );

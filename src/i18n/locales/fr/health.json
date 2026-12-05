@@ -254,7 +254,7 @@
     "intro": "Chaque objectif indique comment ton Pulse Age estimé changerait si tu l’atteignais en moyenne. Le classement tient compte de cette variation et de la fréquence à laquelle tu as atteint l’objectif sur ces 28 jours.",
     "steps": "{{target}} pas par jour",
     "sleepHours": "{{target}} heures de sommeil par nuit",
-    "zone13": "{{target}} minutes de cardio modéré par semaine",
+    "cardio": "{{target}} minutes de cardio par semaine",
     "strength": "{{target}} minutes de renforcement musculaire par semaine",
     "benefit": "Variation estimée du Pulse Age · −{{years}} ans",
     "days": "Jours où l’objectif a été atteint · {{reached}}/{{observed}} enregistrés",
@@ -263,8 +263,7 @@
   "hsLabel": {
     "sleepHours": "Heures de sommeil",
     "sri": "Sleep Consistency",
-    "zone13": "Activité modérée",
-    "zone45": "Zones de fréquence cardiaque 4-5",
+    "cardio": "Minutes de cardio",
     "strength": "Temps de renforcement musculaire",
     "steps": "Pas quotidiens",
     "vo2max": "VO2 max",
@@ -274,8 +273,7 @@
   "hsText": {
     "sleepHours": "Pulse Age compare ta durée moyenne de sommeil à 7,5 heures. Un sommeil court ou long peut augmenter l’estimation.",
     "sri": "Dormir aux mêmes heures chaque jour est lié à une vie plus longue, en plus de la durée de sommeil. La référence est une régularité de 70 : en dessous, tu perds vite des années, au-dessus, tu en gagnes un peu. C’est la même Sleep Consistency que sur l’écran Sommeil, en moyenne sur la fenêtre.",
-    "zone13": "L’activité modérée est liée à une mortalité nettement plus basse, avec une référence de 150 minutes par semaine et un bénéfice qui plafonne bien au-delà. Comptée par Pulse à partir de ta fréquence cardiaque en Zone 2 et Zone 3 (60 à 80% de la fréquence cardiaque max), en moyenne hebdomadaire sur 28 jours.",
-    "zone45": "L’activité intense apporte un bénéfice en plus de l’activité modérée. La référence est de 10 minutes par semaine ; un peu plus aide, et le bénéfice plafonne vite. Comptée à partir de ta fréquence cardiaque en Zone 4 et Zone 5.",
+    "cardio": "Le cardio est lié à une mortalité nettement plus basse, avec une référence de 150 minutes par semaine et un bénéfice qui plafonne bien au-delà. Pulse compte une fois tes minutes en Zone 2 et Zone 3 (60 à 80% de la fréquence cardiaque max) et deux fois tes minutes en Zone 4 et Zone 5, comme les recommandations comptent double l’effort intense. En moyenne hebdomadaire sur 28 jours.",
     "strength": "Le travail de renforcement musculaire (musculation, haltères, callisthénie ou HIIT) est lié à une mortalité plus basse. La référence est de 10 minutes par semaine, et le bénéfice plafonne au-delà d’environ 40.",
     "steps": "Plus de pas par jour va de pair avec une mortalité plus basse. La référence est de 8 000 par jour (6 000 à partir de 60 ans), et le crédit s’arrête à 10 000 (8 000 à partir de 60 ans). Les jours sans fréquence cardiaque ni pas sont exclus, donc un bracelet resté sur son chargeur n’est pas lu comme une journée paresseuse.",
     "vo2max": "Une meilleure condition cardiorespiratoire est l’un des meilleurs prédicteurs d’une vie plus longue. La référence vient d’un tableau pour ton âge et ton sexe ; chaque ml/kg/min au-dessus retire environ 0,4 an, chacun en dessous en ajoute autant. D’après les relevés de VO2 max de Fitbit.",

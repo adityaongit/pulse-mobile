@@ -28,8 +28,7 @@ const glyph = (g: Parameters<typeof Icon>[0]["icon"]): ReactNode => <Icon icon={
 const HS_TREND: Record<string, string> = {
   sleepHours: "hours",
   sri: "consistency",
-  zone13: "zones13",
-  zone45: "zones45",
+  cardio: "zones13",
   strength: "strength",
   steps: "steps",
   vo2max: "vo2max",
@@ -40,8 +39,7 @@ const HS_TREND: Record<string, string> = {
 const ICON: Record<string, ReactNode> = {
   sleepHours: glyph(Moon),
   sri: glyph(Moon),
-  zone13: glyph(Timer),
-  zone45: glyph(Timer),
+  cardio: glyph(Timer),
   strength: glyph(Dumbbell),
   steps: glyph(Footprints),
   vo2max: glyph(CircleGauge),
@@ -52,8 +50,7 @@ const ICON: Record<string, ReactNode> = {
 const SHOW: Record<string, { format: FormatKey; unit?: string; scale?: number }> = {
   sleepHours: { format: "duration", scale: 60 },
   sri: { format: "int", unit: "%" },
-  zone13: { format: "duration" },
-  zone45: { format: "duration" },
+  cardio: { format: "duration" },
   strength: { format: "duration" },
   steps: { format: "grouped" },
   vo2max: { format: "decimal1", unit: "ml/kg/min" },

@@ -4,6 +4,7 @@
 // turns into years at `yearsPerLnHr`. A missing input counts as no effect. The overall shape (curves, reference, sum,
 // clamp, a 30-day pace) follows noop's VitalityEngine.kt; the curves, references and constants are documented below.
 import { isoEpochDay } from "../scoring/baselines";
+import type { PulseAgeFactor } from "@/core/engine/pulseAge";
 import { piecewiseLinear, type Knots, type Sex } from "./fitnessLevel";
 import { poolPairs, sriOf, type SriPair } from "./sleepRegularity";
 
@@ -200,7 +201,8 @@ export function leanMassLnHr(leanPct: number, age: number, sex: Sex): number {
 }
 
 export interface HealthspanContribution {
-  key: HealthspanInput;
+  /** halo's terms, or the Pulse engine's factors (which store them since the engine took over). */
+  key: HealthspanInput | PulseAgeFactor;
   /** The window's value in the term's units (weekly minutes for zones and strength, lean mass % for lean mass). */
   value: number;
   reference: number;

@@ -147,16 +147,15 @@ function BackgroundCard({ s, timeZone }: { s: Prefs; timeZone: string }) {
       <SwitchRow
         rule={false}
         label={t("bg.title")}
-        hint={hc ? t("bg.syncHint") : t("bg.needsHc")}
+        hint={`${hc ? t("bg.syncHint") : t("bg.needsHc")} ${t("bg.androidDecides")}`}
         value={s.settings.backgroundSync}
         onChange={(v) => void toggle(v)}
         disabled={!hc}
       />
-      <Text className={HINT}>{t("bg.androidDecides")}</Text>
       {!available && <Text className="mt-2 text-[13px] font-medium leading-[18px] text-warning-text">{t("bg.restricted")}</Text>}
       {hc && (
         <>
-          <View className={cn(ROW, ROW_RULE, "mt-2")}>
+          <View className={cn(ROW, ROW_RULE)}>
             <View className="min-w-0 flex-1">
               <Text className={ROW_LABEL}>{t("bg.access")}</Text>
               <Text className={HINT}>{t("bg.accessHint")}</Text>

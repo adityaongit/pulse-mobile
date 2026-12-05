@@ -127,7 +127,9 @@ export function MonitorScreen() {
   const { vm, d, today } = data;
   // No blood pressure reading on the day, before it or in the 30 days to it: neither the BP tile nor its section (owner, 2026-11-29).
   const bp = vm.bloodPressure;
-  const hasBp = !!bp.latest.value || !!bp.latestPrior || bp.history.length > 0;
+  // The history holds a point for every day of its window, readings or not: only a real reading shows the section, so
+  // with no blood pressure (none synced, or its permission off) there is no empty card.
+  const hasBp = !!bp.latest.value || !!bp.latestPrior || bp.history.some((p) => p.systolic !== null && p.diastolic !== null);
   // Only what has a value: a tile or a row with nothing in it is left out (the hero says why when the night is missing).
   const tiles = vm.vitals.filter((v) => v.metric.value !== null || !!v.customValue);
   const rows = vm.measurements.filter((m) => m.metric.value !== null);

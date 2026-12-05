@@ -1,7 +1,7 @@
 // Home's modules (Edit Home): every block below the dials, in the default order. Stored keys are these keys; never rename
 // one. A module added in a later release is not in anyone's saved layout, so `resolveLayout` places it after the module
 // it follows by default.
-export const HOME_MODULES = ["heartRate", "monitor", "insights", "myDay", "tonight", "journal", "energy", "dashboard", "strainRecovery", "weekReview"] as const;
+export const HOME_MODULES = ["alert", "heartRate", "monitor", "insights", "myDay", "tonight", "journal", "energy", "dashboard", "strainRecovery", "weekReview"] as const;
 export type HomeModule = (typeof HOME_MODULES)[number];
 
 /** Modules Home shows only on today (the live heart rate, tonight's plan). */

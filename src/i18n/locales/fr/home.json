@@ -112,9 +112,9 @@
     "titleReview": "Ta journée en revue",
     "titleOutlook": "Tes perspectives du jour",
     "band": {
-      "green": "Verte",
-      "yellow": "Jaune",
-      "red": "Rouge"
+      "green": "prêt pour le Strain",
+      "yellow": "une journée régulière",
+      "red": "temps de récupérer"
     },
     "recovery": "Ta Recovery est de {{value}}%, {{band}}.",
     "strainTarget": "La Strain Target du jour est {{target}}.",
@@ -140,9 +140,9 @@
     "highStress": "Tu as passé {{duration}} en stress élevé."
   },
   "edit": {
-    "customizeLabel": "Modifier Mon tableau de bord",
-    "customize": "Modifier le tableau de bord",
-    "pageTitle": "Modifier le tableau de bord",
+    "customizeLabel": "Personnaliser Mon tableau de bord",
+    "customize": "Personnaliser",
+    "pageTitle": "Personnaliser le tableau de bord",
     "saveFailed": "Impossible d’enregistrer ton tableau de bord. Réessaie.",
     "saving": "Enregistrement…",
     "myDashboard": "Mon tableau de bord",
@@ -176,6 +176,7 @@
     "empty": "Rien sous les anneaux. Ajoute une carte ci-dessous.",
     "saveFailed": "Impossible d’enregistrer l’accueil. Réessaie.",
     "todayOnly": "Aujourd’hui seulement",
+    "alert": "Alertes santé",
     "saved": "Accueil enregistré"
   },
   "share": {

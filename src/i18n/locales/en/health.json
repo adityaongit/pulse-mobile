@@ -253,7 +253,7 @@
     "intro": "Each target shows how your estimated Pulse Age would change if you averaged it. The order combines that change with how often you reached the target in this 28-day window.",
     "steps": "{{target}} steps per day",
     "sleepHours": "{{target}} hours of sleep per night",
-    "zone13": "{{target}} minutes of moderate cardio per week",
+    "cardio": "{{target}} cardio minutes per week",
     "strength": "{{target}} minutes of strength training per week",
     "benefit": "Estimated Pulse Age change · −{{years}} yr",
     "days": "Days at target · {{reached}}/{{observed}} recorded",
@@ -262,8 +262,7 @@
   "hsLabel": {
     "sleepHours": "Hours of sleep",
     "sri": "Sleep Consistency",
-    "zone13": "Moderate activity",
-    "zone45": "Heart rate zones 4-5",
+    "cardio": "Cardio minutes",
     "strength": "Strength activity time",
     "steps": "Daily steps",
     "vo2max": "VO2 max",
@@ -273,8 +272,7 @@
   "hsText": {
     "sleepHours": "Pulse Age compares your average sleep duration with 7.5 hours. Both short and long sleep can add years to the estimate.",
     "sri": "Being asleep at the same times each day is linked to a longer life, on top of how long you sleep. The reference is a consistency of 70: below it costs years quickly, above it takes a little off. The same Sleep Consistency as on the Sleep screen, averaged over the window.",
-    "zone13": "Moderate activity is linked to steeply lower mortality, with the reference at 150 minutes a week and the benefit levelling off well past it. Counted by Pulse from your heart rate in Zones 2 and 3 (60 to 80% of max heart rate), as a weekly average of the 28 days.",
-    "zone45": "Vigorous activity adds benefit on top of moderate activity. The reference is 10 minutes a week; a little more helps, and the benefit levels off quickly. Counted from your heart rate in Zones 4 and 5.",
+    "cardio": "Cardio is linked to steeply lower mortality, with the reference at 150 minutes a week and the benefit levelling off well past it. Pulse counts your minutes in Zones 2 and 3 (60 to 80% of max heart rate) once and your minutes in Zones 4 and 5 twice, as exercise guidelines count vigorous effort double. A weekly average of the 28 days.",
     "strength": "Muscle-strengthening work (strength training, weights, calisthenics or HIIT) is linked to lower mortality. The reference is 10 minutes a week, and the benefit levels off past about 40.",
     "steps": "More daily steps go with lower mortality. The reference is 8,000 a day (6,000 from 60), and credit stops at 10,000 (8,000 from 60). Days without heart rate or steps are left out, so a band left on the charger isn't read as a lazy day.",
     "vo2max": "Higher cardiorespiratory fitness is one of the strongest predictors of a longer life. The reference comes from a table for your age and sex; each ml/kg/min above it takes about 0.4 years off, each below adds about as much. From Fitbit's VO2 max readings.",

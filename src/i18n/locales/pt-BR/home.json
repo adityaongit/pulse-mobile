@@ -112,9 +112,9 @@
     "titleReview": "Seu dia em resumo",
     "titleOutlook": "Sua previsão do dia",
     "band": {
-      "green": "Verde",
-      "yellow": "Amarela",
-      "red": "Vermelha"
+      "green": "pronto para o Strain",
+      "yellow": "um dia estável",
+      "red": "hora de recuperar"
     },
     "recovery": "Sua Recovery é {{value}}%, {{band}}.",
     "strainTarget": "O Strain Target de hoje é {{target}}.",
@@ -140,9 +140,9 @@
     "highStress": "Você passou {{duration}} em estresse alto."
   },
   "edit": {
-    "customizeLabel": "Editar Meu painel",
-    "customize": "Editar painel",
-    "pageTitle": "Editar painel",
+    "customizeLabel": "Personalizar Meu painel",
+    "customize": "Personalizar",
+    "pageTitle": "Personalizar painel",
     "saveFailed": "Não foi possível salvar seu painel. Tente de novo.",
     "saving": "Salvando…",
     "myDashboard": "Meu painel",
@@ -176,6 +176,7 @@
     "empty": "Nada abaixo dos anéis. Adicione um cartão abaixo.",
     "saveFailed": "Não foi possível salvar o Início. Tente de novo.",
     "todayOnly": "Só hoje",
+    "alert": "Alertas de saúde",
     "saved": "Início salvo"
   },
   "share": {

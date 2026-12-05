@@ -89,8 +89,9 @@ import type { LoadStatus } from "@/core/engine/strain";
  * place of the study's 2 %-per-SD z-score, and half the bank in place of a quarter, capped at an hour. Every Sleep Score,
  * the need and the planner move with it.
  * 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores each week's what-if plan.
+ * 35: Pulse Age counts cardio as one Active Zone Minutes term (zones 2–3 once, 4–5 twice) with its overlap weight once.
  */
-export const SCORING_VERSION = 34;
+export const SCORING_VERSION = 35;
 
 export type PipelineOptions = {
   timeZone: string;

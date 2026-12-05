@@ -1,7 +1,7 @@
 // Weekly Plan (a phone addition, after WHOOP's Weekly Plan): the week holding `day` against the person's weekly
 // targets (src/state/weeklyPlan.ts), with pace, streaks of weeks met and what each habit is worth on Pulse Age today.
 // The scoring is pure (src/core/algorithms/weeklyPlan.ts); this maps the Store's days into it. Pure over the Store.
-import { STRENGTH_TYPES, type HealthspanInput } from "@/core/algorithms/healthspan";
+import { STRENGTH_TYPES, type HealthspanContribution } from "@/core/algorithms/healthspan";
 import { HISTORY_WEEKS, PLAN_KEYS, weeklyPlan, type PlanDay, type PlanItem, type PlanKey, type PlanSettings, type WeekPlan } from "@/core/algorithms/weeklyPlan";
 import { i18n } from "@/i18n/config";
 import { addDays } from "@/lib/time";
@@ -28,7 +28,7 @@ export type PlanMeta = {
   format: FormatKey;
   href: string;
   /** The Pulse Age term this habit feeds. */
-  ageInput: HealthspanInput;
+  ageInput: HealthspanContribution["key"];
 };
 
 /** Keys in the catalogue, words resolved when read (getters), so a language switch shows at once. */
@@ -50,8 +50,8 @@ const planMeta = (key: PlanKey, rest: Pick<PlanMeta, "format" | "href" | "ageInp
 });
 
 export const PLAN_META: Record<PlanKey, PlanMeta> = {
-  zone13: planMeta("zone13", { format: "grouped", href: "/strain#zones", ageInput: "zone13" }),
-  zone45: planMeta("zone45", { format: "grouped", href: "/strain#zones", ageInput: "zone45" }),
+  zone13: planMeta("zone13", { format: "grouped", href: "/strain#zones", ageInput: "cardio" }),
+  zone45: planMeta("zone45", { format: "grouped", href: "/strain#zones", ageInput: "cardio" }),
   strength: planMeta("strength", { format: "int", href: "/activities", ageInput: "strength" }),
   steps: planMeta("steps", { format: "grouped", href: metricHref("steps"), ageInput: "steps" }),
   consistency: planMeta("consistency", { format: "int", href: "/sleep#consistency", ageInput: "sri" }),

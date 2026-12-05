@@ -253,7 +253,7 @@
     "intro": "Jedes Ziel zeigt, wie sich dein geschätztes Pulse Age ändern würde, wenn du es im Durchschnitt erreichst. Die Reihenfolge berücksichtigt diese Änderung und wie oft du das Ziel in diesen 28 Tagen erreicht hast.",
     "steps": "{{target}} Schritte pro Tag",
     "sleepHours": "{{target}} Stunden Schlaf pro Nacht",
-    "zone13": "{{target}} Minuten moderates Ausdauertraining pro Woche",
+    "cardio": "{{target}} Cardio-Minuten pro Woche",
     "strength": "{{target}} Minuten Krafttraining pro Woche",
     "benefit": "Geschätzte Änderung des Pulse Age · −{{years}} J.",
     "days": "Tage mit erreichtem Ziel · {{reached}}/{{observed}} erfasst",
@@ -262,8 +262,7 @@
   "hsLabel": {
     "sleepHours": "Schlafstunden",
     "sri": "Sleep Consistency",
-    "zone13": "Moderate Aktivität",
-    "zone45": "Herzfrequenzzonen 4-5",
+    "cardio": "Cardio-Minuten",
     "strength": "Zeit für Krafttraining",
     "steps": "Tägliche Schritte",
     "vo2max": "VO2 max",
@@ -273,8 +272,7 @@
   "hsText": {
     "sleepHours": "Pulse Age vergleicht deine durchschnittliche Schlafdauer mit 7,5 Stunden. Sowohl kurzer als auch langer Schlaf kann den Schätzwert erhöhen.",
     "sri": "Jeden Tag zu denselben Zeiten zu schlafen hängt mit einem längeren Leben zusammen, zusätzlich zur Schlafdauer. Die Referenz ist eine Consistency von 70: Darunter kostet es schnell Jahre, darüber nimmt es ein wenig ab. Dieselbe Sleep Consistency wie auf dem Schlaf-Bildschirm, gemittelt über das Fenster.",
-    "zone13": "Moderate Aktivität hängt mit deutlich geringerer Sterblichkeit zusammen, mit der Referenz bei 150 Minuten pro Woche, und der Nutzen flacht weit darüber ab. Von Pulse aus deiner Herzfrequenz in Zone 2 und Zone 3 gezählt (60 bis 80% der maximalen Herzfrequenz), als Wochendurchschnitt der 28 Tage.",
-    "zone45": "Intensive Aktivität bringt zusätzlichen Nutzen zur moderaten. Die Referenz sind 10 Minuten pro Woche; etwas mehr hilft, und der Nutzen flacht schnell ab. Gezählt aus deiner Herzfrequenz in Zone 4 und Zone 5.",
+    "cardio": "Ausdauertraining hängt mit deutlich geringerer Sterblichkeit zusammen, mit der Referenz bei 150 Minuten pro Woche, und der Nutzen flacht weit darüber ab. Pulse zählt deine Minuten in Zone 2 und Zone 3 (60 bis 80% der maximalen Herzfrequenz) einfach und deine Minuten in Zone 4 und Zone 5 doppelt, so wie Bewegungsempfehlungen intensive Belastung doppelt zählen. Als Wochendurchschnitt der 28 Tage.",
     "strength": "Muskelkräftigende Aktivität (Krafttraining, Gewichte, Calisthenics oder HIIT) hängt mit geringerer Sterblichkeit zusammen. Die Referenz sind 10 Minuten pro Woche, und der Nutzen flacht ab etwa 40 ab.",
     "steps": "Mehr tägliche Schritte gehen mit geringerer Sterblichkeit einher. Die Referenz sind 8.000 pro Tag (6.000 ab 60), und die Anrechnung endet bei 10.000 (8.000 ab 60). Tage ohne Herzfrequenz oder Schritte bleiben außen vor, damit ein Band am Ladegerät nicht als fauler Tag gilt.",
     "vo2max": "Eine höhere kardiorespiratorische Fitness ist einer der stärksten Prädiktoren für ein längeres Leben. Die Referenz stammt aus einer Tabelle für dein Alter und Geschlecht; jedes ml/kg/min darüber nimmt etwa 0,4 Jahre ab, jedes darunter fügt etwa genauso viel hinzu. Aus den VO2 max Werten von Fitbit.",

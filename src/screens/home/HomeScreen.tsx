@@ -4,7 +4,6 @@ import { useFocusEffect } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { STRESS_WORD } from "@/lib/bands";
-import { cardInfo } from "@/ui/shells/cardInfo";
 import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Pencil, Sun, TriangleAlert } from "lucide-react-native";
 import { isDashboardKey } from "@/lib/dashboard";
 import { dashboardChoice } from "@/actions/dashboard";
@@ -147,6 +146,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
 
   // Home's blocks under the dials, keyed as Edit Home stores them; null where the day has nothing to show.
   const modules: Record<HomeModule, ReactNode> = {
+    alert: vm.monitorAlert && <MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} />,
     heartRate: vm.isToday && <HeartRateTile phoneOnly={!!vm.phone} />,
     monitor: vm.phone ? (
       <PhoneActivity stats={vm.phone} link={{ d, today }} />
@@ -214,13 +214,13 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
           <View className="-mt-2">
             <View className="gap-3">
               {/* The wordmark centred, the share icon at the row's right end (the reference app's Home). */}
-              <View className="h-11 flex-row items-center justify-center">
+              <View className="items-center justify-center">
                 <View accessibilityElementsHidden>
                   <Wordmark height={17} tone="foreground-secondary" />
                 </View>
                 {(dials.sleep.value ?? dials.recovery.value ?? dials.strain.value) !== null && (
-                  <View className="absolute right-0">
-                    <ShareButton title={t("share.title")} date={formatDay(d, DAY.short)}>
+                  <View className="absolute -right-3" style={{ top: (17 - 44) / 2 }}>
+                    <ShareButton variant="inline" title={t("share.title")} heading={t("share.title")} date={formatDay(d, DAY.short)}>
                       <View className="w-full flex-row items-start justify-around">
                         <View className="flex-1 items-center"><ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} /></View>
                         <View className="flex-1 items-center"><ScoreDial variant="recovery" size="md" value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} /></View>
@@ -265,11 +265,11 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         ),
         main: (
           <View>
-            {vm.monitorAlert && <View className="mb-6"><MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} /></View>}
             {placed.map(({ key, node }, i) => {
               // A module with its own heading (My Day, My Dashboard) or the week banner sits 32 px from the one above;
               // the cards that follow it read as part of it, 12 px apart, as when Home's order was fixed.
-              const space = i === 0 ? undefined : SPACED.has(key) || (key === "monitor" && vm.phone) ? "mt-8" : "mt-3";
+              // The vitals alert stands apart: 24 px below it, as when it sat above the modules.
+              const space = i === 0 ? undefined : SPACED.has(key) || (key === "monitor" && vm.phone) ? "mt-8" : placed[i - 1].key === "alert" ? "mt-6" : "mt-3";
               // The insights stack can dismiss itself to nothing: it takes the spacing, so no empty margin stays behind.
               return key === "insights" && isValidElement<{ className?: string }>(node) ? (
                 <Fragment key={key}>{cloneElement(node, { className: space })}</Fragment>
@@ -289,7 +289,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
 function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; recorded: RecordedRow[]; at: (href: string) => string; timeZone: string }) {
   const { t } = useTranslation("home");
   return (
-    <SectionShell variant="card" title={vm.activities.title} info={vm.isToday ? false : cardInfo("Activities")} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
+    <SectionShell variant="card" title={vm.activities.title} info={false} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
       {vm.activities.items.length || vm.activities.detected.length || recorded.length ? (
         <View className="gap-1.5">
           {/* Imported and recorded activities in one list, newest first, as the import orders its own. */}

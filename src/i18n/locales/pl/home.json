@@ -114,9 +114,9 @@
     "titleReview": "Twój dzień w skrócie",
     "titleOutlook": "Twoja prognoza na dziś",
     "band": {
-      "green": "Zielone",
-      "yellow": "Żółte",
-      "red": "Czerwone"
+      "green": "czas na Strain",
+      "yellow": "spokojny dzień",
+      "red": "czas na regenerację"
     },
     "recovery": "Twoje Recovery to {{value}}%, {{band}}.",
     "strainTarget": "Dzisiejszy Strain Target to {{target}}.",
@@ -146,9 +146,9 @@
     "highStress": "W wysokim stresie spędzono {{duration}}."
   },
   "edit": {
-    "customizeLabel": "Edytuj Mój pulpit",
-    "customize": "Edytuj pulpit",
-    "pageTitle": "Edytuj pulpit",
+    "customizeLabel": "Dostosuj Mój pulpit",
+    "customize": "Dostosuj",
+    "pageTitle": "Dostosuj pulpit",
     "saveFailed": "Nie udało się zapisać pulpitu. Spróbuj ponownie.",
     "saving": "Zapisywanie…",
     "myDashboard": "Mój pulpit",
@@ -182,6 +182,7 @@
     "empty": "Nic pod pierścieniami. Dodaj kartę poniżej.",
     "saveFailed": "Nie udało się zapisać ekranu głównego. Spróbuj ponownie.",
     "todayOnly": "Tylko dziś",
+    "alert": "Alerty zdrowotne",
     "saved": "Ekran główny zapisany"
   },
   "share": {
