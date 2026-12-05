@@ -671,6 +671,7 @@ const MONITOR_FIELD = { restingHr: "rhr", hrv: "hrv", resp: "resp", spo2: "spo2"
 /**
  * Health Monitor's vitals on the engine's rule (reference study, other-calculators.md § Vitals): normal within ±1 SD
  * (population) of the mean over the window, the night shown included; low below, high above. halo's illness signal stays.
+ * HRV is one-sided: above the band is in range (issue #112).
  */
 export function engineMonitor(f: Fold, row: HealthMonitorRow): HealthMonitorRow {
   if (row.reason !== null) return row;
@@ -681,7 +682,7 @@ export function engineMonitor(f: Fold, row: HealthMonitorRow): HealthMonitorRow 
     const s = popStats(xs);
     const range = s && { low: roundHalfAway(s.mean - s.sd, 2), high: roundHalfAway(s.mean + s.sd, 2) };
     const status: typeof v.status =
-      v.value == null || !s ? "no_data" : s.sd === 0 ? "in_range" : v.value < s.mean - s.sd ? "low" : v.value > s.mean + s.sd ? "high" : "in_range";
+      v.value == null || !s ? "no_data" : s.sd === 0 ? "in_range" : v.value < s.mean - s.sd ? "low" : v.value > s.mean + s.sd && v.key !== "hrv" ? "high" : "in_range";
     return { ...v, range, rangeSource: "pulse" as const, status };
   });
   return {

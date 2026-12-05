@@ -178,7 +178,8 @@ describe("parity with the web app", () => {
     // 33: Sleep Needed's WHOOP strain sigmoid and half-bank debt (fix 19). Version 32's value was "ae95b29d44b502c1".
     // 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores the what-if plan. Version 33's value was "d67ef409b32b162f".
     // 35: Pulse Age's cardio is one Active Zone Minutes term, weighted once. Version 34's value was "d26a5f9b186528ab".
-    "daily_scores.scoring_version": "a9b1f080eecea71e",
+    // 36: Health Monitor's HRV is one-sided (issue #112). Version 35's value was "a9b1f080eecea71e".
+    "daily_scores.scoring_version": "6f40486513cddaa9",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -252,7 +253,8 @@ describe("parity with the web app", () => {
     // value was "3a2163c7f92d4dab".
     // Version 29: HRV and resting HR are Fitbit's, the values every screen shows. Version 28's value was "47289fc792ec11ef".
     // 31: Health Monitor persists causal daily blood pressure spot reading (`bloodPressure`). Version 30's value was "4d132dadfd15bf77".
-    "daily_scores.health_monitor": "c17d856a2509354f",
+    // 36: HRV is one-sided, a night above the band is in range (issue #112). Version 35's value was "c17d856a2509354f".
+    "daily_scores.health_monitor": "ac896bfe8ebe427f",
     // Mobile rebuilds Pulse Age on WHOOP's Healthspan method (src/core/algorithms/healthspan.ts): 6.0 years per ln HR
     // (WHOOP's 10 × an overlap factor of 0.6) with no 9/n rescaling (a missing term counts 0), WHOOP's references and
     // curves (sleep from 7 h, Arem and Ahmadi zone curves, strength flat after 40 min, lean mass as body fat %), zone time
@@ -512,6 +514,18 @@ describe("numbers checked by hand", () => {
       expect(hm.vitals.find((v) => v.key === "hrv")?.value ?? null, d).toBe(m?.hrvMs ?? null);
       expect(hm.vitals.find((v) => v.key === "restingHr")?.value ?? null, d).toBe(rhr);
     }
+  });
+
+  it("Health Monitor's HRV is one-sided: a night above the band is in range (version 36, issue #112)", () => {
+    let above = 0;
+    for (const d of allDays) {
+      const hm = rows.get(d)?.health_monitor;
+      if (!hm || hm.reason !== null) continue;
+      const hrv = hm.vitals.find((v) => v.key === "hrv")!;
+      expect(hrv.status, d).not.toBe("high");
+      if (hrv.value != null && hrv.range && hrv.value > hrv.range.high) above++, expect(hrv.status, d).toBe("in_range");
+    }
+    expect(above).toBeGreaterThan(0);
   });
 
   it("the first night has no baseline; Recovery shows from the second, provisional until 60 days span its data (fix 17)", () => {

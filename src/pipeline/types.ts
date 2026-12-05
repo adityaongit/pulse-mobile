@@ -90,8 +90,9 @@ import type { LoadStatus } from "@/core/engine/strain";
  * the need and the planner move with it.
  * 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores each week's what-if plan.
  * 35: Pulse Age counts cardio as one Active Zone Minutes term (zones 2–3 once, 4–5 twice) with its overlap weight once.
+ * 36: Health Monitor's HRV is one-sided: a night above the band is in range, only a low night is flagged (issue #112).
  */
-export const SCORING_VERSION = 35;
+export const SCORING_VERSION = 36;
 
 export type PipelineOptions = {
   timeZone: string;
