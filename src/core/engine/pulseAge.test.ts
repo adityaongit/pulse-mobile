@@ -40,19 +40,19 @@ describe("pulseAge", () => {
     sleepHours: refs.sleepHours,
     sri: refs.sri,
     steps: refs.steps,
-    zone13Min: refs.zone13 / 7,
-    zone45Min: refs.zone45 / 7,
+    zone13Min: refs.cardio / 7,
+    zone45Min: 0,
     strengthMin: refs.strength / 7,
     restingHr: refs.restingHr,
   });
   it("at every reference, Pulse Age is the age, with full confidence", () => {
     const r = pulseAge({ age: 35, sex: "male", days: Array(28).fill(atRef), vo2: [refs.vo2max], leanPct: [refs.leanMass] })!;
     expect(r.pulseAge).toBeCloseTo(35, 3);
-    expect(r.present).toBe(9);
+    expect(r.present).toBe(8);
     expect(r.confidence).toBe(1);
   });
   it("leaves missing sources neutral and keeps measured factors stable when a new source arrives", () => {
-    const d = day({ sleepHours: 7.5, sri: 70, steps: 8000, restingHr: refs.restingHr + 10, zone13Min: refs.zone13 / 7, strengthMin: 0 });
+    const d = day({ sleepHours: 7.5, sri: 70, steps: 8000, restingHr: refs.restingHr + 10, zone13Min: refs.cardio / 7, zone45Min: 0, strengthMin: 0 });
     const input = { age: 35, sex: "male" as const, days: Array(28).fill(d), vo2: [], leanPct: [] };
     const r = pulseAge(input)!;
     expect(r.present).toBe(5);
@@ -61,15 +61,24 @@ describe("pulseAge", () => {
     const more = pulseAge({ ...input, leanPct: [refs.leanMass], vo2: [refs.vo2max] })!;
     expect(more.deltaYears).toBe(r.deltaYears);
     expect(more.confidence).toBeGreaterThan(r.confidence);
-    expect(more.factors.filter((f) => f.key !== "vo2max" && f.key !== "leanMass")).toEqual(r.factors.slice(0, 7));
+    expect(more.factors.filter((f) => f.key !== "vo2max" && f.key !== "leanMass")).toEqual(r.factors.slice(0, 6));
   });
   it("applies fixed overlap weights to signed contributions before summing them", () => {
     const d = { ...atRef, sleepHours: 6, steps: 9500, zone13Min: 40, zone45Min: 5, restingHr: 55 };
     const r = pulseAge({ age: 35, sex: "male", days: Array(28).fill(d), vo2: [60], leanPct: [] })!;
-    const weights = [0.879, 1, 0.4773, 0.695, 0.695, 1, 0.7066, 1];
+    const weights = [0.879, 1, 0.4773, 0.695, 1, 0.7066, 1];
     const measured = r.factors.filter((f) => f.hazard !== null);
     measured.forEach((f, i) => expect(f.years).toBeCloseTo(10 * weights[i] * Math.log(f.hazard!)));
     expect(measured.reduce((sum, f) => sum + f.years!, 0)).toBeCloseTo(r.deltaYears);
+  });
+  it("counts zones 4–5 minutes twice in one cardio term, weighted once", () => {
+    const at = (zone13Min: number, zone45Min: number) =>
+      pulseAge({ age: 35, sex: "male", days: Array(28).fill({ ...atRef, zone13Min, zone45Min }), vo2: [], leanPct: [] })!.factors.find((f) => f.key === "cardio")!;
+    const mixed = at(10, 5);
+    expect(mixed).toEqual(at(20, 0));
+    expect(mixed.value).toBeCloseTo(140);
+    expect(mixed.years).toBeCloseTo(10 * 0.695 * Math.log(hazard("cardio", 140, 35, "male")));
+    expect(at(10, Number.NaN).value).toBeNull();
   });
   it("ranks modeled changes by benefit times observed target frequency, on matching daily and weekly units", () => {
     const days = Array.from({ length: 28 }, (_, i) => ({
@@ -82,11 +91,11 @@ describe("pulseAge", () => {
     const input = { age: 35, sex: "male" as const, days, vo2: [], leanPct: [] };
     const actual = pulseAge(input)!;
     expect(actual.plan).toHaveLength(4);
-    const field = { sleepHours: "sleepHours", steps: "steps", zone13: "zone13Min", strength: "strengthMin" } as const;
-    const counts = { sleepHours: [1, 28], steps: [14, 27], zone13: [1, 3], strength: [1, 4] };
+    const field = { sleepHours: "sleepHours", steps: "steps", cardio: "zone13Min", strength: "strengthMin" } as const;
+    const counts = { sleepHours: [1, 28], steps: [14, 27], cardio: [1, 3], strength: [1, 4] };
     for (const item of actual.plan) {
       expect([item.reached, item.observed]).toEqual(counts[item.key]);
-      const weekly = item.key === "zone13" || item.key === "strength";
+      const weekly = item.key === "cardio" || item.key === "strength";
       const changed = days.map((d) => ({ ...d, [field[item.key]]: weekly ? item.target / 7 : item.target }));
       const projected = pulseAge({ ...input, days: changed })!;
       expect(item.benefitYears).toBeCloseTo(actual.pulseAge - projected.pulseAge, 8);

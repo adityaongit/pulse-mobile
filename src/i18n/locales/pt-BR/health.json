@@ -254,7 +254,7 @@
     "intro": "Cada meta mostra como sua Pulse Age estimada mudaria se você atingisse essa média. A ordem considera essa mudança e a frequência com que você atingiu a meta nesses 28 dias.",
     "steps": "{{target}} passos por dia",
     "sleepHours": "{{target}} horas de sono por noite",
-    "zone13": "{{target}} minutos de exercício aeróbico moderado por semana",
+    "cardio": "{{target}} minutos de cardio por semana",
     "strength": "{{target}} minutos de treino de força por semana",
     "benefit": "Mudança estimada na Pulse Age · −{{years}} anos",
     "days": "Dias em que atingiu a meta · {{reached}}/{{observed}} registrados",
@@ -263,8 +263,7 @@
   "hsLabel": {
     "sleepHours": "Horas de sono",
     "sri": "Sleep Consistency",
-    "zone13": "Atividade moderada",
-    "zone45": "Zonas de frequência cardíaca 4-5",
+    "cardio": "Minutos de cardio",
     "strength": "Tempo de atividade de força",
     "steps": "Passos diários",
     "vo2max": "VO2 max",
@@ -274,8 +273,7 @@
   "hsText": {
     "sleepHours": "A Pulse Age compara sua duração média de sono com 7,5 horas. Dormir pouco ou por muito tempo pode aumentar a estimativa.",
     "sri": "Dormir nos mesmos horários todo dia está ligado a uma vida mais longa, além de quanto tempo você dorme. A referência é uma regularidade de 70: abaixo dela, a idade sobe rápido; acima, desce um pouco. É a mesma Sleep Consistency da tela de Sono, calculada como média no período.",
-    "zone13": "A atividade moderada está ligada a uma mortalidade muito menor, com a referência em 150 minutos por semana e o benefício se estabilizando bem depois disso. Contada pelo Pulse a partir da sua frequência cardíaca nas Zone 2 e Zone 3 (60 a 80% da frequência cardíaca máxima), como média semanal dos 28 dias.",
-    "zone45": "A atividade intensa soma benefício além da moderada. A referência é de 10 minutos por semana; um pouco mais ajuda, e o benefício se estabiliza rápido. Contada a partir da sua frequência cardíaca nas Zone 4 e Zone 5.",
+    "cardio": "O cardio está ligado a uma mortalidade muito menor, com a referência em 150 minutos por semana e o benefício se estabilizando bem depois disso. O Pulse conta uma vez seus minutos nas Zone 2 e Zone 3 (60 a 80% da frequência cardíaca máxima) e duas vezes seus minutos nas Zone 4 e Zone 5, como as diretrizes de exercício contam em dobro o esforço vigoroso. Média semanal dos 28 dias.",
     "strength": "O trabalho de fortalecimento muscular (treino de força, pesos, calistenia ou HIIT) está ligado a menor mortalidade. A referência é de 10 minutos por semana, e o benefício se estabiliza depois de cerca de 40.",
     "steps": "Mais passos por dia estão associados a menor mortalidade. A referência é 8.000 por dia (6.000 a partir dos 60), e o benefício para em 10.000 (8.000 a partir dos 60). Dias sem frequência cardíaca ou passos ficam de fora, então uma pulseira esquecida no carregador não é lida como um dia preguiçoso.",
     "vo2max": "Um condicionamento cardiorrespiratório maior é um dos preditores mais fortes de uma vida mais longa. A referência vem de uma tabela para a sua idade e sexo; cada ml/kg/min acima dela tira cerca de 0,4 ano, cada um abaixo soma o mesmo tanto. Com base nas leituras de VO2 max do Fitbit.",

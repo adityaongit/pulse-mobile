@@ -4,7 +4,8 @@ import { i18n } from "@/i18n/config";
 import { inUnits, quantity, shownValue } from "@/lib/units";
 import { metricLabel } from "@/lib/metricLabels";
 import { fitnessLevel } from "@/core/algorithms/fitnessLevel";
-import { HEALTHSPAN_TERM_COUNT, healthspanConfig, type HealthspanContribution } from "@/core/algorithms/healthspan";
+import { healthspanConfig, type HealthspanContribution } from "@/core/algorithms/healthspan";
+import { PULSE_AGE_FACTORS } from "@/core/engine/pulseAge";
 import { minuteMeanHr } from "@/core/algorithms/stress";
 import type { LoadStatus } from "@/core/engine/strain";
 import { addDays, daysBetween, fractionalYears, localMidnight } from "@/lib/time";
@@ -143,31 +144,16 @@ const HS_META: Record<string, Omit<HealthspanContributor, "metric" | "target" | 
       return i18n.t("health:hs.source");
     },
   },
-  zone13: {
+  cardio: {
     group: "strain",
     get label() {
-      return i18n.t("health:hsLabel.zone13");
+      return i18n.t("health:hsLabel.cardio");
     },
     unit: "min",
     domain: [0, 300],
     higherIsBetter: true,
     get explanation() {
-      return i18n.t("health:hsText.zone13");
-    },
-    get source() {
-      return i18n.t("health:hs.source");
-    },
-  },
-  zone45: {
-    group: "strain",
-    get label() {
-      return i18n.t("health:hsLabel.zone45");
-    },
-    unit: "min",
-    domain: [0, 150],
-    higherIsBetter: true,
-    get explanation() {
-      return i18n.t("health:hsText.zone45");
+      return i18n.t("health:hsText.cardio");
     },
     get source() {
       return i18n.t("health:hs.source");
@@ -251,7 +237,7 @@ const HS_META: Record<string, Omit<HealthspanContributor, "metric" | "target" | 
     },
   },
 };
-const HS_ORDER = ["sleepHours", "sri", "zone13", "zone45", "strength", "steps", "vo2max", "restingHr", "leanMass"];
+const HS_ORDER = ["sleepHours", "sri", "cardio", "strength", "steps", "vo2max", "restingHr", "leanMass"];
 
 const VO2_CAPTION = { run: "vo2Run", daily: "vo2Daily", estimate: "vo2Estimate" } as const;
 
@@ -363,7 +349,7 @@ function healthspanInsight(pace: number | null, deltaYears: number, cs: Healthsp
   if (worst && worst.years > 0) parts.push(i18n.t("health:insight.adds", { label: HS_META[worst.key].label, years: localeFixed(worst.years, 1) }));
   // Say how many factors contributed to the displayed week.
   if (termsUsed != null)
-    parts.push(i18n.t(termsUsed < HEALTHSPAN_TERM_COUNT ? "health:insight.termsSome" : "health:insight.termsAll", { used: termsUsed, total: HEALTHSPAN_TERM_COUNT }));
+    parts.push(i18n.t(termsUsed < PULSE_AGE_FACTORS.length ? "health:insight.termsSome" : "health:insight.termsAll", { used: termsUsed, total: PULSE_AGE_FACTORS.length }));
   return { title, body: parts.join(" ") };
 }
 

@@ -153,7 +153,7 @@ describe("getReport", () => {
 });
 
 describe("Healthspan, Fitness and Heart rate", () => {
-  it("Healthspan: a scored week with nine inputs (lean mass % with lean and fat mass in its caption), a 26-week history and no NaN", async () => {
+  it("Healthspan: a scored week with eight inputs (lean mass % with lean and fat mass in its caption), a 26-week history and no NaN", async () => {
     for (const d of [TODAY, dayAt(170), dayAt(120), dayAt(30), dayAt(3)]) inspect(await getHealthspan(d, ctx), `healthspan@${d}`);
     const vm = await getHealthspan(TODAY, ctx);
     expect(vm).toMatchObject({ weekStart: "2026-09-28", weekEnd: "2026-10-04", asOf: "2026-09-27", nextUpdateInDays: 2 });
@@ -161,8 +161,8 @@ describe("Healthspan, Fitness and Heart rate", () => {
     const shown = (await store.getScores(vm.asOf))!.healthspan as { plan: typeof vm.plan };
     expect(vm.plan).toEqual(shown.plan);
     expect((await getHealthspan(vm.asOf, ctx)).plan).toEqual(vm.plan);
-    expect(vm.contributors).toHaveLength(9);
-    expect(vm.contributors.map((c) => c.group)).toEqual(["sleep", "sleep", "strain", "strain", "strain", "strain", "fitness", "fitness", "fitness"]);
+    expect(vm.contributors).toHaveLength(8);
+    expect(vm.contributors.map((c) => c.group)).toEqual(["sleep", "sleep", "strain", "strain", "strain", "fitness", "fitness", "fitness"]);
     // The demo person has weight, body fat and height: lean mass is scored as a % against 80 % (20 % body fat for a man),
     // and the caption keeps lean and fat mass in kg and per m² of height.
     const lean = vm.contributors.find((c) => c.key === "leanMass")!;

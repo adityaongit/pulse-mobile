@@ -255,7 +255,7 @@
     "intro": "Każdy cel pokazuje, jak zmieniłby się szacowany Pulse Age, gdyby średnia osiągnęła podaną wartość. Kolejność uwzględnia tę zmianę oraz częstość osiągania celu w analizowanych 28 dniach.",
     "steps": "Dzienna liczba kroków · {{target}}",
     "sleepHours": "Sen · {{target}} godz. na noc",
-    "zone13": "Umiarkowany trening aerobowy · {{target}} min tygodniowo",
+    "cardio": "Minuty cardio · {{target}} min tygodniowo",
     "strength": "Trening siłowy · {{target}} min tygodniowo",
     "benefit": "Szacowana zmiana Pulse Age · −{{years}} r.",
     "days": "Dni z osiągniętym celem · {{reached}}/{{observed}} z danymi",
@@ -264,8 +264,7 @@
   "hsLabel": {
     "sleepHours": "Godziny snu",
     "sri": "Sleep Consistency",
-    "zone13": "Umiarkowana aktywność",
-    "zone45": "Strefy tętna 4-5",
+    "cardio": "Minuty cardio",
     "strength": "Czas aktywności siłowej",
     "steps": "Dzienne kroki",
     "vo2max": "VO2 max",
@@ -275,8 +274,7 @@
   "hsText": {
     "sleepHours": "Pulse Age porównuje średni czas snu z wartością 7,5 godziny. Zarówno krótki, jak i długi sen może zwiększyć szacowany wiek.",
     "sri": "Spanie o tych samych porach każdego dnia wiąże się z dłuższym życiem, niezależnie od długości snu. Punkt odniesienia to regularność 70: poniżej niej lata ubywają szybko, powyżej niewiele się odejmuje. To ta sama Sleep Consistency co na ekranie snu, uśredniona z okna.",
-    "zone13": "Umiarkowana aktywność wiąże się z wyraźnie niższą śmiertelnością; punkt odniesienia to 150 minut tygodniowo, a korzyść wypłaszcza się znacznie powyżej. Pulse liczy ją z Twojego tętna w Zone 2 i Zone 3 (60 do 80% tętna maksymalnego), jako tygodniową średnią z 28 dni.",
-    "zone45": "Intensywna aktywność dodaje korzyść ponad umiarkowaną. Punkt odniesienia to 10 minut tygodniowo; trochę więcej pomaga, a korzyść szybko się wypłaszcza. Liczona z Twojego tętna w Zone 4 i Zone 5.",
+    "cardio": "Cardio wiąże się z wyraźnie niższą śmiertelnością; punkt odniesienia to 150 minut tygodniowo, a korzyść wypłaszcza się znacznie powyżej. Pulse liczy raz Twoje minuty w Zone 2 i Zone 3 (60 do 80% tętna maksymalnego) i podwójnie minuty w Zone 4 i Zone 5, tak jak zalecenia liczą podwójnie intensywny wysiłek. Tygodniowa średnia z 28 dni.",
     "strength": "Ćwiczenia wzmacniające mięśnie (trening siłowy, ciężary, kalistenika lub HIIT) wiążą się z niższą śmiertelnością. Punkt odniesienia to 10 minut tygodniowo, a korzyść wypłaszcza się powyżej około 40.",
     "steps": "Więcej kroków dziennie wiąże się z niższą śmiertelnością. Punkt odniesienia to 8 000 dziennie (6 000 od 60. roku życia), a zaliczanie kończy się na 10 000 (8 000 od 60). Dni bez tętna lub kroków są pomijane, więc opaska zostawiona na ładowarce nie jest odczytywana jako leniwy dzień.",
     "vo2max": "Wyższa wydolność krążeniowo-oddechowa to jeden z najsilniejszych predyktorów dłuższego życia. Punkt odniesienia pochodzi z tabeli dla Twojego wieku i płci; każdy ml/kg/min powyżej odejmuje około 0,4 roku, każdy poniżej dodaje tyle samo. Z odczytów VO2 max z Fitbit.",

@@ -166,12 +166,14 @@ and Stress chart keep their look; check their axes for the new ranges.
 
 ### Phase 6: Pulse Age and Muscular Load
 
-`biological-age-muscular.md`: the nine hazard terms over 28-day windows (fix 9), VO2 max and lean percentage from
+`biological-age-muscular.md`: the hazard terms over 28-day windows (fix 9), with the two zone bands merged into one cardio term, VO2 max and lean percentage from
 Health Connect. Muscular Load and Freshness: the cardio-derived part only (Health Connect has no per-set data).
 
 Pulse Age applies fixed weights to the factor years from the reference study. Sleep duration uses 0.8790, steps
-0.4773, resting HR 0.7066 and both cardio zone bands 0.6950. These are the four WEAR-ME weights adapted to Pulse's
-curves. The study fitted one active-zone term. Pulse applies its coefficient to each zone band's contribution.
+0.4773, resting HR 0.7066 and cardio 0.6950. These are the four WEAR-ME weights adapted to Pulse's curves. The study
+fitted one active-zone term, so Pulse has one cardio term too: Active Zone Minutes, with minutes in zones 2–3 counted
+once and minutes in zones 4–5 twice, on the reference study's moderate-activity curve (reference 150 a week). The
+weight applies once. Scoring the zone bands as two terms, each with the weight, counted cardio twice.
 VO2 max and sleep regularity keep unit weight, as do Pulse's strength and lean-mass terms. The published calibration
 covers the study's model. Pulse's nine-factor adaptation has no separate cohort calibration. [Lee et al., §4.1.3–4.1.5](https://arxiv.org/html/2611.08568v1#S4.SS1.SSS3)
 
@@ -180,7 +182,7 @@ uses VO2 max supplied by Health Connect. The local Fitness Age estimate already 
 Resting HR credit plateaus 10 bpm below the age- and sex-specific reference. VO2 max credit continues above its reference.
 
 The Healthspan what-if plan compares each below-target habit with one sustained target, keeping other factors fixed.
-The targets are 8,000 daily steps (6,000 from age 60), 7.5 hours of sleep per night, 150 minutes of moderate cardio per
+The targets are 8,000 daily steps (6,000 from age 60), 7.5 hours of sleep per night, 150 cardio minutes per
 week and 40 minutes of strength per week. A target's rank is its modeled reduction in Pulse Age multiplied by the
 fraction of observed days or complete seven-day periods in which the person reached it. Each plan uses the displayed
 score's own 28-day window. The projected changes are individual scenarios and should be read separately.
