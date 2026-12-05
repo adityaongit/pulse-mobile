@@ -13,12 +13,10 @@ import { useShellCalendar } from "./ShellStatus";
 import { push } from "../navigate";
 import { Press } from "../Press";
 import { GLASS_RADIUS } from "../radius";
-import { MessageCircle } from "lucide-react-native";
 import { useHasCoachKey } from "@/coach/session";
-import { Icon } from "../Icon";
 
 /** The reference app's ringed monogram, with Pulse's mark in a 30 px circle with the indigo-to-blue rim. */
-function Monogram({ coach }: { coach: boolean }) {
+function Monogram() {
   const { c } = useTheme();
   return (
     <View accessibilityElementsHidden className="size-[30px] items-center justify-center">
@@ -31,14 +29,14 @@ function Monogram({ coach }: { coach: boolean }) {
         </Defs>
         <Circle cx={15} cy={15} r={14.25} fill={c["action-face"]} stroke="url(#rim)" strokeWidth={1.5} />
       </Svg>
-      {coach ? <Icon icon={MessageCircle} size={15} tone="foreground" strokeWidth={2} /> : <Mark size={16} />}
+      <Mark size={16} />
     </View>
   );
 }
 
 /**
- * The round action (spec §4.2.1): indigo-rimmed glass. With the Coach set up it opens the Coach (a chat glyph), as the
- * reference app's button does. Otherwise it is "Check in" with Pulse's mark: it opens the check-in sheet, the route
+ * The round action (spec §4.2.1): indigo-rimmed glass with Pulse's mark. With the Coach set up it opens the Coach, as the
+ * reference app's button does. Otherwise it is "Check in": it opens the check-in sheet, the route
  * app/checkin.tsx, over the screen you are on, for the day that screen shows: `/checkin?d=` carries the screen's
  * `d` as the web keeps `?d=` beside `?checkin=1`. (The tab bar sits in the tabs layout, so the day is the focused route's:
  * the global params, not the layout's own.)
@@ -60,7 +58,7 @@ export function CheckInAction({ onPress }: { onPress?: () => void }) {
       }}
     >
       <Glass radius={GLASS_RADIUS} action style={{ width: FAB_SIZE, height: FAB_SIZE, alignItems: "center", justifyContent: "center" }}>
-        <Monogram coach={coach} />
+        <Monogram />
       </Glass>
     </Press>
   );

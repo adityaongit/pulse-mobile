@@ -4,7 +4,6 @@ import { useFocusEffect } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { STRESS_WORD } from "@/lib/bands";
-import { cardInfo } from "@/ui/shells/cardInfo";
 import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Pencil, Sun, TriangleAlert } from "lucide-react-native";
 import { isDashboardKey } from "@/lib/dashboard";
 import { dashboardChoice } from "@/actions/dashboard";
@@ -290,7 +289,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
 function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; recorded: RecordedRow[]; at: (href: string) => string; timeZone: string }) {
   const { t } = useTranslation("home");
   return (
-    <SectionShell variant="card" title={vm.activities.title} info={vm.isToday ? false : cardInfo("Activities")} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
+    <SectionShell variant="card" title={vm.activities.title} info={false} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
       {vm.activities.items.length || vm.activities.detected.length || recorded.length ? (
         <View className="gap-1.5">
           {/* Imported and recorded activities in one list, newest first, as the import orders its own. */}
