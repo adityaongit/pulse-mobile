@@ -1,13 +1,12 @@
 import { useTranslation } from "react-i18next";
 // Live heart rate over Bluetooth, the shared pieces (from halo src/screens/settings/liveHr.tsx, drawn with the kit):
-// the beating heart, the "Live · Fitbit Air" pill, the 2-minute trace, the grid behind it, and the Go live / Stop live
-// buttons. They take plain props; the state is src/state/liveBle.tsx's. The heart and the live line are blue, as
+// the beating heart, the "Live · Fitbit Air" pill, the 2-minute trace, and the Go live / Stop live
+// buttons (the grid is Sparkline's). They take plain props; the state is src/state/liveBle.tsx's. The heart and the live line are blue, as
 // WHOOP's Health Monitor draws them (owner, 2026-12-06).
-import { useEffect, useId, useState } from "react";
+import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import { Bluetooth, Heart, Square } from "lucide-react-native";
-import Svg, { Defs, Path, RadialGradient, Stop } from "react-native-svg";
 import { liveTrace } from "@/health/bleHr";
 import type { LiveStatus } from "@/health/ble";
 import { Button } from "../Button";
@@ -81,42 +80,13 @@ export function LivePill({ name, lost = false, className }: { name: string | nul
  * The path is drawn only when `history` changes: the provider flushes it at most every 250 ms. Keeps its height
  * while the first beats arrive.
  */
-export function LiveTrace({ history, height = 88, caption = true }: { history: { t: number; bpm: number }[]; height?: number; caption?: boolean }) {
+export function LiveTrace({ history, height = 88, caption = true, grid }: { history: { t: number; bpm: number }[]; height?: number; caption?: boolean; grid?: boolean }) {
   const { c } = useTheme();
   const { t } = useTranslation("ui");
   const values = liveTrace(history, history.length ? history[history.length - 1].t : 0);
   return (
     <View style={{ height }} className="w-full" accessibilityLabel={t("live.traceAria")}>
-      <Sparkline values={values} color={c.strain} caption={caption ? t("live.traceCaption") : undefined} className="flex-1" now />
-    </View>
-  );
-}
-
-/**
- * WHOOP's grid behind live heart rate: square cells in the foreground colour, brightest in the middle and fading to
- * nothing at the edges. Absolute: put it first inside a `relative` box. Hidden from screen readers.
- */
-export function GridBackdrop({ cell = 22 }: { cell?: number }) {
-  const { c } = useTheme();
-  const id = `grid${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  const { w, h } = box;
-  let d = "";
-  for (let x = cell / 2; x < w; x += cell) d += `M${x} 0V${h}`;
-  for (let y = cell / 2; y < h; y += cell) d += `M0 ${y}H${w}`;
-  return (
-    <View pointerEvents="none" accessibilityElementsHidden className="absolute inset-0" onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {w > 0 && h > 0 && (
-        <Svg width={w} height={h}>
-          <Defs>
-            <RadialGradient id={id} cx={w * 0.6} cy={h / 2} rx={w * 0.6} ry={h * 0.75} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor={c.foreground} stopOpacity={0.1} />
-              <Stop offset="1" stopColor={c.foreground} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Path d={d} stroke={`url(#${id})`} strokeWidth={1} />
-        </Svg>
-      )}
+      <Sparkline values={values} color={c.strain} caption={caption ? t("live.traceCaption") : undefined} className="flex-1" now grid={grid} />
     </View>
   );
 }

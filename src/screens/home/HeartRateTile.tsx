@@ -10,7 +10,7 @@ import { RECENT_MINUTES } from "@/health/live";
 import { MISSING } from "@/lib/format";
 import { useLiveHr } from "@/state/liveHr";
 import { showsLive, useLiveBle } from "@/state/liveBle";
-import { BeatingHeart, GridBackdrop, LivePill, LiveTrace } from "@/ui/metrics/LiveHeartRate";
+import { BeatingHeart, LivePill, LiveTrace } from "@/ui/metrics/LiveHeartRate";
 import { ValueUnit } from "@/ui/metrics/primitives";
 import { Sparkline } from "@/ui/metrics/Sparkline";
 import { SectionShell } from "@/ui/shells/SectionShell";
@@ -51,7 +51,7 @@ export function HeartRateTile({ phoneOnly }: { phoneOnly?: boolean }) {
           <LivePill name={live.device?.name ?? null} lost={lost} />
         </View>
         <View className="min-w-0 flex-1">
-          <LiveTrace history={live.history} height={56} />
+          <LiveTrace history={live.history} height={56} grid />
         </View>
       </View>
     );
@@ -66,7 +66,7 @@ export function HeartRateTile({ phoneOnly }: { phoneOnly?: boolean }) {
           <LastReading t={latest.ts * 1000} now={updatedAt ?? latest.ts * 1000} />
         </View>
         <View className="min-w-0 flex-1" style={{ height: 56 }}>
-          <Sparkline values={values} color={c.strain} caption={t("heartRate.lastMinutes", { minutes: RECENT_MINUTES })} className="flex-1" now />
+          <Sparkline values={values} color={c.strain} caption={t("heartRate.lastMinutes", { minutes: RECENT_MINUTES })} className="flex-1" now grid />
         </View>
       </View>
     );
@@ -84,11 +84,7 @@ export function HeartRateTile({ phoneOnly }: { phoneOnly?: boolean }) {
   }
   return (
     <SectionShell variant="card" title={t("heartRate.title")} info={false} href={HREF}>
-      {/* WHOOP's grid behind the reading and its line (owner, 2026-12-06). */}
-      <View className="relative">
-        <GridBackdrop cell={18} />
-        {body}
-      </View>
+      {body}
     </SectionShell>
   );
 }

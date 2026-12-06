@@ -16,9 +16,9 @@ import { MISSING } from "@/lib/format";
 import type { HeartRateVM, ZoneRow } from "@/queries/types";
 import { useLiveBle, useLiveBleControl } from "@/state/liveBle";
 import { cn } from "@/ui/cn";
-import { BeatingHeart, GoLiveButton, GridBackdrop, LivePill, LiveTrace, StopLiveButton } from "@/ui/metrics/LiveHeartRate";
+import { BeatingHeart, GoLiveButton, LivePill, LiveTrace, StopLiveButton } from "@/ui/metrics/LiveHeartRate";
 import { CAPTION, LABEL } from "@/ui/metrics/primitives";
-import { Sparkline } from "@/ui/metrics/Sparkline";
+import { GridBackdrop, Sparkline } from "@/ui/metrics/Sparkline";
 import { push } from "@/ui/navigate";
 import type { TokenName } from "@/ui/palette";
 import { SkeletonText } from "@/ui/Skeleton";
@@ -60,7 +60,7 @@ function Layout({ bpm, zone, aria, live, lost, trace, children }: { bpm: number 
   return (
     <View className="w-full max-w-[400px] gap-3 py-4">
       <View className="relative flex-row items-end gap-4 py-2">
-        <GridBackdrop />
+        <GridBackdrop cell={20} />
         <View className="shrink-0 gap-2">
           <Text className={cn(LABEL, "text-foreground")}>{t("title.heartRate")}</Text>
           <View accessible accessibilityLabel={aria} className="gap-1">

@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { View } from "react-native";
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { areaPath, linePath } from "../charts/geometry";
-import { alpha } from "../color";
+import { alpha, parseColor } from "../color";
 import { cn } from "../cn";
 import { Text } from "../Text";
 import { useTheme } from "../theme";
@@ -12,9 +12,10 @@ import { useTheme } from "../theme";
  * in every tile. Gaps (null) break the line. The web stretches an SVG and keeps its stroke width with
  * non-scaling-stroke; here the box is measured and the line drawn in real pixels, which needs no such trick.
  * `color` is a colour string (resolve a token with `useTheme()`). `now` draws WHOOP's live line: it fades in from the
- * left, glows down to the foot, and ends in a white dot on a dashed vertical line.
+ * left, glows down to the foot, and ends in a white dot on a dashed vertical line, inset so the dot is never clipped.
+ * `grid` puts WHOOP's grid behind the line (and only the line, not the caption).
  */
-export function Sparkline({ values, band, color, caption, className, now }: { values: (number | null)[]; band?: { low: number; high: number } | null; color?: string; caption?: string; className?: string; now?: boolean }) {
+export function Sparkline({ values, band, color, caption, className, now, grid }: { values: (number | null)[]; band?: { low: number; high: number } | null; color?: string; caption?: string; className?: string; now?: boolean; grid?: boolean }) {
   const { c } = useTheme();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -26,12 +27,15 @@ export function Sparkline({ values, band, color, caption, className, now }: { va
   const pad = (hi - lo || 1) * 0.12;
   const { w, h } = box;
   const y = (v: number) => h - ((v - (lo - pad)) / (hi - lo + 2 * pad)) * h;
-  const x = (i: number) => (values.length === 1 ? w / 2 : (i / (values.length - 1)) * w);
+  // The dot (r 4) and its halo stay inside the box: a parent card clips what crosses its edge.
+  const inset = now ? 6 : 0;
+  const x = (i: number) => (values.length === 1 ? w / 2 : (i / (values.length - 1)) * (w - inset));
   const lastI = values.findLastIndex((v) => v !== null);
   const pts = values.map((v, i) => ({ x: x(i), y: v === null ? null : y(v) }));
   return (
     <View accessibilityElementsHidden className={cn("gap-1", className)}>
       <View className="min-h-0 flex-1" onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {grid && <GridBackdrop />}
         {w > 0 && h > 0 && (
           <Svg width={w} height={h} style={{ overflow: "visible" }}>
             {band && (
@@ -50,7 +54,7 @@ export function Sparkline({ values, band, color, caption, className, now }: { va
                     <Stop offset="0.4" stopColor={stroke} stopOpacity={1} />
                   </LinearGradient>
                   <LinearGradient id={`fy${id}`} x1={0} y1={Math.min(...xs.map(y))} x2={0} y2={h} gradientUnits="userSpaceOnUse">
-                    <Stop offset="0" stopColor={stroke} stopOpacity={0.3} />
+                    <Stop offset="0" stopColor={stroke} stopOpacity={0.22} />
                     <Stop offset="1" stopColor={stroke} stopOpacity={0} />
                   </LinearGradient>
                 </Defs>
@@ -67,6 +71,39 @@ export function Sparkline({ values, band, color, caption, className, now }: { va
         )}
       </View>
       {!!caption && <Text className="text-right text-[10px] font-semibold uppercase leading-3 tracking-[0.06em] text-muted-foreground">{caption}</Text>}
+    </View>
+  );
+}
+
+/**
+ * WHOOP's grid: square hairline cells in the `live-grid` token, centred in the box and fading out from the middle
+ * to every edge. Absolute: put it first inside a `relative` box. Hidden from screen readers. The token's alpha goes
+ * to `stopOpacity`: an rgba stop colour loses its alpha on Android.
+ */
+export function GridBackdrop({ cell = 14 }: { cell?: number }) {
+  const { c } = useTheme();
+  const id = `grid${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const { w, h } = box;
+  const [r, g, b, a] = parseColor(c["live-grid"]);
+  const rgb = `rgb(${r}, ${g}, ${b})`;
+  let d = "";
+  for (let x = (w % cell) / 2; x <= w; x += cell) d += `M${x} 0V${h}`;
+  for (let y = (h % cell) / 2; y <= h; y += cell) d += `M0 ${y}H${w}`;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden className="absolute inset-0" onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {w > 0 && h > 0 && (
+        <Svg width={w} height={h}>
+          <Defs>
+            <RadialGradient id={id} cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} gradientUnits="userSpaceOnUse">
+              <Stop offset="0" stopColor={rgb} stopOpacity={a} />
+              <Stop offset="0.7" stopColor={rgb} stopOpacity={a * 0.6} />
+              <Stop offset="1" stopColor={rgb} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Path d={d} stroke={`url(#${id})`} strokeWidth={0.75} />
+        </Svg>
+      )}
     </View>
   );
 }
