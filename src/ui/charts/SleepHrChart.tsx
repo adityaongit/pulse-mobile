@@ -27,14 +27,17 @@ export type SleepHrChartProps = {
   data: Metric<SleepHr> | null | undefined;
   /** The chosen stage's intervals: its heart rate is drawn bright with a fill, the rest of the night dim. Omit to light the whole night. */
   highlight?: { start: number; end: number }[];
+  /** The lit stretch's colour: the chosen stage's, as WHOOP draws it. Defaults to the foreground. */
+  color?: string;
 };
 
 const HEIGHT = 180;
 const AXIS_H = 30;
 const MIN = 60_000;
 
-function Chart({ hr, highlight }: { hr: SleepHr; highlight?: { start: number; end: number }[] }) {
+function Chart({ hr, highlight, color }: { hr: SleepHr; highlight?: { start: number; end: number }[]; color?: string }) {
   const { c } = useTheme();
+  const litColor = color ?? c.foreground;
   const tz = useOptionalShellCalendar()?.timeZone;
   const [x, setX] = useState<number | null>(null);
   const { bed, wake, points } = hr;
@@ -89,8 +92,8 @@ function Chart({ hr, highlight }: { hr: SleepHr; highlight?: { start: number; en
               {a && <DashedLine x1={tx(a.t)} x2={tx(a.t)} y1={y0} y2={y1} color={c["chart-cursor"]} />}
               <StrokePath path={linePath(mk("out"), "monotone")} width={1} paint={{ color: c["muted-foreground"] }} opacity={0.45} />
               <StrokePath path={linePath(mk("night"), "monotone")} width={1.25} paint={{ color: c["muted-foreground"] }} />
-              <FadeFill path={areaPath(mk("lit"), y1, "monotone")} color={c.foreground} y0={litTop} y1={y1} from={0.28} to={0} />
-              <StrokePath path={linePath(mk("lit"), "monotone")} width={1.5} paint={{ color: c.foreground }} />
+              <FadeFill path={areaPath(mk("lit"), y1, "monotone")} color={litColor} y0={litTop} y1={y1} from={0.28} to={0} />
+              <StrokePath path={linePath(mk("lit"), "monotone")} width={1.5} paint={{ color: litColor }} />
               {a && a.v !== null && <GlowDot x={tx(a.t)} y={y(a.v)} fill={c.foreground} />}
             </PlotCanvas>
             {yTicks.map((t) => (
@@ -115,7 +118,7 @@ function Chart({ hr, highlight }: { hr: SleepHr; highlight?: { start: number; en
 }
 
 /** Heart rate across the main sleep with its bed and wake markers; the chosen stage lit (spec §7.5, §11 R9). */
-export function SleepHrChart({ data, highlight }: SleepHrChartProps) {
+export function SleepHrChart({ data, highlight, color }: SleepHrChartProps) {
   const empty = (
     <View className="items-center">
       <EmptyState body={i18n.t("ui:hrChart.emptyNight")} />
@@ -132,7 +135,7 @@ export function SleepHrChart({ data, highlight }: SleepHrChartProps) {
         </View>
       )}
     >
-      {(hr) => (hr.points.some((p) => p.v !== null) ? <Chart hr={hr} highlight={highlight} /> : empty)}
+      {(hr) => (hr.points.some((p) => p.v !== null) ? <Chart hr={hr} highlight={highlight} color={color} /> : empty)}
     </MetricState>
   );
 }
