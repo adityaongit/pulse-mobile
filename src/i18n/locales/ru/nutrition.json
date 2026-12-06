@@ -86,7 +86,10 @@
     "deleted": "Удалено",
     "changeFailed": "Не удалось это изменить. Попробуй ещё раз.",
     "nowCounts": "{{title}} теперь тоже учитывается",
-    "rematched": "Pulse снова сопоставляет {{title}} с Fitbit"
+    "rematched": "Pulse снова сопоставляет {{title}} с Fitbit",
+    "editTargets": "Изменить",
+    "yours": "Ваша",
+    "suggested": "Предложено"
   },
   "food": {
     "titleEdit": "Изменить еду",

@@ -86,7 +86,10 @@
     "deleted": "Supprimé",
     "changeFailed": "Impossible de modifier. Réessaie.",
     "nowCounts": "{{title}} compte aussi maintenant",
-    "rematched": "Pulse associe de nouveau {{title}} à Fitbit"
+    "rematched": "Pulse associe de nouveau {{title}} à Fitbit",
+    "editTargets": "Modifier",
+    "yours": "Le vôtre",
+    "suggested": "Suggéré"
   },
   "food": {
     "titleEdit": "Modifier l’aliment",

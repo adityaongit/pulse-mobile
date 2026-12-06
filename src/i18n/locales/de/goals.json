@@ -188,7 +188,11 @@
     "planTitle": "Wochenplan",
     "planBody": "Wochenziele für die Gewohnheiten, die Pulse Age bewertet.",
     "resetPlan": "Wochenplan zurücksetzen",
-    "planReset": "Wochenplan auf Standard zurückgesetzt"
+    "planReset": "Wochenplan auf Standard zurückgesetzt",
+    "nutritionTitle": "Ernährungsziele",
+    "nutritionBody": "Lass ein Feld leer, um Pulses Vorschlag zu nutzen (grau angezeigt).",
+    "resetNutrition": "Pulses Vorschläge nutzen",
+    "nutritionReset": "Ernährungsziele folgen Pulses Vorschlägen"
   },
   "sleepGoal": {
     "title": "Schlafziel",

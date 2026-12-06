@@ -188,7 +188,11 @@
     "planTitle": "Weekly plan",
     "planBody": "Weekly targets for the habits Pulse Age scores.",
     "resetPlan": "Reset weekly plan",
-    "planReset": "Weekly plan reset to its defaults"
+    "planReset": "Weekly plan reset to its defaults",
+    "nutritionTitle": "Nutrition targets",
+    "nutritionBody": "Leave a box empty to use Pulse’s suggestion, shown in grey.",
+    "resetNutrition": "Use Pulse’s suggestions",
+    "nutritionReset": "Nutrition targets follow Pulse’s suggestions"
   },
   "sleepGoal": {
     "title": "Sleep goal",

@@ -86,7 +86,10 @@
     "deleted": "Deleted",
     "changeFailed": "Couldn’t change that. Try again.",
     "nowCounts": "{{title}} now counts too",
-    "rematched": "Pulse matches {{title}} with Fitbit again"
+    "rematched": "Pulse matches {{title}} with Fitbit again",
+    "editTargets": "Edit",
+    "yours": "Yours",
+    "suggested": "Suggested"
   },
   "food": {
     "titleEdit": "Edit food",
