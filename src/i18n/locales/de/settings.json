@@ -104,6 +104,7 @@
     "vo2Max": "VO2 max",
     "weight": "Gewicht",
     "bodyFat": "Körperfett",
+    "leanBodyMass": "Magermasse",
     "floorsClimbed": "Etagen",
     "elevationGained": "Höhenmeter",
     "hydration": "Wasser",
