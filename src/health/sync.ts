@@ -59,8 +59,11 @@ export { forgetChanges };
  * Fitbit stamps its one HRV value for the night. 10: blood pressure readings are imported. 11: copies of one workout
  * from different apps or devices merge when they overlap at least 70% of the shorter session (lengths within 4x), across
  * equivalent sport codes and every strength code; a workout recorded in Pulse, then the longest copy, is the one kept.
+ * 12: overlapping sleep from two apps is kept once, the longest copy (#121); a night written as parts with awake gaps of
+ * up to three hours between 22:00 and 06:00 is one night (#122); lean body mass and weight give body fat when no
+ * body-fat reading came (#120).
  */
-export const IMPORT_VERSION = 11;
+export const IMPORT_VERSION = 12;
 
 /**
  * How far before the window's first local midnight the reads start. Health Connect returns a record only to a read whose
@@ -493,6 +496,16 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     if (duplicateExercises.length) {
       await store.deleteExercises(duplicateExercises.flatMap((r) => r.metadata?.id ? [r.metadata.id] : []));
       dirty.push(...duplicateExercises.map((r) => localDay(ts(r.startTime), tz)));
+    }
+    // Sleep was read for the whole window (its lead brings back the nights begun before it): a stored night the mapping no
+    // longer gives (a copy dropped for a longer one, #121, or a part joined to its night, #122) goes, so it isn't counted
+    // beside what replaced it.
+    if (granted.has("SleepSession") && !skipped.has("SleepSession")) {
+      const gone = (await store.allSessions()).filter((s) => s.day >= fromDay && !sessionIds.has(s.id));
+      if (gone.length) {
+        await store.deleteSessions(gone.map((s) => s.id));
+        dirty.push(...gone.map((s) => s.day));
+      }
     }
     if (sessions.length) await store.upsertSessions(sessions, segments);
     if (exercises.length) await store.upsertExercises(exercises);

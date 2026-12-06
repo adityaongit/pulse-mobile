@@ -49,6 +49,7 @@ const TYPE_KEY = {
   Vo2Max: "recordType.vo2Max",
   Weight: "recordType.weight",
   BodyFat: "recordType.bodyFat",
+  LeanBodyMass: "recordType.leanBodyMass",
   FloorsClimbed: "recordType.floorsClimbed",
   ElevationGained: "recordType.elevationGained",
   Hydration: "recordType.hydration",

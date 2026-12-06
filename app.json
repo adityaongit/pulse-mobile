@@ -36,6 +36,7 @@
         "android.permission.health.READ_HEALTH_DATA_HISTORY",
         "android.permission.health.READ_WEIGHT",
         "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.READ_LEAN_BODY_MASS",
         "android.permission.health.READ_FLOORS_CLIMBED",
         "android.permission.health.READ_ELEVATION_GAINED",
         "android.permission.health.READ_HYDRATION",
