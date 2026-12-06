@@ -286,6 +286,8 @@
     "vo2Run": "Medido",
     "vo2Daily": "Estimativa do Fitbit",
     "vo2Estimate": "Estimado a partir da frequência cardíaca em repouso e da atividade",
+    "vo2From": "de {{date}}",
+    "vo2Needs": "Seu dispositivo não enviou VO2 max em 90 dias. O Fitbit costuma registrá-lo após uma corrida ao ar livre com GPS.",
     "leanNeeds": "Precisa de gordura corporal ou altura",
     "leanBodyFat": "{{pct}}% de gordura corporal",
     "leanMass": "{{lean}} {{unit}} de massa magra, {{fat}} {{unit}} de gordura",

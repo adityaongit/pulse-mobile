@@ -285,6 +285,8 @@
     "vo2Run": "Measured",
     "vo2Daily": "Fitbit estimate",
     "vo2Estimate": "Estimated from resting heart rate and activity",
+    "vo2From": "from {{date}}",
+    "vo2Needs": "Your device hasn't sent VO2 max in 90 days. Fitbit usually records one after an outdoor run with GPS.",
     "leanNeeds": "Needs body fat or height",
     "leanBodyFat": "{{pct}}% body fat",
     "leanMass": "{{lean}} {{unit}} lean, {{fat}} {{unit}} fat",

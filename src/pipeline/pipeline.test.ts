@@ -4,6 +4,7 @@
 import crypto from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/data/memory";
+import { addDays } from "@/lib/time";
 import { DEMO_PROFILE, SCENARIO, seedDemo } from "@/data/seed";
 import type { ScoreRow, SeriesKind } from "@/data/store";
 import type { Profile } from "@/data/types";
@@ -113,6 +114,25 @@ describe("runPipeline on the 180-day seed", () => {
     expect(age.termsUsed).toBe(measured.termsUsed! - 1);
   });
 
+  it("carries Fitbit's latest VO2 max from the last 90 days when the 28-day window has none (issue #119)", async () => {
+    const sunday = allDays.filter((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0).at(-1)!;
+    const keepOnly = async (day: string) => {
+      const store = await seeded();
+      await store.upsertMetrics((await store.allMetrics()).map((m) => ({ ...m, vo2maxRun: null, vo2maxDaily: m.day === day ? 48 : null })));
+      await run(store);
+      const age = new Map((await allRows(store)).map((r) => [r.day, r])).get(sunday)!.healthspan!;
+      if (age.reason !== null) throw new Error(`no Pulse Age on ${sunday}: ${age.reason}`);
+      return age;
+    };
+    const recent = await keepOnly(addDays(sunday, -40));
+    expect(recent.vo2maxSource).toBe("daily");
+    expect(recent.vo2maxDay).toBe(addDays(sunday, -40));
+    expect(recent.contributions.find((c) => c.key === "vo2max")?.value).toBe(48);
+    const stale = await keepOnly(addDays(sunday, -100));
+    expect(stale.vo2maxSource).toBeNull();
+    expect(stale.contributions.some((c) => c.key === "vo2max")).toBe(false);
+  });
+
   it("resolves the demo profile's max HR to Tanaka's 183", () => {
     expect(resolveMaxHr({ ...DEMO_PROFILE }, TODAY)).toBe(183);
     expect(col(dayAt(120), "strain").maxHr).toBe(183);
@@ -179,7 +199,7 @@ describe("parity with the web app", () => {
     // 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores the what-if plan. Version 33's value was "d67ef409b32b162f".
     // 35: Pulse Age's cardio is one Active Zone Minutes term, weighted once. Version 34's value was "d26a5f9b186528ab".
     // 36: Health Monitor's HRV is one-sided (issue #112). Version 35's value was "a9b1f080eecea71e".
-    "daily_scores.scoring_version": "6f40486513cddaa9",
+    "daily_scores.scoring_version": "35b5f90fccadfebf",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".

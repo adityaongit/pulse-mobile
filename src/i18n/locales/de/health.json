@@ -285,6 +285,8 @@
     "vo2Run": "Gemessen",
     "vo2Daily": "Fitbit-Schätzung",
     "vo2Estimate": "Geschätzt aus Ruheherzfrequenz und Aktivität",
+    "vo2From": "vom {{date}}",
+    "vo2Needs": "Dein Gerät hat in 90 Tagen keine VO2 max gesendet. Fitbit erfasst sie meist nach einem Lauf im Freien mit GPS.",
     "leanNeeds": "Braucht Körperfett oder Größe",
     "leanBodyFat": "{{pct}}% Körperfett",
     "leanMass": "{{lean}} {{unit}} mager, {{fat}} {{unit}} Fett",
