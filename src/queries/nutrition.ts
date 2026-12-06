@@ -171,6 +171,17 @@ export function calorieBalance(rows: Map<string, DayRow>, today: string, goal: n
   return { goal, kcalIn: metric(t.kcalIn), kcalOut: metric(t.kcalOut), net: balanceOf(t.kcalIn, t.kcalOut), days };
 }
 
+/**
+ * The targets in force for `custom` (Settings › Goals › Nutrition targets): the person's own where set, else Pulse's
+ * suggestion, from the same inputs as the Nutrition screen (latest weight, height, the burn of the days before today).
+ */
+export async function getTargets(ctx: QueryCtx, custom: CustomTargets): Promise<Targets> {
+  const today = todayOf(ctx);
+  const [rows, weightKg] = await Promise.all([loadDays(ctx, addDays(today, -BURN_DAYS), addDays(today, -1)), latestWeight(ctx, today)]);
+  const burned = Array.from({ length: BURN_DAYS }, (_, k) => rows.get(addDays(today, -BURN_DAYS + k))?.metrics?.calories);
+  return resolveTargets(custom, { weightKg, heightCm: ctx.profile.heightCm, burned });
+}
+
 /** Nutrition for today, against `custom` targets (the person's own; null fields follow Pulse's suggestion). */
 export async function getNutrition(ctx: QueryCtx, custom: CustomTargets): Promise<NutritionVM> {
   const today = todayOf(ctx);

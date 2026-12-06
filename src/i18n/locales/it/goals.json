@@ -200,7 +200,11 @@
     "planTitle": "Piano settimanale",
     "planBody": "Obiettivi settimanali per le abitudini che Pulse Age valuta.",
     "resetPlan": "Ripristina il piano settimanale",
-    "planReset": "Piano settimanale ripristinato ai valori predefiniti"
+    "planReset": "Piano settimanale ripristinato ai valori predefiniti",
+    "nutritionTitle": "Obiettivi nutrizionali",
+    "nutritionBody": "Lascia un campo vuoto per usare il suggerimento di Pulse, in grigio.",
+    "resetNutrition": "Usa i suggerimenti di Pulse",
+    "nutritionReset": "Gli obiettivi nutrizionali seguono i suggerimenti di Pulse"
   },
   "sleepGoal": {
     "title": "Obiettivo di sonno",

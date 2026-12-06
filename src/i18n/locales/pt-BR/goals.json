@@ -200,7 +200,11 @@
     "planTitle": "Plano semanal",
     "planBody": "Metas semanais para os hábitos que o Pulse Age pontua.",
     "resetPlan": "Restaurar plano semanal",
-    "planReset": "Plano semanal restaurado para os padrões"
+    "planReset": "Plano semanal restaurado para os padrões",
+    "nutritionTitle": "Metas de nutrição",
+    "nutritionBody": "Deixe um campo vazio para usar a sugestão do Pulse, em cinza.",
+    "resetNutrition": "Usar as sugestões do Pulse",
+    "nutritionReset": "As metas de nutrição seguem as sugestões do Pulse"
   },
   "sleepGoal": {
     "title": "Meta de sono",

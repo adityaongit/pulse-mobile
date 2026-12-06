@@ -1,5 +1,5 @@
 // Daily nutrition targets: calories, protein, carbs and fat. Each is the person's own number when they set one
-// (Nutrition › Targets, kept on the phone by src/state/nutrition.ts), else Pulse's suggestion from their own data:
+// (Settings › Goals › Nutrition targets, kept on the phone by src/state/nutrition.ts), else Pulse's suggestion from their own data:
 //  - protein: 1.6 g per kg of their latest weight (the point past which more protein stopped adding lean mass in
 //    resistance-trained adults, Morton et al. 2018, Br J Sports Med); with no weight reading, the same per kg of a
 //    healthy weight for their height (BMI 22); with neither, 100 g;

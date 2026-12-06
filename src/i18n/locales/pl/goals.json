@@ -212,7 +212,11 @@
     "planTitle": "Plan tygodniowy",
     "planBody": "Tygodniowe cele dla nawyków ocenianych przez Pulse Age.",
     "resetPlan": "Zresetuj plan tygodniowy",
-    "planReset": "Plan tygodniowy przywrócony do domyślnego"
+    "planReset": "Plan tygodniowy przywrócony do domyślnego",
+    "nutritionTitle": "Cele żywieniowe",
+    "nutritionBody": "Zostaw pole puste, aby użyć sugestii Pulse (na szaro).",
+    "resetNutrition": "Użyj sugestii Pulse",
+    "nutritionReset": "Cele żywieniowe zgodne z sugestiami Pulse"
   },
   "sleepGoal": {
     "title": "Cel snu",

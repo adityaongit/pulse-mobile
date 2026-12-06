@@ -86,7 +86,10 @@
     "deleted": "Borrado",
     "changeFailed": "No se pudo cambiar. Inténtalo de nuevo.",
     "nowCounts": "{{title}} ahora también cuenta",
-    "rematched": "Pulse vuelve a emparejar {{title}} con Fitbit"
+    "rematched": "Pulse vuelve a emparejar {{title}} con Fitbit",
+    "editTargets": "Editar",
+    "yours": "Tuyo",
+    "suggested": "Sugerido"
   },
   "food": {
     "titleEdit": "Editar comida",
