@@ -9,7 +9,7 @@ import { Press } from "./Press";
 
 // shadcn's Button in Pulse's touch sizes (web: components/ui/button.tsx). Only the variants the kit uses.
 type Variant = "default" | "outline" | "secondary" | "ghost" | "outline-pill";
-type Size = "touch" | "icon-touch";
+type Size = "touch" | "sm" | "icon-touch";
 
 // Every web button is `border border-transparent bg-clip-padding`: a 1 px border in the box, the fill inside it. React
 // Native paints a background under the border, so the fill is its own view, which an absolute child places inside
@@ -26,6 +26,8 @@ const VARIANT: Record<Variant, { box?: string; fill?: string; text: string }> = 
 };
 const SIZE: Record<Size, { box: string; fill: string; text: string }> = {
   touch: { box: "h-11 gap-2 rounded-xl px-4", fill: "rounded-[11px]", text: "text-[13px] font-bold uppercase tracking-[0.1em]" },
+  // A quieter action beside a hero (Go live): 36 px tall, its hit area grown to 44 by `hitSlop`.
+  sm: { box: "h-9 gap-1.5 rounded-lg px-3", fill: "rounded-[7px]", text: "text-[11px] font-bold uppercase tracking-[0.1em]" },
   "icon-touch": { box: "size-11 rounded-full", fill: "rounded-full", text: "" },
 };
 
@@ -53,6 +55,7 @@ export function Button({ variant = "default", size = "touch", onPress, disabled,
       activeScale={0.96}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      hitSlop={size === "sm" ? 4 : undefined}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={() => {

@@ -222,7 +222,8 @@
     "chartInfoBody": "Herzschläge pro Minute über den gewählten Tag. Lücken bedeuten, dass kein Herzfrequenzwert vorlag.",
     "zonesEmptyToday": "Heute noch keine Herzfrequenzzonen.",
     "zonesEmptyDay": "An diesem Tag keine Herzfrequenzzonen.",
-    "rangeSpoken": "{{low}} bis {{high}}"
+    "rangeSpoken": "{{low}} bis {{high}}",
+    "zone": "Zone {{zone}}"
   },
   "monitor": {
     "within": "Im Bereich",

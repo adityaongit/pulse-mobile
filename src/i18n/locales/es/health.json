@@ -223,7 +223,8 @@
     "chartInfoBody": "Latidos por minuto durante el día seleccionado. Los huecos significan que no había lectura de frecuencia cardíaca.",
     "zonesEmptyToday": "Aún no hay zonas de frecuencia cardíaca hoy.",
     "zonesEmptyDay": "No hay zonas de frecuencia cardíaca este día.",
-    "rangeSpoken": "{{low}} a {{high}}"
+    "rangeSpoken": "{{low}} a {{high}}",
+    "zone": "Zona {{zone}}"
   },
   "monitor": {
     "within": "Dentro del rango",

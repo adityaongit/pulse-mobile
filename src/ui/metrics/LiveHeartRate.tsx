@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 // Live heart rate over Bluetooth, the shared pieces (from halo src/screens/settings/liveHr.tsx, drawn with the kit):
-// the beating heart, the "Live · Fitbit Air" pill, the 2-minute trace, and the Go live / Stop live buttons. They take
-// plain props; the state is src/state/liveBle.tsx's.
+// the beating heart, the "Live · Fitbit Air" pill, the 2-minute trace, and the Go live / Stop live
+// buttons (the grid is Sparkline's). They take plain props; the state is src/state/liveBle.tsx's. The heart and the live line are blue, as
+// WHOOP's Health Monitor draws them (owner, 2026-12-06).
 import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue } from "react-native-reanimated";
@@ -49,7 +50,7 @@ export function BeatingHeart({ bpm, live, size = 22 }: { bpm: number; live: bool
   });
   return (
     <Animated.View accessibilityElementsHidden style={style}>
-      <Heart size={size} color={c["recovery-red"]} fill={c["recovery-red"]} strokeWidth={1.75} />
+      <Heart size={size} color={c.strain} fill={c.strain} strokeWidth={1.75} />
     </Animated.View>
   );
 }
@@ -79,38 +80,38 @@ export function LivePill({ name, lost = false, className }: { name: string | nul
  * The path is drawn only when `history` changes: the provider flushes it at most every 250 ms. Keeps its height
  * while the first beats arrive.
  */
-export function LiveTrace({ history, height = 88 }: { history: { t: number; bpm: number }[]; height?: number }) {
+export function LiveTrace({ history, height = 88, caption = true, grid }: { history: { t: number; bpm: number }[]; height?: number; caption?: boolean; grid?: boolean }) {
   const { c } = useTheme();
   const { t } = useTranslation("ui");
   const values = liveTrace(history, history.length ? history[history.length - 1].t : 0);
   return (
     <View style={{ height }} className="w-full" accessibilityLabel={t("live.traceAria")}>
-      <Sparkline values={values} color={c["recovery-red"]} caption={t("live.traceCaption")} className="flex-1" />
+      <Sparkline values={values} color={c.strain} caption={caption ? t("live.traceCaption") : undefined} className="flex-1" now grid={grid} />
     </View>
   );
 }
 
 /** "Go live", or what the link is doing while it works on it. */
-export function GoLiveButton({ status, onPress, disabled, className }: { status: LiveStatus; onPress: () => void; disabled?: boolean; className?: string }) {
+export function GoLiveButton({ status, onPress, disabled, className, size = "touch" }: { status: LiveStatus; onPress: () => void; disabled?: boolean; className?: string; size?: "touch" | "sm" }) {
   const { c } = useTheme();
   const { t } = useTranslation("ui");
   const busy = status === "connecting" || status === "scanning" || status === "lost";
   const label = status === "connecting" ? t("live.connecting") : status === "scanning" ? t("live.searching") : status === "lost" ? t("live.reconnecting") : t("live.goLive");
   return (
-    <Button onPress={onPress} disabled={disabled} className={className} accessibilityLabel={t("live.buttonAria", { label })}>
-      {busy ? <ActivityIndicator size="small" color={c["primary-foreground"]} /> : <Icon icon={Bluetooth} size={16} tone="primary-foreground" strokeWidth={2.25} />}
-      <Text className="text-[13px] font-bold uppercase tracking-[0.1em] text-primary-foreground">{label}</Text>
+    <Button size={size} onPress={onPress} disabled={disabled} className={className} accessibilityLabel={t("live.buttonAria", { label })}>
+      {busy ? <ActivityIndicator size="small" color={c["primary-foreground"]} /> : <Icon icon={Bluetooth} size={size === "sm" ? 14 : 16} tone="primary-foreground" strokeWidth={2.25} />}
+      <Text className={cn(size === "sm" ? "text-[11px]" : "text-[13px]", "font-bold uppercase tracking-[0.1em] text-primary-foreground")}>{label}</Text>
     </Button>
   );
 }
 
 /** Stops live heart rate now; it stays off (even after a restart) until the next Go live. */
-export function StopLiveButton({ onPress, className }: { onPress: () => void; className?: string }) {
+export function StopLiveButton({ onPress, className, size = "touch" }: { onPress: () => void; className?: string; size?: "touch" | "sm" }) {
   const { t } = useTranslation("ui");
   return (
-    <Button variant="outline" haptic onPress={onPress} className={className} accessibilityLabel={t("live.stopAria")}>
-      <Icon icon={Square} size={12} tone="recovery-red-text" strokeWidth={2} />
-      <Text className="text-[13px] font-bold uppercase tracking-[0.1em] text-recovery-red-text">{t("live.stop")}</Text>
+    <Button variant="outline" size={size} haptic onPress={onPress} className={className} accessibilityLabel={t("live.stopAria")}>
+      <Icon icon={Square} size={size === "sm" ? 10 : 12} tone="recovery-red-text" strokeWidth={2} />
+      <Text className={cn(size === "sm" ? "text-[11px]" : "text-[13px]", "font-bold uppercase tracking-[0.1em] text-recovery-red-text")}>{t("live.stop")}</Text>
     </Button>
   );
 }

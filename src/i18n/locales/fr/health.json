@@ -223,7 +223,8 @@
     "chartInfoBody": "Battements par minute sur le jour sélectionné. Les trous signifient qu’aucun relevé de fréquence cardiaque n’était disponible.",
     "zonesEmptyToday": "Pas encore de zones de fréquence cardiaque aujourd’hui.",
     "zonesEmptyDay": "Aucune zone de fréquence cardiaque ce jour-là.",
-    "rangeSpoken": "{{low}} à {{high}}"
+    "rangeSpoken": "{{low}} à {{high}}",
+    "zone": "Zone {{zone}}"
   },
   "monitor": {
     "within": "Dans la plage",

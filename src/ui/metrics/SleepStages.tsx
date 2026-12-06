@@ -198,6 +198,7 @@ function Rows({ night, selected, onSelect, restorative }: { night: SleepStagesNi
 export function SleepStages({ hours, hr, data, restorative }: SleepStagesProps) {
   const { t } = useTranslation("ui");
   const empty = t("sleepStages.empty");
+  const { c } = useTheme();
   const [selected, setSelected] = useState<Stage>("awake");
   const segments = data?.value?.segments;
   const highlight = useMemo(() => (segments?.length ? segments.filter((g) => g.stage === selected) : undefined), [segments, selected]);
@@ -214,7 +215,7 @@ export function SleepStages({ hours, hr, data, restorative }: SleepStagesProps) 
       {(h) => (
         <View className="gap-4">
           <HoursHero h={h} />
-          <SleepHrChart data={hr} highlight={highlight} />
+          <SleepHrChart data={hr} highlight={highlight} color={c[`stage-${selected}`]} />
           <View className="border-t border-border pt-4">
             <MetricState metric={data} skeleton={<StageRowsSkeleton />} empty={<EmptyState body={empty} />} renderReason={(r) => <ReasonPlaceholder reason={r} size="md" />}>
               {(night) => (night.segments.length ? <Rows night={night} selected={selected} onSelect={setSelected} restorative={restorative} /> : <EmptyState body={empty} />)}

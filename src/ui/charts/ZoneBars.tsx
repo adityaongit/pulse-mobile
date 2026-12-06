@@ -87,8 +87,9 @@ function Rows({ zones, note, noteLink, keepEmpty }: { zones: ZoneRow[]; note?: s
         </View>
       </View>
       <View className="gap-2">
-        {/* Only the zones the day or activity reached (owner, 2026-11-29); a zone with a typical range stays, to show the gap. */}
-        {sorted.filter((z) => keepEmpty || z.seconds > 0 || z.typical).map((z) => {
+        {/* Only the zones the day or activity reached (owner, 2026-11-29), even where a typical range would show a gap
+            (owner, 2026-12-06): an unreached zone is left out on every page. */}
+        {sorted.filter((z) => keepEmpty || z.seconds > 0).map((z) => {
           const below = z.zone === 0;
           const range = below ? `<${z.max! + 1} bpm` : z.max === null ? `${z.min}+ bpm` : `${z.min}-${z.max} bpm`;
           const spoken = below ? i18n.t("ui:zones.spokenUnder", { max: z.max! + 1 }) : z.max === null ? i18n.t("ui:zones.spokenAbove", { min: z.min }) : i18n.t("ui:zones.spokenBetween", { min: z.min, max: z.max });

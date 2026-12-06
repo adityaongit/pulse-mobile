@@ -1,7 +1,12 @@
 // Health Monitor `/health/monitor` for `d` (spec §7.8). Ported from pulse src/app/(app)/health/monitor/page.tsx and
-// loading.tsx (the skeleton shows while the query runs).
-import { Children, type ReactNode } from "react";
+// loading.tsx (the skeleton shows while the query runs). Since 2026-12-06 it also holds heart rate, as WHOOP's Health
+// Monitor does: the hero is the live (or latest) heart rate, and the day's chart and time in zones follow last night's
+// vitals. The old `/health/heart-rate` page redirects here. The web's poll of `/heart-rate` is the app's live ticker
+// (src/state/liveHr.tsx, halo's): it reads Health Connect every minute, and when a read moved the samples
+// (`liveVersion`) this screen re-reads today's heart rate (only that query, not the vitals).
+import { Children, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { CircleAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
@@ -9,8 +14,12 @@ import { metricLabel } from "@/lib/metricLabels";
 import { reasonCopy } from "@/lib/reasons";
 import { dayHref, metricHref } from "@/lib/url";
 import { InfoButton } from "@/ui/shells/InfoButton";
-import { getMonitor } from "@/queries/health";
-import type { MonitorVM } from "@/queries/types";
+import { getHeartRate, getMonitor } from "@/queries/health";
+import type { HeartRateVM, MonitorVM } from "@/queries/types";
+import { refreshLiveHr, useLiveHr } from "@/state/liveHr";
+import { IntradayHrChart, IntradayHrChartSkeleton } from "@/ui/charts/IntradayHrChart";
+import { ZoneBars } from "@/ui/charts/ZoneBars";
+import { cardInfo } from "@/ui/shells/cardInfo";
 import { Card } from "@/ui/Card";
 import { cn } from "@/ui/cn";
 import { Icon } from "@/ui/Icon";
@@ -18,12 +27,12 @@ import { KeyStatRow, KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow";
 import { StatusChip } from "@/ui/metrics/primitives";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
-import { Skeleton, SkeletonText } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
-import { STAT_ICON } from "../_lib/view";
+import { STAT_ICON, zoneBars } from "../_lib/view";
 import { useDayScreen } from "./day";
 import { ErrorView } from "./ErrorView";
+import { HeartRateHero, HeartRateHeroSkeleton } from "./HeartRateHero";
 import { HeartRhythm } from "./HeartRhythm";
 import { MONITOR_INFO } from "./info";
 import { VitalTiles, VitalTilesSkeleton } from "./VitalTiles";
@@ -76,27 +85,75 @@ function Measurements({ rows, at }: { rows: MonitorVM["measurements"]; at: (href
   );
 }
 
-/** "4/5": the hero; without a count, only why. */
+/** "4/5 metrics within range" over last night's tiles; without a count, only why. */
 function Count({ count }: { count: MonitorVM["count"] }) {
   const { t } = useTranslation("health");
   const v = count.value;
-  if (!v) return <Text className="max-w-72 py-4 text-center text-[15px] leading-[22px] text-foreground-secondary">{reasonCopy(count.reason).long}</Text>;
+  if (!v) return <Text className="text-[15px] leading-[22px] text-foreground-secondary">{reasonCopy(count.reason).long}</Text>;
   const chip = CHIP[v.status];
   return (
-    <View className="items-center gap-3 py-4">
-      {/* One sentence for a screen reader; the parts below are hidden from it. */}
-      <View accessible accessibilityLabel={t("monitor.countAria", { inRange: v.inRange, total: v.total })} className="items-center gap-3">
-        <Text accessibilityElementsHidden className="font-numeric text-[64px] font-bold leading-[64px] tracking-[-0.01em] tabular-nums">
+    <View className="flex-row items-center gap-3">
+      {/* One sentence for a screen reader; the parts are hidden from it. */}
+      <View accessible accessibilityLabel={t("monitor.countAria", { inRange: v.inRange, total: v.total })} className="min-w-0 flex-1 flex-row items-baseline gap-2">
+        <Text accessibilityElementsHidden className="font-numeric text-2xl font-bold leading-7 tabular-nums">
           {v.inRange}
-          <Text className="text-[35px] text-foreground-secondary">/{v.total}</Text>
+          <Text className="text-base text-foreground-secondary">/{v.total}</Text>
         </Text>
-        <Text accessibilityElementsHidden className="text-xs font-bold uppercase leading-4 tracking-[0.1em]">
+        <Text accessibilityElementsHidden numberOfLines={1} className="shrink text-xs font-bold uppercase leading-4 tracking-[0.1em] text-foreground-secondary">
           {t("monitor.metricsWithin")}
         </Text>
       </View>
-      <StatusChip tone={chip.tone} className="self-center">
-        {t(chip.key)}
-      </StatusChip>
+      <StatusChip tone={chip.tone}>{t(chip.key)}</StatusChip>
+    </View>
+  );
+}
+
+/**
+ * Today: a live read as the screen comes into focus, and a re-read of the day's heart rate whenever the ticker brought
+ * new samples. Returns the time of the last live read (or of opening), which "2 minutes ago" is measured from.
+ */
+function useLiveDay(isToday: boolean, reload: () => void) {
+  const { liveHr, liveVersion } = useLiveHr();
+  const [opened] = useState(() => Date.now());
+  const seen = useRef(liveVersion);
+  useEffect(() => {
+    if (!isToday || seen.current === liveVersion) return;
+    seen.current = liveVersion;
+    reload();
+  }, [isToday, liveVersion, reload]);
+  useFocusEffect(
+    useCallback(() => {
+      if (isToday) void refreshLiveHr();
+    }, [isToday]),
+  );
+  return liveHr.updatedAt ?? opened;
+}
+
+/** The day's chart and time in zones; nothing on a day without a reading (the hero says so). */
+function HeartRateSections({ vm }: { vm: HeartRateVM }) {
+  const { t } = useTranslation("health");
+  // A minute without a reading is a gap, never a line across it. Shaped once per load, not per render.
+  const series = useMemo(
+    () => ({
+      value: {
+        points: vm.points.map((p) => ({ t: p.t, bpm: p.v })),
+        zones: vm.zoneBands.map((z) => ({ zone: z.zone, label: z.label, min: z.min, max: z.max ?? vm.maxHr })),
+        now: vm.isToday && vm.latest ? vm.latest.t : undefined,
+      },
+      reason: null,
+      provisional: false,
+    }),
+    [vm],
+  );
+  if (!vm.points.some((p) => p.v !== null) && !vm.latest) return null;
+  return (
+    <View className="gap-3">
+      <SectionShell variant="card" title={t("title.throughDay")} info={{ title: t("heartRate.chartInfoTitle"), body: t("heartRate.chartInfoBody") }}>
+        <IntradayHrChart data={series} zoned />
+      </SectionShell>
+      <SectionShell variant="card" title={t("title.timeInZones")} info={cardInfo("Time in zones")}>
+        <ZoneBars variant="rows" data={zoneBars(vm.zones)} note={vm.zoneNote} emptyCopy={vm.isToday ? t("heartRate.zonesEmptyToday") : t("heartRate.zonesEmptyDay")} />
+      </SectionShell>
     </View>
   );
 }
@@ -123,7 +180,16 @@ function IllnessAlert() {
 export function MonitorScreen() {
   const { t } = useTranslation("health");
   const { data, error, reload } = useDayScreen("monitor", getMonitor);
-  if (!data) return error ? <ErrorView detail title={t("title.healthMonitor")} retry={reload} /> : <MonitorLoading />;
+  const hr = useDayScreen("heartRate", getHeartRate);
+  const now = useLiveDay(hr.data?.vm.isToday ?? false, hr.reload);
+  if (error || hr.error) {
+    const retry = () => {
+      if (error) reload();
+      if (hr.error) hr.reload();
+    };
+    return <ErrorView detail title={t("title.healthMonitor")} retry={retry} />;
+  }
+  if (!data || !hr.data) return <MonitorLoading />;
   const { vm, d, today } = data;
   // No blood pressure reading on the day, before it or in the 30 days to it: neither the BP tile nor its section (owner, 2026-11-29).
   const bp = vm.bloodPressure;
@@ -139,16 +205,18 @@ export function MonitorScreen() {
       title={t("title.healthMonitor")}
       dateSwitcher={{ mode: "day" }}
       info={MONITOR_INFO}
-      hero={<Count count={vm.count} />}
+      hero={<HeartRateHero vm={hr.data.vm} now={now} />}
       summary={vm.illness && <IllnessAlert />}
       bodySkeleton={readingsSkeleton()}
       primary={
         <View className="gap-8">
-          {tiles.length > 0 && (
-            <SectionShell variant="section" title={t("title.lastNight")}>
-              <VitalTiles vitals={tiles} day={d} today={today} />
-            </SectionShell>
-          )}
+          <SectionShell variant="section" title={t("title.lastNight")}>
+            <View className="gap-3">
+              <Count count={vm.count} />
+              {tiles.length > 0 && <VitalTiles vitals={tiles} day={d} today={today} />}
+            </View>
+          </SectionShell>
+          <HeartRateSections vm={hr.data.vm} />
           {hasBp && (
             <SectionShell
               variant="section"
@@ -188,8 +256,8 @@ const readingsSkeleton = () => (
 );
 
 /**
- * Health Monitor loading (spec §7.8, §5.19): the date row, the count hero, the vital tiles, then
- * the two measurements every user has (Heart rhythm shows only with readings, so it is not drawn ahead).
+ * Health Monitor loading (spec §7.8, §5.19): the date row, the heart rate hero, the vital tiles, the day's heart rate,
+ * then the two measurements every user has (Heart rhythm shows only with readings, so it is not drawn ahead).
  */
 function MonitorLoading() {
   const { t } = useTranslation("health");
@@ -198,14 +266,15 @@ function MonitorLoading() {
       loading
       title={t("title.healthMonitor")}
       dateSwitcher={{ mode: "day" }}
-      hero={
-        <View accessibilityElementsHidden className="items-center gap-3 py-4">
-          <SkeletonText lh={64} fs={64} className="w-[83px]" />
-          <Text className="text-xs font-bold uppercase leading-4 tracking-[0.1em]">{t("monitor.metricsWithin")}</Text>
-          <Skeleton className="h-6 w-28 rounded-md" />
+      hero={<HeartRateHeroSkeleton />}
+      primary={
+        <View className="gap-8">
+          {readingsSkeleton()}
+          <SectionShell variant="card" title={t("title.throughDay")}>
+            <IntradayHrChartSkeleton />
+          </SectionShell>
         </View>
       }
-      primary={readingsSkeleton()}
       bodySkeleton={readingsSkeleton()}
       footer={
         <View className="gap-8">

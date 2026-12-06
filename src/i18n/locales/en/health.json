@@ -222,7 +222,8 @@
     "chartInfoBody": "Heartbeats per minute across the selected day. Gaps mean no heart rate reading was available.",
     "zonesEmptyToday": "No heart-rate zones yet today.",
     "zonesEmptyDay": "No heart-rate zones on this day.",
-    "rangeSpoken": "{{low}} to {{high}}"
+    "rangeSpoken": "{{low}} to {{high}}",
+    "zone": "Zone {{zone}}"
   },
   "monitor": {
     "within": "Within range",

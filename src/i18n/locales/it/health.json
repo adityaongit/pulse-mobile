@@ -223,7 +223,8 @@
     "chartInfoBody": "Battiti al minuto nel giorno selezionato. I vuoti indicano che non c’era nessuna lettura della frequenza cardiaca.",
     "zonesEmptyToday": "Ancora nessuna zona di frequenza cardiaca oggi.",
     "zonesEmptyDay": "Nessuna zona di frequenza cardiaca in questo giorno.",
-    "rangeSpoken": "da {{low}} a {{high}}"
+    "rangeSpoken": "da {{low}} a {{high}}",
+    "zone": "Zona {{zone}}"
   },
   "monitor": {
     "within": "Nella norma",
