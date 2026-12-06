@@ -442,3 +442,134 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
     });
   });
 });
+
+// Bugs people reported (GitHub issues, r/Pulse), as the data that showed them, so they can't come back. An open one is an
+// `it.fails` naming its issue: it passes while the bug is there and fails once it's fixed, the cue to make it a plain `it`.
+describe("reported bugs", () => {
+  const SAMSUNG = "com.sec.android.app.shealth";
+  const GOOGLE_HEALTH = "com.google.android.apps.fitness";
+  const night = (id: string, origin: string, startTime: string, endTime: string) =>
+    ({ metadata: meta(id, origin, 6), startTime, endTime, stages: [{ startTime, endTime, stage: 4 }] });
+  const NOW_AFTER = new Date("2026-10-08T12:00:00Z");
+  const granted = (types: string[]) => hc.permissionState.mockResolvedValue({ granted: types, missing: [], history: true, background: true } as never);
+  async function synced(data: Record<string, object[]>) {
+    hc.readAll.mockImplementation(startTimeRead(data as never));
+    granted(Object.keys(data));
+    const store = new MemoryStore();
+    await store.setProfile({ birthDate: "1999-06-01", sex: "male", maxHr: null, heightCm: 173, timeZone: TZ });
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW_AFTER, historyDays: 7 });
+    return store;
+  }
+  const sessionsOn = async (store: InstanceType<typeof MemoryStore>, day: string) => (await store.allSessions()).filter((s) => s.day === day);
+  const asleep = (xs: { asleepMin: number | null }[]) => xs.reduce((a, s) => a + (s.asleepMin ?? 0), 0);
+
+  // #6, #13: one record Health Connect refuses ("startTime must be before endTime") failed the whole import.
+  it("#6 #13: a type with an unreadable record is reported and keeps what is stored; the sync still succeeds", async () => {
+    const store = await staleStore();
+    // Imported by this importer version (an older one is re-imported, which replaces everything by design).
+    storage.set(IMPORT_STATE_KEY, JSON.stringify({ version: IMPORT_VERSION }));
+    await store.upsertDailyValues([{ day: "2026-10-06", key: "distance", value: 4200 }]);
+    hc.readAll.mockImplementation((async (type: string, range: { start: Date; end: Date }, opts?: { onSkipped?: (r: unknown) => void }) => {
+      if (type === "Distance") {
+        opts?.onSkipped?.(range);
+        return [];
+      }
+      return (startTimeRead(fixture()) as (t: string, r: { start: Date; end: Date }) => Promise<unknown[]>)(type, range);
+    }) as never);
+    granted(["Steps", "TotalCaloriesBurned", "SleepSession", "Distance"]);
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: NOW, full: true });
+    expect(r.warnings).toContain("skipped_records:Distance");
+    expect((await store.getSyncState()).lastError).toBeNull();
+    expect((await store.dailyValues({ from: "2026-10-06", to: "2026-10-06" })).find((v) => v.key === "distance")?.value).toBe(4200);
+    expect((await store.allMetrics()).find((m) => m.day === "2026-10-06")?.steps).toBeGreaterThan(0);
+  });
+
+  // #9: a nap from a different app than the night's (Google Health beside the Fitbit band) was not imported.
+  it("#9: a nap written by another app is kept beside the band's night", async () => {
+    const store = await synced({
+      SleepSession: [
+        night("n", FITBIT, "2026-10-04T23:00:00Z", "2026-10-05T07:00:00Z"),
+        night("gh-nap", GOOGLE_HEALTH, "2026-10-05T14:00:00Z", "2026-10-05T14:45:00Z"),
+      ],
+    });
+    expect((await sessionsOn(store, "2026-10-05")).map((s) => `${s.id}:${s.isMain ? "main" : "nap"}`).sort()).toEqual(["gh-nap:nap", "n:main"]);
+  });
+
+  // #124: sync failed every morning until a full re-import.
+  it("#124: an expired changes token reads the window again, stores a fresh token, and the next sync is incremental", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    vi.mocked(getChanges).mockImplementation((async (req: { changesToken?: string }) =>
+      req.changesToken ? { ...NO_CHANGES, changesTokenExpired: true } : { ...NO_CHANGES, nextChangesToken: "fresh" }) as never);
+    const next = new Date("2026-10-08T07:00:00Z");
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: next });
+    expect(r.counts["why:change_feed_expired_or_failed"]).toBe(1);
+    expect((await store.getSyncState()).lastError).toBeNull();
+    expect(storage.get("pulse.hc.changesToken")).toBe("fresh");
+    vi.mocked(getChanges).mockResolvedValue(NO_CHANGES as never);
+    const after = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T08:00:00Z") });
+    expect(after.unchanged).toBe(true);
+  });
+
+  it("#124: a change feed that throws twice falls back to the window read instead of failing the sync", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    vi.mocked(getChanges).mockImplementation((async (req: { changesToken?: string }) => {
+      if (req.changesToken) throw new Error("service busy");
+      return NO_CHANGES;
+    }) as never);
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T07:00:00Z") });
+    expect(r.counts.full).toBe(1);
+    expect((await store.getSyncState()).lastError).toBeNull();
+  });
+
+  // #121, synced in two goes: the band's night is stored, then the watch's longer copy arrives; the night the new mapping
+  // dropped must leave the store, not stay beside the copy that replaced it.
+  it("#121: a night stored earlier goes when a longer copy from another app replaces it", async () => {
+    const fit = night("fit", FITBIT, "2026-10-04T23:00:00Z", "2026-10-05T07:00:00Z");
+    const store = await synced({ SleepSession: [fit] });
+    const sam = night("sam", SAMSUNG, "2026-10-04T23:30:00Z", "2026-10-05T08:00:00Z");
+    hc.readAll.mockImplementation(startTimeRead({ SleepSession: [fit, sam] } as never));
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW_AFTER, full: true });
+    expect((await sessionsOn(store, "2026-10-05")).map((s) => s.id)).toEqual(["sam"]);
+  });
+
+  it("keeps stored nights when sleep wasn't read (not granted, or a record it couldn't read)", async () => {
+    const store = await synced({ SleepSession: [night("fit", FITBIT, "2026-10-04T23:00:00Z", "2026-10-05T07:00:00Z")] });
+    hc.readAll.mockImplementation(startTimeRead({ Steps: [] } as never));
+    granted(["Steps"]);
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW_AFTER, full: true });
+    expect((await sessionsOn(store, "2026-10-05")).map((s) => s.id)).toEqual(["fit"]);
+    hc.readAll.mockImplementation((async (type: string, _r: unknown, opts?: { onSkipped?: (r: unknown) => void }) => {
+      if (type === "SleepSession") opts?.onSkipped?.(_r);
+      return [];
+    }) as never);
+    granted(["SleepSession"]);
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW_AFTER, full: true });
+    expect((await sessionsOn(store, "2026-10-05")).map((s) => s.id)).toEqual(["fit"]);
+  });
+
+  // #122: Google Health shows 23:00–02:00 and 04:00–08:00 as one broken night; Pulse made the first part a nap and the
+  // night 4 hours long.
+  it("#122: a night written as two sessions with a gap is one night, not a night and a nap", async () => {
+    const store = await synced({
+      SleepSession: [night("a", FITBIT, "2026-10-04T23:00:00Z", "2026-10-05T02:00:00Z"), night("b", FITBIT, "2026-10-05T04:00:00Z", "2026-10-05T08:00:00Z")],
+    });
+    const day = await sessionsOn(store, "2026-10-05");
+    expect(day.filter((s) => !s.isMain)).toEqual([]);
+    expect(asleep(day.filter((s) => s.isMain))).toBe(7 * 60);
+  });
+
+  // #121: a Samsung watch and a Fitbit both record the night; the second copy was stored as an 8-hour nap on top of it,
+  // and screens that add naps showed 16 hours.
+  it("#121: the same night from two apps counts once", async () => {
+    const store = await synced({
+      SleepSession: [night("fit", FITBIT, "2026-10-04T23:00:00Z", "2026-10-05T07:00:00Z"), night("sam", SAMSUNG, "2026-10-04T23:30:00Z", "2026-10-05T07:30:00Z")],
+    });
+    const day = await sessionsOn(store, "2026-10-05");
+    expect(day.filter((s) => s.isMain)).toHaveLength(1);
+    expect(asleep(day)).toBe(8 * 60);
+  });
+});

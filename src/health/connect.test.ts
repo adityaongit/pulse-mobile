@@ -2,7 +2,7 @@
 // (a recorded workout's session) and its delete, gated on the write permission.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteRecordsByUuids, getGrantedPermissions, insertRecords, readRecords, requestPermission } from "react-native-health-connect";
-import { deleteExercise, readAll, saveExercise, skippedTypes, skippedWarning } from "./connect";
+import { deleteExercise, READ_TYPES, readAll, saveExercise, skippedTypes, skippedWarning } from "./connect";
 
 vi.mock("react-native", () => ({ Platform: { OS: "android" }, PermissionsAndroid: { check: vi.fn() } }));
 vi.mock("react-native-health-connect", () => ({ initialize: vi.fn(async () => true), readRecords: vi.fn(), getGrantedPermissions: vi.fn(async () => []), requestPermission: vi.fn(async () => []), insertRecords: vi.fn(async () => ["hc-1"]), deleteRecordsByUuids: vi.fn(async () => {}) }));
@@ -84,4 +84,9 @@ describe("the workout write", () => {
     await deleteExercise("hc-1");
     expect(deleteRecordsByUuids).toHaveBeenCalledWith("ExerciseSession", ["hc-1"], []);
   });
+});
+
+// #120: Health Connect held the person's lean body mass and Pulse showed none: the type was never read.
+it("#120: reads LeanBodyMass records", () => {
+  expect(READ_TYPES).toContain("LeanBodyMass");
 });

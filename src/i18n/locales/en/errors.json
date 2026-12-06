@@ -83,6 +83,7 @@
     "Vo2Max": "vo2max",
     "Weight": "weight",
     "BodyFat": "body fat",
+    "LeanBodyMass": "lean body mass",
     "FloorsClimbed": "floors climbed",
     "ElevationGained": "elevation gained",
     "Hydration": "hydration",

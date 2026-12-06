@@ -85,6 +85,7 @@
     "Vo2Max": "VO2 max",
     "Weight": "waga",
     "BodyFat": "tkanka tłuszczowa",
+    "LeanBodyMass": "beztłuszczowa masa ciała",
     "FloorsClimbed": "pokonane piętra",
     "ElevationGained": "przewyższenie",
     "Hydration": "nawodnienie",

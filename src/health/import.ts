@@ -28,7 +28,7 @@ import type {
 import type { LoggedEntryRow } from "@/data/store";
 import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HrSample, HrvSample, Metrics, Segment, Session, Stage, StepsMinute } from "@/data/types";
 import { emptyMetrics } from "@/data/types";
-import { addDays, localDay, localMidnight } from "@/lib/time";
+import { addDays, localDay, localMidnight, localMinutes } from "@/lib/time";
 import { finish, PAUSE_EVERY, type Steps } from "@/lib/yield";
 import { MIN_EXERCISE_SEC, uniqueExercises } from "./exerciseDedup";
 import { DEVICE_TYPE, RECORDING_METHOD } from "./origins";
@@ -235,6 +235,7 @@ export type ActiveCaloriesRecord = RecordResult<"ActiveCaloriesBurned">;
 export type Vo2MaxRecord = RecordResult<"Vo2Max">;
 export type WeightRecord = RecordResult<"Weight">;
 export type BodyFatRecord = RecordResult<"BodyFat">;
+export type LeanBodyMassRecord = RecordResult<"LeanBodyMass">;
 export type FloorsClimbedRecord = RecordResult<"FloorsClimbed">;
 export type ElevationGainedRecord = RecordResult<"ElevationGained">;
 export type HydrationRecord = RecordResult<"Hydration">;
@@ -294,6 +295,7 @@ export type HealthInput = {
   Vo2Max?: Vo2MaxRecord[];
   Weight?: WeightRecord[];
   BodyFat?: BodyFatRecord[];
+  LeanBodyMass?: LeanBodyMassRecord[];
   FloorsClimbed?: FloorsClimbedRecord[];
   ElevationGained?: ElevationGainedRecord[];
   Hydration?: HydrationRecord[];
@@ -458,16 +460,77 @@ export function mapSleep(records: SleepSessionRecord[], tz: string): { sessions:
     }
   }
 
+  const nights = joinNightParts(dropOverlapping(sessions), segments, tz);
+
   // The longest session of each wake day is the night's sleep; the rest are naps.
   const longest = new Map<string, Session>();
-  for (const s of sessions) {
+  for (const s of nights.sessions) {
     const cur = longest.get(s.day);
     if (!cur || s.endTs - s.startTs > cur.endTs - cur.startTs) longest.set(s.day, s);
   }
   for (const s of longest.values()) s.isMain = true;
 
-  sessions.sort((a, b) => a.startTs - b.startTs);
-  return { sessions, segments };
+  return nights;
+}
+
+/**
+ * The same sleep written by two apps (a Samsung watch and a Fitbit both on overnight, #121): of sessions that overlap,
+ * only the longest is kept (the first record on a tie), so a night isn't counted again as a nap on top of it.
+ */
+function dropOverlapping(sessions: Session[]): Session[] {
+  const kept: Session[] = [];
+  const byLength = sessions.map((s, i) => ({ s, i })).sort((a, b) => b.s.endTs - b.s.startTs - (a.s.endTs - a.s.startTs) || a.i - b.i);
+  for (const { s } of byLength) if (!kept.some((k) => s.startTs < k.endTs && k.startTs < s.endTs)) kept.push(s);
+  return kept;
+}
+
+/** Longest awake stretch inside one night, and the local hours [22:00, 06:00) it has to start in. */
+const NIGHT_GAP_SEC = 3 * 3600;
+const nightGap = (startTs: number, tz: string) => {
+  const m = localMinutes(startTs, tz);
+  return m >= 22 * 60 || m < 6 * 60;
+};
+
+/**
+ * One night written as parts (asleep 23:00–02:00, awake, asleep 04:00–08:00, #122): Google Health shows one broken night,
+ * Health Connect holds a session per part. A part that starts within three hours of the previous part's end, where that
+ * end falls between 22:00 and 06:00 local, joins it: one session from the first start to the last end, under the first
+ * part's id, the gap counted awake. Stage minutes and the hypnogram stay only when every part had them.
+ * ponytail: fixed hours and gap; a night-shift sleeper's broken day sleep stays in parts.
+ */
+function joinNightParts(sessions: Session[], segments: Segment[], tz: string): { sessions: Session[]; segments: Segment[] } {
+  const ordered = [...sessions].sort((a, b) => a.startTs - b.startTs);
+  const segsOf = new Map<string, Segment[]>();
+  for (const g of segments) segsOf.set(g.sessionId, [...(segsOf.get(g.sessionId) ?? []), g]);
+  const out: Session[] = [];
+  const outSegs = new Map<string, Segment[]>();
+  const sum = (a: number | null, b: number | null) => (a === null || b === null ? null : a + b);
+  for (const s of ordered) {
+    const prev = out.at(-1);
+    const gap = prev ? s.startTs - prev.endTs : Infinity;
+    if (!prev || gap < 0 || gap > NIGHT_GAP_SEC || !nightGap(prev.endTs, tz)) {
+      out.push({ ...s });
+      outSegs.set(s.id, segsOf.get(s.id) ?? []);
+      continue;
+    }
+    const staged = prev.stagesStatus === "SUCCEEDED" && s.stagesStatus === "SUCCEEDED";
+    const prevSegs = outSegs.get(prev.id) ?? [];
+    const sSegs = segsOf.get(s.id) ?? [];
+    outSegs.set(prev.id, prevSegs.length && sSegs.length
+      ? [...prevSegs, { sessionId: prev.id, startTs: prev.endTs, endTs: s.startTs, stage: "awake" }, ...sSegs.map((g) => ({ ...g, sessionId: prev.id }))]
+      : []);
+    Object.assign(prev, {
+      day: s.day,
+      endTs: s.endTs,
+      stagesStatus: staged ? "SUCCEEDED" : null,
+      asleepMin: sum(prev.asleepMin, s.asleepMin),
+      awakeMin: sum(sum(prev.awakeMin, s.awakeMin), Math.round(gap / 60)),
+      deepMin: staged ? sum(prev.deepMin, s.deepMin) : null,
+      lightMin: staged ? sum(prev.lightMin, s.lightMin) : null,
+      remMin: staged ? sum(prev.remMin, s.remMin) : null,
+    });
+  }
+  return { sessions: out, segments: out.flatMap((s) => outSegs.get(s.id) ?? []) };
 }
 
 // ───────────────────────────── heart rate ─────────────────────────────
@@ -864,6 +927,7 @@ export type MetricsInput = Pick<
   | "Vo2Max"
   | "Weight"
   | "BodyFat"
+  | "LeanBodyMass"
 >;
 
 /**
@@ -898,7 +962,8 @@ export function* mapMetricsSteps(input: MetricsInput, sessions: Session[], steps
   const vo2 = instant(input.Vo2Max);
   const weight = instant(input.Weight);
   const fat = instant(input.BodyFat);
-  for (const xs of [hrv, rhr, resp, spo2, vo2, weight, fat]) for (const x of xs) days.add(x.day);
+  const lean = instant(input.LeanBodyMass);
+  for (const xs of [hrv, rhr, resp, spo2, vo2, weight, fat, lean]) for (const x of xs) days.add(x.day);
   const skin = (input.SkinTemperature ?? []).map((r) => ({ r, w: interval(r) }));
   for (const { w } of skin) days.add(localDay(w.endTs, tz));
 
@@ -923,6 +988,11 @@ export function* mapMetricsSteps(input: MetricsInput, sessions: Session[], steps
     // Weight and body fat: the latest reading of the local day, as the web maps Google's sample types.
     const latestWeight = weight.filter((x) => x.day === day).at(-1);
     const latestFat = fat.filter((x) => x.day === day).at(-1);
+    // A scale that writes lean mass and weight but no body fat (#120): body fat is what the lean mass leaves of the latest
+    // weight at or before it.
+    const latestLean = latestFat ? undefined : lean.filter((x) => x.day === day).at(-1);
+    const leanWeight = latestLean && weight.filter((x) => x.t <= latestLean.t).at(-1);
+    const leanFatPct = latestLean && leanWeight ? 100 * (1 - latestLean.r.mass.inKilograms / leanWeight.r.weight.inKilograms) : null;
 
     // Skin temperature: records overlapping the main sleep (else the morning window), deltas pooled.
     const tempWindow = night ?? morning;
@@ -937,7 +1007,7 @@ export function* mapMetricsSteps(input: MetricsInput, sessions: Session[], steps
       nightlyTempC = tempBaselineC + (meanDelta ?? 0);
     }
 
-    const has = hrvMs !== null || respBpm !== null || spo2Pct !== null || !!latestRhr || dayVo2.length > 0 || !!latestWeight || !!latestFat || nightlyTempC !== null;
+    const has = hrvMs !== null || respBpm !== null || spo2Pct !== null || !!latestRhr || dayVo2.length > 0 || !!latestWeight || !!latestFat || !!latestLean || nightlyTempC !== null;
     if (!has) continue;
     const m = row(day);
     m.hrvMs = hrvMs === null ? null : round1(hrvMs);
@@ -947,7 +1017,7 @@ export function* mapMetricsSteps(input: MetricsInput, sessions: Session[], steps
     m.vo2maxDaily = estimatedVo2 ? round1(estimatedVo2.r.vo2MillilitersPerMinuteKilogram) : null;
     m.vo2maxRun = measuredVo2 ? round1(measuredVo2.r.vo2MillilitersPerMinuteKilogram) : null;
     m.weightKg = latestWeight ? round1(latestWeight.r.weight.inKilograms) : null;
-    m.bodyFatPct = latestFat ? round1(latestFat.r.percentage) : null;
+    m.bodyFatPct = latestFat ? round1(latestFat.r.percentage) : leanFatPct !== null && leanFatPct > 0 && leanFatPct < 100 ? round1(leanFatPct) : null;
     m.nightlyTempC = nightlyTempC === null ? null : round2(nightlyTempC);
     m.tempBaselineC = tempBaselineC === null ? null : round2(tempBaselineC);
     m.tempSdC = null;
