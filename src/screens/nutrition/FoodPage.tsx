@@ -191,12 +191,12 @@ export function FoodPage() {
   const { t } = useTranslation("nutrition");
   const { d, edit: editId } = useLocalSearchParams<{ d?: string; edit?: string }>();
   const { custom, ready } = useNutritionTargets();
-  const { data: vm } = useScreen((ctx) => (ready ? getNutrition(ctx, custom).then((v) => ({ v, day: parseDay(d, todayOf(ctx)).d })) : Promise.resolve(null)), ["nutrition", custom, ready, d]);
+  const { data: vm } = useScreen((ctx) => (ready ? getNutrition(ctx, custom, parseDay(d, todayOf(ctx)).d) : Promise.resolve(null)), ["nutrition", custom, ready, d]);
   if (!vm) return <TaskPage title={editId ? t("food.titleEdit") : t("food.titleLog")}><View className="h-40" /></TaskPage>;
-  const edit = editId ? (vm.v.meals.flatMap((g) => g.items).find((f) => f.id === editId && f.source === "pulse") ?? null) : null;
-  const at = edit ? wallOf(edit.ts, vm.v.timeZone) : defaultAt({ day: vm.day, today: vm.v.today, timeZone: vm.v.timeZone });
+  const edit = editId ? (vm.meals.flatMap((g) => g.items).find((f) => f.id === editId && f.source === "pulse") ?? null) : null;
+  const at = edit ? wallOf(edit.ts, vm.timeZone) : defaultAt({ day: vm.day, today: vm.today, timeZone: vm.timeZone });
   const meal = edit && edit.meal !== "UNKNOWN" ? edit.meal : mealAt(at.slice(11, 16));
-  return <Sheet edit={edit} at={at} meal={meal} timeZone={vm.v.timeZone} today={vm.day === vm.v.today ? { kcal: vm.v.totals.kcal, protein: vm.v.totals.protein } : null} />;
+  return <Sheet edit={edit} at={at} meal={meal} timeZone={vm.timeZone} today={vm.day === vm.today ? { kcal: vm.totals.kcal, protein: vm.totals.protein } : null} />;
 }
 
 function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem | null; at: string; meal: Meal; timeZone: string; today: { kcal: number | null; protein: number | null } | null }) {

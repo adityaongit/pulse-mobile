@@ -27,7 +27,7 @@
     "other": "Otro"
   },
   "today": {
-    "a11y": "Hoy {{eaten}} de {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Nada registrado hoy",
     "soFar": "Hoy hasta ahora",
     "ofTarget": "de {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "Aún no hay días con comida registrada",
     "days": "{{days}} de {{span}} días",
     "title": "Promedios diarios",
-    "body": "Sobre los días con comida registrada, antes de hoy. Un día sin registros no baja el promedio.",
+    "body": "Los promedios incluyen los días anteriores con alimentos registrados.",
     "last7": "Últimos 7 días",
     "last30": "Últimos 30 días"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Calorías diarias, últimos 30 días",
     "target": "Objetivo",
     "empty": "No hay comida registrada en los últimos 30 días.",
-    "note": "Hoy aún no termina. La línea punteada es tu objetivo."
+    "note": "La línea discontinua indica el objetivo diario."
   },
   "screen": {
     "addFood": "Añadir comida",
@@ -89,7 +89,8 @@
     "rematched": "Pulse vuelve a emparejar {{title}} con Fitbit",
     "editTargets": "Editar",
     "yours": "Tuyo",
-    "suggested": "Sugerido"
+    "suggested": "Sugerido",
+    "emptyDay": "No hay alimentos registrados para este día."
   },
   "food": {
     "titleEdit": "Editar comida",
@@ -210,8 +211,8 @@
     "summary": "{{in}} kcal ingeridas · {{out}} kcal gastadas",
     "calIn": "{{in}} kcal ingeridas",
     "calOut": "{{out}} kcal gastadas",
-    "noFood": "Hoy no has registrado comida",
-    "noBurn": "Todavía no hay calorías gastadas hoy",
+    "noFood": "No hay alimentos registrados para este día.",
+    "noBurn": "Sin gasto calórico registrado.",
     "goal": "Objetivo diario {{goal}} kcal",
     "deficit": "{{kcal}} kcal de déficit hasta ahora",
     "surplus": "{{kcal}} kcal de superávit hasta ahora",
@@ -222,6 +223,6 @@
     "out": "Calorías gastadas",
     "goalPill": "Objetivo",
     "chartSummary": "Calorías ingeridas frente a gastadas, últimos 7 días. Objetivo diario: {{goal}} kcal.",
-    "note": "Por debajo es menos del 90 % de tu objetivo diario, En la zona de 90 a 110 %, Por encima más del 110 %. Hoy todavía no ha terminado."
+    "note": "Por debajo es menos del 90 % de tu objetivo diario, En la zona de 90 a 110 %, Por encima más del 110 %."
   }
 }

@@ -199,7 +199,8 @@ describe("parity with the web app", () => {
     // 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores the what-if plan. Version 33's value was "d67ef409b32b162f".
     // 35: Pulse Age's cardio is one Active Zone Minutes term, weighted once. Version 34's value was "d26a5f9b186528ab".
     // 36: Health Monitor's HRV is one-sided (issue #112). Version 35's value was "a9b1f080eecea71e".
-    "daily_scores.scoring_version": "35b5f90fccadfebf",
+    // 38: whole-night sleep regularity, complete activity weeks and calibration progress.
+    "daily_scores.scoring_version": "db3ece13631b6d6f",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -226,7 +227,7 @@ describe("parity with the web app", () => {
     // "ccb090c5c5766471".
     // Version 33: the night's need follows WHOOP's strain sigmoid and half-bank debt (fix 19); today's Sleep Performance
     // 86.4 → 77.3 (7 h 13 min asleep against a 521 min need). Version 32's value was "f145dca5e4ad925d".
-    "daily_scores.sleep": "9c998fced2d796b8",
+    "daily_scores.sleep": "7da71e540a7872cb",
     // A worn day too short of heart rate for an Effort is missing, not 0 (src/pipeline/scores.ts scoreTrainingLoad): the
     // band-back day 2026-09-10 (32 samples) no longer pulls the acute load down, so from that day on the ACWR differs
     // (0.82 there, was 0.73) and the run of days restarts one day later. The web's value was "c6a22d117dfa06bc".
@@ -301,7 +302,7 @@ describe("parity with the web app", () => {
     // Version 29: its resting HR is the day's (dayRestingHr). Version 28's value was "441bbc0fac119709".
     // Version 34: overlap-adjusted contributions, neutral gaps, revised RHR/VO2 curves and the week's what-if targets.
     // Version 35: one cardio term (zones 2–3 once, zones 4–5 twice) in place of two zone terms. Version 34's value was "26d3b8b3730062d8".
-    "daily_scores.healthspan": "31b7b4465c200a6e",
+    "daily_scores.healthspan": "8574222f2f3208aa",
     // Version 19: the VO2 max categories use Garmin's percentile cut-offs, 40 / 60 / 80 / 95 (were 20 / 40 / 60 / 80), so
     // today's 45.3 at the 61st percentile reads Good, not Excellent; percentiles are unchanged. Version 18's value was
     // "cfad8d1954c878ed".
@@ -334,7 +335,7 @@ describe("parity with the web app", () => {
     // "60efbad5a80cb17c".
     // Version 29: HRV, resting HR and Recovery averages follow Fitbit's vitals. Version 28's value was "1d3f0b8d953960c6".
     // Version 33: sleep and Recovery averages follow the new need. Version 32's value was "f8047bb194a9f3e4".
-    reports: "0ed0219dfbb7b139",
+    reports: "44cbaa4acfbc01cf",
   };
   const canon = (v: unknown): unknown =>
     typeof v === "number"

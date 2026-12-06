@@ -4,7 +4,7 @@ import { i18n } from "@/i18n/config";
 import { inUnits, quantity, shownValue } from "@/lib/units";
 import { metricLabel } from "@/lib/metricLabels";
 import { fitnessLevel } from "@/core/algorithms/fitnessLevel";
-import { healthspanConfig, type HealthspanContribution } from "@/core/algorithms/healthspan";
+import type { HealthspanContribution } from "@/core/algorithms/healthspan";
 import { PULSE_AGE_FACTORS } from "@/core/engine/pulseAge";
 import { minuteMeanHr } from "@/core/algorithms/stress";
 import type { LoadStatus } from "@/core/engine/strain";
@@ -253,7 +253,7 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
 
   let result: HealthspanVM["result"];
   if (!hs) result = none("no_data");
-  else if (hs.reason !== null) result = none("calibrating", Math.max(1, 20 - hs.dataDays));
+  else if (hs.reason !== null) result = none(hs.reason);
   else
     result = ok(
       { pulseAge: hs.pulseAge, deltaYears: hs.deltaYears, pace: hs.paceOfAging ?? null, paceDays: hs.paceDays ?? null, paceProvisional: hs.paceProvisional, vo2maxSource: hs.vo2maxSource },
@@ -269,10 +269,11 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
     const c = contributions.find((x) => x.key === key);
     const display = (v: number) => (key === "sri" ? Math.max(0, v) : v);
     const target = c ? display(c.reference) : 0;
+    const valueLabel = key === "vo2max" && c && hs?.reason === null && hs.vo2maxDay ? i18n.t("health:hs.vo2From", { date: formatDay(hs.vo2maxDay, DAY.monthDay) }) : undefined;
     const caption =
       key === "vo2max" && hs?.reason === null
         ? hs.vo2maxSource
-          ? [i18n.t(`health:hs.${VO2_CAPTION[hs.vo2maxSource]}`), hs.vo2maxDay && i18n.t("health:hs.vo2From", { date: formatDay(hs.vo2maxDay, DAY.monthDay) })].filter(Boolean).join(" · ")
+          ? [i18n.t(`health:hs.${VO2_CAPTION[hs.vo2maxSource]}`), valueLabel].filter(Boolean).join(" · ")
           : i18n.t("health:hs.vo2Needs")
         : key === "leanMass"
           ? c
@@ -288,6 +289,7 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
       target,
       years: c ? c.years : null,
       ...(caption && { caption }),
+      ...(valueLabel && { valueLabel }),
     };
   });
 
@@ -309,6 +311,7 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
     insight: hs && hs.reason === null ? healthspanInsight(hs.paceOfAging, hs.deltaYears, contributions, hs.termsUsed) : null,
     history,
     contributors,
+    measuredFactors: hs && hs.reason !== null ? hs.measuredFactors ?? null : null,
     plan: hs?.reason === null ? hs.plan ?? [] : [],
   };
 }
@@ -323,7 +326,7 @@ function leanCaption(c: HealthspanContribution, b: HealthspanBody | null | undef
 }
 type HealthspanBody = Extract<NonNullable<DayRow["healthspan"]>, { reason: null }>["bodyComposition"];
 
-/** `termsUsed`: how many of Pulse Age's 9 inputs it rests on (absent on rows stored before scoring version 10). */
+/** `termsUsed`: how many of Pulse Age's inputs it rests on (absent on rows stored before scoring version 10). */
 function healthspanInsight(pace: number | null, deltaYears: number, cs: HealthspanContribution[], termsUsed: number | undefined) {
   const title = i18n.t(
     pace == null
@@ -344,7 +347,7 @@ function healthspanInsight(pace: number | null, deltaYears: number, cs: Healthsp
   const label = (c: HealthspanContribution) => (i18n.language.startsWith("en") ? HS_META[c.key].label.toLowerCase() : HS_META[c.key].label);
   const parts = [
     pace == null
-      ? i18n.t("health:insight.paceNone", { days: healthspanConfig.paceMinDays })
+      ? i18n.t("health:insight.paceNone")
       : i18n.t("health:insight.paceIs", { pace: localeFixed(pace, 1) }),
   ];
   if (best && best.years < 0) parts.push(i18n.t("health:insight.boost", { label: label(best), years: localeFixed(Math.abs(best.years), 1) }));

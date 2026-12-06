@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import Svg, { Path } from "react-native-svg";
 import { DATA_COLORS, type DataColor } from "@/lib/bands";
 import { ringShare } from "@/lib/charts";
-import { FORMATS } from "@/lib/format";
+import { dayLabel, FORMATS } from "@/lib/format";
 import { progressOf } from "@/nutrition/targets";
 import type { NutritionVM } from "@/queries/nutrition";
 import { Card } from "@/ui/Card";
@@ -56,13 +56,13 @@ export function Today({ vm }: { vm: NutritionVM }) {
   return (
     <View className="items-center gap-6">
       <View className="items-center gap-3">
-        <View accessible accessibilityLabel={tr("today.a11y", { eaten: show(t.kcal, grouped), target: grouped(kcal) })}>
+        <View accessible accessibilityLabel={tr("today.a11y", { day: dayLabel(vm.day, vm.today), eaten: show(t.kcal, grouped), target: grouped(kcal) })}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <ScoreDial variant="stat" size="lg" value={t.kcal} reason={t.kcal === null ? "no_data" : null} max={kcal} format="grouped" label={tr("unit.kcal")} color={left < 0 ? "warning" : "energy-active"} />
           </View>
         </View>
         <View className="items-center gap-1">
-          <Text className={LABEL}>{t.kcal === null ? tr("today.nothing") : tr("today.soFar")}</Text>
+          <Text className={LABEL}>{vm.day === vm.today ? (t.kcal === null ? tr("today.nothing") : tr("today.soFar")) : dayLabel(vm.day, vm.today)}</Text>
           <Text className="text-sm font-medium leading-5 text-muted-foreground">{tr("today.ofTarget", { target: grouped(kcal) })}</Text>
           <Text className={cn(CAPTION, "text-center")}>{left > 0 ? tr("today.left", { kcal: grouped(left) }) : left < 0 ? tr("today.over", { kcal: grouped(-left) }) : tr("today.reached")}</Text>
         </View>

@@ -56,7 +56,7 @@
     "hoursOfSleep": "Tempo trascorso a dormire durante la sessione di sonno principale, esclusi i periodi di veglia.",
     "stressMonitor": "Quanto sta lavorando il tuo corpo, da 0 a 100, dalla frequenza cardiaca rispetto agli ultimi 30 giorni e dall’HRV notturno. Gli allenamenti sono esclusi.",
     "healthMonitor": "I tuoi parametri vitali notturni rispetto alle ultime 30 notti. Le letture insolite sono segnali da tenere d’occhio, non diagnosi.",
-    "healthspan": "Pulse Age trasforma nove fattori di sonno, attività e forma fisica dei 28 giorni che terminano ogni domenica in anni in più o in meno rispetto alla tua età.",
+    "healthspan": "Pulse Age considera i 28 giorni che terminano ogni domenica. Pulse Age richiede 5 misurazioni su otto.",
     "fitness": "La tua forma aerobica stimata e il tuo carico di allenamento, in base alle misurazioni disponibili da Health Connect.",
     "heartRate": "Battiti al minuto registrati durante la giornata. I vuoti significano che non c’era nessuna lettura.",
     "heartRateVariability": "Variazione del tempo tra i battiti durante il sonno, in millisecondi. Confrontala con il tuo intervallo abituale.",

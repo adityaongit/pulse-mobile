@@ -56,7 +56,7 @@
     "hoursOfSleep": "Schlafzeit während deiner Hauptschlafphase, ohne Wachphasen.",
     "stressMonitor": "Wie stark dein Körper arbeitet, von 0 bis 100, aus der Herzfrequenz im Vergleich zu deinen letzten 30 Tagen und der HRV in der Nacht. Workouts bleiben außen vor.",
     "healthMonitor": "Deine nächtlichen Vitalwerte im Vergleich zu deinen letzten 30 Nächten. Auffällige Werte sind Signale zum Beobachten, keine Diagnosen.",
-    "healthspan": "Pulse Age wandelt neun Schlaf-, Aktivitäts- und Fitnessfaktoren aus den 28 Tagen bis zu jedem Sonntag in Jahre um, die du älter oder jünger bist als dein Alter.",
+    "healthspan": "Pulse Age nutzt die 28 Tage bis zum jeweiligen Sonntag. Pulse Age benötigt 5 von acht Messwerten.",
     "fitness": "Deine geschätzte aerobe Fitness und Trainingsbelastung, basierend auf den Messwerten, die Health Connect liefert.",
     "heartRate": "Herzschläge pro Minute, über den Tag aufgezeichnet. Lücken bedeuten, dass kein Messwert verfügbar war.",
     "heartRateVariability": "Schwankung der Zeit zwischen Herzschlägen im Schlaf, in Millisekunden. Vergleiche sie mit deinem eigenen üblichen Bereich.",

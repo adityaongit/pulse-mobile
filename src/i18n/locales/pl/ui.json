@@ -41,14 +41,14 @@
     "tookOff_other": ", odjęło {{count}} punktu",
     "pts": " pkt",
     "baseline": "Zwykle {{low}} - {{high}}{{unit}}",
-    "healthspanSentence": "{{label}}: średnia z 6 miesięcy {{value}}{{recent}}{{years}}",
+    "healthspanSentence": "{{label}} · {{period}} {{value}}{{recent}}{{years}}",
     "recentAverage": ", średnia z 30 dni {{value}}",
     "noChangeYears": ", bez zmiany w latach",
     "yearsYounger": ", o {{years}} lat mniej",
     "yearsOlder": ", o {{years}} lat więcej",
-    "avg6m": "Śr. z 6 mies.",
     "avg30d": "Śr. z 30 dni",
-    "years": "lat"
+    "years": "lat",
+    "avg28d": "Średnia z 28 dni"
   },
   "dial": {
     "recovery": "Recovery",

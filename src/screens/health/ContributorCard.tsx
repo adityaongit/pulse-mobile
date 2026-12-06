@@ -106,6 +106,7 @@ export function ContributorCard({ title, items }: { title: string; items: Health
                   icon={ICON[c.key]}
                   label={c.label}
                   metric={c.metric.value === null ? c.metric : { ...c.metric, value: c.metric.value * k }}
+                  valueLabel={c.valueLabel}
                   recent={null}
                   unit={s.unit}
                   format={s.format}
@@ -126,6 +127,7 @@ export function ContributorCard({ title, items }: { title: string; items: Health
                   {c.metric.value !== null && <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("contributor.target", { value: show(c.target) })}</Text>}
                   {/* Lean body mass without body fat or height: where to add them. */}
                   {c.key === "leanMass" && c.metric.value === null && <TextLink href="/profile">{t("contributor.openProfile")}</TextLink>}
+                  {c.key === "vo2max" && c.metric.value === null && <TextLink href="/health/fitness">{t("title.fitness")}</TextLink>}
                   {!!HS_TREND[c.key] && <TextLink href={trendHref(HS_TREND[c.key])}>{t("contributor.viewTrend")}</TextLink>}
                 </Animated.View>
               )}

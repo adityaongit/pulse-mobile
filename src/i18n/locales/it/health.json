@@ -73,13 +73,10 @@
   },
   "firstAge": {
     "title": "Crea il tuo primo Pulse Age",
-    "recordedDays": "Giorni registrati",
-    "daysOf": "{{done}} giorni su {{total}}",
     "measuresReady": "{{ready}} misure su {{total}} pronte",
-    "height": "Altezza",
-    "heightHint": "Facoltativo. Aggiunge la massa magra.",
     "rowAria": "{{title}}: {{detail}}",
-    "rowAriaDone": "{{title}}: {{detail}}, fatto"
+    "rowAriaDone": "{{title}}: {{detail}}, fatto",
+    "requirement": "Pulse Age richiede {{minimum}} misurazioni su otto."
   },
   "pace": {
     "slow": "Lento",
@@ -87,9 +84,9 @@
     "noChange": "Nessun cambiamento rispetto alla settimana scorsa",
     "slower": "Più lento rispetto alla settimana scorsa",
     "faster": "Più veloce rispetto alla settimana scorsa",
-    "younger": "invecchi più lentamente",
-    "older": "invecchi più velocemente",
-    "normal": "invecchi al ritmo normale"
+    "younger": "Più giovane della tua età",
+    "older": "Più vecchio della tua età",
+    "normal": "Vicino alla tua età"
   },
   "rhythm": {
     "latest": "Ultimo ECG",
@@ -117,7 +114,7 @@
     "reading": "In diretta, {{ago}}"
   },
   "hub": {
-    "noHealthspan": "Pulse Age compare dopo circa 3 settimane di dati.",
+    "noHealthspan": "Pulse Age richiede 5 misurazioni su otto.",
     "noReading": "nessuna lettura",
     "inRange": "nella norma",
     "outRange": "fuori norma",
@@ -172,8 +169,8 @@
     "nextUpdate_one": "Prossimo aggiornamento tra {{count}} giorno",
     "nextUpdate_many": "Prossimo aggiornamento tra {{count}} di giorni",
     "nextUpdate_other": "Prossimo aggiornamento tra {{count}} giorni",
-    "paceProvisional": "Pace of Aging usa una finestra di 6 mesi. Si consolida man mano che lo storico cresce.",
-    "paceNormal": "Confronta i tuoi ultimi 30 giorni con il tuo Pulse Age a 6 mesi.",
+    "paceProvisional": "Pulse Age si consolida man mano che arrivano più dati.",
+    "paceNormal": "Pace of Aging è il tuo Pulse Age diviso per la tua età, da 0,6x a 1,6x.",
     "yourAgeRef": "La tua età"
   },
   "info": {
@@ -188,7 +185,7 @@
     "fitnessTitle": "Informazioni su Fitness",
     "fitnessBody": "Il VO2 max è la quantità massima di ossigeno che il tuo corpo può usare durante uno sforzo intenso. Pulse lo confronta con persone della tua età e del tuo sesso dal registro FRIEND. Training Load confronta gli allenamenti dell’ultima settimana con quelli delle ultime sei; da 1,5 in su è un picco.",
     "healthspanTitle": "Informazioni su Healthspan",
-    "healthspanBody": "Pulse Age stima l’età che dimostra il tuo corpo, da nove abitudini e parametri vitali nei 28 giorni che finiscono ogni domenica. Pace of Aging indica quanto velocemente si muove il tuo Pulse Age: gli ultimi 30 giorni rispetto agli ultimi 6 mesi. 1,0x è un anno all’anno; meno è più lento. Sono stime per uso personale, non una valutazione medica.",
+    "healthspanBody": "Pulse Age considera i 28 giorni che terminano ogni domenica. Pulse Age richiede 5 misurazioni su otto. Pace of Aging è il tuo Pulse Age diviso per la tua età, da 0,6x a 1,6x. Sono stime per uso personale, non una valutazione medica.",
     "hrTitle": "Informazioni sulla frequenza cardiaca",
     "hrBody1": "La tua fascia registra la frequenza cardiaca durante il giorno. L’app Google Health la condivide con Health Connect e Pulse la legge da lì.",
     "hrBody2": "Mentre questa schermata mostra oggi, nuove letture compaiono circa ogni minuto, qualche minuto dietro il tuo braccialetto.",
@@ -288,7 +285,7 @@
     "vo2Daily": "Stima di Fitbit",
     "vo2Estimate": "Stimato da frequenza cardiaca a riposo e attività",
     "vo2From": "del {{date}}",
-    "vo2Needs": "Il tuo dispositivo non ha inviato il VO2 max negli ultimi 90 giorni. Di solito Fitbit lo registra dopo una corsa all'aperto con GPS.",
+    "vo2Needs": "Per Pulse Age serve un valore VO2 max da Health Connect in questi 90 giorni. Pulse usa la propria stima per Fitness Age.",
     "leanNeeds": "Serve il grasso corporeo o l’altezza",
     "leanBodyFat": "{{pct}}% di grasso corporeo",
     "leanMass": "{{lean}} {{unit}} di massa magra, {{fat}} {{unit}} di grasso",
@@ -300,11 +297,11 @@
     "younger": "Più giovane della tua età",
     "older": "Più vecchio della tua età",
     "close": "Vicino alla tua età",
-    "slower": "Invecchi più lentamente",
-    "faster": "Invecchi più in fretta",
-    "steady": "Stabile e in salute",
-    "paceNone": "Pace of Aging compare quando {{days}} degli ultimi 30 giorni hanno dati.",
-    "paceIs": "Il tuo Pace of Aging è {{pace}}x, dagli ultimi 30 giorni rispetto agli ultimi 6 mesi.",
+    "slower": "Più giovane della tua età",
+    "faster": "Più vecchio della tua età",
+    "steady": "Vicino alla tua età",
+    "paceNone": "nessuna lettura",
+    "paceIs": "Pace of Aging · {{pace}}×",
     "boost": "Il tuo maggior vantaggio è {{label}}, che vale {{years}} anni.",
     "adds": "{{label}} aggiunge di più, {{years}} anni.",
     "termsSome": "Il calcolo si basa su {{used}} dati su {{total}}. I dati mancanti contribuiscono per zero anni.",

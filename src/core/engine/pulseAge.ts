@@ -151,28 +151,30 @@ function whatIfPlan(age: number, sex: Sex, days: readonly PulseAgeDay[], factors
   return plan.sort((a, b) => priority(b) - priority(a) || b.benefitYears - a.benefitYears);
 }
 
+type PulseAgeInput = { age: number; sex: Sex; days: readonly PulseAgeDay[]; vo2: readonly number[]; leanPct: readonly number[] };
+
 /**
  * Pulse Age for the week starting W, from the 28 calendar days before W (oldest first) and the VO2 max and lean-mass %
  * readings in them. `age` is chronological age at W in years (365.25-day years). Null below MIN_FACTORS factors.
  */
-export function pulseAge(a: { age: number; sex: Sex; days: readonly PulseAgeDay[]; vo2: readonly number[]; leanPct: readonly number[] }): PulseAge | null {
+export function assessPulseAge(a: PulseAgeInput): { measured: PulseAgeFactor[]; score: PulseAge | null } {
   const finite = (xs: (number | null)[]) => xs.filter((v): v is number => v != null && Number.isFinite(v));
   const daily = (key: keyof PulseAgeDay) => finite(a.days.map((d) => d[key]));
   const average = (values: readonly number[], fullConfidenceDays: number) => ({
     value: mean(values), confidence: Math.min(1, values.length / fullConfidenceDays),
   });
-  const weekly = (values: number[], strength = false) => {
-    const total = values.reduce((sum, v) => sum + v, 0);
+  const weekly = (of: (d: PulseAgeDay) => number | null, strength = false) => {
+    const weeks = weeklyTotals(a.days, of);
     // Without a recorded strength session the watch cannot distinguish missing logs from inactivity.
-    if (!values.length || (strength && total === 0)) return { value: null, confidence: 0 };
-    return { value: total * (7 / WINDOW_DAYS), confidence: Math.min(1, values.length / 20) };
+    if (strength && !weeks.some((minutes) => minutes > 0)) return { value: null, confidence: 0 };
+    return { value: mean(weeks), confidence: Math.min(1, weeks.length * 7 / 20) };
   };
   const inputs = {
     sleepHours: average(daily("sleepHours"), 20),
     sri: average(daily("sri"), 20),
     steps: average(daily("steps"), 20),
-    cardio: weekly(finite(a.days.map(cardioMin))),
-    strength: weekly(daily("strengthMin"), true),
+    cardio: weekly(cardioMin),
+    strength: weekly((d) => d.strengthMin, true),
     restingHr: average(daily("restingHr"), 20),
     vo2max: average(a.vo2.filter(Number.isFinite), 1),
     leanMass: average(a.leanPct.filter(Number.isFinite), 1),
@@ -184,12 +186,15 @@ export function pulseAge(a: { age: number; sex: Sex; days: readonly PulseAgeDay[
     return { key, value, hazard: hr, years: hr == null ? null : factorYears(key, hr), confidence };
   });
   const present = factors.filter((f) => f.years != null);
-  if (present.length < MIN_FACTORS) return null;
+  const measured = present.map((f) => f.key);
+  if (present.length < MIN_FACTORS) return { measured, score: null };
   const delta = present.reduce((s, f) => s + f.years!, 0);
   const pulse = clamp(a.age + delta, 0, 150);
   const plan = whatIfPlan(a.age, a.sex, a.days, factors, a.age + delta);
-  return { pulseAge: pulse, deltaYears: pulse - a.age, confidence: mean(factors.map((f) => f.confidence))!, present: present.length, factors, plan };
+  return { measured, score: { pulseAge: pulse, deltaYears: pulse - a.age, confidence: mean(factors.map((f) => f.confidence))!, present: present.length, factors, plan } };
 }
+
+export const pulseAge = (a: PulseAgeInput): PulseAge | null => assessPulseAge(a).score;
 
 /** The projection rate: Pulse Age over age, within 0.6–1.6 (display only, the study's projection). */
 export const paceOf = (pulse: number, age: number) => (age > 0 ? clamp(pulse / age, 0.6, 1.6) : 0.6);

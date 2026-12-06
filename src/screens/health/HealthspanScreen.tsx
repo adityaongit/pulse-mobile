@@ -70,7 +70,6 @@ export function HealthspanScreen() {
   if (!data) return error ? <ErrorView detail title={t("title.healthspan")} retry={reload} /> : <HealthspanLoading />;
   const { vm } = data;
   const r = vm.result.value;
-  // halo leaves Pace of Aging out until 21 of the last 31 days have a Recovery: calibrating until then.
   const pace = r && r.pace !== null ? { value: r.pace, reason: null, provisional: r.paceProvisional } : { value: null, reason: r ? ("calibrating" as const) : vm.result.reason, provisional: false };
   const hasHistory = vm.history.some((p) => p.value !== null);
   const group = (g: "sleep" | "strain" | "fitness") => vm.contributors.filter((c) => c.group === g);

@@ -173,7 +173,7 @@ describe("Healthspan, Fitness and Heart rate", () => {
     expect(vm.contributors.find((c) => c.key === "vo2max")!.caption).toBe("Measured");
     expect(vm.history.length).toBeLessThanOrEqual(26);
     expect(vm.history.at(-1)!.day <= TODAY).toBe(true);
-    expect(vm.insight?.title).toMatch(/Aging slower|Aging faster|Steady and healthy/);
+    expect(vm.insight?.title).toMatch(/Younger than your age|Older than your age|Close to your age/);
     // A week before the data starts: no result, said why.
     const before = await getHealthspan(addDays(ANCHOR, -7), ctx);
     inspect(before, "healthspan@before");
@@ -193,6 +193,17 @@ describe("Healthspan, Fitness and Heart rate", () => {
     const vm = await getHealthspan(sunday, { ...ctx, store: previous });
     expect(vm.result.value?.pulseAge).toBe(legacy.pulseAge);
     expect(vm.plan).toEqual([]);
+    const sourceDay = addDays(sunday, -40);
+    await previous.putScores({ ...row, healthspan: { ...legacy, vo2maxDay: sourceDay } });
+    const carried = (await getHealthspan(sunday, { ...ctx, store: previous })).contributors.find((c) => c.key === "vo2max")!;
+    expect(carried.valueLabel).toBe("from Aug 18");
+    expect(carried.caption).toContain(carried.valueLabel!);
+    // A local Fitness Age estimate can coexist with a week without an imported VO2 max reading.
+    await previous.putScores({ ...row, healthspan: { ...legacy, vo2maxSource: null, contributions: legacy.contributions.filter((c) => c.key !== "vo2max") } });
+    const missing = (await getHealthspan(sunday, { ...ctx, store: previous })).contributors.find((c) => c.key === "vo2max")!;
+    expect(missing.metric.value).toBeNull();
+    expect(missing.years).toBeNull();
+    expect(missing.caption).toContain("Health Connect");
   });
 
   it("Fitness: VO2 max, training load and 90 days of fitness, fatigue and form", async () => {

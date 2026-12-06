@@ -27,7 +27,7 @@
     "other": "Altro"
   },
   "today": {
-    "a11y": "Oggi {{eaten}} di {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Nulla registrato oggi",
     "soFar": "Oggi finora",
     "ofTarget": "di {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "Ancora nessun giorno con cibo registrato",
     "days": "{{days}} giorni su {{span}}",
     "title": "Medie giornaliere",
-    "body": "Sui giorni con cibo registrato, prima di oggi. Un giorno in cui non hai registrato nulla non abbassa la media.",
+    "body": "Le medie includono i giorni precedenti con alimenti registrati.",
     "last7": "Ultimi 7 giorni",
     "last30": "Ultimi 30 giorni"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Calorie giornaliere, ultimi 30 giorni",
     "target": "Obiettivo",
     "empty": "Nessun cibo registrato negli ultimi 30 giorni.",
-    "note": "Oggi è ancora in corso. La linea tratteggiata è il tuo obiettivo."
+    "note": "La linea tratteggiata indica l’obiettivo giornaliero."
   },
   "screen": {
     "addFood": "Aggiungi cibo",
@@ -89,7 +89,8 @@
     "rematched": "Pulse associa di nuovo {{title}} a Fitbit",
     "editTargets": "Modifica",
     "yours": "Tuo",
-    "suggested": "Suggerito"
+    "suggested": "Suggerito",
+    "emptyDay": "Nessun alimento registrato per questo giorno."
   },
   "food": {
     "titleEdit": "Modifica cibo",
@@ -210,8 +211,8 @@
     "summary": "{{in}} kcal assunte · {{out}} kcal bruciate",
     "calIn": "{{in}} kcal assunte",
     "calOut": "{{out}} kcal bruciate",
-    "noFood": "Nessun cibo registrato oggi",
-    "noBurn": "Ancora nessuna caloria bruciata oggi",
+    "noFood": "Nessun alimento registrato per questo giorno.",
+    "noBurn": "Nessun consumo calorico registrato.",
     "goal": "Obiettivo giornaliero {{goal}} kcal",
     "deficit": "{{kcal}} kcal di deficit finora",
     "surplus": "{{kcal}} kcal di surplus finora",
@@ -222,6 +223,6 @@
     "out": "Calorie bruciate",
     "goalPill": "Obiettivo",
     "chartSummary": "Calorie assunte e calorie bruciate, ultimi 7 giorni. Obiettivo giornaliero {{goal}} kcal.",
-    "note": "Sotto è meno del 90% del tuo obiettivo giornaliero, Nella zona è dal 90 al 110%, Sopra è oltre il 110%. Oggi è ancora in corso."
+    "note": "Sotto è meno del 90% del tuo obiettivo giornaliero, Nella zona è dal 90 al 110%, Sopra è oltre il 110%."
   }
 }

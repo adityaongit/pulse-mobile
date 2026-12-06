@@ -27,7 +27,7 @@
     "other": "Inne"
   },
   "today": {
-    "a11y": "Dziś {{eaten}} z {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Dziś nic nie zapisano",
     "soFar": "Dziś do tej pory",
     "ofTarget": "z {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "Brak dni z zapisanym jedzeniem",
     "days": "{{days}} z {{span}} dni",
     "title": "Średnie dzienne",
-    "body": "Z dni z zapisanym jedzeniem, sprzed dzisiaj. Dzień, w którym nic nie zapisano, nie obniża średniej.",
+    "body": "Średnie obejmują wcześniejsze dni z zapisanymi posiłkami.",
     "last7": "Ostatnie 7 dni",
     "last30": "Ostatnie 30 dni"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Dzienne kalorie, ostatnie 30 dni",
     "target": "Cel",
     "empty": "Brak zapisanego jedzenia w ostatnich 30 dniach.",
-    "note": "Dzisiejszy dzień jeszcze trwa. Linia przerywana to Twój cel."
+    "note": "Linia przerywana oznacza dzienny cel."
   },
   "screen": {
     "addFood": "Dodaj jedzenie",
@@ -89,7 +89,8 @@
     "rematched": "Pulse znów dopasowuje {{title}} do Fitbit",
     "editTargets": "Edytuj",
     "yours": "Twój",
-    "suggested": "Sugerowany"
+    "suggested": "Sugerowany",
+    "emptyDay": "Brak posiłków zapisanych tego dnia."
   },
   "food": {
     "titleEdit": "Edytuj jedzenie",
@@ -214,8 +215,8 @@
     "summary": "{{in}} kcal spożyte · {{out}} kcal spalone",
     "calIn": "{{in}} kcal spożyte",
     "calOut": "{{out}} kcal spalone",
-    "noFood": "Dziś nie dodano jedzenia",
-    "noBurn": "Dziś jeszcze brak spalonych kalorii",
+    "noFood": "Brak posiłków zapisanych tego dnia.",
+    "noBurn": "Brak danych o spalonych kaloriach.",
     "goal": "Dzienny cel {{goal}} kcal",
     "deficit": "Deficyt {{kcal}} kcal do tej pory",
     "surplus": "Nadwyżka {{kcal}} kcal do tej pory",
@@ -226,6 +227,6 @@
     "out": "Spalone kalorie",
     "goalPill": "Cel",
     "chartSummary": "Kalorie spożyte i spalone, ostatnie 7 dni. Dzienny cel: {{goal}} kcal.",
-    "note": "Poniżej to mniej niż 90% Twojego dziennego celu, W normie to 90 do 110%, Powyżej to ponad 110%. Dzień jeszcze trwa."
+    "note": "Poniżej to mniej niż 90% Twojego dziennego celu, W normie to 90 do 110%, Powyżej to ponad 110%."
   }
 }

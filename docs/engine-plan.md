@@ -177,7 +177,7 @@ weight applies once. Scoring the zone bands as two terms, each with the weight, 
 VO2 max and sleep regularity keep unit weight, as do Pulse's strength and lean-mass terms. The published calibration
 covers the study's model. Pulse's nine-factor adaptation has no separate cohort calibration. [Lee et al., §4.1.3–4.1.5](https://arxiv.org/html/2611.08568v1#S4.SS1.SSS3)
 
-Missing measurements lower confidence. A window without a strength session leaves strength unscored. Pulse Age
+Weekly cardio and strength use the mean of complete seven-day blocks in the window. Missing measurements lower confidence. A window without a strength session leaves strength unscored. Pulse Age
 uses VO2 max supplied by Health Connect. The local Fitness Age estimate already uses resting HR and activity.
 Resting HR credit plateaus 10 bpm below the age- and sex-specific reference. VO2 max credit continues above its reference.
 

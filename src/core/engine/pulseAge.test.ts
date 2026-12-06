@@ -106,10 +106,12 @@ describe("pulseAge", () => {
   });
   it("omits changes with a missing source, no complete week, or a target already met", () => {
     const days = Array(6).fill({ ...atRef, sleepHours: 9.5, steps: 10000, zone13Min: 5, strengthMin: 0 });
-    expect(pulseAge({ age: 35, sex: "male", days, vo2: [], leanPct: [] })!.plan).toEqual([]);
+    expect(pulseAge({ age: 35, sex: "male", days, vo2: [40], leanPct: [] })!.plan).toEqual([]);
     // One observed week met its cardio target. The three unobserved weeks cannot establish a shortfall.
     const oneWeek = Array(7).fill({ ...atRef, zone13Min: 25, strengthMin: 0 });
-    expect(pulseAge({ age: 35, sex: "male", days: oneWeek, vo2: [], leanPct: [] })!.plan).toEqual([]);
+    const scored = pulseAge({ age: 35, sex: "male", days: oneWeek, vo2: [], leanPct: [] })!;
+    expect(scored.plan).toEqual([]);
+    expect(scored.factors.find((f) => f.key === "cardio")?.value).toBe(175);
   });
   it("shows nothing below five factors", () => {
     expect(pulseAge({ age: 35, sex: "male", days: Array(28).fill(day({ sleepHours: 7, sri: 80, steps: 9000, restingHr: 60 })), vo2: [], leanPct: [] })).toBeNull();

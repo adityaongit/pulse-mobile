@@ -73,13 +73,10 @@
   },
   "firstAge": {
     "title": "Zbuduj swój pierwszy Pulse Age",
-    "recordedDays": "Zapisane dni",
-    "daysOf": "{{done}} z {{total}} dni",
     "measuresReady": "Gotowe pomiary: {{ready}} z {{total}}",
-    "height": "Wzrost",
-    "heightHint": "Opcjonalne. Dodaje beztłuszczową masę ciała.",
     "rowAria": "{{title}}: {{detail}}",
-    "rowAriaDone": "{{title}}: {{detail}}, gotowe"
+    "rowAriaDone": "{{title}}: {{detail}}, gotowe",
+    "requirement": "Pulse Age wymaga {{minimum}} z ośmiu pomiarów."
   },
   "pace": {
     "slow": "Wolno",
@@ -87,9 +84,9 @@
     "noChange": "Bez zmian vs. zeszły tydzień",
     "slower": "Wolniej vs. zeszły tydzień",
     "faster": "Szybciej vs. zeszły tydzień",
-    "younger": "starzejesz się wolniej",
-    "older": "starzejesz się szybciej",
-    "normal": "starzejesz się w normalnym tempie"
+    "younger": "Młodziej niż Twój wiek",
+    "older": "Starzej niż Twój wiek",
+    "normal": "Blisko Twojego wieku"
   },
   "rhythm": {
     "latest": "Ostatnie EKG",
@@ -117,7 +114,7 @@
     "reading": "Na żywo, {{ago}}"
   },
   "hub": {
-    "noHealthspan": "Pulse Age pojawi się po około 3 tygodniach danych.",
+    "noHealthspan": "Pulse Age wymaga 5 z ośmiu pomiarów.",
     "noReading": "brak odczytu",
     "inRange": "w normie",
     "outRange": "poza normą",
@@ -173,8 +170,8 @@
     "nextUpdate_few": "Następna aktualizacja za {{count}} dni",
     "nextUpdate_many": "Następna aktualizacja za {{count}} dni",
     "nextUpdate_other": "Następna aktualizacja za {{count}} dnia",
-    "paceProvisional": "Pace of Aging korzysta z 6-miesięcznego okna. Staje się dokładniejszy wraz z historią.",
-    "paceNormal": "Porównuje Twoje ostatnie 30 dni z Twoim 6-miesięcznym Pulse Age.",
+    "paceProvisional": "Pulse Age staje się dokładniejszy, gdy przybywa danych wejściowych.",
+    "paceNormal": "Pace of Aging to Twój Pulse Age podzielony przez Twój wiek, od 0,6x do 1,6x.",
     "yourAgeRef": "Twój wiek"
   },
   "info": {
@@ -189,7 +186,7 @@
     "fitnessTitle": "O kondycji",
     "fitnessBody": "VO2 max to największa ilość tlenu, jaką Twój organizm może zużyć podczas ciężkiego wysiłku. Pulse porównuje go z osobami w Twoim wieku i tej samej płci z rejestru FRIEND. Training Load porównuje treningi z ostatniego tygodnia z ostatnimi sześcioma; od 1,5 to skok.",
     "healthspanTitle": "O Healthspan",
-    "healthspanBody": "Pulse Age szacuje, na ile lat zachowuje się Twój organizm, na podstawie dziewięciu nawyków i parametrów z 28 dni kończących się w każdą niedzielę. Pace of Aging pokazuje, jak szybko zmienia się Twój Pulse Age: ostatnie 30 dni wobec ostatnich 6 miesięcy. 1,0x to rok na rok; mniej znaczy wolniej. Oba to szacunki do Twojej wiadomości, nie ocena medyczna.",
+    "healthspanBody": "Pulse Age obejmuje 28 dni kończących się w niedzielę. Pulse Age wymaga 5 z ośmiu pomiarów. Pace of Aging to Twój Pulse Age podzielony przez Twój wiek, od 0,6x do 1,6x. Oba to szacunki do Twojej wiadomości, nie ocena medyczna.",
     "hrTitle": "O tętnie",
     "hrBody1": "Opaska zapisuje tętno przez cały dzień. Aplikacja Google Health udostępnia je w Health Connect, a Pulse czyta je stamtąd.",
     "hrBody2": "Gdy ten ekran pokazuje dzisiaj, nowe odczyty pojawiają się mniej więcej co minutę, kilka minut za opaską.",
@@ -289,7 +286,7 @@
     "vo2Daily": "Szacunek Fitbit",
     "vo2Estimate": "Szacowane z tętna spoczynkowego i aktywności",
     "vo2From": "z {{date}}",
-    "vo2Needs": "Twoje urządzenie nie przesłało VO2 max od 90 dni. Fitbit zwykle zapisuje je po biegu na zewnątrz z GPS.",
+    "vo2Needs": "Pulse Age wymaga odczytu VO2 max z Health Connect w tych 90 dniach. Pulse używa własnego oszacowania w Fitness Age.",
     "leanNeeds": "Wymaga tkanki tłuszczowej lub wzrostu",
     "leanBodyFat": "{{pct}}% tkanki tłuszczowej",
     "leanMass": "{{lean}} {{unit}} beztłuszczowej, {{fat}} {{unit}} tłuszczu",
@@ -301,11 +298,11 @@
     "younger": "Młodziej niż Twój wiek",
     "older": "Starzej niż Twój wiek",
     "close": "Blisko Twojego wieku",
-    "slower": "Starzenie wolniejsze",
-    "faster": "Starzenie szybsze",
-    "steady": "Stabilnie i zdrowo",
-    "paceNone": "Pace of Aging pojawi się, gdy {{days}} z ostatnich 30 dni będzie miało dane.",
-    "paceIs": "Twój Pace of Aging to {{pace}}x, z ostatnich 30 dni wobec ostatnich 6 miesięcy.",
+    "slower": "Młodziej niż Twój wiek",
+    "faster": "Starzej niż Twój wiek",
+    "steady": "Blisko Twojego wieku",
+    "paceNone": "brak odczytu",
+    "paceIs": "Pace of Aging · {{pace}}×",
     "boost": "Największy zysk daje: {{label}}, wart {{years}} lat.",
     "adds": "{{label}} dodaje najwięcej, {{years}} lat.",
     "termsSome": "Uwzględnione dane · {{used}} z {{total}}. Brakujące dane wnoszą zero lat.",

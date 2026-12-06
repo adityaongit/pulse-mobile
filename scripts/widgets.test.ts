@@ -24,7 +24,7 @@ describe("widget native configuration", () => {
     });
   });
   it("keeps packaged native text in sync with English translation keys", () => {
-    expect(readFileSync("modules/pulse-widgets/android/src/main/res/values/strings.xml", "utf8")).toBe(widgetStrings());
+    expect(readFileSync("modules/pulse-widgets/android/src/main/res/values/strings.xml", "utf8").replace(/\r\n/g, "\n")).toBe(widgetStrings());
   });
   it("draws the widget in the app's light and dark tokens", () => {
     const TOKENS: Record<string, keyof typeof LIGHT> = {

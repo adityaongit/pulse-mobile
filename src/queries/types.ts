@@ -393,6 +393,8 @@ export type HeartRateVM = HeartRateLive & {
 };
 
 export type HealthspanContributor = {
+  /** Date label for a reading carried into the current score window. */
+  valueLabel?: string;
   key: string;
   group: "sleep" | "strain" | "fitness";
   label: string;
@@ -415,12 +417,14 @@ export type HealthspanVM = {
   asOf: string;
   nextUpdateInDays: number;
   age: number;
-  /** `pace` is the weekly value (Mondays), null with fewer than 21 of the last 31 days scored for Recovery (`paceDays`). */
+  /** Pace is the weekly Pulse Age divided by chronological age. Older rows can lack a pace. */
   result: Metric<{ pulseAge: number; deltaYears: number; pace: number | null; paceDays: number | null; paceProvisional: boolean; vo2maxSource: "run" | "daily" | "estimate" | null }>;
   insight: { title: string; body: string } | null;
   /** Pulse Age at each week end. */
   history: DayPoint[];
   contributors: HealthspanContributor[];
+  /** Available on calibrating rows since scoring version 38. */
+  measuredFactors: readonly string[] | null;
   plan: PulseAgePlanItem[];
 };
 

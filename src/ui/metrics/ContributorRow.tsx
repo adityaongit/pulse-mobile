@@ -38,7 +38,8 @@ export type ContributorRowProps =
     })
   | (Common & {
       variant: "healthspan";
-      /** `metric` is the 6-month mean; this is the 30-day mean, null when unknown. */
+      valueLabel?: string;
+      /** `metric` is the score window’s mean; this is the 30-day mean, null when unknown. */
       recent: number | null;
       domain: [number, number];
       /** Years this input adds (positive, older) or removes (negative, younger). */
@@ -122,7 +123,7 @@ function RecoveryRow({ p, value, meta }: { p: Extract<ContributorRowProps, { var
   return <View className={cn("py-3", p.className)}>{body}</View>;
 }
 
-/** health-03's bar: ten segments from poor (orange) to good (green); the one holding the 6-month mean is lit. */
+/** health-03's bar: ten segments from poor (orange) to good (green); the one holding the score window’s mean is lit. */
 const SEGMENTS = 10;
 
 /** A marker's label centred on its triangle, kept inside the bar's ends. `track` is the bar's width in px. */
@@ -152,10 +153,12 @@ function HealthspanRow({ p, value, meta }: { p: Extract<ContributorRowProps, { v
   const lit = value === null ? -1 : Math.min(SEGMENTS - 1, Math.max(0, Math.floor(at(value) * SEGMENTS)));
   const recent = value === null ? null : p.recent;
   const noData = p.reasonCopy ?? i18n.t("reasons:noData.long");
+  const period = p.valueLabel ?? t("contributor.avg28d");
   const sentence =
     value === null
       ? t("contributor.reasonSentence", { label: p.label, reason: noData })
       : t("contributor.healthspanSentence", {
+          period,
           label: p.label,
           value: spoken(formatValue(p.format, value), p.unit),
           recent: recent === null ? "" : t("contributor.recentAverage", { value: spoken(formatValue(p.format, recent), p.unit) }),
@@ -167,38 +170,38 @@ function HealthspanRow({ p, value, meta }: { p: Extract<ContributorRowProps, { v
         {!!p.icon && <View className="size-5 shrink-0 items-center justify-center">{p.icon}</View>}
         <Text className={cn(LABEL, "min-w-0 flex-1")}>{p.label}</Text>
       </View>
-      <View className="flex-row items-center gap-4">
-        <View className="min-w-0 flex-1 pb-10 pt-11" onLayout={(e) => setTrack(e.nativeEvent.layout.width)}>
-          {value !== null && (
+      {value !== null && (
+        <View className="flex-row items-center gap-4">
+          <View className="min-w-0 flex-1 pb-10 pt-11" onLayout={(e) => setTrack(e.nativeEvent.layout.width)}>
             <MarkerLabel at={at(value)} track={track} edge="top">
-              <Text className="text-xs font-medium leading-4 text-foreground-secondary">{t("contributor.avg6m")}</Text>
+              <Text className="text-xs font-medium leading-4 text-foreground-secondary">{period}</Text>
               <Text className="font-numeric text-[15px] font-bold leading-5 tabular-nums">{withUnit(value)}</Text>
               <Triangle size={10} color={c.foreground} fill={c.foreground} strokeWidth={0} style={{ transform: [{ rotate: "180deg" }] }} />
             </MarkerLabel>
-          )}
-          <View className="h-6 flex-row gap-0.5 overflow-hidden rounded-sm">
-            {Array.from({ length: SEGMENTS }, (_, i) => {
-              const good = p.higherIsBetter ? i / (SEGMENTS - 1) : 1 - i / (SEGMENTS - 1);
-              return <View key={i} className={cn("flex-1", i === lit && "bg-foreground/45")} style={i === lit ? undefined : { backgroundColor: mix(c.optimal, c.warning, good), opacity: 0.35 }} />;
-            })}
-            <Text className={cn("absolute left-1.5 top-1.5 font-numeric text-[11px] font-bold leading-3 tabular-nums", lit === 0 ? "text-foreground" : p.higherIsBetter ? "text-warning-text" : "text-optimal-text")}>{loText}</Text>
-            <Text className={cn("absolute right-1.5 top-1.5 font-numeric text-[11px] font-bold leading-3 tabular-nums", lit === SEGMENTS - 1 ? "text-foreground" : p.higherIsBetter ? "text-optimal-text" : "text-warning-text")}>{hiText}</Text>
+            <View className="h-6 flex-row gap-0.5 overflow-hidden rounded-sm">
+              {Array.from({ length: SEGMENTS }, (_, i) => {
+                const good = p.higherIsBetter ? i / (SEGMENTS - 1) : 1 - i / (SEGMENTS - 1);
+                return <View key={i} className={cn("flex-1", i === lit && "bg-foreground/45")} style={i === lit ? undefined : { backgroundColor: mix(c.optimal, c.warning, good), opacity: 0.35 }} />;
+              })}
+              <Text className={cn("absolute left-1.5 top-1.5 font-numeric text-[11px] font-bold leading-3 tabular-nums", lit === 0 ? "text-foreground" : p.higherIsBetter ? "text-warning-text" : "text-optimal-text")}>{loText}</Text>
+              <Text className={cn("absolute right-1.5 top-1.5 font-numeric text-[11px] font-bold leading-3 tabular-nums", lit === SEGMENTS - 1 ? "text-foreground" : p.higherIsBetter ? "text-optimal-text" : "text-warning-text")}>{hiText}</Text>
+            </View>
+            {recent !== null && (
+              <MarkerLabel at={at(recent)} track={track} edge="bottom">
+                <Triangle size={10} color={c["muted-foreground"]} fill={c["muted-foreground"]} strokeWidth={0} />
+                <Text className="font-numeric text-[15px] font-bold leading-5 tabular-nums">{withUnit(recent)}</Text>
+                <Text className="text-xs font-medium leading-4 text-foreground-secondary">{t("contributor.avg30d")}</Text>
+              </MarkerLabel>
+            )}
           </View>
-          {recent !== null && (
-            <MarkerLabel at={at(recent)} track={track} edge="bottom">
-              <Triangle size={10} color={c["muted-foreground"]} fill={c["muted-foreground"]} strokeWidth={0} />
-              <Text className="font-numeric text-[15px] font-bold leading-5 tabular-nums">{withUnit(recent)}</Text>
-              <Text className="text-xs font-medium leading-4 text-foreground-secondary">{t("contributor.avg30d")}</Text>
-            </MarkerLabel>
-          )}
+          <View className="w-12 shrink-0 items-end">
+            <Text className={cn("font-numeric text-xl font-bold leading-6 tabular-nums", years === null ? "text-muted-foreground" : years < 0 ? "text-optimal-text" : years > 0 ? "text-warning-text" : "text-foreground-secondary")}>
+              {years === null ? MISSING : formatValue("decimal1", years)}
+            </Text>
+            <Text className="text-[13px] font-semibold leading-4 text-foreground-secondary">{t("contributor.years")}</Text>
+          </View>
         </View>
-        <View className="w-12 shrink-0 items-end">
-          <Text className={cn("font-numeric text-xl font-bold leading-6 tabular-nums", years === null ? "text-muted-foreground" : years < 0 ? "text-optimal-text" : years > 0 ? "text-warning-text" : "text-foreground-secondary")}>
-            {years === null ? MISSING : formatValue("decimal1", years)}
-          </Text>
-          <Text className="text-[13px] font-semibold leading-4 text-foreground-secondary">{t("contributor.years")}</Text>
-        </View>
-      </View>
+      )}
       {/* Reason copy can be a sentence; it gets its own line. */}
       {value === null && <Text className="text-xs font-medium leading-4 text-muted-foreground">{noData}</Text>}
     </View>

@@ -43,14 +43,13 @@ flowchart TD
 | Leaving sample data | `app/connect.tsx`, `connectHealth` in `src/state/app.ts` | Health Connect's permissions first, so a refused sheet keeps the sample. Then the demo rows go, the person's own profile comes back (or the profile step follows), and the import starts. |
 | First import | `src/screens/onboarding/OnboardingScreen.tsx` `Importing` | The run's step ("Reading heart rate", "Scoring your days") and a progress bar, from the app state's `progress`. |
 | Background sync offer | `src/screens/onboarding/OnboardingScreen.tsx` `BackgroundOffer` | Under the first import's progress: "Turn on background sync" turns it on and, when Android's battery optimisation still applies to Pulse (`expo-battery`), opens Pulse's App info, where the phone's "Allow background activity" or "Unrestricted" choice is. Phone makers' app freezers otherwise pause each background run a few seconds in (docs/learning.md, "Background sync that finishes"). Back in Pulse it reads "Background sync is on". |
-| Pulse Age checklist | `src/screens/health/FirstAge.tsx` | Replaces Pace of Aging until the first Pulse Age: recorded days out of 20, the Sleep, Strain and Fitness measures that are ready, and height (opens the profile sheet). |
+| Pulse Age checklist | `src/screens/health/FirstAge.tsx` | Replaces Pace of Aging until the first Pulse Age: the five-measure requirement and the number of measured Sleep, Strain and Fitness factors. |
 
 ## Why the profile comes first
 
 The pipeline reads the profile before scoring anything (`src/pipeline/index.ts`): max HR is estimated from age and
 drives Strain, and sex sets the reference ranges. Asking for it before the permission sheet means the first import can
-score as soon as it has read, and the tabs open on real numbers. Height is optional and waits for the Pulse Age
-checklist or Settings.
+score as soon as it has read, and the tabs open on real numbers. The owner can add an optional height in Settings.
 
 ## Connecting Health Connect
 

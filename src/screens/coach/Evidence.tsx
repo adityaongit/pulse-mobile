@@ -96,7 +96,8 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
   if (name === "get_day") {
     const d = output as DayDigest;
     const n = d.nutrition;
-    const logged = n.kcal.value !== null || n.protein.value !== null || n.carbs.value !== null || n.fat.value !== null;
+    // Persisted get_day results from older versions have no nutrition block.
+    const logged = n && (n.kcal.value !== null || n.protein.value !== null || n.carbs.value !== null || n.fat.value !== null);
     // Readiness, Sleep and Strain always; the day's food too when any was logged, so a question about macros has its
     // evidence on screen without the card cluttering a readiness answer.
     return (
@@ -109,7 +110,7 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
             ))}
           </EvidenceCard>
         )}
-        <BasedOn href={logged ? "/nutrition" : `/recovery?d=${d.day}`}>{logged ? t("evidence.nutritionTitle", { day: day(d.day) }) : t("evidence.dayTitle", { day: day(d.day) })}</BasedOn>
+        <BasedOn href={logged ? `/nutrition?d=${d.day}` : `/recovery?d=${d.day}`}>{logged ? t("evidence.nutritionTitle", { day: day(d.day) }) : t("evidence.dayTitle", { day: day(d.day) })}</BasedOn>
       </View>
     );
   }

@@ -187,8 +187,8 @@ export function tonightNeeded(need: SleepNeed, efficiencies: readonly number[], 
 
 /**
  * Sleep Consistency, 0–100: how much the asleep minutes of up to 7 recent days agree, bin by bin over 1440 clock minutes
- * (sleep.md § Sleep Consistency). Each day lists the clock-minute ranges [m0, m1) it was asleep (its own night and the
- * night before, clipped to its local midnight-to-midnight). Null with fewer than 2 days.
+ * (reference study, sleep.md § Sleep Consistency). Each wake date lists the local clock-minute ranges [m0, m1)
+ * of its primary sleep, including the evening before midnight. Null with fewer than two observed nights.
  */
 export function sleepConsistency(days: readonly (readonly [number, number][])[]): number | null {
   const N = days.length;

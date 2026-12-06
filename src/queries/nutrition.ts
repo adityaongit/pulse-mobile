@@ -66,6 +66,7 @@ export type CalorieBalance = {
 };
 
 export type NutritionVM = {
+  day: string;
   today: string;
   timeZone: string;
   /** Today so far, as the metrics count it. */
@@ -144,7 +145,7 @@ const itemOf = (e: FoodEntry, dup: Map<string, string>): FoodItem => ({
   separate: !!e.data.separate,
 });
 
-/** Today's food by meal. */
+/** The selected day's food by meal. */
 export function mealGroups(entries: FoodEntry[]): MealGroup[] {
   const { dup } = countedPulse(entries);
   const overlaps = new Set<string>(mealOverlaps(entries, dup));
@@ -157,17 +158,17 @@ export function mealGroups(entries: FoodEntry[]): MealGroup[] {
 }
 
 /** Calories in vs. out for the 7 days ending `today`, each day's intake in its zone against `goal`. */
-export function calorieBalance(rows: Map<string, DayRow>, today: string, goal: number): CalorieBalance {
+export function calorieBalance(rows: Map<string, DayRow>, day: string, goal: number, isToday = true): CalorieBalance {
   const num = (v: number | null | undefined) => (finite(v) ? v : null);
   const days = Array.from({ length: 7 }, (_, k) => {
-    const day = addDays(today, k - 6);
-    const r = rows.get(day);
+    const date = addDays(day, k - 6);
+    const r = rows.get(date);
     const kcalIn = num(r?.extra.calories_in);
-    return { day, kcalIn, kcalOut: num(r?.metrics?.calories), zone: kcalIn === null ? null : zoneOf(kcalIn, goal) };
+    return { day: date, kcalIn, kcalOut: num(r?.metrics?.calories), zone: kcalIn === null ? null : zoneOf(kcalIn, goal) };
   });
   const t = days[6];
   // Today is still running, so both sides are provisional.
-  const metric = (v: number | null): Metric<number> => ({ value: v, reason: v === null ? "no_data" : null, provisional: v !== null });
+  const metric = (v: number | null): Metric<number> => ({ value: v, reason: v === null ? "no_data" : null, provisional: isToday && v !== null });
   return { goal, kcalIn: metric(t.kcalIn), kcalOut: metric(t.kcalOut), net: balanceOf(t.kcalIn, t.kcalOut), days };
 }
 
@@ -182,24 +183,24 @@ export async function getTargets(ctx: QueryCtx, custom: CustomTargets): Promise<
   return resolveTargets(custom, { weightKg, heightCm: ctx.profile.heightCm, burned });
 }
 
-/** Nutrition for today, against `custom` targets (the person's own; null fields follow Pulse's suggestion). */
-export async function getNutrition(ctx: QueryCtx, custom: CustomTargets): Promise<NutritionVM> {
+/** Nutrition for the selected day, against `custom` targets (the person's own; null fields follow Pulse's suggestion). */
+export async function getNutrition(ctx: QueryCtx, custom: CustomTargets, day = todayOf(ctx)): Promise<NutritionVM> {
   const today = todayOf(ctx);
-  const from = addDays(today, -30);
+  const from = addDays(day, -30);
   const [rows, weightKg, logged, synced] = await Promise.all([
-    loadDays(ctx, from, today),
-    latestWeight(ctx, today),
-    ctx.store.loggedEntries(localMidnight(today, ctx.timeZone), 10_000),
-    ctx.store.dailyValues({ from: today, to: today }),
+    loadDays(ctx, from, day),
+    latestWeight(ctx, day),
+    ctx.store.loggedEntries(localMidnight(day, ctx.timeZone), Number.MAX_SAFE_INTEGER),
+    ctx.store.dailyValues({ from: day, to: day }),
   ]);
-  const before = (n: number) => Array.from({ length: n }, (_, k) => rows.get(addDays(today, -n + k)));
+  const before = (n: number) => Array.from({ length: n }, (_, k) => rows.get(addDays(day, -n + k)));
 
   const entries = logged.flatMap((r) => {
-    const e = r.day === today ? foodEntry(r) : null;
+    const e = r.day === day ? foodEntry(r) : null;
     return e ? [e] : [];
   });
   const { counted } = countedPulse(entries);
-  const row = rows.get(today);
+  const row = rows.get(day);
   const pulse = sumFood(counted);
   const totals: Totals = { kcal: null, protein: null, carbs: null, fat: null, fiber: pulse.fiber };
   for (const m of MACROS) {
@@ -225,21 +226,22 @@ export async function getNutrition(ctx: QueryCtx, custom: CustomTargets): Promis
   const basis = { weightKg, heightCm: ctx.profile.heightCm, burned: before(BURN_DAYS).map((r) => r?.metrics?.calories) };
   const targets = resolveTargets(custom, basis);
   return {
+    day,
     today,
     timeZone: ctx.timeZone,
     totals,
     targets,
-    balance: calorieBalance(rows, today, targets.kcal.value),
+    balance: calorieBalance(rows, day, targets.kcal.value, day === today),
     suggested: resolveTargets(NO_CUSTOM, basis),
     week: averagesOf(before(7), 7),
     month: averagesOf(before(30), 30),
     history: Array.from({ length: 30 }, (_, k) => {
-      const day = addDays(today, k - 29);
-      const r = rows.get(day);
+      const date = addDays(day, k - 29);
+      const r = rows.get(date);
       const kcal = r?.extra.calories_in;
       const protein = r?.extra.protein;
       const shown = finite(kcal) || finite(protein);
-      return { day, kcal: finite(kcal) ? kcal : null, protein: finite(protein) ? protein : null, ...(day === today && shown && { provisional: true as const }) };
+      return { day: date, kcal: finite(kcal) ? kcal : null, protein: finite(protein) ? protein : null, ...(date === today && shown && { provisional: true as const }) };
     }),
     meals: mealGroups(entries),
     unlisted: more ? unlisted : null,

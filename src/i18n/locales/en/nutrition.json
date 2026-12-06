@@ -27,7 +27,7 @@
     "other": "Other"
   },
   "today": {
-    "a11y": "Today {{eaten}} of {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Nothing logged today",
     "soFar": "Today so far",
     "ofTarget": "of {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "No days with food logged yet",
     "days": "{{days}} of {{span}} days",
     "title": "Daily averages",
-    "body": "Over the days with food logged, before today. A day you logged nothing doesn’t pull the average down.",
+    "body": "Averages use earlier days with food logged.",
     "last7": "Last 7 days",
     "last30": "Last 30 days"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Daily calories, last 30 days",
     "target": "Target",
     "empty": "No food logged in the last 30 days.",
-    "note": "Today is still running. The dashed line is your target."
+    "note": "The dashed line marks the daily target."
   },
   "screen": {
     "addFood": "Add food",
@@ -89,7 +89,8 @@
     "rematched": "Pulse matches {{title}} with Fitbit again",
     "editTargets": "Edit",
     "yours": "Yours",
-    "suggested": "Suggested"
+    "suggested": "Suggested",
+    "emptyDay": "No food logged for this day."
   },
   "food": {
     "titleEdit": "Edit food",
@@ -206,8 +207,8 @@
     "summary": "{{in}} kcal in · {{out}} kcal out",
     "calIn": "{{in}} kcal in",
     "calOut": "{{out}} kcal out",
-    "noFood": "No food logged today",
-    "noBurn": "No calories burned yet today",
+    "noFood": "No food logged for this day.",
+    "noBurn": "No calorie burn recorded.",
     "goal": "Daily goal {{goal}} kcal",
     "deficit": "{{kcal}} kcal deficit so far",
     "surplus": "{{kcal}} kcal surplus so far",
@@ -218,6 +219,6 @@
     "out": "Calories out",
     "goalPill": "Goal",
     "chartSummary": "Calories in versus calories out, last 7 days. Daily goal {{goal}} kcal.",
-    "note": "Under is below 90% of your daily goal, In zone is 90 to 110%, Over is above 110%. Today is still running."
+    "note": "Under is below 90% of your daily goal, In zone is 90 to 110%, Over is above 110%."
   }
 }

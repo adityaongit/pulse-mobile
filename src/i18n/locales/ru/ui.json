@@ -41,14 +41,14 @@
     "tookOff_other": ", снято {{count}} балла",
     "pts": " б.",
     "baseline": "Обычно {{low}} - {{high}}{{unit}}",
-    "healthspanSentence": "{{label}}: среднее за 6 месяцев {{value}}{{recent}}{{years}}",
+    "healthspanSentence": "{{label}} · {{period}} {{value}}{{recent}}{{years}}",
     "recentAverage": ", среднее за 30 дней {{value}}",
     "noChangeYears": ", без изменений за годы",
     "yearsYounger": ", моложе на {{years}} лет",
     "yearsOlder": ", старше на {{years}} лет",
-    "avg6m": "Ср. за 6 мес.",
     "avg30d": "Ср. за 30 дн.",
-    "years": "лет"
+    "years": "лет",
+    "avg28d": "Среднее за 28 дней"
   },
   "dial": {
     "recovery": "Recovery",

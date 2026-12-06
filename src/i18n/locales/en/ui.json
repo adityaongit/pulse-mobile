@@ -37,14 +37,14 @@
     "tookOff_other": ", took off {{count}} points",
     "pts": " pts",
     "baseline": "Usual {{low}} - {{high}}{{unit}}",
-    "healthspanSentence": "{{label}}: 6-month average {{value}}{{recent}}{{years}}",
+    "healthspanSentence": "{{label}} · {{period}} {{value}}{{recent}}{{years}}",
     "recentAverage": ", 30-day average {{value}}",
     "noChangeYears": ", no change in years",
     "yearsYounger": ", {{years}} years younger",
     "yearsOlder": ", {{years}} years older",
-    "avg6m": "6 Month avg.",
     "avg30d": "30 Day avg.",
-    "years": "years"
+    "years": "years",
+    "avg28d": "28-day average"
   },
   "dial": {
     "recovery": "Recovery",

@@ -996,3 +996,7 @@ query and every name itself (NFD, strip combining marks, ł → l, ß → ss) an
 ## Coach memory captured after the turn
 
 The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.
+
+## Opening a dated nutrition entry from Coach
+
+Nutrition and its food editor read Expo Router’s local `d` parameter and validate it with `parseDay` against the profile’s time zone. Both include the route date in the view-model cache key. This keeps the meal list, editing target and evidence card on the same day when opening a saved chat.

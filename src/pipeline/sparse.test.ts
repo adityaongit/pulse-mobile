@@ -5,6 +5,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import { emptyMetrics, type HrSample, type Metrics, type Profile, type StepsMinute } from "@/data/types";
 import { addDays, localMidnight } from "@/lib/time";
+import { sleepClockRanges } from "./engine";
+import { sleepConsistency } from "@/core/engine/sleep";
 import { getHealthspan } from "@/queries/health";
 import type { QueryCtx } from "@/queries/ctx";
 import { runPipeline, type HealthspanRow, type Stage1Day, type TrainingLoadRow } from "@/pipeline";
@@ -83,13 +85,31 @@ describe("resting HR without Fitbit's daily value or a sleep session", () => {
   });
 });
 
+describe("Sleep Consistency on the local clock", () => {
+  const ranges = (start: string, end: string, tz = "UTC") =>
+    sleepClockRanges([{ startTs: Date.parse(start) / 1000, endTs: Date.parse(end) / 1000, stage: "light" }], tz);
+  it("includes the previous evening when two nights end at the same time", () => {
+    const early = ranges("2026-10-01T20:00Z", "2026-10-02T07:00Z");
+    const late = ranges("2026-10-02T23:00Z", "2026-10-03T07:00Z");
+    expect(early).toEqual([[1200, 1440], [0, 420]]);
+    expect(sleepConsistency([early, late])).toBe(87.5);
+  });
+  it("skips nonexistent clock minutes when the clocks spring forward", () => {
+    expect(ranges("2026-03-08T06:30Z", "2026-03-08T07:30Z", "America/New_York")).toEqual([[90, 120], [180, 210]]);
+  });
+});
+
 describe("Pulse Age on sparse data", () => {
   it("scores daily steps and a logged strength session without assigning any cardio minutes to a day without HR", async () => {
     const bare = new MemoryStore();
     const sunday = "2026-10-04";
     const start = localMidnight(sunday, TZ) + 3600;
     await bare.upsertMetrics([{ ...emptyMetrics(sunday), steps: 6000, rhrBpm: 65, vo2maxRun: 40, bodyFatPct: 23 }]);
-    await bare.putSteps([{ ts: start, v: 20 }]); // Enough for a Strain row, but no time in HR zones.
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(sunday, -i);
+      await bare.putSteps([{ ts: localMidnight(day, TZ) + 3600, v: 20 }]);
+      if (i > 0) await bare.upsertMetrics([{ ...emptyMetrics(day), steps: 6000 }]);
+    } // Enough for a Strain row, but no time in HR zones.
     await runPipeline(bare, PROFILE, { today: sunday });
     expect((await bare.getScores(sunday))!.healthspan).toMatchObject({ reason: "calibrating" });
 
@@ -117,7 +137,10 @@ describe("Pulse Age on sparse data", () => {
     const hs = (await store.getScores(TODAY))!.healthspan as HealthspanRow;
     expect(hs).toMatchObject({ reason: "calibrating" });
     const ctx: QueryCtx = { store, profile: PROFILE, timeZone: TZ, today: TODAY, now: localMidnight(TODAY, TZ) + 20 * 3600, sync: { lastSyncTs: null, firstDay: FIRST, lastError: null } };
-    expect((await getHealthspan(TODAY, ctx)).result.value).toBeNull();
+    const vm = await getHealthspan(TODAY, ctx);
+    expect(vm.result.value).toBeNull();
+    expect(vm.result.nightsLeft).toBeUndefined();
+    expect(vm.measuredFactors).toContain("steps");
   });
 });
 

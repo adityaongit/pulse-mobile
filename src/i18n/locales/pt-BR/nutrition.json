@@ -27,7 +27,7 @@
     "other": "Outra"
   },
   "today": {
-    "a11y": "Hoje {{eaten}} de {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Nada registrado hoje",
     "soFar": "Hoje até agora",
     "ofTarget": "de {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "Nenhum dia com comida registrada ainda",
     "days": "{{days}} de {{span}} dias",
     "title": "Médias diárias",
-    "body": "Nos dias com comida registrada, antes de hoje. Um dia em que você não registrou nada não puxa a média para baixo.",
+    "body": "As médias incluem dias anteriores com alimentos registrados.",
     "last7": "Últimos 7 dias",
     "last30": "Últimos 30 dias"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Calorias diárias, últimos 30 dias",
     "target": "Meta",
     "empty": "Nenhuma comida registrada nos últimos 30 dias.",
-    "note": "Hoje ainda está em andamento. A linha tracejada é a sua meta."
+    "note": "A linha tracejada marca a meta diária."
   },
   "screen": {
     "addFood": "Adicionar comida",
@@ -89,7 +89,8 @@
     "rematched": "O Pulse associa {{title}} ao Fitbit de novo",
     "editTargets": "Editar",
     "yours": "Seu",
-    "suggested": "Sugerido"
+    "suggested": "Sugerido",
+    "emptyDay": "Nenhum alimento registrado neste dia."
   },
   "food": {
     "titleEdit": "Editar comida",
@@ -210,8 +211,8 @@
     "summary": "{{in}} kcal ingeridas · {{out}} kcal gastas",
     "calIn": "{{in}} kcal ingeridas",
     "calOut": "{{out}} kcal gastas",
-    "noFood": "Nenhuma comida registrada hoje",
-    "noBurn": "Ainda sem calorias gastas hoje",
+    "noFood": "Nenhum alimento registrado neste dia.",
+    "noBurn": "Nenhum gasto calórico registrado.",
     "goal": "Meta diária {{goal}} kcal",
     "deficit": "{{kcal}} kcal de déficit até agora",
     "surplus": "{{kcal}} kcal de superávit até agora",
@@ -222,6 +223,6 @@
     "out": "Calorias gastas",
     "goalPill": "Meta",
     "chartSummary": "Calorias ingeridas e gastas, últimos 7 dias. Meta diária: {{goal}} kcal.",
-    "note": "Abaixo: menos de 90% da sua meta diária. Na faixa: de 90 a 110%. Acima: mais de 110%. Hoje ainda não acabou."
+    "note": "Abaixo: menos de 90% da sua meta diária. Na faixa: de 90 a 110%. Acima: mais de 110%."
   }
 }

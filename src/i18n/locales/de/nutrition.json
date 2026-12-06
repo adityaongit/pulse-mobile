@@ -27,7 +27,7 @@
     "other": "Sonstiges"
   },
   "today": {
-    "a11y": "Heute {{eaten}} von {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Heute nichts eingetragen",
     "soFar": "Heute bisher",
     "ofTarget": "von {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "Noch keine Tage mit eingetragenem Essen",
     "days": "{{days}} von {{span}} Tagen",
     "title": "Tagesdurchschnitte",
-    "body": "Über die Tage mit eingetragenem Essen, vor heute. Ein Tag ohne Einträge zieht den Durchschnitt nicht nach unten.",
+    "body": "Der Durchschnitt berücksichtigt frühere Tage mit Mahlzeiten.",
     "last7": "Letzte 7 Tage",
     "last30": "Letzte 30 Tage"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Tägliche Kalorien, letzte 30 Tage",
     "target": "Ziel",
     "empty": "In den letzten 30 Tagen kein Essen eingetragen.",
-    "note": "Heute läuft noch. Die gestrichelte Linie ist dein Ziel."
+    "note": "Die gestrichelte Linie zeigt das Tagesziel."
   },
   "screen": {
     "addFood": "Essen hinzufügen",
@@ -89,7 +89,8 @@
     "rematched": "Pulse ordnet {{title}} wieder Fitbit zu",
     "editTargets": "Bearbeiten",
     "yours": "Eigenes",
-    "suggested": "Vorschlag"
+    "suggested": "Vorschlag",
+    "emptyDay": "Für diesen Tag wurden keine Mahlzeiten erfasst."
   },
   "food": {
     "titleEdit": "Essen bearbeiten",
@@ -206,8 +207,8 @@
     "summary": "{{in}} kcal aufgenommen · {{out}} kcal verbraucht",
     "calIn": "{{in}} kcal aufgenommen",
     "calOut": "{{out}} kcal verbraucht",
-    "noFood": "Heute noch kein Essen eingetragen",
-    "noBurn": "Heute noch kein Kalorienverbrauch",
+    "noFood": "Für diesen Tag wurden keine Mahlzeiten erfasst.",
+    "noBurn": "Kein Kalorienverbrauch erfasst.",
     "goal": "Tagesziel {{goal}} kcal",
     "deficit": "{{kcal}} kcal Defizit bisher",
     "surplus": "{{kcal}} kcal Überschuss bisher",
@@ -218,6 +219,6 @@
     "out": "Verbrauch",
     "goalPill": "Ziel",
     "chartSummary": "Kalorienaufnahme gegenüber Verbrauch, letzte 7 Tage. Tagesziel {{goal}} kcal.",
-    "note": "Darunter heißt unter 90 % deines Tagesziels, Im Bereich 90 bis 110 %, Darüber über 110 %. Heute läuft noch."
+    "note": "Darunter heißt unter 90 % deines Tagesziels, Im Bereich 90 bis 110 %, Darüber über 110 %."
   }
 }

@@ -73,13 +73,10 @@
   },
   "firstAge": {
     "title": "Build your first Pulse Age",
-    "recordedDays": "Recorded days",
-    "daysOf": "{{done}} of {{total}} days",
     "measuresReady": "{{ready}} of {{total}} measures ready",
-    "height": "Height",
-    "heightHint": "Optional. Adds lean body mass.",
     "rowAria": "{{title}}: {{detail}}",
-    "rowAriaDone": "{{title}}: {{detail}}, done"
+    "rowAriaDone": "{{title}}: {{detail}}, done",
+    "requirement": "Pulse Age needs {{minimum}} of eight measurements."
   },
   "pace": {
     "slow": "Slow",
@@ -87,9 +84,9 @@
     "noChange": "No change vs. last week",
     "slower": "Slower vs. last week",
     "faster": "Faster vs. last week",
-    "younger": "aging slower",
-    "older": "aging faster",
-    "normal": "aging at the normal rate"
+    "younger": "Younger than your age",
+    "older": "Older than your age",
+    "normal": "Close to your age"
   },
   "rhythm": {
     "latest": "Latest ECG",
@@ -117,7 +114,7 @@
     "reading": "Live, {{ago}}"
   },
   "hub": {
-    "noHealthspan": "Pulse Age appears after about 3 weeks of data.",
+    "noHealthspan": "Pulse Age needs 5 of eight measurements.",
     "noReading": "no reading",
     "inRange": "within range",
     "outRange": "out of range",
@@ -171,8 +168,8 @@
     "yearsYounger": "Years younger",
     "nextUpdate_one": "Next update in {{count}} day",
     "nextUpdate_other": "Next update in {{count}} days",
-    "paceProvisional": "Pace of Aging uses a 6-month window. It firms up as history builds.",
-    "paceNormal": "Compares your last 30 days with your 6-month Pulse Age.",
+    "paceProvisional": "Pulse Age firms up as more of its inputs come in.",
+    "paceNormal": "Pace of Aging is your Pulse Age divided by your age, from 0.6x to 1.6x.",
     "yourAgeRef": "Your age"
   },
   "info": {
@@ -187,7 +184,7 @@
     "fitnessTitle": "About Fitness",
     "fitnessBody": "VO2 max is the most oxygen your body can use during hard exercise. Pulse ranks it against people of your age and sex from the FRIEND registry. Training Load compares your last week of workouts with your last six; 1.5 and above is a spike.",
     "healthspanTitle": "About Healthspan",
-    "healthspanBody": "Pulse Age estimates how old your body behaves, from nine habits and vitals over the 28 days ending each Sunday. Pace of Aging is how fast your Pulse Age is moving: your last 30 days against your last 6 months. 1.0x is one year per year; lower is slower. Both are estimates for personal insight, not a medical assessment.",
+    "healthspanBody": "Pulse Age uses the 28 days ending each Sunday. Pulse Age needs 5 of eight measurements. Pace of Aging is your Pulse Age divided by your age, from 0.6x to 1.6x. Both are estimates for personal insight, not a medical assessment.",
     "hrTitle": "About heart rate",
     "hrBody1": "Your band records heart rate through the day. The Google Health app shares it with Health Connect, and Pulse reads it from there.",
     "hrBody2": "While this screen shows today, new readings appear about every minute, a few minutes behind your band.",
@@ -287,7 +284,7 @@
     "vo2Daily": "Fitbit estimate",
     "vo2Estimate": "Estimated from resting heart rate and activity",
     "vo2From": "from {{date}}",
-    "vo2Needs": "Your device hasn't sent VO2 max in 90 days. Fitbit usually records one after an outdoor run with GPS.",
+    "vo2Needs": "Excluded from this score. Pulse Age needs a VO2 max reading from Health Connect in these 90 days. Pulse’s own estimate is used in Fitness Age.",
     "leanNeeds": "Needs body fat or height",
     "leanBodyFat": "{{pct}}% body fat",
     "leanMass": "{{lean}} {{unit}} lean, {{fat}} {{unit}} fat",
@@ -299,11 +296,11 @@
     "younger": "Younger than your age",
     "older": "Older than your age",
     "close": "Close to your age",
-    "slower": "Aging slower",
-    "faster": "Aging faster",
-    "steady": "Steady and healthy",
-    "paceNone": "Pace of Aging shows once {{days}} of the last 30 days have data.",
-    "paceIs": "Your Pace of Aging is {{pace}}x, from your last 30 days against your last 6 months.",
+    "slower": "Younger than your age",
+    "faster": "Older than your age",
+    "steady": "Close to your age",
+    "paceNone": "no reading",
+    "paceIs": "Pace of Aging · {{pace}}×",
     "boost": "Your biggest boost is {{label}}, worth {{years}} years.",
     "adds": "{{label}} adds the most, {{years}} years.",
     "termsSome": "Based on {{used}} of {{total}} inputs. Missing inputs contribute zero years.",

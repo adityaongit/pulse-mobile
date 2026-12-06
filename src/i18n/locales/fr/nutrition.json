@@ -27,7 +27,7 @@
     "other": "Autre"
   },
   "today": {
-    "a11y": "Aujourd’hui {{eaten}} sur {{target}} kcal",
+    "a11y": "{{day}} · {{eaten}} / {{target}} kcal",
     "nothing": "Rien de noté aujourd’hui",
     "soFar": "Aujourd’hui jusqu’ici",
     "ofTarget": "sur {{target}} kcal",
@@ -55,7 +55,7 @@
     "none": "Aucun jour avec de l’alimentation notée",
     "days": "{{days}} jours sur {{span}}",
     "title": "Moyennes quotidiennes",
-    "body": "Sur les jours avec de l’alimentation notée, avant aujourd’hui. Un jour sans rien noter ne tire pas la moyenne vers le bas.",
+    "body": "Les moyennes portent sur les jours précédents avec des aliments enregistrés.",
     "last7": "7 derniers jours",
     "last30": "30 derniers jours"
   },
@@ -68,7 +68,7 @@
     "summaryCalories": "Calories par jour, 30 derniers jours",
     "target": "Cible",
     "empty": "Aucune alimentation notée ces 30 derniers jours.",
-    "note": "Aujourd’hui n’est pas terminé. La ligne en pointillés est ta cible."
+    "note": "La ligne en pointillés indique l’objectif quotidien."
   },
   "screen": {
     "addFood": "Ajouter un aliment",
@@ -89,7 +89,8 @@
     "rematched": "Pulse associe de nouveau {{title}} à Fitbit",
     "editTargets": "Modifier",
     "yours": "Le vôtre",
-    "suggested": "Suggéré"
+    "suggested": "Suggéré",
+    "emptyDay": "Aucun aliment enregistré pour cette journée."
   },
   "food": {
     "titleEdit": "Modifier l’aliment",
@@ -210,8 +211,8 @@
     "summary": "{{in}} kcal consommées · {{out}} kcal dépensées",
     "calIn": "{{in}} kcal consommées",
     "calOut": "{{out}} kcal dépensées",
-    "noFood": "Aucun repas enregistré aujourd’hui",
-    "noBurn": "Aucune calorie dépensée pour l’instant aujourd’hui",
+    "noFood": "Aucun aliment enregistré pour cette journée.",
+    "noBurn": "Aucune dépense calorique enregistrée.",
     "goal": "Objectif quotidien {{goal}} kcal",
     "deficit": "{{kcal}} kcal de déficit pour l’instant",
     "surplus": "{{kcal}} kcal d’excédent pour l’instant",
@@ -222,6 +223,6 @@
     "out": "Calories dépensées",
     "goalPill": "Objectif",
     "chartSummary": "Calories consommées et dépensées, 7 derniers jours. Objectif quotidien : {{goal}} kcal.",
-    "note": "En dessous : moins de 90 % de ton objectif quotidien. Dans la zone : de 90 à 110 %. Au-dessus : plus de 110 %. La journée n’est pas finie."
+    "note": "En dessous : moins de 90 % de ton objectif quotidien. Dans la zone : de 90 à 110 %. Au-dessus : plus de 110 %."
   }
 }

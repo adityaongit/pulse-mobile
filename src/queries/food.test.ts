@@ -241,6 +241,12 @@ describe("Nutrition overview", () => {
     expect(vm.unlisted).toBeNull();
     expect(vm.pulseToday).toBe(2);
 
+    const past = await getNutrition(ctx, NO_CUSTOM, addDays(TODAY, -1));
+    expect(past.totals.kcal).toBe(2000);
+    expect(past.history.at(-1)).toEqual({ day: past.day, kcal: 2000, protein: 100 });
+    expect(past.balance.kcalIn.provisional).toBe(false);
+    expect(past.meals.flatMap((g) => g.items.map((item) => item.id))).toEqual(["p-1"]);
+
     const own = await getNutrition(ctx, { kcal: 2200, protein: 150, carbs: null, fat: null });
     expect(own.targets.protein).toEqual({ value: 150, custom: true, basis: "Your target" });
     expect(own.targets.carbs.value).toBe(Math.round((2200 - 150 * 4 - 73 * 9) / 4));

@@ -3,6 +3,9 @@
 // the 7- and 30-day daily averages, a month of daily protein and calories, and today's food: Pulse's entries to edit or
 // delete, Fitbit's (read from Health Connect) read-only. Opened from the Health hub and the Journal's food sheet.
 import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { parseDay } from "@/lib/url";
+import { todayOf } from "@/queries/common";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Camera, Pencil, Plus, Sparkles, Trash2, Utensils, type LucideIcon } from "lucide-react-native";
@@ -56,7 +59,7 @@ const numbersOf = (f: FoodItem) =>
     .join(" · ");
 
 /** One food: how it was logged, name and portion, numbers, time and source; edit and delete for Pulse's own. */
-function FoodRow({ f, timeZone, onDelete, onSeparate }: { f: FoodItem; timeZone: string; onDelete: () => void; onSeparate: (on: boolean) => void }) {
+function FoodRow({ f, day, timeZone, onDelete, onSeparate }: { f: FoodItem; day: string; timeZone: string; onDelete: () => void; onSeparate: (on: boolean) => void }) {
   const { t: tr } = useTranslation("nutrition");
   const mine = f.source === "pulse";
   const from = !mine ? tr("row.fitbit") : f.duplicateOf ? tr("row.duplicate") : f.separate ? tr("row.separate") : f.via === "photo" ? tr("row.photo") : f.via === "text" ? tr("row.description") : null;
@@ -78,7 +81,7 @@ function FoodRow({ f, timeZone, onDelete, onSeparate }: { f: FoodItem; timeZone:
       </View>
       {mine && (
         <View className="flex-row">
-          <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={tr("row.edit", { title: f.title })} onPress={() => push(foodHref({ edit: f.id }))} className="size-11 items-center justify-center rounded-full">
+          <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={tr("row.edit", { title: f.title })} onPress={() => push(foodHref({ d: day, edit: f.id }))} className="size-11 items-center justify-center rounded-full">
             <Icon icon={Pencil} size={17} tone="muted-foreground" />
           </Press>
           <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={tr("row.delete", { title: f.title })} onPress={onDelete} className="size-11 items-center justify-center rounded-full">
@@ -172,7 +175,7 @@ function History({ vm }: { vm: NutritionVM }) {
   const { t: tr } = useTranslation("nutrition");
   const [key, setKey] = useState<ChartKey>("protein");
   const target = key === "protein" ? vm.targets.protein.value : vm.targets.kcal.value;
-  const data = vm.history.map((h) => ({ label: h.day.slice(8), title: formatDay(h.day, DAY.short), value: h[key], highlight: h.day === vm.today }));
+  const data = vm.history.map((h) => ({ label: h.day.slice(8), title: formatDay(h.day, DAY.short), value: h[key], highlight: h.day === vm.day }));
   return (
     <View className="gap-3">
       <Segmented
@@ -196,8 +199,9 @@ function History({ vm }: { vm: NutritionVM }) {
 
 export function NutritionScreen() {
   const { t } = useTranslation("nutrition");
+  const { d } = useLocalSearchParams<{ d?: string }>();
   const { custom, ready } = useNutritionTargets();
-  const { data: vm, error, reload } = useScreen((ctx) => (ready ? getNutrition(ctx, custom) : Promise.resolve(null)), ["nutrition", custom, ready]);
+  const { data: vm, error, reload } = useScreen((ctx) => (ready ? getNutrition(ctx, custom, parseDay(d, todayOf(ctx)).d) : Promise.resolve(null)), ["nutrition", custom, ready, d]);
   const [remove, setRemove] = useState<FoodItem | null>(null);
   const [removing, setRemoving] = useState(false);
 
@@ -224,24 +228,25 @@ export function NutritionScreen() {
     <>
       <DetailShell
         title={t("title")}
+        subtitle={vm.day !== vm.today ? formatDay(vm.day, DAY.short) : undefined}
         info={{ title: t("info.title"), body: t("info.body") }}
         hero={<Today vm={vm} />}
         primary={
           <View className="gap-6">
-            <Button onPress={() => push(foodHref())}>
+            <Button onPress={() => push(foodHref({ d: vm.day }))}>
               <Icon icon={Plus} size={18} tone="primary-foreground" />
               <Text className="text-[15px] font-bold uppercase tracking-[0.1em] text-primary-foreground">{t("screen.addFood")}</Text>
             </Button>
-            <SectionShell variant="section" title={t("screen.todaysFood")}>
+            <SectionShell variant="section" title={vm.day === vm.today ? t("screen.todaysFood") : t("food.whatYouAte")}>
               {!vm.meals.length && !vm.unlisted ? (
-                <EmptyState body={t("screen.emptyToday")} />
+                <EmptyState body={t("screen.emptyDay")} />
               ) : (
                 <View className="gap-3">
                   {vm.meals.map((g) => (
                     <SectionShell key={g.meal} variant="card" title={g.label} info={false} aside={`${grouped(g.kcal)} kcal`}>
                       {g.items.map((f, i) => (
                         <View key={f.id} className={i > 0 ? "border-t border-border" : undefined}>
-                          <FoodRow f={f} timeZone={vm.timeZone} onDelete={() => setRemove(f)} onSeparate={(on) => void separate(f, on)} />
+                          <FoodRow f={f} day={vm.day} timeZone={vm.timeZone} onDelete={() => setRemove(f)} onSeparate={(on) => void separate(f, on)} />
                         </View>
                       ))}
                       {g.overlap && <Text className={cn(CAPTION, "mt-2")}>{t("screen.overlap", { meal: g.label })}</Text>}

@@ -14,7 +14,7 @@ import { timeline } from "@/core/engine/context";
 import { DEFAULT_SLEEP_GOAL_HOURS, POOLING } from "@/core/engine/days";
 import { awakeSeconds, type Drain, energyBand, energyStep, WARMUP_DAYS } from "@/core/engine/energyBank";
 import { mean, popStats, roundHalfAway } from "@/core/engine/math";
-import { paceOf, pulseAge, type PulseAgeDay, references, WINDOW_DAYS } from "@/core/engine/pulseAge";
+import { assessPulseAge, paceOf, type PulseAgeDay, references, WINDOW_DAYS } from "@/core/engine/pulseAge";
 import { recovery, type RecoveryResult } from "@/core/engine/recovery";
 import {
   hasStages,
@@ -48,8 +48,8 @@ export const newEngineFold = () => ({
   asleepS: [] as number[],
   /** The day before's Daily Strain (a percent), for the need's strain term. */
   prevStrain: null as number | null,
-  /** The last 8 days' primary sleep: its day bounds and asleep spans, for Consistency. */
-  nights: [] as { dayStart: number; dayEnd: number; spans: [number, number][] | null }[],
+  /** Primary sleep per wake date, as local clock-minute ranges. Missing dates stay in the window. */
+  nights: [] as ([number, number][] | null)[],
   /** The last 30 nights' efficiency (%) and minutes to fall asleep, for tonight's need. */
   effs: [] as number[],
   lats: [] as number[],
@@ -98,6 +98,36 @@ function mainSegments(d: Day, inputs: Inputs): { segs: SleepSeg[]; staged: boole
   return { segs: [{ startTs: s.startTs, endTs: s.startTs + asleepS, stage: "unspecified" }], staged: false };
 }
 
+/** One night's asleep minutes on the local clock. Midnight and DST changes start a new range. */
+export function sleepClockRanges(segments: readonly SleepSeg[], tz: string): [number, number][] {
+  const ranges: [number, number][] = [];
+  for (const { startTs, endTs, stage } of segments) {
+    if (stage === "awake") continue;
+    const end = Math.floor(endTs / 60);
+    const start = Math.floor(startTs / 60);
+    if (start >= end) continue;
+    const first = localMinutes(start * 60, tz);
+    const length = end - start;
+    // Fast path for ordinary stages, including those that cross midnight.
+    if ((first + length - 1) % 1440 === localMinutes((end - 1) * 60, tz)) {
+      if (length >= 1440) ranges.push([0, 1440]);
+      else {
+        ranges.push([first, Math.min(1440, first + length)]);
+        if (first + length > 1440) ranges.push([0, first + length - 1440]);
+      }
+      continue;
+    }
+    // Across a clock change, paint only the local minutes that actually elapsed.
+    for (let m = start; m < end; m++) {
+      const clock = localMinutes(m * 60, tz);
+      const last = ranges.at(-1);
+      if (last && last[1] === clock) last[1]++;
+      else ranges.push([clock, clock + 1]);
+    }
+  }
+  return ranges;
+}
+
 export type EngineSleep = {
   score: number | null;
   components: Record<SleepComponent, number | null>;
@@ -126,22 +156,8 @@ export function scoreEngineSleep(f: Fold, d: Day, inputs: Inputs, opts: Pipeline
   const asleepToday = sums.asleep + d.naps.reduce((a, n) => a + n.asleepMin * 60, 0);
   const bankMin = sleepBank([...e.asleepS, asleepToday], goal);
 
-  // Consistency: the up-to-7 most recent days (D included) with a primary sleep, each painted with its own night and
-  // the night of the included day before it, as local clock minutes.
-  const spans: [number, number][] | null = d.mainSession ? segs.filter((g) => g.stage !== "awake").map((g) => [g.startTs, g.endTs]) : null;
-  const nights = [...e.nights, { dayStart: d.start, dayEnd: d.end, spans }].slice(-8);
-  const withSleep = nights.slice(1).filter((n) => n.spans);
-  const anchor = nights[0].spans ? nights[0] : null;
-  const paint = (n: (typeof nights)[number], from: (typeof nights)[number] | null): [number, number][] =>
-    [...(from?.spans ?? []), ...n.spans!].flatMap(([s, t]): [number, number][] => {
-      const a = Math.max(s, n.dayStart);
-      const b = Math.min(t, n.dayEnd);
-      if (!(a < b)) return [];
-      const m0 = localMinutes(a - (a % 60), tz);
-      const m1 = b === n.dayEnd ? 1440 : localMinutes(b - (b % 60), tz);
-      return m1 > m0 ? [[m0, m1]] : [];
-    });
-  const consistency = sleepConsistency(withSleep.map((n, i) => paint(n, i === 0 ? anchor : withSleep[i - 1])));
+  const spans = d.mainSession ? sleepClockRanges(segs, tz) : null;
+  const consistency = sleepConsistency([...e.nights, spans].filter((n) => n !== null));
 
   const comp = (k: SleepComponent) => r?.components[k]?.input ?? null;
   return {
@@ -300,7 +316,7 @@ export function foldEngineDay(f: Fold, d: Day, s: EngineSleep, strain: number | 
   }, 60);
   push(e.asleepS, s.asleepS, 7);
   e.prevStrain = strain;
-  push(e.nights, { dayStart: d.start, dayEnd: d.end, spans: s.spans }, 8);
+  push(e.nights, s.spans, 6);
   if (d.main) {
     push(e.effs, d.main.efficiency * 100, 30);
     if (d.main.latencyMin != null) push(e.lats, d.main.latencyMin, 30);
@@ -575,7 +591,7 @@ export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: Healt
     const inWindow = e.ageDays.flatMap((x) => (x.vo2 == null ? [] : [x.vo2]));
     const carried = inWindow.length ? undefined : f.hsRows.findLast((x) => (x.vo2maxRun ?? x.vo2maxDaily) != null && x.day >= addDays(d.day, -89));
     const vo2 = carried ? [(carried.vo2maxRun ?? carried.vo2maxDaily)!] : inWindow;
-    const r = pulseAge({
+    const { score: r, measured } = assessPulseAge({
       age,
       sex: opts.profile.sex,
       days: e.ageDays.map((x) => x.day),
@@ -608,7 +624,7 @@ export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: Healt
           paceProvisional: r.confidence < 0.5,
           fitnessEstimate,
         }
-      : { reason: "calibrating", dataDays, fitnessEstimate };
+      : { reason: "calibrating", dataDays, measuredFactors: measured, fitnessEstimate };
     if (isSunday(d.day)) e.ageWeek = { day: d.day, row };
     else return row;
   }
