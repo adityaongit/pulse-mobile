@@ -54,7 +54,7 @@ export type DetailShellProps = {
   bodySkeleton?: ReactNode;
   /** A route's loading state: says "Loading…" to screen readers while skeletons show. */
   loading?: boolean;
-  /** A static page with nothing to read: its body draws in the first frame instead of waiting for the slide to end. */
+  /** A static page with nothing to read: its body draws in the first frame instead of waiting for the transition to end. */
   instant?: boolean;
 };
 
@@ -70,7 +70,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
   const compact = collapse && isValidElement<{ compact?: boolean }>(hero) ? cloneElement(hero, { compact: true }) : null;
   // The whole page renders at once when the screen is preloaded (Home preloads its dials' screens) or already settled.
   // A cold push renders the top first, because the native slide starts only after that render: the page below the fold
-  // holds skeletons of its sections during the slide and fades in when the slide ends. Once rendered it stays.
+  // holds skeletons of its sections during the transition and fades in when it ends. Once rendered it stays.
   const ready = useScreenReady();
   const focused = useIsFocused();
   const [below, setBelow] = useState(ready || !focused || !!instant);
@@ -138,7 +138,7 @@ function Notch() {
 
 
 /**
- * The page below the fold while it waits for the slide to end: one skeleton per section, each in the section's own
+ * The page below the fold while it waits for the transition to end: one skeleton per section, each in the section's own
  * chrome (a SectionShell with its real title), so the page's shape shows instead of one empty box. The first three are
  * enough to fill the screen.
  */
