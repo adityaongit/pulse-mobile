@@ -91,8 +91,9 @@ import type { LoadStatus } from "@/core/engine/strain";
  * 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores each week's what-if plan.
  * 35: Pulse Age counts cardio as one Active Zone Minutes term (zones 2–3 once, 4–5 twice) with its overlap weight once.
  * 36: Health Monitor's HRV is one-sided: a night above the band is in range, only a low night is flagged (issue #112).
+ * 37: Pulse Age carries Fitbit's latest VO2 max from the last 90 days when its 28 days have none (issue #119).
  */
-export const SCORING_VERSION = 36;
+export const SCORING_VERSION = 37;
 
 export type PipelineOptions = {
   timeZone: string;
@@ -386,7 +387,7 @@ export type HealthMonitorRow =
  * `paceOfAging` is the weekly value (published on Mondays, with 21 of the last 31 days scored for Recovery; `paceDays`
  * counts those days), `paceDaily` the day's own and `paceAsOf` the Monday it was published.
  */
-export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null; plan?: PulseAgePlanItem[] }) | { reason: ReasonCode; dataDays: number }) & {
+export type HealthspanRow = ((HealthspanResult & { reason: null; age: number; paceDaily?: number | null; paceAsOf?: string | null; plan?: PulseAgePlanItem[]; vo2maxDay?: string }) | { reason: ReasonCode; dataDays: number }) & {
   fitnessEstimate?: FitnessEstimate | null;
 };
 

@@ -561,7 +561,8 @@ const isSunday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay() === 0
  * Pulse Age for day D. The study computes the week starting Monday W from the 28 days before W; the screens show a
  * week on its Sunday, so the value is stored on that Sunday, from the 28 days ending with it (the same days), with the
  * age at W, and every day after carries it until the next Sunday. Before the first Sunday, each day shows what its own
- * 28 days give. Fitbit's VO2 max and body-fat readings feed VO2 max and lean %. Pulse's local VO2 estimate reuses
+ * 28 days give. Fitbit's VO2 max and body-fat readings feed VO2 max and lean %; with no VO2 reading in the 28
+ * days, the latest one from the last 90 days stands in. Pulse's local VO2 estimate reuses
  * activity and resting HR, so it belongs to Fitness Age only. `halo` supplies Fitness Age and body composition.
  */
 export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: HealthspanRow, opts: PipelineOptions, data: Data): HealthspanRow {
@@ -570,7 +571,10 @@ export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: Healt
   foldPulseAgeDay(f, d, s, data);
   if (isSunday(d.day) || !e.ageWeek) {
     const age = fractionalYears(opts.profile.birthDate, addDays(d.day, 1));
-    const vo2 = e.ageDays.flatMap((x) => (x.vo2 == null ? [] : [x.vo2]));
+    // Fitbit writes VO2 max only after some GPS runs, so a quiet month carries the latest reading from 90 days.
+    const inWindow = e.ageDays.flatMap((x) => (x.vo2 == null ? [] : [x.vo2]));
+    const carried = inWindow.length ? undefined : f.hsRows.findLast((x) => (x.vo2maxRun ?? x.vo2maxDaily) != null && x.day >= addDays(d.day, -89));
+    const vo2 = carried ? [(carried.vo2maxRun ?? carried.vo2maxDaily)!] : inWindow;
     const r = pulseAge({
       age,
       sex: opts.profile.sex,
@@ -595,7 +599,8 @@ export function scoreEnginePulseAge(f: Fold, d: Day, s: EngineSleep, halo: Healt
             x.value == null || x.years == null ? [] : [{ key: x.key, value: r2(x.value), reference: r2(refs[x.key]), years: r2(x.years) }],
           ),
           plan: r.plan,
-          vo2maxSource: e.ageDays.some((x) => x.vo2Run) ? "run" : vo2.length ? "daily" : null,
+          vo2maxSource: (carried ? carried.vo2maxRun != null : e.ageDays.some((x) => x.vo2Run)) ? "run" : vo2.length ? "daily" : null,
+          ...(carried && { vo2maxDay: carried.day }),
           bodyComposition: halo.reason === null ? halo.bodyComposition : null,
           dataDays,
           termsUsed: r.present,

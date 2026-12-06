@@ -288,6 +288,8 @@
     "vo2Run": "Zmierzone",
     "vo2Daily": "Szacunek Fitbit",
     "vo2Estimate": "Szacowane z tętna spoczynkowego i aktywności",
+    "vo2From": "z {{date}}",
+    "vo2Needs": "Twoje urządzenie nie przesłało VO2 max od 90 dni. Fitbit zwykle zapisuje je po biegu na zewnątrz z GPS.",
     "leanNeeds": "Wymaga tkanki tłuszczowej lub wzrostu",
     "leanBodyFat": "{{pct}}% tkanki tłuszczowej",
     "leanMass": "{{lean}} {{unit}} beztłuszczowej, {{fat}} {{unit}} tłuszczu",

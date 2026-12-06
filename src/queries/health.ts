@@ -9,7 +9,7 @@ import { PULSE_AGE_FACTORS } from "@/core/engine/pulseAge";
 import { minuteMeanHr } from "@/core/algorithms/stress";
 import type { LoadStatus } from "@/core/engine/strain";
 import { addDays, daysBetween, fractionalYears, localMidnight } from "@/lib/time";
-import { acwrTone, clock, dayLabel, formatDay, weekOf } from "./_lib";
+import { acwrTone, clock, DAY, dayLabel, formatDay, weekOf } from "./_lib";
 import {
   type DayRow,
   dayStartOf,
@@ -270,8 +270,10 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
     const display = (v: number) => (key === "sri" ? Math.max(0, v) : v);
     const target = c ? display(c.reference) : 0;
     const caption =
-      key === "vo2max" && hs?.reason === null && hs.vo2maxSource
-        ? i18n.t(`health:hs.${VO2_CAPTION[hs.vo2maxSource]}`)
+      key === "vo2max" && hs?.reason === null
+        ? hs.vo2maxSource
+          ? [i18n.t(`health:hs.${VO2_CAPTION[hs.vo2maxSource]}`), hs.vo2maxDay && i18n.t("health:hs.vo2From", { date: formatDay(hs.vo2maxDay, DAY.monthDay) })].filter(Boolean).join(" · ")
+          : i18n.t("health:hs.vo2Needs")
         : key === "leanMass"
           ? c
             ? leanCaption(c, body, hs?.reason === null ? hs.age : 0)
