@@ -307,7 +307,7 @@ export function HealthScreen() {
         </SectionShell>
         {/* No band reading ever: nothing to show, so no card. */}
         {vm.heartRate && (
-          <SectionShell variant="card" title={t("title.heartRate")} info={cardInfo("Heart rate")} href="/health/heart-rate">
+          <SectionShell variant="card" title={t("title.heartRate")} info={cardInfo("Heart rate")} href="/health/monitor">
             <HeartRate hr={vm.heartRate} now={now} />
           </SectionShell>
         )}
@@ -378,7 +378,7 @@ function HealthLoading() {
             </View>
           </View>
         </SectionShell>
-        <SectionShell variant="card" title={t("title.heartRate")} info={cardInfo("Heart rate")} href="/health/heart-rate">
+        <SectionShell variant="card" title={t("title.heartRate")} info={cardInfo("Heart rate")} href="/health/monitor">
           <View accessibilityElementsHidden className="gap-1">
             <SkeletonText lh={40} fs={36} className="w-[75px]" />
             <SkeletonText lh={16} fs={12} className="w-28" />

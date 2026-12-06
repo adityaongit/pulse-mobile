@@ -224,7 +224,8 @@
     "chartInfoBody": "Uderzenia serca na minutę w wybranym dniu. Przerwy oznaczają brak odczytu tętna.",
     "zonesEmptyToday": "Dziś brak stref tętna.",
     "zonesEmptyDay": "Brak stref tętna z tego dnia.",
-    "rangeSpoken": "od {{low}} do {{high}}"
+    "rangeSpoken": "od {{low}} do {{high}}",
+    "zone": "Strefa {{zone}}"
   },
   "monitor": {
     "within": "W normie",

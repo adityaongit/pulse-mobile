@@ -223,7 +223,8 @@
     "chartInfoBody": "Batimentos por minuto ao longo do dia selecionado. Lacunas significam que não havia leitura de frequência cardíaca.",
     "zonesEmptyToday": "Ainda sem zonas de frequência cardíaca hoje.",
     "zonesEmptyDay": "Sem zonas de frequência cardíaca neste dia.",
-    "rangeSpoken": "{{low}} a {{high}}"
+    "rangeSpoken": "{{low}} a {{high}}",
+    "zone": "Zona {{zone}}"
   },
   "monitor": {
     "within": "Dentro da faixa",

@@ -720,7 +720,7 @@ export async function hrMinutes(ctx: QueryCtx, from: number, to: number): Promis
   };
 }
 
-/** Heart rate `/health/heart-rate?d=`: the day's minutes (today up to now), resting heart rate and time in zones. */
+/** Heart rate for Health Monitor `/health/monitor?d=`: the day's minutes (today up to now), resting heart rate and time in zones. */
 export async function getHeartRate(day: string, ctx: QueryCtx): Promise<HeartRateVM> {
   const isToday = day === todayOf(ctx);
   const start = localMidnight(day, ctx.timeZone);

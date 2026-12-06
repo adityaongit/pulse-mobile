@@ -205,9 +205,11 @@ Open the web app at 390 px wide, light and dark, and the app side by side.
 - The loading skeleton shows for a moment on a cold start and matches the final layout.
 
 ### Health Monitor (`/health/monitor`)
-- The "n/5" hero with its chip, the date switcher steps days, the illness alert (red ring) appears only when the web shows it.
+- The heart rate hero (WHOOP's layout): label, heart, bpm, "BPM", "Zone n" with five segments, the recent line on the right. Today with the band live: it beats, the Live pill, RMSSD, Stop. Today without it: "n minutes ago" and Go live. A past day: its average, "Day average", no zone.
+- The "n/5 metrics within range" row with its chip at the top of Last night; the date switcher steps days; the illness alert (red ring) appears only when the web shows it.
 - Five vital tiles (two per row, the last across both) with the sparkline and the range chip; each opens its metric screen on the same day.
 - Heart rhythm: with no readings, the one quiet row; with readings, the latest ECG card, earlier rows, the irregular rhythm count and the disclaimer. A reading opens the ECG sheet (bottom sheet: value, chip, date, explanation, disclaimer).
+- After the tiles: the day's heart rate chart (scrub) and Time in zones with its note; neither on a day without a reading.
 - Measurements card: weight and body fat rows with the 30-day comparison.
 
 ### Stress Monitor (`/health/stress`)
@@ -223,9 +225,9 @@ Open the web app at 390 px wide, light and dark, and the app side by side.
 - Scroll: the orb shrinks into the header with "Years younger" or "Years older" on the left and "Pace of aging" on the right.
 - Pace of Aging card, insight, Pulse Age history with the "Your age" line, then Sleep, Strain and Fitness cards. Tapping a factor opens it in place (target, evidence, source, VIEW TREND); `?contributor=` is not linked anywhere yet.
 
-### Heart rate (`/health/heart-rate`)
-- The big reading with its three stats (Range, Average, Resting; a past day has no Average), the day chart (scrub), Time in zones with its note.
-- Live updates: the app's ticker (`src/state/liveHr.tsx`) reads Health Connect every minute while Pulse is open; today, a read that brought samples re-reads the day, and "n minutes ago" moves with each read. Opening the screen reads at once.
+### Heart rate (now in Health Monitor)
+- `/health/heart-rate?d=` (old links, widgets) lands on Health Monitor on the same day. Home's heart rate card and the Health tab's open Health Monitor.
+- Live updates: the app's ticker (`src/state/liveHr.tsx`) reads Health Connect every minute while Pulse is open; today, a read that brought samples re-reads the day's heart rate on Health Monitor, and "n minutes ago" moves with each read. Opening the screen reads at once.
 
 ### Orb
 - Compare the entry, the idle drift, the press and swirl, and the collapsed mini orb. Check dark and light. Particle density is a third of the web's (about 880 at 300 px, `particles.at320` in `src/screens/health/orb.ts`): at the web's 2,600 the Health and Healthspan screens held Android at 30 Hz on a release build.
