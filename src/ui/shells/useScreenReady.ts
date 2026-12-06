@@ -7,7 +7,7 @@ type StackNavigation = NativeStackNavigationProp<Record<string, object | undefin
 export function useScreenReady() {
   const own = useNavigation();
   // A tab's screen moves with the tab navigator's screen in the stack around it: its transitions are that screen's (Home
-  // is settled once the slide back from a detail screen ends).
+  // is settled once the transition back from a detail screen ends).
   const navigation = (own.getState()?.type === "tab" ? (own.getParent() ?? own) : own) as StackNavigation;
   const route = useRoute();
   const focused = useIsFocused();

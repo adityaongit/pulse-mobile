@@ -308,10 +308,18 @@ flowchart LR
 
 ## Android screen transitions
 
-The native stack uses `ios_from_right` on Android, as halo does. react-native-screens times it with
-`config_shortAnimTime` (200 ms); `slide_from_right` uses `config_mediumAnimTime` (400 ms). A cold screen shows its
-skeleton until the slide ends, so the longer slide kept the skeleton up twice as long while the query (70 to 220 ms on
-the owner's phone) had long finished. Each incoming screen paints an opaque token background.
+The native stack uses `fade_from_bottom` on Android: the new page fades in and rises 8 % (210 ms, decelerate quint)
+over the page below, which does not move; back fades it out and lowers it (250 ms). It was `ios_from_right` (halo's),
+a full-width slide in 200 ms (`config_shortAnimTime`) that moved the whole page by about 60 px a frame on a 120 Hz
+screen, so any late frame showed as a hitch. A fade with a small rise hides one; Flutter apps that feel smooth (GymMane)
+use the same move. `slide_from_right` uses `config_mediumAnimTime` (400 ms), which kept a cold screen's skeleton up
+twice as long while the query (70 to 220 ms on the owner's phone) had long finished. Each incoming screen paints an
+opaque token background.
+
+The tabs fade through instead of cross-fading (`sceneStyleInterpolator` in `app/(tabs)/_layout.tsx`, native driver):
+opacity is 0 for any progress past ±0.5, so the old tab is gone by half way and the new one fades in over the second
+half. The interpolator sees only the progress, not which tab is leaving, so the split is symmetric; the decelerating
+ease makes the fade-out short and the fade-in long.
 Screen queries wait for the native opening `transitionEnd` event, instead of a guessed timeout, and hidden screens
 wait until focused to reload. Sync progress has its own signal, so its 4-second poll updates status instead of
 rerunning every screen query. Development logs measure transition duration, JS callback gaps and query load time;
@@ -357,14 +365,14 @@ frames of 60 to 90 ms (Fabric creating and measuring the page's views) after eve
 | Prerendered pages | 13 | 93 ms | 73 ms (first round), then under 16 ms |
 | Data only | 2 | 21 ms | under 16 ms |
 
-Without prerendering, the page's body mounts after the slide ends (`useScreen` waits for the transition), in frames of
+Without prerendering, the page's body mounts after the transition ends (`useScreen` waits for the transition), in frames of
 17 to 50 ms while nothing moves.
 
 A screen that mounts out of view renders its header and leaves the body to a React transition (`useBodyShown`
 in the shells), which renders in slices with taps in between.
 
-A cold push renders the top of the page first, because the native slide starts only after that render: `DetailShell`
-shows a card-shaped skeleton below the fold during the slide and fades the page in after.
+A cold push renders the top of the page first, because the native transition starts only after that render: `DetailShell`
+shows a card-shaped skeleton below the fold during the transition and fades the page in after.
 
 ```mermaid
 flowchart LR
@@ -372,7 +380,7 @@ flowchart LR
   Idle --> Data[Load one screen's data]
   Data --> Idle
   Tap --> Push[push: render the top of the page]
-  Push --> Slide[Native slide]
+  Push --> Slide[Native fade and rise]
   Slide --> Body[Body from the cached data]
   Sync[Sync or log] --> Changed[dataChanged]
   Changed --> Refresh[Refresh in background, keep showing the last result]

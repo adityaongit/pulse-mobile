@@ -112,7 +112,9 @@ function Screens({ onboarded }: { onboarded: boolean }) {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack key={language} screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "ios_from_right" : "default", contentStyle: { backgroundColor: c.background } }}>
+      {/* A pushed page fades in and rises 8 % over the page below, which stays still (docs/learning.md § Android screen
+          transitions). A full-width slide moved the whole page by tens of pixels a frame, so any late frame showed. */}
+      <Stack key={language} screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "fade_from_bottom" : "default", contentStyle: { backgroundColor: c.background } }}>
         {/* First run: without a profile the person lands on onboarding and the tabs are out of reach; saving the profile
             flips the guards, and the navigator moves to the tabs (Stack.Protected). Declared first so each is the first screen. */}
         <Stack.Protected guard={!onboarded}>
