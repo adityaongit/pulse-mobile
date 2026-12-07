@@ -3,7 +3,7 @@
 // heart rate and steps are read one local day at a time and written as they come, so a 180-day first sync
 // never holds more than a day of samples.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getChanges, type RecordResult } from "react-native-health-connect";
+import { aggregateRecord, getChanges, type RecordResult } from "react-native-health-connect";
 import { readAhead } from "@/lib/ahead";
 import { READ_TYPES, ensureInitialized, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
 import { deriveDayExtras, restingHrOn, type Interval } from "@/health/derive";
@@ -21,7 +21,6 @@ import {
   largestSourceSteps,
   mapSteps,
   MAX_PERIOD_DAYS,
-  stepsPerDaySteps,
   ts,
   type HealthInput,
   type HeartRateRecord,
@@ -61,9 +60,9 @@ export { forgetChanges };
  * equivalent sport codes and every strength code; a workout recorded in Pulse, then the longest copy, is the one kept.
  * 12: overlapping sleep from two apps is kept once, the longest copy (#121); a night written as parts with awake gaps of
  * up to three hours between 22:00 and 06:00 is one night (#122); lean body mass and weight give body fat when no
- * body-fat reading came (#120).
+ * body-fat reading came (#120). 13: days with steps from multiple apps use Health Connect's aggregate (#140).
  */
-export const IMPORT_VERSION = 12;
+export const IMPORT_VERSION = 13;
 
 /**
  * How far before the window's first local midnight the reads start. Health Connect returns a record only to a read whose
@@ -438,8 +437,17 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
           changed = (await store.putSteps(minutes)) || changed;
           stepCount += minutes.length;
           touched = true;
-          for (const [d, v] of await sliced(stepsPerDaySteps(records, tz, clip))) stepsByDay.set(d, (stepsByDay.get(d) ?? 0) + v);
           deriveSteps = largestSourceSteps(records, clip);
+          // Health Connect combines separate walks and uses the owner's app priority for overlapping records.
+          // Within one app, keep the existing device deduplication (e.g. Fitbit's band and phone).
+          const multipleApps = records.some((r) => r.metadata?.dataOrigin !== records[0].metadata?.dataOrigin);
+          const totalSteps = multipleApps
+            ? (await aggregateRecord({
+                recordType: "Steps",
+                timeRangeFilter: { operator: "between", startTime: new Date(dayStart * 1000).toISOString(), endTime: new Date(dayEnd * 1000).toISOString() },
+              })).COUNT_TOTAL
+            : deriveSteps.reduce((sum, m) => sum + m.v, 0);
+          stepsByDay.set(day, totalSteps);
         }
       }
       if (maxHr !== null && touched) {

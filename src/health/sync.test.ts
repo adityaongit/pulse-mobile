@@ -14,6 +14,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 // connect.ts asks Android for the history permission; vitest can't load react-native itself.
 vi.mock("react-native", () => ({ Platform: { OS: "android" }, PermissionsAndroid: { check: vi.fn(async () => false) } }));
 vi.mock("react-native-health-connect", () => ({
+  aggregateRecord: vi.fn(),
   getChanges: vi.fn(async () => ({ nextChangesToken: "tok", upsertionChanges: [], deletionChanges: [], hasMore: false, changesTokenExpired: false })),
 }));
 vi.mock("@/health/connect", async (actual) => ({
@@ -193,6 +194,41 @@ describe("syncHealthConnect re-import", () => {
     expect(minutes).toHaveLength(60);
     expect(minutes.slice(0, 5)).toEqual([120, 120, 120, 120, 120]);
     expect(JSON.parse(storage.get(IMPORT_STATE_KEY)!)).toEqual({ version: IMPORT_VERSION });
+  });
+
+  it("refreshes the daily counter when another app writes a later walk", async () => {
+    const { aggregateRecord, getChanges } = await import("react-native-health-connect");
+    const day = "2026-10-07";
+    const data = fixture();
+    const walk = (id: string, origin: string, hour: string, count: number) => ({
+      metadata: meta(id, origin), startTime: `${day}T${hour}:00:00Z`, endTime: `${day}T${hour}:10:00Z`, count,
+    });
+    data.Steps = [walk("morning", "com.zepp", "06", 1000)];
+    hc.readAll.mockImplementation(startTimeRead(data));
+    const store = await staleStore();
+    const sync = () => syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
+    const dailySteps = async () => (await store.allMetrics()).find((m) => m.day === day)?.steps;
+
+    await sync();
+    expect(await dailySteps()).toBe(1000);
+    expect(aggregateRecord).not.toHaveBeenCalled();
+
+    data.Steps.push(walk("later", "com.healthsync", "10", 250));
+    vi.mocked(getChanges).mockResolvedValue(WRITTEN(day) as never);
+    vi.mocked(aggregateRecord<"Steps">).mockResolvedValue({ COUNT_TOTAL: 1250, dataOrigins: ["com.zepp", "com.healthsync"] });
+    await sync();
+    expect(await dailySteps()).toBe(1250);
+    expect(aggregateRecord).toHaveBeenCalledWith({
+      recordType: "Steps",
+      timeRangeFilter: { operator: "between", startTime: `${day}T00:00:00.000Z`, endTime: NOW.toISOString() },
+    });
+    const minutes = await store.readSteps(sec(`${day}T00:00:00Z`), NOW.getTime() / 1000);
+    expect(minutes.reduce((sum, m) => sum + m.v, 0)).toBeCloseTo(1250);
+
+    // Both apps now report the same morning walk. Health Connect still counts it once.
+    data.Steps.push(walk("morning-copy", "com.healthsync", "06", 950));
+    await sync();
+    expect(await dailySteps()).toBe(1250);
   });
 
   it("re-imports once: the next sync is incremental again", async () => {
