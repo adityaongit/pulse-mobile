@@ -11,6 +11,8 @@ vi.mock("expo-sqlite", () => ({
     const db = new DatabaseSync(name);
     handles.add(db);
     return {
+      closeAsync: async () => { db.close(); handles.delete(db); },
+      getFirstAsync: async (sql: string, args: SQLInputValue[] = []) => db.prepare(sql).get(...args),
       isInTransactionSync: () => db.isTransaction,
       execAsync: async (sql: string) => db.exec(sql),
       getAllAsync: async (sql: string, args: SQLInputValue[] = []) => db.prepare(sql).all(...args),
@@ -53,4 +55,23 @@ it("upgrades a 0.5.0 journal, saves removals atomically and keeps them across a 
     { tag: "sauna", label: "Sauna", isDefault: true, hidden: true, removed: true, position: 3 },
     { tag: "custom", label: "My habit", isDefault: false, hidden: true, removed: false, position: 4 },
   ]);
+});
+
+it("opens the current schema and reads committed data during a background write", async ({ onTestFinished }) => {
+  const dir = mkdtempSync(join(tmpdir(), "pulse-open-"));
+  const file = join(dir, "store.db");
+  onTestFinished(() => {
+    for (const db of handles) db.close();
+    handles.clear();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  await openStore(file);
+  const [writer] = handles;
+  writer.exec("insert into sync_state (id, last_sync_ts) values (1, 100)");
+  writer.exec("begin immediate; update sync_state set last_sync_ts = 200");
+  const foreground = await openStore(file);
+  expect((await foreground.getSyncState()).lastSyncTs).toBe(100);
+  writer.exec("commit");
+  expect((await foreground.getSyncState()).lastSyncTs).toBe(200);
 });

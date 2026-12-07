@@ -11,6 +11,8 @@ import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 import { slice } from "@/lib/yield";
 
+// Bump when SCHEMA or MIGRATIONS changes so existing installs apply the update.
+const SCHEMA_VERSION = 1;
 const SCHEMA = `
 create table if not exists profile (
   id integer primary key check (id = 1), birth_date text not null, sex text not null, max_hr real, height_cm real, time_zone text not null,
@@ -904,16 +906,35 @@ const TABLES = [
  */
 async function openDb(name: string): Promise<SQLiteDatabase> {
   const db = await openDatabaseAsync(name, { useNewConnection: true });
-  // A JS reload mid-write (dev reloads, a crash) can leave the shared native connection inside our transaction.
-  if (db.isInTransactionSync()) await db.execAsync("rollback");
-  // busy_timeout: with a connection per handle, a write that meets another connection's lock waits instead of failing.
-  // auto_vacuum first: it takes effect only before the file is first written (setting WAL writes it), so only on a new
-  // database; an older one switches in reclaimSpace.
-  await db.execAsync("pragma auto_vacuum = incremental");
-  await db.execAsync("pragma journal_mode = wal; pragma synchronous = normal; pragma foreign_keys = on; pragma busy_timeout = 5000;");
-  await db.execAsync(SCHEMA);
-  for (const sql of MIGRATIONS) await db.execAsync(sql).catch(() => {});
-  return db;
+  try {
+    await db.execAsync("pragma busy_timeout = 5000");
+    if (db.isInTransactionSync()) await db.execAsync("rollback");
+    const version = async () => (await db.getFirstAsync<{ user_version: number }>("pragma user_version"))!.user_version;
+    if (await version() < SCHEMA_VERSION) {
+      // Set auto_vacuum before enabling WAL writes the header of a new file.
+      await db.execAsync("pragma auto_vacuum = incremental; pragma journal_mode = wal");
+      await db.execAsync("begin immediate");
+      // Another runtime may have completed the upgrade while we waited for the writer.
+      if (await version() < SCHEMA_VERSION) {
+        await db.execAsync(SCHEMA);
+        for (const sql of MIGRATIONS) {
+          try {
+            await db.execAsync(sql);
+          } catch (error) {
+            if (!/duplicate column name/i.test(String(error))) throw error;
+          }
+        }
+        await db.execAsync(`pragma user_version = ${SCHEMA_VERSION}`);
+      }
+      await db.execAsync("commit");
+    }
+    await db.execAsync("pragma synchronous = normal; pragma foreign_keys = on");
+    return db;
+  } catch (error) {
+    // Closing the private connection also rolls back an unfinished migration.
+    await db.closeAsync().catch(() => {});
+    throw error;
+  }
 }
 
 /** The database file. A new name: the drizzle-era `pulse.db` is never read (its rows came from the Google Health API). */
