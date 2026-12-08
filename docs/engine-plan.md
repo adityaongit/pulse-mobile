@@ -43,7 +43,7 @@ flowchart LR
 | Strain scale | A percent, 0 to 100 on normal days, open-ended up to 128.8 (`16·atan(steps/7000) + 66·atan(U/20000)`). The ring fills to a full turn at 100 and stays full above it; the label shows the real value, so a huge day reads 112 %. The 0 to 21 scale goes. |
 | Source quirks | Fix them; do not copy them. The list and each fix are in [Fixes to the source](#fixes-to-the-source). |
 | Families left out | Food Glucose, Food Quality, Daily Nutrition, TDEE, blood panel (PhenoAge), cycle prediction: Health Connect has no data for them on the owner's Fitbit. |
-| SpO2 | Absent. Fitbit does not write it to Health Connect (checked on the owner's phone). Recovery's SpO2 adjustment is optional in the source and simply drops out. |
+| SpO2 | Health Monitor shows the imported oxygen saturation on days with a reading. Availability depends on what the source app writes to Health Connect. Recovery omits its optional SpO2 adjustment. |
 
 ## What Health Connect gives us (checked on the owner's phone, 2026-10-14)
 
@@ -199,6 +199,8 @@ interval (delta ± t85 · SE) in place of halo's bootstrap.
 
 Done 2026-12-05 (SCORING_VERSION 36, issue #112): HRV is one-sided, like SpO2 was. A night above the band is in range;
 only a low night is flagged, since high HRV against baseline reads as good recovery.
+
+With scoring version 38 (#126), Health Monitor includes a measured SpO2 on its imported day and uses the existing one-sided oxygen range. The reading is visible while the oxygen baseline is calibrating. Days without a reading keep their four-vital count.
 
 What screens still show from halo's code, with no counterpart in the reference study, kept as Pulse's own extras on
 the engine's inputs (they read the engine's Recovery, Sleep Score and strain where they read a score):
