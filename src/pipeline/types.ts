@@ -92,8 +92,9 @@ import type { LoadStatus } from "@/core/engine/strain";
  * 35: Pulse Age counts cardio as one Active Zone Minutes term (zones 2–3 once, 4–5 twice) with its overlap weight once.
  * 36: Health Monitor's HRV is one-sided: a night above the band is in range, only a low night is flagged (issue #112).
  * 37: Pulse Age carries Fitbit's latest VO2 max from the last 90 days when its 28 days have none (issue #119).
+ * 38: keep measured SpO2 in Health Monitor (#126).
  */
-export const SCORING_VERSION = 37;
+export const SCORING_VERSION = 38;
 
 export type PipelineOptions = {
   timeZone: string;

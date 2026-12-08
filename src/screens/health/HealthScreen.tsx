@@ -5,7 +5,7 @@
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
-import { Activity, Check, Heart, Stethoscope, Thermometer, TriangleAlert, Wind, type LucideIcon } from "lucide-react-native";
+import { Activity, Check, Droplet, Heart, Stethoscope, Thermometer, TriangleAlert, Wind, type LucideIcon } from "lucide-react-native";
 import type { ChipTone } from "@/lib/bands";
 import { formatValue, hmm } from "@/lib/format";
 import { metricLabel } from "@/lib/metricLabels";
@@ -38,12 +38,7 @@ import { INSET_ROW } from "@/ui/Card";
 const TILE = "font-numeric text-4xl leading-10 font-bold tracking-[-0.01em]";
 const EMPTY = "text-[15px] leading-[22px] text-foreground-secondary";
 
-type HubVital = Exclude<VitalKey, "spo2">;
-const VITAL_ICON: Record<HubVital, LucideIcon> = { resp: Wind, restingHr: Heart, hrv: Activity, skinTempDev: Thermometer, bp: Stethoscope };
-const VITAL_ORDER: HubVital[] = ["resp", "restingHr", "hrv", "skinTempDev", "bp"];
-/** The tile's short name (five columns leave no room for the full one); RHR and HRV are glossary terms. */
-const SHORT_KEY = { resp: "shortResp", skinTempDev: "shortTemp", bp: "shortBp", restingHr: "shortRhr", hrv: "shortHrv" } as const satisfies Record<HubVital, string>;
-const shortOf = (key: HubVital) => i18n.t(`health:hub.${SHORT_KEY[key]}`);
+const VITAL_ICON: Record<VitalKey, LucideIcon> = { resp: Wind, spo2: Droplet, restingHr: Heart, hrv: Activity, skinTempDev: Thermometer, bp: Stethoscope };
 const ACWR_KEY: Record<ChipTone, "optimal" | "pushing" | "highRisk" | "detraining"> = { optimal: "optimal", warning: "pushing", alert: "highRisk", neutral: "detraining" };
 
 const skeleton = <Skeleton className="h-16 w-full" />;
@@ -118,7 +113,6 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
 /** The five vitals against last night's range; blood pressure only once a reading exists (MonitorScreen's rule). */
 function Monitor({ m, hasBp }: { m: HealthHubVM["monitor"]; hasBp: boolean }) {
   const { t } = useTranslation("health");
-  const order = hasBp ? VITAL_ORDER : VITAL_ORDER.filter((k) => k !== "bp");
   return (
     <MetricState metric={m} skeleton={skeleton} renderReason={() => <Text className={EMPTY}>{t("hub.noReadingsLastNight")}</Text>}>
       {(v) => {
@@ -126,9 +120,7 @@ function Monitor({ m, hasBp }: { m: HealthHubVM["monitor"]; hasBp: boolean }) {
         return (
           <View className="gap-4">
             <View className="flex-row">
-              {order.map((key, i) => {
-                const short = shortOf(key);
-                const status = v.vitals.find((x) => x.key === key)?.status ?? "no_data";
+              {v.vitals.filter((vital) => hasBp || vital.key !== "bp").map(({ key, short, status }, i) => {
                 const ok = status === "in_range";
                 const label = t("hub.vitalAria", { short, state: status === "no_data" ? t("hub.noReading") : ok ? t("hub.inRange") : t("hub.outRange") });
                 return (

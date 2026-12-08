@@ -2,11 +2,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import { seedDemo } from "@/data/seed";
-import type { BloodPressureReading, Profile } from "@/data/types";
+import { emptyMetrics, type BloodPressureReading, type Profile } from "@/data/types";
 import { addDays } from "@/lib/time";
 import { runPipeline } from "@/pipeline";
 import type { QueryCtx } from "./ctx";
-import { getMonitor } from "./health";
+import { mapRecords } from "@/health/import";
+import { getHealthHub, getMonitor } from "./health";
 
 const TZ = "Asia/Kolkata";
 const TODAY = "2026-10-02";
@@ -26,6 +27,29 @@ beforeAll(async () => {
 }, 120_000);
 
 describe("getMonitor", () => {
+  it("shows an imported SpO2 reading on its local day only, including before a baseline exists", async () => {
+    const store = new MemoryStore();
+    const day = "2026-10-02";
+    // 01:30 in Kolkata, still the preceding UTC day. No sleep record is required.
+    const { metrics } = mapRecords({ OxygenSaturation: [{
+      time: "2026-10-01T20:00:00Z", percentage: 97, metadata: { id: "oxygen", dataOrigin: "test.writer" },
+    }] }, TZ);
+    expect(metrics.map((m) => [m.day, m.spo2Pct])).toEqual([[day, 97]]);
+    const yesterday = addDays(day, -1);
+    await store.upsertMetrics([{ ...emptyMetrics(yesterday), rhrBpm: 60 }, ...metrics]);
+    await runPipeline(store, PROFILE, { today: day });
+    const context = { ...ctx, store, sync: await store.getSyncState() };
+    const monitor = await getMonitor(day, context);
+    expect(monitor.vitals.find((v) => v.key === "spo2")).toMatchObject({ unit: "%", metric: { value: 97 }, range: null, status: "no_data" });
+    expect(monitor.count.value?.total).toBe(5);
+    const hub = await getHealthHub(context);
+    expect(hub.monitor.value?.vitals.some((v) => v.key === "spo2")).toBe(true);
+    expect(hub.monitor.value?.total).toBe(5);
+    const previous = await getMonitor(yesterday, context);
+    expect(previous.vitals.some((v) => v.key === "spo2")).toBe(false);
+    expect(previous.count.value?.total).toBe(4);
+  });
+
   it("judges the number it shows: a vital's status matches its value against its range, and the count matches the statuses", async () => {
     for (let k = 0; k < 90; k++) {
       const vm = await getMonitor(addDays(TODAY, -k), ctx);
