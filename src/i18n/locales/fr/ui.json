@@ -74,7 +74,7 @@
     "duration": "Durée",
     "highlightStage": "Mettre en avant une phase de sommeil",
     "rowAria": "{{stage}}, {{pct}} pour cent, {{duration}}. Habituel : {{low}} à {{high}} pour cent",
-    "empty": "Aucune donnée de phases pour ce sommeil. Fitbit ne détaille que les sommeils de plus de 3 heures environ."
+    "empty": "Aucune donnée de phases pour ce sommeil. Ta source ne fournit pas forcément les phases de chaque session de sommeil."
   },
   "dayStrip": {
     "chooseDay": "Choisir un jour",
@@ -455,7 +455,7 @@
     "reading": "Relevé",
     "bloodOxygen": "Oxygène sanguin",
     "bloodOxygenExample": "ex. 95",
-    "bloodOxygenNote": "Le relevé du matin de l’app Fitbit.",
+    "bloodOxygenNote": "Un relevé d’oxygène sanguin de ton application de santé ou de ton appareil de mesure.",
     "overall": "Global",
     "feelings": "Ressentis",
     "symptoms": "Symptômes",

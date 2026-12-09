@@ -1,6 +1,6 @@
 {
   "welcome": {
-    "title": "Twój Fitbit, oceniany każdego ranka",
+    "title": "Twoje dane zdrowotne, oceniane każdego ranka",
     "subtitle": "Sen, Recovery i Strain z Health Connect, obliczane na tym telefonie.",
     "exploreSample": "Wypróbuj na danych przykładowych",
     "private": "Twoje dane zostają na tym telefonie. Bez konta.",
@@ -74,7 +74,7 @@
     "readHeart": "Tętno i HRV",
     "readSleep": "Sen i jego fazy",
     "readBreathing": "Oddech, tlen i temperatura",
-    "readFood": "Jedzenie i woda zapisywane w Fitbit",
+    "readFood": "Jedzenie i woda udostępniane w Health Connect",
     "readBody": "Waga, tkanka tłuszczowa i VO2 max"
   },
   "importing": {

@@ -2,7 +2,7 @@
   "title": "Odżywianie",
   "info": {
     "title": "Jak Pulse liczy jedzenie",
-    "body": "Sumy dodają to, co zapisujesz w Pulse, do jedzenia zapisanego w Fitbit (odczytanego z Health Connect). Produkt zapisany w obu aplikacjach liczy się raz: gdy Fitbit ma ten sam produkt przy tym samym posiłku lub te same kalorie w ciągu półtorej godziny, Pulse pomija własny wpis. Szacunki ze zdjęcia i opisu pochodzą od Twojego własnego dostawcy AI i są przybliżone."
+    "body": "Sumy dodają wpisy z Pulse do jedzenia importowanego z Health Connect. Pasujący produkt liczy się raz: jeśli importowany wpis ma ten sam produkt przy tym samym posiłku lub te same kalorie w ciągu półtorej godziny, Pulse pomija własny wpis. Szacunki ze zdjęć i opisów pochodzą od Twojego dostawcy AI i są przybliżone. Pulse nigdy nie zapisuje zdjęcia."
   },
   "target": {
     "kcal": "Kalorie",
@@ -41,8 +41,8 @@
     "fiber": "Błonnik {{g}} g, z jedzenia zapisanego w Pulse"
   },
   "row": {
-    "fitbit": "Zapisane w Fitbit",
-    "duplicate": "Jest też w dzienniku Fitbit: policzone raz",
+    "fitbit": "Z Health Connect",
+    "duplicate": "Jest też w Health Connect: policzone raz",
     "separate": "Policzone jako osobny produkt",
     "photo": "Ze zdjęcia",
     "description": "Z opisu",
@@ -75,8 +75,8 @@
     "todaysFood": "Dzisiejsze jedzenie",
     "emptyToday": "Dziś nic nie zapisano. Dodaj posiłek ze zdjęcia, kilku słów lub jego liczb.",
     "overlap": "{{meal}} może być zapisany w obu aplikacjach. Usuń jeden wpis, by liczył się raz.",
-    "unlistedTitle": "Więcej z dziennika jedzenia Fitbit",
-    "unlistedNote": "Dzienna suma Fitbit obejmuje więcej niż wymienione produkty, więc reszta liczy się jako jedna pozycja.",
+    "unlistedTitle": "Więcej z Health Connect",
+    "unlistedNote": "Importowana suma dzienna zawiera więcej jedzenia niż wymienione tu wpisy, więc reszta liczy się jako jeden wiersz.",
     "targets": "Cele dzienne",
     "deleteTitle": "Usunąć ten produkt?",
     "deleteBody": "{{food}}, {{numbers}}. Zostanie usunięty z Pulse.",
@@ -86,7 +86,7 @@
     "deleted": "Usunięto",
     "changeFailed": "Nie udało się tego zmienić. Spróbuj ponownie.",
     "nowCounts": "{{title}} też się teraz liczy",
-    "rematched": "Pulse znów dopasowuje {{title}} do Fitbit",
+    "rematched": "Pulse znów dopasowuje {{title}} do wpisów z Health Connect",
     "editTargets": "Edytuj",
     "yours": "Twój",
     "suggested": "Sugerowany"

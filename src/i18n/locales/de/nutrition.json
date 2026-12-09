@@ -2,7 +2,7 @@
   "title": "Ernährung",
   "info": {
     "title": "Wie Pulse Essen zählt",
-    "body": "Die Summen addieren, was du in Pulse einträgst, zu dem Essen, das in Fitbit eingetragen ist (aus Health Connect gelesen). Ein Essen, das in beiden Apps eingetragen ist, zählt einmal: Wenn Fitbit dasselbe Essen zur selben Mahlzeit hat oder dieselben Kalorien innerhalb von anderthalb Stunden, lässt Pulse seinen eigenen Eintrag weg. Schätzungen aus Foto und Beschreibung kommen von deinem eigenen KI-Anbieter und sind ungefähr."
+    "body": "Die Summen addieren deine Pulse-Einträge zu den aus Health Connect importierten Essenseinträgen. Ein passender Doppeleintrag zählt einmal: Enthält ein importierter Eintrag dasselbe Essen zur selben Mahlzeit oder dieselben Kalorien innerhalb von anderthalb Stunden, lässt Pulse seinen eigenen Eintrag weg. Schätzungen aus Fotos und Beschreibungen kommen von deinem eigenen KI-Anbieter und sind Näherungen. Pulse speichert das Foto nicht."
   },
   "target": {
     "kcal": "Kalorien",
@@ -41,8 +41,8 @@
     "fiber": "Ballaststoffe {{g}} g, aus in Pulse eingetragenem Essen"
   },
   "row": {
-    "fitbit": "In Fitbit eingetragen",
-    "duplicate": "Auch in Fitbits Protokoll: einmal gezählt",
+    "fitbit": "Aus Health Connect",
+    "duplicate": "Auch in Health Connect: einmal gezählt",
     "separate": "Als eigenes Essen gezählt",
     "photo": "Aus einem Foto",
     "description": "Aus einer Beschreibung",
@@ -75,8 +75,8 @@
     "todaysFood": "Essen heute",
     "emptyToday": "Heute nichts eingetragen. Füge eine Mahlzeit mit einem Foto, ein paar Worten oder ihren Zahlen hinzu.",
     "overlap": "{{meal}} ist vielleicht in beiden Apps eingetragen. Lösche einen Eintrag, damit es einmal zählt.",
-    "unlistedTitle": "Mehr aus Fitbits Essensprotokoll",
-    "unlistedNote": "Fitbits Tagessumme enthält mehr als die aufgeführten Lebensmittel, daher zählt der Rest als eine Zeile.",
+    "unlistedTitle": "Mehr aus Health Connect",
+    "unlistedNote": "Die importierte Tagessumme enthält mehr Essen als die hier aufgeführten Einträge, daher zählt der Rest als eine Zeile.",
     "targets": "Tagesziele",
     "deleteTitle": "Dieses Essen löschen?",
     "deleteBody": "{{food}}, {{numbers}}. Es wird aus Pulse gelöscht.",
@@ -86,7 +86,7 @@
     "deleted": "Gelöscht",
     "changeFailed": "Das konnte nicht geändert werden. Versuch es noch einmal.",
     "nowCounts": "{{title}} zählt jetzt auch",
-    "rematched": "Pulse ordnet {{title}} wieder Fitbit zu",
+    "rematched": "Pulse gleicht {{title}} wieder mit Einträgen aus Health Connect ab",
     "editTargets": "Bearbeiten",
     "yours": "Eigenes",
     "suggested": "Vorschlag"

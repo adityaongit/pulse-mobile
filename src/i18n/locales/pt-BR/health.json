@@ -149,7 +149,7 @@
     "noLoad": "Precisa de treinos em cerca de 10 dos últimos 42 dias, alguns recentes.",
     "noVo2": "Ainda sem VO2 max",
     "fromRun": "De uma corrida em {{day}}",
-    "daily": "Estimativa diária do Fitbit",
+    "daily": "Estimativa diária",
     "percentileLabel": "Percentil do VO2 max",
     "describe": "{{category}} para {{sex}} {{ageBand}}",
     "percentileLine": "{{ordinal}} percentil para {{sex}} {{ageBand}}.",
@@ -190,8 +190,8 @@
     "healthspanTitle": "Sobre o Healthspan",
     "healthspanBody": "O Pulse Age estima a idade que seu corpo aparenta, a partir de nove hábitos e sinais vitais nos 28 dias que terminam a cada domingo. O Pace of Aging mostra a rapidez com que seu Pulse Age muda: seus últimos 30 dias contra seus últimos 6 meses. 1,0x é um ano por ano; menos é mais lento. Ambos são estimativas para informação pessoal, não uma avaliação médica.",
     "hrTitle": "Sobre a frequência cardíaca",
-    "hrBody1": "Sua pulseira registra a frequência cardíaca ao longo do dia. O app Google Health a compartilha com o Health Connect, e o Pulse lê de lá.",
-    "hrBody2": "Enquanto esta tela mostra hoje, novas leituras aparecem mais ou menos a cada minuto, alguns minutos atrás da sua pulseira.",
+    "hrBody1": "Seu dispositivo registra a frequência cardíaca ao longo do dia. O app dele compartilha com o Health Connect, e o Pulse lê de lá.",
+    "hrBody2": "Enquanto esta tela está aberta em hoje, o Pulse busca novas leituras a cada minuto. O tempo até a leitura chegar depende do dispositivo e do app dele.",
     "hrBody3": "O gráfico mostra a média de cada minuto. Minutos sem leitura, quando a pulseira estava desligada ou sem sincronizar, ficam em branco."
   },
   "hrv": {
@@ -277,7 +277,7 @@
     "cardio": "O cardio está ligado a uma mortalidade muito menor, com a referência em 150 minutos por semana e o benefício se estabilizando bem depois disso. O Pulse conta uma vez seus minutos nas Zone 2 e Zone 3 (60 a 80% da frequência cardíaca máxima) e duas vezes seus minutos nas Zone 4 e Zone 5, como as diretrizes de exercício contam em dobro o esforço vigoroso. Média semanal dos 28 dias.",
     "strength": "O trabalho de fortalecimento muscular (treino de força, pesos, calistenia ou HIIT) está ligado a menor mortalidade. A referência é de 10 minutos por semana, e o benefício se estabiliza depois de cerca de 40.",
     "steps": "Mais passos por dia estão associados a menor mortalidade. A referência é 8.000 por dia (6.000 a partir dos 60), e o benefício para em 10.000 (8.000 a partir dos 60). Dias sem frequência cardíaca ou passos ficam de fora, então uma pulseira esquecida no carregador não é lida como um dia preguiçoso.",
-    "vo2max": "Um condicionamento cardiorrespiratório maior é um dos preditores mais fortes de uma vida mais longa. A referência vem de uma tabela para a sua idade e sexo; cada ml/kg/min acima dela tira cerca de 0,4 ano, cada um abaixo soma o mesmo tanto. Com base nas leituras de VO2 max do Fitbit.",
+    "vo2max": "Um condicionamento cardiorrespiratório maior é um dos preditores mais fortes de uma vida mais longa. A referência vem de uma tabela para a sua idade e sexo; cada ml/kg/min acima dela tira cerca de 0,4 ano, cada um abaixo soma o mesmo tanto. Com base nas leituras de VO2 max compartilhadas com o Health Connect.",
     "restingHr": "A Pulse Age compara sua frequência cardíaca de repouso com a referência para sua idade e sexo. A redução atinge o máximo a 10 bpm abaixo dessa referência.",
     "leanMass": "A proporção do seu peso sem gordura, calculada pelas suas leituras de gordura corporal. A meta depende da sua idade e sexo. Ficar abaixo da meta acrescenta anos à Pulse Age. Aos 35 anos ou menos, atingir ou superar a meta contribui com 0,0 anos; não reduz a Pulse Age. Acima dos 35, superar a meta pode reduzir a Pulse Age, com um efeito maior conforme a idade aumenta."
   },
@@ -285,7 +285,7 @@
     "source": "Estudos populacionais de mortalidade",
     "unitSteps": "passos",
     "vo2Run": "Medido",
-    "vo2Daily": "Estimativa do Fitbit",
+    "vo2Daily": "Estimativa diária",
     "vo2Estimate": "Estimado a partir da frequência cardíaca em repouso e da atividade",
     "vo2From": "de {{date}}",
     "vo2Needs": "Seu dispositivo não enviou VO2 max em 90 dias. O Fitbit costuma registrá-lo após uma corrida ao ar livre com GPS.",

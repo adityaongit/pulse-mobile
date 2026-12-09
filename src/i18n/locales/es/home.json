@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Aún no hay datos de la pulsera",
     "short": "Aún no hay datos de la pulsera",
-    "scored": "Sleep, Recovery y Strain se puntúan con la frecuencia cardíaca de tu Fitbit, que tu teléfono no puede medir.",
-    "phoneShows": "Hasta que tu Fitbit se sincronice, Inicio muestra lo que cuenta tu teléfono: pasos, distancia, calorías y minutos activos."
+    "scored": "El sueño, Recovery y Strain necesitan datos de sueño y frecuencia cardíaca de un dispositivo compatible.",
+    "phoneShows": "Hasta que tu dispositivo se sincronice, Inicio muestra lo que cuenta tu teléfono: pasos, distancia, calorías y minutos activos."
   },
   "vital": {
     "resp": "Frecuencia respiratoria",

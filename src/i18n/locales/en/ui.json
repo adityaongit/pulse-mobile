@@ -72,7 +72,7 @@
     "duration": "Duration",
     "highlightStage": "Highlight a sleep stage",
     "rowAria": "{{stage}}, {{pct}} percent, {{duration}}. Typical {{low}} to {{high}} percent",
-    "empty": "No stage data for this sleep. Fitbit only stages sleeps longer than about 3 hours."
+    "empty": "No stage data for this sleep. Your source may not provide sleep stages for every session."
   },
   "dayStrip": {
     "chooseDay": "Choose a day",
@@ -447,7 +447,7 @@
     "reading": "Reading",
     "bloodOxygen": "Blood oxygen",
     "bloodOxygenExample": "e.g. 95",
-    "bloodOxygenNote": "The morning reading from the Fitbit app.",
+    "bloodOxygenNote": "A blood oxygen reading from your health app or measuring device.",
     "overall": "Overall",
     "feelings": "Feelings",
     "symptoms": "Symptoms",

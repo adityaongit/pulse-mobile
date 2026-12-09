@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Noch keine Banddaten",
     "short": "Noch keine Banddaten",
-    "scored": "Schlaf, Recovery und Strain werden aus der Herzfrequenz deines Fitbit bewertet, die dein Handy nicht messen kann.",
-    "phoneShows": "Bis dein Fitbit synchronisiert, zeigt der Start, was dein Handy zählt: Schritte, Distanz, Kalorien und aktive Minuten."
+    "scored": "Schlaf, Recovery und Strain benötigen Schlaf- und Herzfrequenzdaten von einem kompatiblen Wearable.",
+    "phoneShows": "Bis dein Wearable synchronisiert, zeigt der Start, was dein Handy zählt: Schritte, Strecke, Kalorien und aktive Minuten."
   },
   "vital": {
     "resp": "Atemfrequenz",

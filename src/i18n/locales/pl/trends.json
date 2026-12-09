@@ -78,11 +78,11 @@
     "zones452": "Trochę czasu tutaj co tydzień podnosi sufit Twojej kondycji; zbyt dużo bez odpoczynku dodaje Strain szybciej, niż się regenerujesz.",
     "strength1": "Czas aktywności siłowej to czas treningu oporowego: ciężary, ćwiczenia z masą ciała, CrossFit i podobne sesje.",
     "strength2": "Regularny trening siłowy buduje mięśnie i kości oraz wspiera zdrowe starzenie. Większość zaleceń to co najmniej dwie sesje tygodniowo.",
-    "steps1": "Kroki są liczone przez Twojego Fitbit w ciągu dnia. To prosta miara tego, ile ruszasz się poza treningami.",
+    "steps1": "Twoje urządzenie liczy kroki w ciągu dnia. To prosta miara tego, ile ruszasz się poza treningami.",
     "calories1": "Kalorie to wszystko, co spaliłeś w ciągu dnia: spoczynkowe spalanie plus ruch i treningi.",
-    "vo2max1": "VO2 max to największa ilość tlenu, jaką Twoje ciało może wykorzystać podczas intensywnego wysiłku, w mililitrach na kilogram masy ciała na minutę. Fitbit szacuje go z Twoich biegów albo z tętna spoczynkowego, gdy nie biegasz.",
+    "vo2max1": "VO2 max to największa ilość tlenu, jaką Twoje ciało może wykorzystać podczas intensywnego wysiłku, w mililitrach na kilogram masy ciała na minutę. Urządzenie lub aplikacja zdrowotna może go oszacować; Pulse używa odczytów udostępnionych w Health Connect.",
     "vo2max2": "To jeden z najsilniejszych znaków długoterminowego zdrowia: wyższa kondycja idzie w parze z dłuższym życiem. Stały trening tlenowy podnosi go przez tygodnie i miesiące.",
-    "lean_mass1": "Beztłuszczowa masa ciała to Twoja waga minus tkanka tłuszczowa: mięśnie, kości, narządy i woda. Pulse liczy ją z wagi i tkanki tłuszczowej zapisanych przez Twoją wagę lub aplikację Fitbit.",
+    "lean_mass1": "Beztłuszczowa masa ciała to Twoja waga minus tkanka tłuszczowa: mięśnie, kości, narządy i woda. Pulse oblicza ją z Twoich odczytów masy ciała i tkanki tłuszczowej.",
     "lean_mass2": "Więcej beztłuszczowej masy przy Twoim wzroście wiąże się z dłuższym życiem, niezależnie od tkanki tłuszczowej. Budują ją trening siłowy i odpowiednia ilość białka."
   },
   "viewCard": {
@@ -143,7 +143,7 @@
     "steps": "Kroki liczone w ciągu dnia.",
     "calories": "Wszystko, co spaliłeś: spoczynkowe spalanie plus ruch. Spoczynek to suma minus kalorie aktywne, bo źródło nie wysyła osobnego podsumowania spoczynku.",
     "hrv": "Różnice w czasie między uderzeniami serca podczas snu, mierzone w milisekundach. Porównuj je z własnym zwykłym zakresem.",
-    "rhr": "Twoje tętno spoczynkowe tak, jak Fitbit zgłasza je do Health Connect, albo szacunek Pulse z nocnego snu, gdy Fitbit nie ma go dla tego dnia. Recovery i Health Monitor oceniają tę samą liczbę.",
+    "rhr": "Twoje tętno spoczynkowe z Health Connect lub szacunek Pulse z nocnego snu, gdy brak odczytu na dany dzień. Recovery i Health Monitor oceniają tę samą wartość.",
     "resp": "Oddechy na minutę podczas snu, mierzone przez Twoją opaskę.",
     "spo2": "Szacowana saturacja krwi tlenem podczas snu, mierzona przez Twoją opaskę.",
     "skin": "Nocna temperatura skóry powyżej lub poniżej Twojej osobistej bazy. To różnica temperatur, nie temperatura ciała.",
@@ -171,7 +171,7 @@
   "metricSource": {
     "activity": "Dzienne podsumowanie Twojej aplikacji zdrowotnej, liczone przez opaskę lub telefon. Pulse pokazuje je tak, jak przychodzi, i go nie ocenia.",
     "body": "Odczyty zsynchronizowane z Twojej aplikacji zdrowotnej. Dzień bez odczytu pokazuje ostatni wcześniejszy.",
-    "nutrition": "Dzienna suma Twoich zapisów z aplikacji zdrowotnej plus to, co zapisujesz w Dzienniku Pulse. Posiłek zapisany i w Pulse, i we Fitbit liczy się raz.",
+    "nutrition": "Jedzenie importowane z Health Connect oraz wpisy w Dzienniku Pulse. Pasujący produkt zapisany w obu liczy się raz.",
     "vitals": "Dzienna wartość z Twojej aplikacji zdrowotnej, z opaski lub podłączonego urządzenia. Pulse zaznacza Twój zwykły zakres z ostatnich 90 dni.",
     "monitor": "Zacieniowane: Twój zwykły zakres.",
     "monitorUnavailable": "Z Health Connect. Dla tego dnia zakres Health Monitor jest niedostępny."

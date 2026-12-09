@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Brak jeszcze danych z opaski",
     "short": "Brak jeszcze danych z opaski",
-    "scored": "Sen, Recovery i Strain są oceniane na podstawie tętna z Twojego Fitbit, którego telefon nie potrafi zmierzyć.",
-    "phoneShows": "Dopóki Fitbit się nie zsynchronizuje, ekran główny pokazuje to, co liczy telefon: kroki, dystans, kalorie i aktywne minuty."
+    "scored": "Sen, Recovery i Strain wymagają danych snu i tętna z kompatybilnego urządzenia noszonego na ciele.",
+    "phoneShows": "Zanim urządzenie się zsynchronizuje, ekran Główna pokazuje to, co liczy telefon: kroki, dystans, kalorie i aktywne minuty."
   },
   "vital": {
     "resp": "Częstość oddechów",
