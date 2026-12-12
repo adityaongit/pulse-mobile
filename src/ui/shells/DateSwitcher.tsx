@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { View } from "react-native";
+import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { router, useLocalSearchParams, usePathname } from "expo-router";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { dayLabel, rangeLabel } from "@/lib/format";
@@ -8,6 +9,7 @@ import { parseDay, stepDay, weekOf } from "@/lib/url";
 import { cn } from "../cn";
 import { haptic } from "../haptics";
 import { Icon } from "../Icon";
+import { DURATION } from "../motion";
 import { calendarContext, type CalendarContext } from "@/lib/calendar";
 import { Text } from "../Text";
 import { CalendarPanel } from "./CalendarPanel";
@@ -95,7 +97,12 @@ export function DateSwitcher({ mode, calendar, placement = "body", narrow: narro
         hitSlop={{ top: bare ? 4 : 8, bottom: bare ? 4 : 8 }}
         className={cn("items-center justify-center", bare ? "h-9 min-w-28 rounded-full px-2" : cn("h-full rounded-xl bg-fill-hover", narrow ? "min-w-0 px-2.5" : "min-w-[68px] px-3"))}
       >
-        <Text className={cn(bare ? "whitespace-nowrap text-xs font-bold uppercase leading-4 tracking-[0.1em]" : LABEL, "tabular-nums")}>{label}</Text>
+        {/* A new label fades in over 150 ms on a day step (spec §2.7 "Day change"); the first one shows at once. */}
+        <LayoutAnimationConfig skipEntering>
+          <Animated.View key={label} entering={FadeIn.duration(DURATION.fast)}>
+            <Text className={cn(bare ? "whitespace-nowrap text-xs font-bold uppercase leading-4 tracking-[0.1em]" : LABEL, "tabular-nums")}>{label}</Text>
+          </Animated.View>
+        </LayoutAnimationConfig>
       </Press>
       {steppers && stepper(1, atEnd)}
       <CalendarPanel open={open} onClose={() => setOpen(false)} selected={d} context={calendar ?? calendarContext(pathname)} onSelect={(day) => (setDay(day), setOpen(false))} />

@@ -1,10 +1,11 @@
 import { haptic } from "../haptics";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { type LayoutChangeEvent, View } from "react-native";
-import { Canvas, Circle, DashPathEffect } from "@shopify/react-native-skia";
+import { Canvas, Circle, DashPathEffect, Group, rect } from "@shopify/react-native-skia";
 import { Path } from "@/ui/charts/path";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { runOnJS } from "react-native-reanimated";
+import { runOnJS, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
+import { DURATION, EASE } from "../motion";
 import { cn } from "../cn";
 import { alpha } from "../color";
 import { tooltipPlace } from "./geometry";
@@ -40,11 +41,22 @@ export function ChartFigure({ summary, height, className, onWidth, children }: {
   );
 }
 
-/** The Skia canvas under a chart's text. */
+/**
+ * The Skia canvas under a chart's text. The marks draw in once, left to right, when the chart first mounts (spec §2.7
+ * "Chart draw", 500 ms): a clip that widens across the canvas, the way Recharts reveals a series. Later data changes
+ * redraw at once. Under the system's reduced motion the timing ends at once.
+ */
 export function PlotCanvas({ width, height, children }: Size & { children: ReactNode }) {
+  const shown = useSharedValue(0);
+  useEffect(() => {
+    shown.set(withTiming(1, { duration: DURATION.draw, easing: EASE.out }));
+  }, [shown]);
+  const clip = useDerivedValue(() => rect(0, 0, width * shown.value, height), [width, height]);
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width, height }}>
-      <Canvas style={{ width, height }}>{children}</Canvas>
+      <Canvas style={{ width, height }}>
+        <Group clip={clip}>{children}</Group>
+      </Canvas>
     </View>
   );
 }

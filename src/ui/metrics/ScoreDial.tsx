@@ -21,6 +21,8 @@ import { capTrim, type TagKind } from "./primitives";
 import { push } from "../navigate";
 import { Press } from "../Press";
 import { BAR_CORNERS } from "@/ui/radius";
+import { DURATION } from "../motion";
+import { SweepArc } from "./SweepArc";
 
 export type DialSize = "sm" | "md" | "lg";
 export type DialVariant = "recovery" | "strain" | "sleep" | "stat" | "gauge";
@@ -197,7 +199,8 @@ export function ScoreDial(props: ScoreDialProps) {
             <Path d={arcPath(rad, rad, trackR, ARC_FROM, ARC_FROM + ARC_SWEEP)} stroke={c["dial-track"]} strokeWidth={s.ring - 0.5} fill="none" />
             {target && <Path d={arcPath(rad, rad, trackR, sweepAt(target[0], 100), sweepAt(target[1], 100))} stroke={c["dial-target"]} strokeWidth={s.ring - 0.5} fill="none" />}
             {/* Fill layer: draws above the target band, so the band is covered once strain passes it. */}
-            {!loading && !empty && value > 0 && <Path d={arcPath(rad, rad, fillR, ARC_FROM, sweepAt(value, r.max))} stroke={css(r.color)} strokeWidth={s.ring} fill="none" />}
+            {/* It sweeps from 0 on mount and from the last value on a day change (spec §2.7); the docked header dial does not (§11 S3). */}
+            {!loading && !empty && <SweepArc c={rad} r={fillR} from={ARC_FROM} sweep={ARC_SWEEP} share={ringShare(value, r.max)} color={css(r.color)} width={s.ring} duration={DURATION.dial} animate={!compact} />}
             {/* Strain Target tick: one white tick across the ring, above the fill. */}
             {target &&
               (() => {

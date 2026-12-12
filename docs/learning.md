@@ -996,3 +996,16 @@ query and every name itself (NFD, strip combining marks, ł → l, ß → ss) an
 ## Coach memory captured after the turn
 
 The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.
+
+## Ring sweeps with a dash offset
+
+The dials and mini rings sweep their fill (`SweepArc`, `src/ui/metrics/SweepArc.tsx`) by drawing the full arc once and
+uncovering it with `strokeDashoffset` through Reanimated's `useAnimatedProps` on an animated `react-native-svg`
+`Path`. Rebuilding the arc's `d` string every frame would need `arcPath` as a worklet and a new path per frame; the
+offset is one number on the UI thread. The dash is the arc's length and the gap twice that, so rounding in the path
+never shows a sliver of a second dash. The Skia charts draw in the same way by clipping: `PlotCanvas` wraps its marks
+in a `Group` whose `clip` is a `rect` derived from a shared value, which Skia 2 reads straight from Reanimated.
+`ReducedMotionConfig` at the root makes every `withTiming` and layout animation end at once under the system's
+"Remove animations".
+
+References: [Reanimated useAnimatedProps](https://docs.swmansion.com/react-native-reanimated/docs/core/useAnimatedProps/), [Reanimated ReducedMotionConfig](https://docs.swmansion.com/react-native-reanimated/docs/device/ReducedMotionConfig/), [Skia animations](https://shopify.github.io/react-native-skia/docs/animations/animations/)

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { vars } from "nativewind";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { ReducedMotionConfig, ReduceMotion } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { todayIn } from "@/lib/url";
 import { LiveBleProvider } from "@/state/liveBle";
@@ -14,6 +15,7 @@ import { ToastHost } from "./Toast";
 /**
  * What the kit's components need above them, once, at the root:
  * - GestureHandlerRootView: gestures (chart scrubbing) only work inside one.
+ * - ReducedMotionConfig: the system's reduced-motion setting for every Reanimated animation, said once.
  * - SafeAreaProvider: the headers and the check-in button read the notch and home-indicator insets (each screen shell nests its own, see ScreenScroll).
  * - ShellCalendarProvider: today, the first day with data and the time zone, for the date switcher and the charts. The
  *   value here is the device's today with no first day; the data layer replaces it once the database is read.
@@ -30,6 +32,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const black = usePureBlack();
   return (
     <GestureHandlerRootView style={styles.root}>
+      {/* Every Reanimated animation follows the system's "Remove animations" (spec §2.7 reduced motion). */}
+      <ReducedMotionConfig mode={ReduceMotion.System} />
       <View className={black ? "pure-black flex-1" : "flex-1"} style={ROOT_VARS}>
         <SafeAreaProvider>
           <ShellCalendarProvider value={calendar}>
