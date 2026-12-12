@@ -236,6 +236,7 @@
     "spokenText": "Coach: {{text}} Frage zu dieser Aktivität.",
     "spokenAnalyzing": "Coach analysiert diese Aktivität. Tippen, um den Chat zu öffnen.",
     "expand": "Erweitere diese Aktivitätsanalyse.",
+    "collapse": "Diese Aktivitätsanalyse einklappen.",
     "napQuestion": "Analysiere mein Nickerchen am {{day}} ab {{time}}."
   }
 }

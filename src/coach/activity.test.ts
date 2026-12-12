@@ -88,6 +88,20 @@ describe("shared activity analysis", () => {
     expect(await glance(deps, activity)).toBe("Worked.");
   });
 
+  it("treats an answer with no text as a failure and does not cache it", async () => {
+    let calls = 0;
+    const model = new MockLanguageModelV4({ doGenerate: async () => {
+      calls++;
+      return { content: [{ type: "text", text: calls === 1 ? "   " : " A real observation. " }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
+    } });
+    const glance = createActivityGlance();
+    const deps = { ctx: () => ctx, model: async () => ({ model, provider: "openai", instructions: null }), allow: () => true };
+    const nap = { kind: "nap", id: "nap-1" } as const;
+    await expect(glance(deps, nap)).rejects.toThrow("empty");
+    expect(await glance(deps, nap)).toBe("A real observation.");
+    expect(calls).toBe(2);
+  });
+
   it("includes the remembered facts in the glance instructions", async () => {
     const prompts: string[] = [];
     const model = new MockLanguageModelV4({ doGenerate: async ({ prompt }) => {
