@@ -53,7 +53,7 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
     let live = true;
     deviceActivityGlance({ kind, id }).then(
       // No text is no answer: the pill would draw blank, so it falls back to the ask copy instead.
-      (text) => live && setS({ text: text || null, failed: !text }),
+      (text) => live && setS({ text: text?.trim() || null, failed: !text?.trim() }),
       () => live && setS({ text: null, failed: true }),
     );
     return () => { live = false; };
@@ -71,7 +71,7 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
             if (s.text) params.set("preview", s.text)
             push(`/coach?${params}`)
           }}
-          hitSlop={{ top: 8, bottom: 8 }}
+          hitSlop={{ top: 8, bottom: 8, left: 8 }}
           className="min-w-0 flex-1 flex-row items-center gap-3"
         >
           <CoachGlyph />
@@ -86,7 +86,7 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
             accessibilityRole="button"
             accessibilityLabel={expanded ? t("activity.collapse") : t("activity.expand")}
             accessibilityState={{ expanded }}
-            hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+            hitSlop={{ top: 18, bottom: 18, left: 14, right: 14 }}
             onPress={() => setExpanded((v) => !v)}
           >
             <Icon icon={expanded ? ChevronDown : ChevronUp} size={20} tone="foreground-secondary" strokeWidth={2} />
