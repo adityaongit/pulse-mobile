@@ -57,27 +57,23 @@ export const isCycleKind = (k: LogKind) => k === "period" || k === "ovulation";
 /** The water page's one-tap amounts in the person's units: a glass and a bottle, 250 and 500 ml, or 8 and 16 fl oz. */
 export const waterSteps = (): readonly number[] => (quantity("ml").unit === "ml" ? [250, 500] : [8, 16]);
 
-const MEALS_KEYS = ["BREAKFAST", "LUNCH", "DINNER", "SNACK"] as const;
-export type Meal = (typeof MEALS_KEYS)[number];
 export const MEALS = [
   choice("meal", "BREAKFAST"),
   choice("meal", "LUNCH"),
   choice("meal", "DINNER"),
   choice("meal", "SNACK"),
 ] as const;
+export type Meal = (typeof MEALS)[number][0];
 
 /** Google's valence enum, in the order the sheet shows it. */
-const VALENCES_KEYS = ["UNPLEASANT", "BASELINE", "PLEASANT"] as const;
-export type Valence = (typeof VALENCES_KEYS)[number];
 export const VALENCES = [
   choice("valence", "UNPLEASANT"),
   choice("valence", "BASELINE"),
   choice("valence", "PLEASANT"),
 ] as const;
+export type Valence = (typeof VALENCES)[number][0];
 
 /** A short list from Google's 70-odd moods: the ones a daily log reaches for. No NEUTRAL: the valence row has it. */
-const MOODS_KEYS = ["HAPPY", "CALM", "ENERGIZED", "CONTENT", "GRATEFUL", "EXCITED", "FATIGUED", "STRESSED", "ANXIOUS", "IRRITATED", "SAD", "OVERWHELMED", "LONELY"] as const;
-export type Mood = (typeof MOODS_KEYS)[number];
 export const MOODS = [
   choice("mood", "HAPPY"),
   choice("mood", "CALM"),
@@ -93,10 +89,9 @@ export const MOODS = [
   choice("mood", "OVERWHELMED"),
   choice("mood", "LONELY"),
 ] as const;
+export type Mood = (typeof MOODS)[number][0];
 
 /** A short list from Google's symptom enum. `cycle` ones show on female profiles only. */
-const SYMPTOMS_KEYS = ["HEADACHE", "FATIGUE", "SICK", "FEVER", "COUGH", "NAUSEA", "DIZZINESS", "BRAIN_FOG", "BACK_PAIN", "JOINT_PAIN", "INSOMNIA", "HEARTBURN", "BLOATED", "DIARRHEA", "CONSTIPATION", "CRAMPS", "TENDER_BREASTS", "PMS", "ACNE", "HOT_FLASHES"] as const;
-export type Symptom = (typeof SYMPTOMS_KEYS)[number];
 export const SYMPTOMS = [
   choice("symptom", "HEADACHE", false),
   choice("symptom", "FATIGUE", false),
@@ -119,20 +114,18 @@ export const SYMPTOMS = [
   choice("symptom", "ACNE", true),
   choice("symptom", "HOT_FLASHES", true),
 ] as const;
+export type Symptom = (typeof SYMPTOMS)[number][0];
 export const CYCLE_SYMPTOMS: ReadonlySet<string> = new Set(SYMPTOMS.filter((s) => s[2]).map((s) => s[0]));
 
 /** Google records period flow nowhere but free-text notes, so Pulse keeps it locally and writes it into `notes`. */
-const FLOWS_KEYS = ["SPOTTING", "LIGHT", "MEDIUM", "HEAVY"] as const;
-export type Flow = (typeof FLOWS_KEYS)[number];
 export const FLOWS = [
   choice("flow", "SPOTTING"),
   choice("flow", "LIGHT"),
   choice("flow", "MEDIUM"),
   choice("flow", "HEAVY"),
 ] as const;
+export type Flow = (typeof FLOWS)[number][0];
 
-const OVULATION_RESULTS_KEYS = ["NEGATIVE", "POSITIVE", "LUTEINIZING_HORMONE_SURGE", "ESTROGEN_SURGE", "INDETERMINATE"] as const;
-export type OvulationResult = (typeof OVULATION_RESULTS_KEYS)[number];
 export const OVULATION_RESULTS = [
   choice("ovulationResult", "NEGATIVE"),
   choice("ovulationResult", "POSITIVE"),
@@ -140,6 +133,7 @@ export const OVULATION_RESULTS = [
   choice("ovulationResult", "ESTROGEN_SURGE"),
   choice("ovulationResult", "INDETERMINATE"),
 ] as const;
+export type OvulationResult = (typeof OVULATION_RESULTS)[number][0];
 
 const labelOf = (list: readonly (readonly [string, string, ...unknown[]])[], v: string) => list.find((x) => x[0] === v)?.[1] ?? v;
 

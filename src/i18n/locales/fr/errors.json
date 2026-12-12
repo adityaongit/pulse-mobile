@@ -33,6 +33,7 @@
     "notAvailable": "Non disponible pour ce profil",
     "endBeforeStart": "Le dernier jour est avant le premier",
     "futureDay": "Impossible de noter un jour futur",
+    "periodTooLong": "Les règles durent 15 jours au plus",
     "invalidId": "UUID invalide"
   },
   "journal": {

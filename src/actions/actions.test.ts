@@ -61,13 +61,13 @@ describe("saveJournalEntry", () => {
   it("marks the day for a recompute", async () => {
     await saveJournalEntry(c(), { day: "2026-09-30", tag: "alcohol", value: true });
     await saveJournalEntry(c(), { day: "2026-09-30", tag: "alcohol", value: null });
-    expect(await store.takeIntradayDirty()).toEqual(["2026-09-30"]);
+    expect(await store.claimIntradayDirty()).toEqual(["2026-09-30"]);
   });
 
   it("rejects a future day", async () => {
     expect(await saveJournalEntry(c(), { day: "2026-10-04", tag: "alcohol", value: true })).toEqual({ ok: false, error: "Can’t log a future day" });
     expect(await entries()).toEqual([]);
-    expect(await store.takeIntradayDirty()).toEqual([]);
+    expect(await store.claimIntradayDirty()).toEqual([]);
   });
 
   it("rejects an unknown tag and malformed input", async () => {

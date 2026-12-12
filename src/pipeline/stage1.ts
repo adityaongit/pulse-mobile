@@ -123,8 +123,8 @@ export const emptyScoreRow = (day: string): ScoreRow => ({
 });
 
 /**
- * Reruns the days whose memo key changed or that are in `dirtyDays` (what the Store's intraday_dirty held when the
- * run started). Returns the days it redid.
+ * Reruns the days whose memo key changed or that are in `dirtyDays` (the intraday-dirty days the run claimed when it
+ * started). Returns the days it redid.
  */
 export async function stage1(store: Store, data: Data, dirtyDays: string[], opts: PipelineOptions, onProgress?: Progress): Promise<string[]> {
   const storedRows = await store.scoresIn({ from: data.first, to: data.last });
@@ -178,8 +178,9 @@ export async function stage1(store: Store, data: Data, dirtyDays: string[], opts
   // change what later days carry, so their keys are checked again after each pass; the next pass is short (only the
   // estimates of redone days move, and a day redone for its carried value keeps its own).
   for (let pass = 0; todo.length && pass < 5; pass++) {
-    // Written in batches as it goes, so memory stays flat in history length. Each day's key is its own, so a crash
-    // between batches just recomputes the days not yet written. Each batch reads its HR and steps once.
+    // Written in batches as it goes, so memory stays flat in history length. Each day's key is its own and the dirty
+    // marks are cleared only after both stages, so a crash between batches recomputes the days not yet written and
+    // the dirty days again. Each batch reads its HR and steps once.
     for (let i = 0; i < todo.length; i += BATCH_DAYS) {
       const batch = todo.slice(i, i + BATCH_DAYS).map((day) => {
         const start = data.dayStart(day);

@@ -70,9 +70,15 @@ export async function availability(): Promise<Availability> {
 }
 
 let initialized: Promise<boolean> | null = null;
-/** Idempotent; the native client is created once per process. */
+/**
+ * Idempotent; the native client is created once per process. A failed start (Health Connect missing or mid-update) is
+ * not kept: the next call tries again.
+ */
 export function ensureInitialized(): Promise<boolean> {
-  initialized ??= initialize();
+  initialized ??= initialize().catch((e: unknown) => {
+    initialized = null;
+    throw e;
+  });
   return initialized;
 }
 

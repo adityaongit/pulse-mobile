@@ -87,6 +87,17 @@ describe("the workout write", () => {
 });
 
 // #120: Health Connect held the person's lean body mass and Pulse showed none: the type was never read.
+it("tries a failed start again on the next call instead of keeping the failure", async () => {
+  vi.resetModules();
+  const { initialize } = await import("react-native-health-connect");
+  const { ensureInitialized } = await import("./connect");
+  vi.mocked(initialize).mockRejectedValueOnce(new Error("Health Connect is updating"));
+  await expect(ensureInitialized()).rejects.toThrow("Health Connect is updating");
+  await expect(ensureInitialized()).resolves.toBe(true);
+  await expect(ensureInitialized()).resolves.toBe(true);
+  expect(initialize).toHaveBeenCalledTimes(2);
+});
+
 it("#120: reads LeanBodyMass records", () => {
   expect(READ_TYPES).toContain("LeanBodyMass");
 });

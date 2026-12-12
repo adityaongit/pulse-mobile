@@ -607,8 +607,8 @@ Pulse Age orb at 30 fps), so a frame is two composited layers. The JS side wakes
 whole second for the label, the count and the haptic cue, from the same start time, so the label and the circle never
 drift. `useReducedMotion()` steps the size per stage. Live workout feeds every Bluetooth beat (`liveBle.onSample`,
 through `useCapture`) to `LiveStrain` and `LiveCoach` held in a ref, and renders once a second. `expo-keep-awake`
-(`useKeepAwake`, in `src/live/KeepAwake.tsx`) keeps the screen on while a session runs. Session summaries are small
-JSON lists in AsyncStorage (`pulse.breathe.log`, `pulse.workout.log`, 50 each); nothing reaches the Store.
+(`useKeepAwake`, in `src/live/KeepAwake.tsx`) keeps the screen on while a session runs. Breathe's session summaries
+are a small JSON list in AsyncStorage (`pulse.breathe.log`, 50 entries); nothing reaches the Store.
 
 ```mermaid
 flowchart LR

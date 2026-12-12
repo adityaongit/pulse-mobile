@@ -1,18 +1,15 @@
-// The Breathe and Live Workout logs in AsyncStorage: a small JSON list each, newest first (./sessions.ts keeps the
-// shapes and the cap). Phone-local notes only; nothing here reaches the Store or Health Connect.
+// The Breathe log in AsyncStorage: a small JSON list, newest first (./sessions.ts keeps the shape and the cap).
+// Phone-local notes only; nothing here reaches the Store or Health Connect.
 import * as React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { addToLog, parseBreath, parseLog, parseWorkout, type BreathRecord, type WorkoutRecord } from "./sessions";
+import { addToLog, parseBreath, parseLog, type BreathRecord } from "./sessions";
 
 const BREATH_KEY = "pulse.breathe.log";
-const WORKOUT_KEY = "pulse.workout.log";
-/** The screens' "Haptic cues" switches (on by default). */
+/** The Breathe screen's "Haptic cues" switch (on by default). */
 export const BREATH_HAPTICS_KEY = "pulse.breathe.haptics";
-export const COACH_HAPTICS_KEY = "pulse.workout.haptics";
 
 type Log<T> = { key: string; parse: (x: Record<string, unknown>) => T | null };
 const BREATH: Log<BreathRecord> = { key: BREATH_KEY, parse: parseBreath };
-const WORKOUT: Log<WorkoutRecord> = { key: WORKOUT_KEY, parse: parseWorkout };
 
 async function read<T>(log: Log<T>): Promise<T[]> {
   return parseLog(await AsyncStorage.getItem(log.key).catch(() => null), log.parse);
@@ -33,7 +30,6 @@ function save<T extends { at: number }>(log: Log<T>, rec: T): Promise<void> {
 }
 
 export const saveBreath = (r: BreathRecord) => save(BREATH, r);
-export const saveWorkout = (r: WorkoutRecord) => save(WORKOUT, r);
 
 /** A log, newest first, re-read after every save; empty until the first read lands. */
 function useLog<T>(log: Log<T>): T[] {
@@ -52,7 +48,6 @@ function useLog<T>(log: Log<T>): T[] {
 }
 
 export const useBreathLog = () => useLog(BREATH);
-export const useWorkoutLog = () => useLog(WORKOUT);
 
 /** An on/off setting kept under `key` (on until turned off), e.g. a screen's haptic cues. */
 export function useStoredFlag(key: string): [boolean, (on: boolean) => void] {

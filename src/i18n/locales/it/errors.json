@@ -33,6 +33,7 @@
     "notAvailable": "Non disponibile per questo profilo",
     "endBeforeStart": "L’ultimo giorno è prima del primo",
     "futureDay": "Non puoi registrare un giorno futuro",
+    "periodTooLong": "Le mestruazioni durano al massimo 15 giorni",
     "invalidId": "UUID non valido"
   },
   "journal": {

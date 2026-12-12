@@ -33,6 +33,7 @@
     "notAvailable": "Indisponível para este perfil",
     "endBeforeStart": "O último dia é anterior ao primeiro",
     "futureDay": "Não dá para registrar um dia futuro",
+    "periodTooLong": "A menstruação dura no máximo 15 dias",
     "invalidId": "UUID inválido"
   },
   "journal": {

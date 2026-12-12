@@ -1,8 +1,7 @@
-// The local logs behind Breathe and Live Workout: what one finished session keeps, how it is summed up from the live
-// samples, and the capped list the screens show "Recent" from. Pure; the AsyncStorage side is ./storage.ts.
+// The local log behind Breathe: what one finished session keeps, how it is summed up from the live samples, and the
+// capped list the screen shows "Recent" from. Pure; the AsyncStorage side is ./storage.ts.
 //
-// These are the phone's own notes, never Store rows: Health Connect stays the scoring source, so a workout counts
-// once, when Fitbit syncs it.
+// These are the phone's own notes, never Store rows: Health Connect stays the scoring source.
 import type { RrBeat } from "@/health/bleHr";
 import { cycleMs, type BreathProtocol, type BreathProtocolId } from "./breath";
 import { hrvBeforeAfter, rsaAmplitude } from "./spotHrv";
@@ -29,21 +28,6 @@ export type BreathRecord = {
   hrvAfter: number | null;
   /** Mean heart-rate swing per paced breath, bpm. */
   rsa: number | null;
-};
-
-export type WorkoutRecord = {
-  at: number;
-  ms: number;
-  /** The workout's own Strain, a percent (its units alone). */
-  strain: number;
-  /** Day Strain when it started and ended, a percent. */
-  dayStart: number;
-  dayEnd: number;
-  avgHr: number | null;
-  maxHr: number | null;
-  /** Seconds below Zone 1, then Zones 1–5. */
-  zoneSeconds: number[];
-  target: [number, number] | null;
 };
 
 /** HR start and end are means over this much at each end, so one noisy beat does not decide them. */
@@ -139,22 +123,5 @@ export function parseBreath(x: Record<string, unknown>): BreathRecord | null {
     hrvBefore: numOrNull(x.hrvBefore),
     hrvAfter: numOrNull(x.hrvAfter),
     rsa: numOrNull(x.rsa),
-  };
-}
-
-export function parseWorkout(x: Record<string, unknown>): WorkoutRecord | null {
-  if (!isNum(x.at) || !isNum(x.ms) || !isNum(x.strain)) return null;
-  const zones = Array.isArray(x.zoneSeconds) && x.zoneSeconds.length === 6 && x.zoneSeconds.every(isNum) ? (x.zoneSeconds as number[]) : [0, 0, 0, 0, 0, 0];
-  const t = Array.isArray(x.target) && x.target.length === 2 && x.target.every(isNum) ? (x.target as [number, number]) : null;
-  return {
-    at: x.at,
-    ms: x.ms,
-    strain: x.strain,
-    dayStart: isNum(x.dayStart) ? x.dayStart : 0,
-    dayEnd: isNum(x.dayEnd) ? x.dayEnd : x.strain,
-    avgHr: numOrNull(x.avgHr),
-    maxHr: numOrNull(x.maxHr),
-    zoneSeconds: zones,
-    target: t,
   };
 }

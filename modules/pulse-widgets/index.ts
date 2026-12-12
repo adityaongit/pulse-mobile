@@ -5,7 +5,6 @@ type Native = { hasWidgets(): boolean; epoch(): Promise<number>; publish(snapsho
 const native = requireOptionalNativeModule<Native>("PulseWidgets");
 export const widgetsAvailable = () => native !== null;
 export const hasWidgets = () => native?.hasWidgets() ?? false;
-export const pinSupported = () => native?.isPinSupported() ?? false;
 export const requestWidget = (size: "small" | "medium" | "large") => native?.requestPin(size) ?? false;
 export const widgetEpoch = (): Promise<number> => native?.epoch() ?? Promise.resolve(0);
 export const publishSnapshot = (snapshot: string, epoch: number): Promise<void> => native?.publish(snapshot, epoch) ?? Promise.resolve();

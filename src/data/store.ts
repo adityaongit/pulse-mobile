@@ -62,7 +62,13 @@ export interface Store {
   upsertBloodPressure(rows: BloodPressureReading[]): Promise<void>;
   /** Days whose intraday samples changed since the pipeline last ran (stage 1 reruns them). */
   markIntradayDirty(days: string[]): Promise<void>;
-  takeIntradayDirty(): Promise<string[]>;
+  /**
+   * The dirty days, now claimed by the pipeline run that reads them. The marks stay until clearIntradayDirty, so a run
+   * that dies first leaves its days to the next run; a day marked again after the claim is unclaimed.
+   */
+  claimIntradayDirty(): Promise<string[]>;
+  /** Drops the claimed marks, once the run that claimed them has rescored their days. */
+  clearIntradayDirty(): Promise<void>;
 
   // Reads
   allMetrics(): Promise<Metrics[]>;
