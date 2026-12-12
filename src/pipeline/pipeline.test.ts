@@ -670,8 +670,32 @@ describe("incremental runs", () => {
     await other.markIntradayDirty([dayAt(100)]);
     await run(other);
     expect(lastRun.stage1Days).toEqual([dayAt(100), dayAt(101)]);
-    expect(await other.takeIntradayDirty()).toEqual([]);
+    expect(await other.claimIntradayDirty()).toEqual([]);
     expect(await dump(other)).toBe(reference);
+  });
+
+  it("a run that dies after claiming the dirty days leaves them to the next run; a day marked again keeps its mark", async () => {
+    const other = await seeded();
+    await run(other);
+    const day = dayAt(177);
+    const strain = async () => JSON.stringify((await other.getScores(day))?.strain);
+    const before = await strain();
+    // A late sync brings a hard evening hour the day did not have, and marks the day.
+    const lo = Date.parse(`${day}T18:00:00+05:30`) / 1000;
+    expect(await other.putHr(Array.from({ length: 720 }, (_, i) => ({ ts: lo + i * 5, bpm: 175 })))).toBe(true);
+    await other.markIntradayDirty([day]);
+    // The run that died: it claimed the marks, then the process went before stage 1 saved the day.
+    expect(await other.claimIntradayDirty()).toEqual([day]);
+    await run(other);
+    expect(lastRun.stage1Days).toContain(day);
+    expect(await strain()).not.toBe(before);
+    expect(await other.claimIntradayDirty()).toEqual([]);
+    // A mark that lands while a run works on its day survives that run's clear.
+    await other.markIntradayDirty([day]);
+    await other.claimIntradayDirty();
+    await other.markIntradayDirty([day]);
+    await other.clearIntradayDirty();
+    expect(await other.claimIntradayDirty()).toEqual([day]);
   });
 
   it("a check-in's dirty mark refreshes journal impact, causally and deterministically", async () => {

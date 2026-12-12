@@ -26,6 +26,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 vi.mock("@/background/runSync", () => ({
   runSync: fake.runSync,
+  withRunsPaused: <T,>(clear: () => Promise<T>) => clear(),
   registerAppStore: () => {},
   markUiRuntime: () => {},
   onTaskRun: (fn: (() => void) | null) => void (fake.taskRun = fn),

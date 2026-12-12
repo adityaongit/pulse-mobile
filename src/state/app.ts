@@ -10,7 +10,7 @@ import { i18n } from "@/i18n/config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
-import { markUiRuntime, onTaskRun, registerAppStore, runSync, type Source } from "@/background/runSync";
+import { markUiRuntime, onTaskRun, registerAppStore, runSync, withRunsPaused, type Source } from "@/background/runSync";
 import { startBackground } from "@/background/startup";
 import { deleteAllPhotos, deletePhoto } from "@/actions/photo";
 import { openStore } from "@/data/db";
@@ -337,17 +337,21 @@ export async function exploreSample(): Promise<void> {
     // The demo data belongs to a demo person with their own profile; keep the person's own to restore later.
     if (profile && source !== "demo") await AsyncStorage.setItem(OWN_PROFILE_KEY, JSON.stringify(profile));
     if (running) await running.catch(() => {});
-    await store.clearAll();
-    // Only after the clear succeeds: a cleared source over rows that survived would let real data land on demo data.
-    await AsyncStorage.removeItem(SOURCE_KEY);
-    await clearWidgets();
-    await forgetChanges();
-    const timeZone = profile?.timeZone ?? deviceTimeZone();
-    const today = localDay(Date.now() / 1000, timeZone);
-    const demo = await seedDemo(store, { today, timeZone });
-    await seedDemoFood(store, { today, timeZone, now: Math.floor(Date.now() / 1000) });
-    await ensureDefaultTags(store);
-    await AsyncStorage.setItem(SOURCE_KEY, "demo");
+    // With no run writing beside it: a background sync that outlived the clear would put real rows among the demo's.
+    const demo = await withRunsPaused(async () => {
+      await store.clearAll();
+      // Only after the clear succeeds: a cleared source over rows that survived would let real data land on demo data.
+      await AsyncStorage.removeItem(SOURCE_KEY);
+      await clearWidgets();
+      await forgetChanges();
+      const timeZone = profile?.timeZone ?? deviceTimeZone();
+      const today = localDay(Date.now() / 1000, timeZone);
+      const seeded = await seedDemo(store, { today, timeZone });
+      await seedDemoFood(store, { today, timeZone, now: Math.floor(Date.now() / 1000) });
+      await ensureDefaultTags(store);
+      await AsyncStorage.setItem(SOURCE_KEY, "demo");
+      return seeded;
+    });
     patch({ profile: demo, source: "demo" });
   } catch (e) {
     patch({ status: "error", error: e instanceof Error ? e.message : String(e), progress: null });
@@ -406,18 +410,22 @@ export async function reimport(): Promise<void> {
 export async function reset(): Promise<void> {
   const { store } = state;
   if (running) await running.catch(() => {});
-  const { workoutRecorder } = await import("@/live/workoutRecorder");
-  if (workoutNativeAvailable) await workoutNative.beginReset();
-  // A poll that began before beginReset could still be ingesting; any later one sees the reset and stops.
-  await workoutRecorder.settle();
-  if (store) await store.workouts.clear();
-  if (workoutNativeAvailable) await workoutNative.finishReset();
-  workoutRecorder.clearView();
-  if (store) await store.clearAll();
-  await clearWidgets();
-  deleteAllPhotos();
-  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY]).catch(() => {});
-  await forgetChanges();
+  // With no run writing beside it: a background sync that outlived the clear would leave health rows and a changes
+  // token behind, and the next connect would skip the history import.
+  await withRunsPaused(async () => {
+    const { workoutRecorder } = await import("@/live/workoutRecorder");
+    if (workoutNativeAvailable) await workoutNative.beginReset();
+    // A poll that began before beginReset could still be ingesting; any later one sees the reset and stops.
+    await workoutRecorder.settle();
+    if (store) await store.workouts.clear();
+    if (workoutNativeAvailable) await workoutNative.finishReset();
+    workoutRecorder.clearView();
+    if (store) await store.clearAll();
+    await clearWidgets();
+    deleteAllPhotos();
+    await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY]).catch(() => {});
+    await forgetChanges();
+  });
   await resetTelemetryId();
   patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false });
   dataChanged();

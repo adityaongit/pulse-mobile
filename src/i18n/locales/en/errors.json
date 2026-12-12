@@ -32,6 +32,7 @@
     "notAvailable": "Not available for this profile",
     "endBeforeStart": "The last day is before the first",
     "futureDay": "Can’t log a future day",
+    "periodTooLong": "A period is 15 days at most",
     "invalidId": "Invalid UUID"
   },
   "journal": {

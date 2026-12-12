@@ -80,7 +80,6 @@ describe("refreshRecentHeartRate: Health Connect", () => {
     const synced = series(at(-25 * 60), at(-10 * 60), 60);
     const newer = series(at(-10 * 60 + 15), at(-60), 80);
     await store.putHr(synced);
-    await store.takeIntradayDirty();
     answer([...synced.filter((s) => s.ts >= at(-20 * 60)), ...newer]);
 
     const r = await refreshRecentHeartRate(store, { now: NOW, timeZone: TZ });
@@ -93,7 +92,7 @@ describe("refreshRecentHeartRate: Health Connect", () => {
     expect(r.error).toBeUndefined();
     expect(r.added).toBe(newer.length);
     expect(r.latest).toEqual(newer[newer.length - 1]);
-    expect(await store.takeIntradayDirty()).toEqual([localDay(NOW, TZ)]);
+    expect(await store.claimIntradayDirty()).toEqual([localDay(NOW, TZ)]);
     // No duplicates, ascending, the two stretches joined.
     const all = await store.readHr(0, NOW + 1);
     expect(all).toEqual([...synced, ...newer]);
@@ -105,27 +104,25 @@ describe("refreshRecentHeartRate: Health Connect", () => {
     const store = new MemoryStore();
     const synced = series(at(-15 * 60), at(-5 * 60), 60);
     await store.putHr(synced);
-    await store.takeIntradayDirty();
     answer(synced);
 
     const r = await refreshRecentHeartRate(store, { now: NOW, timeZone: TZ });
 
     expect(r.added).toBe(0);
     expect(r.latest).toEqual(synced[synced.length - 1]);
-    expect(await store.takeIntradayDirty()).toEqual([]);
+    expect(await store.claimIntradayDirty()).toEqual([]);
   });
 
   it("rewrites a stored second whose bpm changed", async () => {
     const store = new MemoryStore();
     await store.putHr([{ ts: at(-120), bpm: 64 }]);
-    await store.takeIntradayDirty();
     answer([{ ts: at(-120), bpm: 66 }]);
 
     const r = await refreshRecentHeartRate(store, { now: NOW, timeZone: TZ });
 
     expect(r.added).toBe(1);
     expect(r.latest).toEqual({ ts: at(-120), bpm: 66 });
-    expect(await store.takeIntradayDirty()).toEqual([localDay(NOW, TZ)]);
+    expect(await store.claimIntradayDirty()).toEqual([localDay(NOW, TZ)]);
   });
 
   it("drops samples outside the asked window", async () => {
@@ -137,7 +134,7 @@ describe("refreshRecentHeartRate: Health Connect", () => {
     const r = await refreshRecentHeartRate(store, { now: NOW, timeZone: TZ });
     expect(r.added).toBe(0);
     expect(r.latest).toBeNull();
-    expect(await store.takeIntradayDirty()).toEqual([]);
+    expect(await store.claimIntradayDirty()).toEqual([]);
   });
 
   it("honours `minutes`", async () => {

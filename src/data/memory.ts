@@ -102,7 +102,8 @@ export class MemoryStore implements Store {
   private hrv = new Samples();
   private values = new Map<string, DailyValue>();
   private journal = new Map<string, JournalEntry>();
-  private dirty = new Set<string>();
+  /** Dirty days, each with whether a pipeline run has claimed it (claimIntradayDirty). */
+  private dirty = new Map<string, boolean>();
   private scores = new Map<string, ScoreRow>();
   private series = new Map<string, (number | null)[]>();
   private reports = new Map<string, ReportRow>();
@@ -203,12 +204,14 @@ export class MemoryStore implements Store {
     for (const r of rows) this.bloodPressure.set(r.id, copy(r));
   }
   async markIntradayDirty(days: string[]) {
-    for (const d of days) this.dirty.add(d);
+    for (const d of days) this.dirty.set(d, false);
   }
-  async takeIntradayDirty() {
-    const days = [...this.dirty].sort();
-    this.dirty.clear();
-    return days;
+  async claimIntradayDirty() {
+    for (const d of this.dirty.keys()) this.dirty.set(d, true);
+    return [...this.dirty.keys()].sort();
+  }
+  async clearIntradayDirty() {
+    for (const [d, claimed] of this.dirty) if (claimed) this.dirty.delete(d);
   }
 
   async allMetrics() {

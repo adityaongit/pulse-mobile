@@ -33,7 +33,3 @@ export async function appendLog(entry: RunLogEntry): Promise<void> {
     // ignored
   }
 }
-
-export async function clearLog(): Promise<void> {
-  await AsyncStorage.removeItem(LOG_KEY).catch(() => {});
-}

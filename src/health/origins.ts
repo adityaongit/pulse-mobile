@@ -1,4 +1,4 @@
-// Health Connect's origin and device vocabulary, for the diagnostics list and the data check. Pulse keeps every app's
+// Health Connect's origin and device vocabulary, for the data check. Pulse keeps every app's
 // records (the user picks sources in Health Connect's own settings); nothing is filtered by app or device.
 import type { DeviceType as LibDeviceType, RecordingMethod as LibRecordingMethod } from "react-native-health-connect";
 
@@ -38,16 +38,3 @@ export const DEVICE_NAME: Record<number, string> = {
   7: "chest_strap",
   8: "smart_display",
 };
-
-type Classified = { metadata?: { dataOrigin?: string; device?: { type?: number } | null } };
-
-/** "app/device: count" per origin and device type, most records first, for the diagnostics list. */
-export function originBreakdown(records: Classified[]): string[] {
-  const counts = new Map<string, number>();
-  for (const r of records) {
-    const t = r.metadata?.device?.type;
-    const key = `${r.metadata?.dataOrigin || "unknown app"}/${t == null ? "no device" : (DEVICE_NAME[t] ?? `type ${t}`)}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, n]) => `${k}: ${n}`);
-}

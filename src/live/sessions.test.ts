@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RrBeat } from "@/health/bleHr";
 import { protocolById } from "./breath";
 import { hrvBeforeAfter, rsaAmplitude, rrIn, spotHrv, SPOT_MIN_BEATS } from "./spotHrv";
-import { addToLog, breathRecord, clockDuration, meanHr, parseBreath, parseLog, parseWorkout, pctChange, signedPct, type HrPoint } from "./sessions";
+import { addToLog, breathRecord, clockDuration, meanHr, parseBreath, parseLog, pctChange, signedPct, type HrPoint } from "./sessions";
 
 /** Beats from `t0` for `ms`, RR swinging ±`amp` ms around `mean` once every `cycle` ms (a paced breath). */
 function beats(t0: number, ms: number, { mean = 1000, amp = 50, cycle = 10_909 } = {}): RrBeat[] {
@@ -154,7 +154,6 @@ describe("helpers", () => {
       { at: 1, ms: 60_000, protocol: "box", plannedMs: 64_000, completed: true, hrStart: 70, hrEnd: 65, hrvBefore: null, hrvAfter: 40, rsa: null },
     ]);
     expect(parseLog("{oops", parseBreath)).toEqual([]);
-    expect(parseLog(null, parseWorkout)).toEqual([]);
-    expect(parseWorkout({ at: 1, ms: 2, strain: 3, zoneSeconds: [1, 2], target: [10, 14] })).toMatchObject({ zoneSeconds: [0, 0, 0, 0, 0, 0], target: [10, 14], dayEnd: 3 });
+    expect(parseLog(null, parseBreath)).toEqual([]);
   });
 });

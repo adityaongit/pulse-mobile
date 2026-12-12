@@ -32,6 +32,7 @@
     "notAvailable": "Für dieses Profil nicht verfügbar",
     "endBeforeStart": "Der letzte Tag liegt vor dem ersten",
     "futureDay": "Ein zukünftiger Tag kann nicht eingetragen werden",
+    "periodTooLong": "Eine Periode dauert höchstens 15 Tage",
     "invalidId": "Ungültige UUID"
   },
   "journal": {

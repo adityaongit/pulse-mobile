@@ -47,8 +47,34 @@ export type RunSyncResult = {
 export const WAIT_FOR_TASK_MS = 10 * 60_000;
 
 let inflight: Promise<RunSyncResult> | null = null;
-/** True while a run is in flight in this runtime. */
-export const isRunning = () => inflight !== null;
+/** Set while withRunsPaused runs its clear: no run starts in this runtime until it is done. */
+let paused: Promise<unknown> | null = null;
+
+/**
+ * Runs `clear` (a reset, the switch to the sample data) with no run writing beside it: it waits for this runtime's run
+ * and, through the run lock, for the background task's in another runtime, then holds both off until it is done. A run
+ * that outlived the clear would write its rows and its changes token into the emptied store.
+ */
+export async function withRunsPaused<T>(clear: () => Promise<T>): Promise<T> {
+  while (paused) await paused.catch(() => {});
+  const job = (async () => {
+    await inflight?.catch(() => {});
+    // Not atomic (lock.ts): like the runs themselves, this keeps off the common overlap, not every race.
+    await waitForLock("app", WAIT_FOR_TASK_MS);
+    await takeLock("app");
+    try {
+      return await clear();
+    } finally {
+      await releaseLock("app");
+    }
+  })();
+  paused = job;
+  try {
+    return await job;
+  } finally {
+    paused = null;
+  }
+}
 
 let watching = false;
 /** The app's UI is up (src/state/app.ts called markUiRuntime): this runtime has a screen, it is not a headless task. */
@@ -80,10 +106,14 @@ export function onTaskRun(fn: (() => void) | null): void {
   afterTaskRun = fn;
 }
 
-/** Serialised: a second call while one runs returns the same promise. Throws what the sync or pipeline threw. */
+/**
+ * Serialised: a second call while one runs returns the same promise; one during a clear (withRunsPaused) is skipped.
+ * Throws what the sync or pipeline threw.
+ */
 export function runSync(store: Store, profile: Profile, source: Source, opts: RunSyncOptions): Promise<RunSyncResult> {
   watchForeground();
   if (inflight) return inflight;
+  if (paused) return Promise.resolve({ ran: false, skipped: "the data is being cleared", warnings: [] });
   const job = run(store, profile, source, opts).finally(() => {
     inflight = null;
     if (opts.owner !== "app") afterTaskRun?.();
@@ -167,9 +197,15 @@ export function registerAppStore(store: Store | null): void {
 }
 
 let ownStore: Promise<Store> | null = null;
-/** The app's Store when it is up in this runtime, else one opened once for the task (a headless launch has no app). */
+/**
+ * The app's Store when it is up in this runtime, else one opened once for the task (a headless launch has no app). A
+ * failed open is not kept: the next run tries again.
+ */
 export function backgroundStore(): Promise<Store> {
   if (appStore) return Promise.resolve(appStore);
-  ownStore ??= openStore();
+  ownStore ??= openStore().catch((e: unknown) => {
+    ownStore = null;
+    throw e;
+  });
   return ownStore;
 }

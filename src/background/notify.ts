@@ -86,15 +86,6 @@ export async function cancelCheckIn(): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(CHECK_IN_ID).catch(() => {});
 }
 
-/** Whether the reminder is on the system's schedule (Settings shows it). */
-export async function isCheckInScheduled(): Promise<boolean> {
-  try {
-    return (await Notifications.getAllScheduledNotificationsAsync()).some((n) => n.identifier === CHECK_IN_ID);
-  } catch {
-    return false;
-  }
-}
-
 /** (Re)schedules the bedtime reminder for `at` (unix seconds), replacing any earlier one. Never throws; false when it couldn't. */
 export async function scheduleBedtime(p: Payload & { at: number }): Promise<boolean> {
   try {

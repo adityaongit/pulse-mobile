@@ -169,7 +169,7 @@ describe("syncHealthConnect re-import", () => {
     const result = await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
     expect(result.counts.reimport).toBeUndefined();
     expect((await store.allExercises()).map((e) => e.id).sort()).toEqual(["outside", "ride-b"]);
-    expect(await store.takeIntradayDirty()).toContain("2026-10-06");
+    expect(await store.claimIntradayDirty()).toContain("2026-10-06");
   });
 
   it("replaces what the old importer wrote for every day in the window, keeping every app and the largest source per day", async () => {
@@ -206,20 +206,21 @@ describe("syncHealthConnect re-import", () => {
   it("leaves days out of stage 1 when a sync brings the same samples again, and puts back a day whose samples changed", async () => {
     const store = await staleStore();
     await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
-    expect((await store.takeIntradayDirty()).length).toBeGreaterThan(0);
+    expect((await store.claimIntradayDirty()).length).toBeGreaterThan(0);
+    await store.clearIntradayDirty();
 
     // Health Connect reports a change (another record, written again), so the window is read; its samples are the same.
     const { getChanges } = await import("react-native-health-connect");
     const changed = { nextChangesToken: "tok2", upsertionChanges: [{ record: { startTime: "2026-10-07T00:00:00Z" } }], deletionChanges: [], hasMore: false, changesTokenExpired: false };
     vi.mocked(getChanges).mockResolvedValue(changed as never);
     await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
-    expect(await store.takeIntradayDirty()).toEqual([]);
+    expect(await store.claimIntradayDirty()).toEqual([]);
 
     const data = fixture();
     data.Steps.push({ metadata: { id: "b-late", dataOrigin: FITBIT, device: { type: 6 } }, startTime: "2026-10-07T11:00:00Z", endTime: "2026-10-07T11:01:00Z", count: 90 } as never);
     hc.readAll.mockImplementation(startTimeRead(data));
     await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
-    expect(await store.takeIntradayDirty()).toEqual(["2026-10-07"]);
+    expect(await store.claimIntradayDirty()).toEqual(["2026-10-07"]);
   });
 
   it("reads nothing when Health Connect reports no change since the last sync on the same day", async () => {

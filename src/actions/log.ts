@@ -236,7 +236,7 @@ export async function logEntry(c: ActionCtx, input: LogInput): Promise<ActionRes
       if (v.end < v.start) return fail(i18n.t("errors:log.endBeforeStart"));
       if (v.end > today) return fail(i18n.t("errors:log.futureDay"));
       if (v.start < addDays(today, -366)) return fail(i18n.t("errors:log.tooOld"));
-      if (v.end > addDays(v.start, 14)) return fail("A period is 15 days at most");
+      if (v.end > addDays(v.start, 14)) return fail(i18n.t("errors:log.periodTooLong"));
       entries = [{ type: "menstrual-period", ts: fromWall(`${v.start}T00:00`, tz), data: { start: v.start, end: v.end, flow: v.flow } }];
       break;
     }

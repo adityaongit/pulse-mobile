@@ -88,8 +88,3 @@ export async function syncRegistration(enabled: boolean): Promise<void> {
     console.warn("[background] register", e instanceof Error ? e.message : String(e));
   }
 }
-
-/** Debug builds only: asks WorkManager to run the task now (a no-op in release). */
-export function triggerForTesting(): Promise<boolean> {
-  return BackgroundTask.triggerTaskWorkerForTestingAsync().catch(() => false);
-}

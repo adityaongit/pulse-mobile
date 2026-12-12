@@ -33,7 +33,6 @@ import { addDays, daysBetween, localDay, localMidnight } from "@/lib/time";
 import { slice, sliced } from "@/lib/yield";
 import { resolveMaxHr } from "@/pipeline/index";
 import { forgetChanges, readImportState, TOKEN_KEY, TYPES_KEY, writeImportState } from "@/health/importState";
-import { originBreakdown } from "@/health/origins";
 import { uniqueExercises } from "./exerciseDedup";
 
 export { forgetChanges };
@@ -545,28 +544,4 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     await store.setSyncState({ lastError: message }).catch(() => {});
     throw e;
   }
-}
-
-/** `origins`: "app/device: count" per origin and device type (origins.ts originBreakdown). */
-export type HealthConnectDescription = { type: ReadType; count: number; origins: string[]; latest: string | null; error?: string };
-
-/** What Health Connect holds for the last `days` days, per type: a diagnostics list for the Settings screen. */
-export async function describeHealthConnect(days = 7, now = new Date()): Promise<HealthConnectDescription[]> {
-  const range = { start: new Date(now.getTime() - days * 86_400_000), end: now };
-  const out: HealthConnectDescription[] = [];
-  for (const type of READ_TYPES) {
-    try {
-      const records = await readAll(type, range);
-      let latest: number | null = null;
-      for (const r of records) {
-        const t = recordStart(r as { time?: string; startTime?: string });
-        if (t !== null && (latest === null || t > latest)) latest = t;
-      }
-      // Every app and device that wrote this type, with counts ("com.fitbit.FitbitMobile/watch: 412"), whatever Pulse imports.
-      out.push({ type, count: records.length, origins: originBreakdown(records), latest: latest === null ? null : new Date(latest * 1000).toISOString() });
-    } catch (e) {
-      out.push({ type, count: 0, origins: [], latest: null, error: e instanceof Error ? e.message : String(e) });
-    }
-  }
-  return out;
 }

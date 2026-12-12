@@ -41,7 +41,7 @@ create table if not exists steps_days (bucket integer primary key, offsets text 
 create table if not exists hrv_days (bucket integer primary key, offsets text not null, vals text not null);
 create table if not exists daily_values (day text not null, key text not null, value real not null, primary key (day, key));
 create table if not exists journal_entries (day text not null, tag text not null, value real not null, primary key (day, tag));
-create table if not exists intraday_dirty (day text primary key);
+create table if not exists intraday_dirty (day text primary key, claimed integer not null default 0);
 create table if not exists daily_scores (
   day text primary key, scoring_version integer not null, strain text, activities text, session_rhr_bpm real,
   recovery text, sleep text, training_load text, strain_target text, sleep_planner text, energy_bank text, stress text,
@@ -108,6 +108,8 @@ const MIGRATIONS = [
   "drop view if exists blood_pressure",
   // The person's own heart-rate zones, JSON [z1..z5] lower bounds in bpm (Settings › Profile).
   "alter table profile add column hr_zones text",
+  // A dirty day stays marked until the pipeline run that claimed it has rescored it (claimIntradayDirty).
+  "alter table intraday_dirty add column claimed integer not null default 0",
 ];
 
 const DAY = 86_400;
@@ -592,15 +594,18 @@ class SqliteStore implements Store {
 
   async markIntradayDirty(days: string[]) {
     if (!days.length) return;
-    await this.tx((db) => this.many(db, "insert or ignore into intraday_dirty (day) values (?)", days.map((d) => [d])));
+    await this.tx((db) => this.many(db, "insert into intraday_dirty (day) values (?) on conflict(day) do update set claimed = 0", days.map((d) => [d])));
   }
-  async takeIntradayDirty() {
+  async claimIntradayDirty() {
     let days: string[] = [];
     await this.tx(async (db) => {
+      await db.runAsync("update intraday_dirty set claimed = 1");
       days = (await db.getAllAsync<{ day: string }>("select day from intraday_dirty order by day")).map((r) => r.day);
-      await db.runAsync("delete from intraday_dirty");
     });
     return days;
+  }
+  async clearIntradayDirty() {
+    await this.tx((db) => db.runAsync("delete from intraday_dirty where claimed = 1"));
   }
 
   // ── Reads ─────────────────────────────────────────────────────────────────
@@ -820,8 +825,10 @@ class SqliteStore implements Store {
     return (await this.db.getFirstAsync<{ data: string }>("select data from pipeline_checkpoint where id = 1"))?.data ?? null;
   }
   async putCheckpoint(json: string | null) {
-    if (json === null) await this.db.runAsync("delete from pipeline_checkpoint");
-    else await this.db.runAsync("insert or replace into pipeline_checkpoint (id, data) values (1, ?)", [json]);
+    await this.tx(async (db) => {
+      if (json === null) await db.runAsync("delete from pipeline_checkpoint");
+      else await db.runAsync("insert or replace into pipeline_checkpoint (id, data) values (1, ?)", [json]);
+    });
   }
 
   async coachChats(limit: number, before?: { updatedAt: number; id: string }) {
@@ -846,14 +853,18 @@ class SqliteStore implements Store {
     }
   }
   async putCoachChat(id: string, title: string, messages: unknown[], updatedAt: number) {
-    await this.db.runAsync(
-      "insert into coach_chats (id, title, messages, created_at, updated_at) values (?, ?, ?, ?, ?) on conflict(id) do update set title = excluded.title, messages = excluded.messages, updated_at = excluded.updated_at",
-      [id, title, JSON.stringify(messages), updatedAt, updatedAt],
+    await this.tx((db) =>
+      db.runAsync(
+        "insert into coach_chats (id, title, messages, created_at, updated_at) values (?, ?, ?, ?, ?) on conflict(id) do update set title = excluded.title, messages = excluded.messages, updated_at = excluded.updated_at",
+        [id, title, JSON.stringify(messages), updatedAt, updatedAt],
+      ),
     );
   }
   async deleteCoachChats(id?: string) {
-    if (id === undefined) await this.db.runAsync("delete from coach_chats");
-    else await this.db.runAsync("delete from coach_chats where id = ?", [id]);
+    await this.tx(async (db) => {
+      if (id === undefined) await db.runAsync("delete from coach_chats");
+      else await db.runAsync("delete from coach_chats where id = ?", [id]);
+    });
   }
   async coachMemories() {
     const rows = await this.db.getAllAsync<{
@@ -867,14 +878,18 @@ class SqliteStore implements Store {
     }));
   }
   async putCoachMemory(row: CoachMemoryRow) {
-    await this.db.runAsync(
-      "insert into coach_memories (id, text, category, status, superseded_by, source_chat, source_day, created_at, updated_at, expires_day) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict(id) do update set text = excluded.text, category = excluded.category, status = excluded.status, superseded_by = excluded.superseded_by, source_chat = excluded.source_chat, source_day = excluded.source_day, created_at = excluded.created_at, updated_at = excluded.updated_at, expires_day = excluded.expires_day",
-      [row.id, row.text, row.category, row.status, row.supersededBy, row.sourceChat, row.sourceDay, row.createdAt, row.updatedAt, row.expiresDay],
+    await this.tx((db) =>
+      db.runAsync(
+        "insert into coach_memories (id, text, category, status, superseded_by, source_chat, source_day, created_at, updated_at, expires_day) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict(id) do update set text = excluded.text, category = excluded.category, status = excluded.status, superseded_by = excluded.superseded_by, source_chat = excluded.source_chat, source_day = excluded.source_day, created_at = excluded.created_at, updated_at = excluded.updated_at, expires_day = excluded.expires_day",
+        [row.id, row.text, row.category, row.status, row.supersededBy, row.sourceChat, row.sourceDay, row.createdAt, row.updatedAt, row.expiresDay],
+      ),
     );
   }
   async deleteCoachMemories(id?: string) {
-    if (id === undefined) await this.db.runAsync("delete from coach_memories");
-    else await this.db.runAsync("delete from coach_memories where id = ?", [id]);
+    await this.tx(async (db) => {
+      if (id === undefined) await db.runAsync("delete from coach_memories");
+      else await db.runAsync("delete from coach_memories where id = ?", [id]);
+    });
   }
 
   async clearAll() {

@@ -111,11 +111,13 @@ export async function runPipeline(
     Object.assign(lastRun, { stage1Days: [], stage2From: "", ms: Date.now() - t0, stage1Ms: 0, stage2Ms: 0 });
     return { days: 0, stage1Reran: 0 };
   }
-  const dirty = await store.takeIntradayDirty();
+  // Claimed, not taken: the marks stay until both stages are done, so a run that dies first leaves them to the next.
+  const dirty = await store.claimIntradayDirty();
   const t1 = Date.now();
   lastRun.stage1Days = await stage1(store, data, dirty, po, opts.onProgress);
   const t2 = Date.now();
   lastRun.stage2From = await stage2(store, data, po, opts.onProgress, lastRun.stage1Days);
+  await store.clearIntradayDirty();
   const t3 = Date.now();
   Object.assign(lastRun, { stage1Ms: t2 - t1, stage2Ms: t3 - t2, ms: t3 - t0 });
   return { days: data.days.length, stage1Reran: lastRun.stage1Days.length };
