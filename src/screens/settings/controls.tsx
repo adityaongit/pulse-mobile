@@ -21,6 +21,7 @@ import { MenuPanel, useMenu } from "@/ui/Menu";
 import type { Box } from "@/ui/menuPlace";
 import { DURATION } from "@/ui/motion";
 import { BAR_CORNERS } from "@/ui/radius";
+import { PopCard } from "@/ui/PopCard";
 
 /** Body copy under a heading (web: max-w-[65ch] text-[15px] leading-[22px] text-foreground-secondary). */
 export const BODY = "text-[15px] leading-[22px] text-foreground-secondary";
@@ -316,7 +317,7 @@ export function ConfirmDialog({
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => !pending && onCancel()} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel={t("actions.close")} accessible={false} onPress={() => !pending && onCancel()} className="flex-1 items-center justify-center bg-dim-strong px-4">
-        <Pressable accessible={false} onPress={() => {}} className="w-full max-w-sm overflow-hidden rounded-xl bg-popover" style={panel}>
+        <PopCard accessible={false} onPress={() => {}} className="w-full max-w-sm overflow-hidden rounded-xl bg-popover" style={panel}>
           <View className="gap-4 p-4">
             <View className="gap-2">
               <Text accessibilityRole="header" className="text-base font-medium leading-[16px]">
@@ -344,7 +345,7 @@ export function ConfirmDialog({
               </Button>
             )}
           </View>
-        </Pressable>
+        </PopCard>
       </Pressable>
     </Modal>
   );

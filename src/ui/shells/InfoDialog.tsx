@@ -10,6 +10,7 @@ import { usePanelStyle } from "../Panel";
 import { useTheme } from "../theme";
 import { push } from "../navigate";
 import { Press } from "../Press";
+import { PopCard } from "../PopCard";
 
 export type InfoContent = {
   title: string;
@@ -34,7 +35,7 @@ export function InfoDialog({ open, onClose, title, body, icon, chip, action }: I
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel={i18n.t("common:actions.close")} onPress={onClose} className="flex-1 items-center justify-center bg-dim-strong px-4">
         {/* The card swallows taps, so only the dim closes the dialog. */}
-        <Pressable
+        <PopCard
           accessible={false}
           onPress={() => {}}
           className="max-h-[80%] w-full max-w-[360px] overflow-hidden rounded-3xl bg-popover"
@@ -65,7 +66,7 @@ export function InfoDialog({ open, onClose, title, body, icon, chip, action }: I
           <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={i18n.t("common:actions.close")} onPress={onClose} className="absolute right-3 top-3 size-11 items-center justify-center rounded-full">
             <X size={22} color={c.foreground} strokeWidth={1.75} />
           </Press>
-        </Pressable>
+        </PopCard>
       </Pressable>
     </Modal>
   );

@@ -3,7 +3,9 @@ import Svg, { Path } from "react-native-svg";
 import { DATA_COLORS, dialColor } from "@/lib/bands";
 import { ringShare } from "@/lib/charts";
 import { arcPath } from "../charts/geometry";
+import { DURATION } from "../motion";
 import { useTheme } from "../theme";
+import { SweepArc } from "./SweepArc";
 
 export type MiniRingVariant = "sleep" | "recovery" | "strain";
 
@@ -15,7 +17,7 @@ export const ARC_SWEEP = 352;
 
 /**
  * The header's 22 px ring (ScoreDial `mini`, spec §5.1 v2): 3 px stroke, no centre text, the 4° gap at 12 o'clock.
- * `fill` false draws the track only, so a first reveal can sweep the fill in. Decorative: the link around it carries the label.
+ * `fill` false draws the track only; turning it on sweeps the fill in. Decorative: the link around it carries the label.
  */
 export function MiniRing({ variant, value, fill = true }: { variant: MiniRingVariant; value: number | null; fill?: boolean }) {
   const { c, css } = useTheme();
@@ -27,7 +29,8 @@ export function MiniRing({ variant, value, fill = true }: { variant: MiniRingVar
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-[22px] shrink-0">
       <Svg width={D} height={D}>
         <Path d={arcPath(D / 2, D / 2, r, ARC_FROM, ARC_FROM + ARC_SWEEP)} stroke={c["dial-track"]} strokeWidth={3} fill="none" />
-        {shown > 0 && <Path d={arcPath(D / 2, D / 2, r, ARC_FROM, ARC_FROM + ARC_SWEEP * shown)} stroke={color} strokeWidth={3} fill="none" />}
+        {/* Sweeps 0 → value on mount and from the last value on a day step (spec §11 G5). */}
+        {value !== null && <SweepArc c={D / 2} r={r} from={ARC_FROM} sweep={ARC_SWEEP} share={shown} color={color} width={3} duration={DURATION.draw} />}
       </Svg>
     </View>
   );

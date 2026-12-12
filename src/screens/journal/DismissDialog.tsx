@@ -10,6 +10,7 @@ import { Gradient } from "@/ui/Gradient";
 import { usePanelStyle } from "@/ui/Panel";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { PopCard } from "@/ui/PopCard";
 
 /** "Don't show me this message again", kept for the session. ponytail: the web keeps it on the device; that needs a settings key (src/data/repos/settings.ts), a shared file. */
 let quiet = false;
@@ -25,7 +26,7 @@ export function DismissDialog({ open, onKeep, onDismiss }: { open: boolean; onKe
     <Modal visible={open} transparent animationType="fade" onRequestClose={onKeep} statusBarTranslucent navigationBarTranslucent onShow={() => setChecked(false)}>
       <Pressable accessibilityLabel={t("dismiss.keep")} onPress={onKeep} className="flex-1 items-center justify-center bg-dim-strong px-4">
         {/* The card swallows taps, so only the dim keeps editing. */}
-        <Pressable
+        <PopCard
           accessible={false}
           onPress={() => {}}
           className="w-full max-w-[384px] gap-5 overflow-hidden rounded-3xl p-6"
@@ -56,7 +57,7 @@ export function DismissDialog({ open, onKeep, onDismiss }: { open: boolean; onKe
               {t("dismiss.confirm")}
             </Button>
           </View>
-        </Pressable>
+        </PopCard>
       </Pressable>
     </Modal>
   );

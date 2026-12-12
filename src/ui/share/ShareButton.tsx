@@ -11,6 +11,7 @@ import { Press } from "../Press";
 import { Text } from "../Text";
 import { toast } from "../Toast";
 import { Wordmark } from "../brand";
+import { PopCard } from "../PopCard";
 
 export type ShareCard = {
   /** What the card shows, e.g. "Recovery"; also names the button for screen readers. */
@@ -73,7 +74,7 @@ function SharePreview({ card, onClose }: { card: ShareCard; onClose: () => void 
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel={t("share.close")} onPress={onClose} className="flex-1 items-center justify-center gap-6 bg-dim-strong px-4">
         {/* The rounded frame is only for the preview; the captured card inside is square, so no corners turn black in chat apps. */}
-        <Pressable accessible={false} onPress={() => {}} className="w-full max-w-[400px] overflow-hidden rounded-3xl">
+        <PopCard accessible={false} onPress={() => {}} className="w-full max-w-[400px] overflow-hidden rounded-3xl">
           {/* Brand and day on top, then the score as Home draws it: as wide as Home's row, so three dials keep Home's spacing. */}
           <View ref={ref} collapsable={false} className="gap-8 px-5 pb-8 pt-6">
             <Ground />
@@ -86,7 +87,7 @@ function SharePreview({ card, onClose }: { card: ShareCard; onClose: () => void 
               {card.children}
             </View>
           </View>
-        </Pressable>
+        </PopCard>
         <View className="flex-row items-center gap-3">
           <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={t("share.close")} onPress={onClose} className="size-12 items-center justify-center rounded-full bg-foreground/10">
             <Icon icon={X} size={22} tone="foreground" />
