@@ -587,11 +587,8 @@ class SqliteStore implements Store {
     );
   }
 
-  async deleteHealthRecords(kinds?: readonly HealthRecord["kind"][]) {
-    await this.tx(async (db) => {
-      if (kinds === undefined) await db.runAsync("delete from health_records");
-      else await this.many(db, "delete from health_records where kind = ?", kinds.map((k) => [k]));
-    });
+  async deleteHealthRecords() {
+    await this.tx((db) => db.runAsync("delete from health_records"));
   }
 
   async upsertBloodPressure(rows: BloodPressureReading[]) {
@@ -699,6 +696,17 @@ class SqliteStore implements Store {
   async glucoseReadings(lo: number, hi: number): Promise<GlucoseReading[]> {
     const rows = await this.db.getAllAsync<GlucoseRow>("select * from glucose_readings where ts >= ? and ts < ? order by ts, id", [lo, hi]);
     return rows.map(glucoseOf);
+  }
+
+  async glucoseDays(ids: readonly string[]): Promise<string[]> {
+    const days = new Set<string>();
+    // In slices: SQLite caps the parameters of one statement.
+    for (let i = 0; i < ids.length; i += 500) {
+      const slice = ids.slice(i, i + 500);
+      const rows = await this.db.getAllAsync<{ day: string }>(`select distinct day from glucose_readings where id in (${slice.map(() => "?").join(", ")})`, slice);
+      for (const r of rows) days.add(r.day);
+    }
+    return [...days];
   }
 
   /** Samples with lo <= ts < hi from the buckets they can fall in, in time order. */

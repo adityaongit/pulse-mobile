@@ -65,4 +65,9 @@ describe("sessions and freshness", () => {
     expect(prs[0].e1rm).toBeCloseTo(122.5, 6);
     expect(prs[0].previous).toBeCloseTo(116.667, 3);
   });
+
+  it("reads sets logged at the same time in the order given, whatever their ids", () => {
+    const sets = [set("z", "w1", "back_squat", 0, 5, 100), set("a", "w1", "back_squat", 0, 5, 110)];
+    expect(personalRecords(sets, exerciseOf, () => 80).map((p) => p.setId)).toEqual(["a"]);
+  });
 });

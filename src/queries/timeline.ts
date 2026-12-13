@@ -15,7 +15,7 @@ import { detectedItem } from "./activityCost";
 import { loadDays, timeline, type QueryCtx } from "./common";
 import { cyclesOf, phaseOnDay } from "./cycle";
 import { tagLabel } from "./drivers";
-import { cgmDays, mealResponsesOn } from "./glucose";
+import { CGM_WINDOW_DAYS, mealResponsesOn, sensorOf } from "./glucose";
 import { ECG_RESULT, NO_RESULT } from "./health";
 import { describeEntry } from "./log";
 
@@ -90,7 +90,8 @@ export async function getTimeline(ctx: QueryCtx, day: string): Promise<TimelineV
     loadDays(ctx, day, day),
     ctx.store.loggedEntriesOf(LOG_TYPES, lo, hi),
     ctx.store.allBloodPressure(),
-    ctx.store.glucoseReadings(lo, hi - 1),
+    // The days before tell which readings are a sensor's (src/queries/glucose.ts sensorOf).
+    ctx.store.glucoseReadings(localMidnight(addDays(day, -(CGM_WINDOW_DAYS - 1)), tz), hi),
     ctx.store.healthRecords(day),
     ctx.store.workouts.list(50, hi * 1000),
     ctx.store.workouts.setsSince(lo - 86_400),
@@ -148,17 +149,18 @@ export async function getTimeline(ctx: QueryCtx, day: string): Promise<TimelineV
   }
 
   // A sensor's day is one line (288 readings would bury the rest); single readings each get theirs.
+  const isSensor = sensorOf(glucose);
   const mine = glucose.filter((g) => g.day === day);
-  if (cgmDays(mine).has(day)) {
-    const v = mine.map((g) => g.mgdl);
+  const sensor = mine.filter(isSensor);
+  if (sensor.length) {
+    const v = sensor.map((g) => g.mgdl);
     const mean = v.reduce((a, b) => a + b, 0) / v.length;
     const inRange = (100 * v.filter((x) => x >= IN_RANGE[0] && x <= IN_RANGE[1]).length) / v.length;
-    const first = Math.min(...mine.map((g) => g.ts));
-    const last = Math.max(...mine.map((g) => g.ts));
+    const first = Math.min(...sensor.map((g) => g.ts));
+    const last = Math.max(...sensor.map((g) => g.ts));
     events.push({ id: `glucose:${day}`, kind: "glucose", ts: first, endTs: last, title: tt("kind.glucoseSensor"), detail: tt("detail.glucoseDay", { count: v.length, mean: Math.round(mean), inRange: Math.round(inRange) }), href: "/health/glucose" });
-  } else {
-    for (const g of mine) events.push({ id: g.id, kind: "glucose", ts: g.ts, endTs: null, title: tt("kind.glucose"), detail: tt("detail.glucose", { value: Math.round(g.mgdl) }), href: "/health/glucose" });
   }
+  for (const g of mine) if (!isSensor(g)) events.push({ id: g.id, kind: "glucose", ts: g.ts, endTs: null, title: tt("kind.glucose"), detail: tt("detail.glucose", { value: Math.round(g.mgdl) }), href: "/health/glucose" });
 
   const peak = row?.stress?.longestHigh;
   if (peak && peak.minutes >= 10) {

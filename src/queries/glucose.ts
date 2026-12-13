@@ -33,11 +33,21 @@ const pointOf = (r: GlucoseReading, tz: string): GlucosePoint => {
 };
 const meanN = (xs: number[]): MeanN => (xs.length ? { mean: xs.reduce((a, b) => a + b, 0) / xs.length, n: xs.length } : null);
 
-/** Days with continuous-monitor data: enough readings for a sensor (48 or more). */
-export function cgmDays(rows: GlucoseReading[]): Set<string> {
-  const n = new Map<string, number>();
-  for (const r of rows) n.set(r.day, (n.get(r.day) ?? 0) + 1);
-  return new Set([...n].filter(([, c]) => c >= glucoseConfig.cgmDayReadings).map(([d]) => d));
+/**
+ * Which readings come from a continuous monitor: those marked interstitial fluid, and every reading of an app that has a
+ * sensor day (48 or more of its readings in a day) among `rows`. So a sensor's partial days (today until noon, its first
+ * and last) stay the sensor's, and a meter's reading on a sensor day stays the meter's.
+ */
+export function sensorOf(rows: readonly GlucoseReading[]): (r: GlucoseReading) => boolean {
+  const perDay = new Map<string, number>();
+  const apps = new Set<string | null>();
+  for (const r of rows) {
+    const key = `${r.sourceApplication ?? ""}|${r.day}`;
+    const n = (perDay.get(key) ?? 0) + 1;
+    perDay.set(key, n);
+    if (n >= glucoseConfig.cgmDayReadings) apps.add(r.sourceApplication);
+  }
+  return (r) => r.specimenSource === "INTERSTITIAL_FLUID" || apps.has(r.sourceApplication);
 }
 
 export async function getGlucose(ctx: QueryCtx): Promise<GlucoseVM> {
@@ -45,9 +55,9 @@ export async function getGlucose(ctx: QueryCtx): Promise<GlucoseVM> {
   const tz = ctx.timeZone;
   const from90 = addDays(today, -(SPOT_DAYS - 1));
   const rows = (await ctx.store.glucoseReadings(localMidnight(from90, tz), localMidnight(addDays(today, 1), tz))).filter((r) => r.day <= today);
-  const sensorDays = cgmDays(rows);
+  const isSensor = sensorOf(rows);
   const fromCgm = addDays(today, -(CGM_WINDOW_DAYS - 1));
-  const sensor = rows.filter((r) => sensorDays.has(r.day)).map((r) => pointOf(r, tz));
+  const sensor = rows.filter(isSensor).map((r) => pointOf(r, tz));
   const window = sensor.filter((p) => p.day >= fromCgm);
   const kind: GlucoseVM["kind"] = window.length ? "cgm" : rows.length ? "spot" : "none";
 
@@ -77,7 +87,7 @@ export async function getGlucose(ctx: QueryCtx): Promise<GlucoseVM> {
   }
 
   let spot: GlucoseVM["spot"] = null;
-  const meter = rows.filter((r) => !sensorDays.has(r.day));
+  const meter = rows.filter((r) => !isSensor(r));
   if (meter.length) {
     const of = (rel: string) => meanN(meter.filter((r) => r.relationToMeal === rel).map((r) => r.mgdl));
     spot = {

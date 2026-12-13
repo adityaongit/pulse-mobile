@@ -164,8 +164,9 @@ const recordStart = (r: { time?: string; startTime?: string }): number | null =>
 };
 
 /**
- * The earliest day of a stored workout, night or log made from one of the deleted Health Connect records (their ids are
- * Health Connect's own; a log's carries a `hc-<kind>-` prefix), or null when Pulse holds none of them.
+ * The earliest day of a stored workout, night, log, blood pressure or glucose reading made from one of the deleted Health
+ * Connect records (their ids are Health Connect's own; a log's carries a `hc-<kind>-` prefix), or null when Pulse holds
+ * none of them.
  */
 export async function dayOfStoredRecords(store: Store, deletedIds: readonly string[]): Promise<string | null> {
   if (!deletedIds.length) return null;
@@ -177,6 +178,9 @@ export async function dayOfStoredRecords(store: Store, deletedIds: readonly stri
   for (const s of await store.allSessions()) if (gone.has(s.id)) take(s.day);
   for (const e of await store.allExercises()) if (gone.has(e.id)) take(e.day);
   for (const l of await store.loggedEntries(0, Number.MAX_SAFE_INTEGER)) if (l.source === "health_connect" && gone.has(l.id.replace(/^hc-[a-z]+-/, ""))) take(l.day);
+  for (const b of await store.allBloodPressure()) if (gone.has(b.id)) take(b.day);
+  // A sensor writes hundreds of readings a day: looked up by id, not read whole.
+  for (const day of await store.glucoseDays(deletedIds)) take(day);
   return earliest;
 }
 

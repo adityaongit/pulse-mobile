@@ -27,18 +27,34 @@ export type WorkoutStrengthVM = {
   bodyKg: number | null;
 };
 
-/** Body weight on or before a moment: the latest weight reading's day at or before its local day. */
+/** Body weight on or before a moment: the latest weight reading's day at or before its local day; one look per day. */
 async function bodyWeights(ctx: QueryCtx): Promise<(ts: number) => number | null> {
   const rows = (await ctx.store.allMetrics()).filter((m) => m.weightKg != null && m.weightKg > 0).sort((a, b) => (a.day < b.day ? -1 : 1));
+  const byDay = new Map<string, number | null>();
   return (ts) => {
     const day = localDay(ts, ctx.timeZone);
-    let kg: number | null = null;
-    for (const r of rows) {
-      if (r.day > day) break;
-      kg = r.weightKg;
+    if (!byDay.has(day)) {
+      let kg: number | null = null;
+      for (const r of rows) {
+        if (r.day > day) break;
+        kg = r.weightKg;
+      }
+      byDay.set(day, kg);
     }
-    return kg;
+    return byDay.get(day) ?? null;
   };
+}
+
+/**
+ * Every set whose workout is still there, oldest first: one imported from Health Connect or recorded in Pulse (and
+ * `keep`'s, the one on screen). A workout deleted in Health Connect leaves its sets in the workouts database; they count
+ * toward no load, record or usual session, and link to no page.
+ */
+async function liveSets(ctx: QueryCtx, keep?: string): Promise<{ sets: StrengthSet[]; imported: Set<string> }> {
+  const [sets, exercises, recorded] = await Promise.all([ctx.store.workouts.setsSince(0), ctx.store.allExercises(), ctx.store.workouts.list(Number.MAX_SAFE_INTEGER)]);
+  const imported = new Set(exercises.map((e) => e.id));
+  const recordedIds = new Set(recorded.map((w) => w.id));
+  return { sets: sets.filter((s) => s.workoutId === keep || imported.has(s.workoutId) || recordedIds.has(s.workoutId)), imported };
 }
 
 type Loaded = StrengthSet & LoadedSet;
@@ -48,7 +64,7 @@ const loadedOf = (sets: StrengthSet[], bodyAt: (ts: number) => number | null): L
 export async function getWorkoutStrength(ctx: QueryCtx, workoutId: string): Promise<WorkoutStrengthVM | null> {
   const sets = await ctx.store.workouts.sets(workoutId);
   if (!sets.length) return null;
-  const [all, bodyAt] = await Promise.all([ctx.store.workouts.setsSince(0), bodyWeights(ctx)]);
+  const [{ sets: all }, bodyAt] = await Promise.all([liveSets(ctx, workoutId), bodyWeights(ctx)]);
   const loaded = loadedOf(all, bodyAt);
   const prs = new Set(personalRecords(all, exerciseOf, bodyAt).map((p) => p.setId));
   const mine = loaded.filter((s) => s.workoutId === workoutId).sort((a, b) => a.setIndex - b.setIndex);
@@ -92,7 +108,7 @@ export type StrengthVM = {
 };
 
 export async function getStrength(ctx: QueryCtx): Promise<StrengthVM> {
-  const [all, bodyAt, imported] = await Promise.all([ctx.store.workouts.setsSince(0), bodyWeights(ctx), ctx.store.allExercises()]);
+  const [{ sets: all, imported: importedIds }, bodyAt] = await Promise.all([liveSets(ctx), bodyWeights(ctx)]);
   const empty: StrengthVM = { muscles: MUSCLES.map((m) => ({ muscle: m, freshness: null, fatigue: 0 })), sessions: [], exercises: [], records: [], last28: { load: 0, sessions: 0 }, any: false };
   if (!all.length) return empty;
   const loaded = loadedOf(all, bodyAt);
@@ -100,7 +116,6 @@ export async function getStrength(ctx: QueryCtx): Promise<StrengthVM> {
   const now = ctx.now;
   const fatigue = fatigueAt(loaded, exerciseOf, now);
   const fresh = freshness(fatigue, usualSession(sessions, now).muscles);
-  const importedIds = new Set(imported.map((e) => e.id));
   const day = (ts: number) => localDay(ts, ctx.timeZone);
 
   const byExercise = new Map<string, StrengthVM["exercises"][number]>();

@@ -14,12 +14,16 @@ re-reads the history window so readings from before the change are stored too; a
 
 ## Sensor days and meter readings
 
-A day with 48 or more readings (`glucoseConfig.cgmDayReadings`, one every 30 minutes) is a sensor day; any other
-reading is a meter reading. A person can have both: a meter day is never mixed into the sensor summary.
+A reading is a sensor's when Health Connect marks it interstitial fluid, or when its app has a sensor day: 48 or more of
+its readings in one day (`glucoseConfig.cgmDayReadings`, one every 30 minutes) within the readings read (90 days on the
+Glucose screen and the Health tile, the 14 days to the day in the timeline). Every other reading is a meter reading
+(`sensorOf`, `src/queries/glucose.ts`). So a sensor's partial days (today until it reaches 48, the day it starts and the
+day it ends) stay the sensor's, and a meter reading on a sensor day stays the meter's. A person can have both: a meter
+reading is never mixed into the sensor summary.
 
 ## The 14-day summary
 
-`cgmSummary(points, 14)` over sensor days in the last 14:
+`cgmSummary(points, 14)` over the sensor's readings in the last 14 days:
 
 | Value | How | Source |
 |---|---|---|

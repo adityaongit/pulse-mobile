@@ -20,7 +20,7 @@ import { getLabPanel, getLabs, getMarker } from "@/queries/labs";
 import { getMetabolic } from "@/queries/metabolic";
 import { CYCLE_METRICS, getCycle } from "@/queries/cycle";
 import { getStrength } from "@/queries/strength";
-import { getEcgDetail, getIrnNotices } from "@/queries/heartRhythmExtras";
+import { contextsOf, ecgTrace, getIrnNotices } from "@/queries/heartRhythmExtras";
 import { getGlucose } from "@/queries/glucose";
 import { getHomeBp } from "@/queries/homeBp";
 import type { DriverRow } from "@/queries/drivers";
@@ -298,13 +298,11 @@ export async function heartRhythmDigest(ctx: QueryCtx) {
   const records = await ctx.store.healthRecords(ctx.today);
   if (!records.length) return { heartRhythm: null, reason: "not_connected_or_no_records" };
   const ecg = records.filter((r) => r.kind === "ecg").slice(0, 20);
-  const readings = await Promise.all(
-    ecg.map(async (r) => {
-      const d = r.data as { result?: string; avgBpm?: number | null };
-      const detail = await getEcgDetail(ctx, r.id);
-      return { day: r.day, result: d.result ?? "RESULT_CLASSIFICATION_UNSPECIFIED", avgBpm: d.avgBpm ?? null, traceKept: !!detail?.trace, thatDay: detail?.context ?? null };
-    }),
-  );
+  const contexts = await contextsOf(ctx, [...new Set(ecg.map((r) => r.day))]);
+  const readings = ecg.map((r) => {
+    const d = r.data as { result?: string; avgBpm?: number | null };
+    return { day: r.day, result: d.result ?? "RESULT_CLASSIFICATION_UNSPECIFIED", avgBpm: d.avgBpm ?? null, traceKept: ecgTrace(r) !== null, thatDay: contexts.get(r.day) ?? null };
+  });
   const notices = (await getIrnNotices(ctx)).slice(0, 20).map((n) => ({ day: n.day, alertWindows: n.windows.map((w) => ({ minutes: Math.round((w.end - w.start) / 60), minBpm: w.minBpm, maxBpm: w.maxBpm })), thatDay: n.context }));
   return { ecgReadings: readings, irregularRhythmNotifications: notices, units: { avgBpm: "bpm", thatDay: "resting HR bpm, Recovery %, HRV ms with how it read against the baseline, Stress 0-100, sleep minutes the night before, journal answers of yes the day before" } };
 }

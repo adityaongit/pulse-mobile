@@ -14,7 +14,6 @@
   "disconnectTitle": "Disconnect Google Health?",
   "disconnectBody": "Pulse revokes its access to your Google Health data. Your ECG readings and notifications already on this phone stay unless you remove them.",
   "disconnectKeep": "Disconnect",
-  "disconnectDelete": "Disconnect and remove",
   "disconnected": "Google Health disconnected",
   "notRevoked": "Pulse couldn't confirm the revocation. Remove its access in your Google Account › Security › Third-party connections.",
   "unsupported": "This build has no Google sign-in module. Use a development or release build.",

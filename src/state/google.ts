@@ -15,11 +15,12 @@ export type GoogleStatus = { connected: boolean; lastFetchedAt: number | null; p
 const EMPTY: GoogleStatus = { connected: false, lastFetchedAt: null, problem: null, counts: null };
 
 let status: GoogleStatus = EMPTY;
-let busy = false;
-let snapshot = { ...status, busy };
+/** The fetch under way: one at a time, and a clear of the store waits for it (it would write into the cleared store). */
+let inflight: Promise<GoogleSyncResult | null> | null = null;
+let snapshot = { ...status, busy: false };
 const listeners = new Set<() => void>();
 const emit = () => {
-  snapshot = { ...status, busy };
+  snapshot = { ...status, busy: inflight !== null };
   listeners.forEach((l) => l());
 };
 const set = async (next: Partial<GoogleStatus>) => {
@@ -53,11 +54,9 @@ function reportProblem(r: Extract<GoogleSyncResult, { ok: false }>) {
   } else if (r.status !== null) void report("google.fetch.failed", { status: r.status, dataType: r.stage });
 }
 
-async function fetchNow(store: Store, timeZone: string, interactive: boolean, first: boolean): Promise<GoogleSyncResult | null> {
-  if (busy) return null;
-  busy = true;
-  emit();
-  try {
+function fetchNow(store: Store, timeZone: string, interactive: boolean, first: boolean): Promise<GoogleSyncResult | null> {
+  if (inflight) return Promise.resolve(null);
+  inflight = (async () => {
     const r = await syncGoogleHealth(store, googleDeps(), { interactive, timeZone, lastFetchedAt: first ? null : status.lastFetchedAt, checkIdentity: first });
     if (r.ok) {
       if (r.rejected) void report("google.ecg.rejected", { count: r.rejected });
@@ -68,10 +67,12 @@ async function fetchNow(store: Store, timeZone: string, interactive: boolean, fi
       if (!first || status.connected) await set({ problem: r.problem });
     }
     return r;
-  } finally {
-    busy = false;
+  })().finally(() => {
+    inflight = null;
     emit();
-  }
+  });
+  emit();
+  return inflight;
 }
 
 /** Connect: Google's consent screen, the identity check, then the whole history. */
@@ -95,11 +96,24 @@ export async function refreshGoogle(store: Store, timeZone: string): Promise<boo
   return !!r?.ok && r.ecg + r.irn > 0;
 }
 
-/** Disconnect: revoke the grant at Google when a token can be had, forget the connection, and drop the records if asked. */
-export async function disconnectGoogle(store: Store, deleteRecords: boolean): Promise<{ revoked: boolean }> {
+/**
+ * Before the store is cleared (into or out of the sample data): waits for a fetch under way, which would write into the
+ * cleared store, and has the next fetch read the whole history again rather than the days since the last one.
+ */
+export async function forgetGoogleRecords(): Promise<void> {
   await loaded;
+  await inflight?.catch(() => {});
+  if (status.lastFetchedAt !== null) await set({ lastFetchedAt: null, counts: null });
+}
+
+/**
+ * Disconnect (Settings, or a reset): once a fetch under way is done, revoke the grant at Google when a token can be had
+ * and forget the connection. The records stay; Settings removes them.
+ */
+export async function disconnectGoogle(): Promise<{ revoked: boolean }> {
+  await loaded;
+  await inflight?.catch(() => {});
   const revoked = await revokeGoogle().catch(() => false);
-  if (deleteRecords) await store.deleteHealthRecords();
   await set(EMPTY);
   return { revoked };
 }

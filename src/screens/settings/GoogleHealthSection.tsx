@@ -93,7 +93,7 @@ export function GoogleHealthSection({ now }: { now: number }) {
         onCancel={() => setAsking(null)}
         onConfirm={() => {
           setPending(true);
-          void disconnectGoogle(appStore(), false).then(({ revoked }) => {
+          void disconnectGoogle().then(({ revoked }) => {
             setPending(false);
             setAsking(null);
             dataChanged();

@@ -53,6 +53,19 @@ describe("timeline", () => {
     expect(vm.cycle).toBeNull();
   });
 
+  it("folds a sensor's first hours of today into its line, from the days before", async () => {
+    const store = openMemoryStore();
+    const today = "2026-03-10";
+    const lo = localMidnight("2026-03-09", TZ);
+    const until = localMidnight(today, TZ) + 3 * 3600;
+    const glucose: GlucoseReading[] = [];
+    for (let ts = lo; ts < until; ts += 300) glucose.push({ id: `g${ts}`, ts, day: ts < until - 3 * 3600 ? "2026-03-09" : today, mgdl: 100, specimenSource: null, mealType: null, relationToMeal: null, sourceApplication: "com.example.cgm" });
+    await store.upsertGlucose(glucose);
+    const ctx: QueryCtx = { store, profile, timeZone: TZ, today, now: until, sync: { lastSyncTs: null, firstDay: null, lastError: null } };
+    const vm = await getTimeline(ctx, today);
+    expect(vm.events.map((e) => [e.kind, e.id])).toEqual([["glucose", `glucose:${today}`]]);
+  });
+
   it("is empty for a day without anything", async () => {
     const store = openMemoryStore();
     const ctx: QueryCtx = { store, profile, timeZone: TZ, today: DAY, now: localMidnight(DAY, TZ) + 3600, sync: { lastSyncTs: null, firstDay: null, lastError: null } };

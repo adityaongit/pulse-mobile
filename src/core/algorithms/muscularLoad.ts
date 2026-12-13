@@ -134,11 +134,15 @@ export function usualSession(sessions: readonly Session[], ts: number): { load: 
 
 export type Record1Rm = { setId: string; exerciseId: string; ts: number; e1rm: number; previous: number };
 
-/** Sets that beat every earlier set of their exercise on estimated one-repetition maximum (a first set is no record). */
+/**
+ * Sets that beat every earlier set of their exercise on estimated one-repetition maximum (a first set is no record). Sets
+ * at the same time (logged after the workout, all at its start) keep the order given, the store's set order: their ids
+ * are random and new on every save.
+ */
 export function personalRecords(sets: readonly LoadSet[], exOf: (id: string) => Exercise | undefined, bodyKgAt: (ts: number) => number | null): Record1Rm[] {
   const best = new Map<string, number>();
   const out: Record1Rm[] = [];
-  for (const s of [...sets].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1))) {
+  for (const s of [...sets].sort((a, b) => a.ts - b.ts)) {
     const e = epley(movedKg(exOf(s.exerciseId), s.weightKg, bodyKgAt(s.ts)), s.reps);
     if (e == null) continue;
     const prev = best.get(s.exerciseId);

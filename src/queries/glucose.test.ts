@@ -64,6 +64,17 @@ describe("getGlucose", () => {
     expect([...chips.keys()].sort()).toEqual(["f1", "f2"]);
   });
 
+  it("keeps a sensor's partial day (this morning) with the sensor, and a meter's reading apart", async () => {
+    const morning = fromWall(`${TODAY}T07:00`, TZ);
+    const cgm = sensor(14).filter((r) => r.ts <= morning).map((r) => ({ ...r, specimenSource: null }));
+    const meter = { ...reading(fromWall(`${TODAY}T06:30`, TZ), 95, "FASTING", "CAPILLARY_BLOOD"), id: "m1", sourceApplication: "com.example.meter" };
+    await store.upsertGlucose([...cgm, meter]);
+    const vm = await getGlucose(q());
+    expect(vm.kind).toBe("cgm");
+    expect(vm.cgm?.days.at(-1)?.day).toBe(TODAY);
+    expect(vm.spot?.recent.map((r) => r.id)).toEqual(["m1"]);
+  });
+
   it("reads a meter's readings by their relation to a meal", async () => {
     const at = (d: string, time: string) => fromWall(`${d}T${time}`, TZ);
     await store.upsertGlucose([reading(at(day(3), "07:00"), 96, "FASTING", "CAPILLARY_BLOOD"), reading(at(day(2), "07:00"), 102, "FASTING", "CAPILLARY_BLOOD"), reading(at(day(2), "14:00"), 140, "AFTER_MEAL", "CAPILLARY_BLOOD")]);

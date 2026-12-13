@@ -273,13 +273,17 @@ describe("syncHealthConnect re-import", () => {
     expect((await store.dailyValues()).some((v) => v.day === "2026-10-03" && v.key === "calories_in")).toBe(false);
   });
 
-  it("finds the day of a stored workout, night or log by the deleted record's id", async () => {
+  it("finds the day of a stored workout, night, log or reading by the deleted record's id", async () => {
     const store = new MemoryStore();
     await store.upsertExercises([{ id: "w1", day: "2026-10-02", startTs: 1, endTs: 2, type: "RUNNING", name: null, calories: null, distanceM: null }]);
     await store.addLoggedEntries([{ id: "hc-food-f1", type: "nutrition-log", ts: 3, day: "2026-09-30", data: {}, createdAt: 3, source: "health_connect" }]);
+    await store.upsertBloodPressure([{ id: "bp1", ts: 4, day: "2026-09-25", systolicMmhg: 120, diastolicMmhg: 80, quality: "direct", importedAt: 4 }]);
+    await store.upsertGlucose([{ id: "g1", ts: 5, day: "2026-09-20", mgdl: 100, specimenSource: null, mealType: null, relationToMeal: null, sourceApplication: null }]);
     expect(await dayOfStoredRecords(store, ["unknown"])).toBeNull();
     expect(await dayOfStoredRecords(store, ["w1"])).toBe("2026-10-02");
     expect(await dayOfStoredRecords(store, ["w1", "f1"])).toBe("2026-09-30");
+    expect(await dayOfStoredRecords(store, ["w1", "bp1"])).toBe("2026-09-25");
+    expect(await dayOfStoredRecords(store, ["w1", "g1"])).toBe("2026-09-20");
     expect(await dayOfStoredRecords(store, [])).toBeNull();
   });
 

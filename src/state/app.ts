@@ -176,10 +176,11 @@ function run(scoreOnly = false): Promise<void> {
       const sync = await store.getSyncState();
       patch({ status: "ready", progress: null, sync, warnings: r.ran && !r.unchanged ? r.warnings : state.warnings, onboarded: true });
       // Not awaited: the band's battery takes seconds and the sync's spinner shouldn't wait for it. Nor the Google Health
-      // fetch (ECG, irregular rhythm), which runs only once connected and never opens a screen; loaded on demand.
+      // fetch (ECG, irregular rhythm), which runs only once connected, on the owner's own data (never into the sample
+      // data), and never opens a screen; loaded on demand.
       if (!scoreOnly) {
         void refreshAirBattery();
-        void import("./google").then((g) => g.refreshGoogle(store, profile.timeZone)).then((got) => got && dataChanged()).catch(() => {});
+        if (source === "health_connect") void import("./google").then((g) => g.refreshGoogle(store, profile.timeZone)).then((got) => got && dataChanged()).catch(() => {});
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
@@ -343,6 +344,8 @@ export async function exploreSample(): Promise<void> {
     if (running) await running.catch(() => {});
     // With no run writing beside it: a background sync that outlived the clear would put real rows among the demo's.
     const demo = await withRunsPaused(async () => {
+      // A Google Health fetch under way would land real records among the demo's; the next one reads the whole history.
+      await (await import("./google")).forgetGoogleRecords();
       await store.clearAll();
       // Only after the clear succeeds: a cleared source over rows that survived would let real data land on demo data.
       await AsyncStorage.removeItem(SOURCE_KEY);
@@ -381,6 +384,8 @@ export async function connectHealth(): Promise<PermissionState | null> {
   if (state.source === "demo") {
     const own = await AsyncStorage.getItem(OWN_PROFILE_KEY).catch(() => null);
     if (running) await running.catch(() => {});
+    // The clear takes the Google Health records too: the next fetch reads their whole history again.
+    await (await import("./google")).forgetGoogleRecords();
     await store.clearAll();
     // Only after the clear succeeds: a cleared source over rows that survived would let real data land on demo data.
     await AsyncStorage.removeItem(SOURCE_KEY);
@@ -424,6 +429,8 @@ export async function reset(): Promise<void> {
     if (store) await store.workouts.clear();
     if (workoutNativeAvailable) await workoutNative.finishReset();
     workoutRecorder.clearView();
+    // Google Health is a setting too: revoked and forgotten once a fetch under way is done, so the clear takes its records.
+    await (await import("./google")).disconnectGoogle();
     if (store) await store.clearAll();
     await clearWidgets();
     deleteAllPhotos();

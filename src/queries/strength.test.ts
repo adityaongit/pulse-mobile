@@ -14,10 +14,12 @@ let store: Store;
 const profile: Profile = { birthDate: "1990-01-01", sex: "male", maxHr: null, heightCm: 180, timeZone: TZ };
 const q = (now = T + 96 * H + H): QueryCtx => ({ store, profile, timeZone: TZ, today: "2026-11-06", now, sync: { lastSyncTs: null, firstDay: null, lastError: null } });
 const set = (id: string, workoutId: string, exerciseId: string, setIndex: number, ts: number, reps: number, weightKg: number | null, rpe: number | null = null): StrengthSet => ({ id, workoutId, exerciseId, setIndex, reps, weightKg, rpe, ts });
+const recorded = (id: string, ts: number, hcId?: string): RecordedWorkout => ({ schemaVersion: 1, id, type: "strength", status: "completed", startedAt: ts * 1000, endedAt: (ts + H) * 1000, updatedAt: (ts + H) * 1000, activeMs: H * 1000, revision: 1, seq: 0, epoch: 0, deviceId: "d", deviceName: null, timeZone: TZ, restingHr: null, maxHr: null, sex: null, estimatedMaxHr: true, algorithmVersion: 1, link: "off", lastBpm: null, lastSampleAt: null, error: null, hcId });
 
 beforeEach(async () => {
   store = openMemoryStore();
   await store.upsertMetrics([{ ...emptyMetrics("2026-10-30"), weightKg: 80 }]);
+  for (const [id, ts] of [["w1", T], ["w2", T + 48 * H], ["w3", T + 96 * H]] as const) await store.workouts.ingest(recorded(id, ts), [], 0);
   await store.workouts.putSets("w1", [set("a", "w1", "bench_press", 0, T, 5, 100), set("b", "w1", "bench_press", 1, T + 120, 5, 100)]);
   await store.workouts.putSets("w2", [set("c", "w2", "back_squat", 0, T + 48 * H, 5, 140), set("d", "w2", "pull_up", 1, T + 48 * H + 300, 8, null)]);
   await store.workouts.putSets("w3", [set("e", "w3", "bench_press", 0, T + 96 * H, 5, 105, 10)]);
@@ -73,6 +75,21 @@ describe("getStrength", () => {
     expect(later.muscles.find((m) => m.muscle === "chest")!.freshness).toBeCloseTo(1 - (1000 * Math.exp(-168 / 72) + 656.25 * Math.exp(-72 / 72)) / 828.125, 3);
   });
 
+  it("leaves out the sets of an activity deleted in Health Connect, and links an imported one to its page", async () => {
+    await store.upsertExercises([{ id: "hc-9", day: "2026-11-05", startTs: T + 72 * H, endTs: T + 73 * H, type: "strength", name: null, calories: null, distanceM: null }]);
+    await store.workouts.putSets("hc-9", [set("f", "hc-9", "back_squat", 0, T + 72 * H, 5, 150)]);
+    await store.workouts.putSets("gone", [set("g", "gone", "bench_press", 0, T + 90 * H, 5, 200)]);
+    const vm = await getStrength(q());
+    expect(vm.sessions.map((s) => [s.workoutId, s.href])).toEqual([
+      ["w3", "/workout/w3"],
+      ["hc-9", "/activity/hc-9"],
+      ["w2", "/workout/w2"],
+      ["w1", "/workout/w1"],
+    ]);
+    expect(vm.records.map((r) => r.setId)).toEqual(["e", "f"]);
+    expect((await getWorkoutStrength(q(), "w3"))!.blocks[0].pr).toBe(true);
+  });
+
   it("is empty without sets", async () => {
     store = openMemoryStore();
     expect(await getStrength(q())).toMatchObject({ any: false, sessions: [], records: [] });
@@ -88,8 +105,7 @@ describe("set logger and ids", () => {
   });
 
   it("keeps an imported copy's sets under the workout recorded in Pulse", async () => {
-    const recorded = { schemaVersion: 1, id: "rec1", type: "strength", status: "completed", startedAt: T * 1000, endedAt: (T + H) * 1000, updatedAt: (T + H) * 1000, activeMs: H * 1000, revision: 1, seq: 0, epoch: 0, deviceId: "d", deviceName: null, timeZone: TZ, restingHr: null, maxHr: null, sex: null, estimatedMaxHr: true, algorithmVersion: 1, link: "off", lastBpm: null, lastSampleAt: null, error: null, hcId: "hc-1" } satisfies RecordedWorkout;
-    await store.workouts.ingest(recorded, [], 0);
+    await store.workouts.ingest(recorded("rec1", T, "hc-1"), [], 0);
     expect(await resolveStrengthId(q(), "hc-1")).toBe("rec1");
     expect(await resolveStrengthId(q(), "w1")).toBe("w1");
     expect(await resolveStrengthId(q(), "other")).toBe("other");

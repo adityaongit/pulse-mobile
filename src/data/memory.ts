@@ -202,8 +202,8 @@ export class MemoryStore implements Store {
   async upsertHealthRecords(rows: HealthRecord[]) {
     for (const r of rows) this.records.set(r.id, copy(r));
   }
-  async deleteHealthRecords(kinds?: readonly HealthRecord["kind"][]) {
-    for (const [id, r] of this.records) if (kinds === undefined || kinds.includes(r.kind)) this.records.delete(id);
+  async deleteHealthRecords() {
+    this.records.clear();
   }
   async upsertBloodPressure(rows: BloodPressureReading[]) {
     for (const r of rows) this.bloodPressure.set(r.id, copy(r));
@@ -246,6 +246,9 @@ export class MemoryStore implements Store {
   }
   async allBloodPressure(): Promise<BloodPressureReading[]> {
     return copy([...this.bloodPressure.values()].sort((a, b) => b.ts - a.ts || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)));
+  }
+  async glucoseDays(ids: readonly string[]) {
+    return [...new Set(ids.flatMap((id) => this.glucose.get(id)?.day ?? []))];
   }
   async glucoseReadings(lo: number, hi: number) {
     const rows = [...this.glucose.values()].filter((g) => g.ts >= lo && g.ts < hi);

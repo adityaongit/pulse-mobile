@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalSearchParams } from "expo-router";
 import { getSettings } from "@/queries/settings";
 import { useScreen } from "../useScreen";
+import { useApp } from "@/state/app";
 import { Skeleton, SkeletonText } from "@/ui/Skeleton";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
@@ -101,6 +102,7 @@ export function SettingsScreen() {
   const { s } = useLocalSearchParams<{ s?: string }>();
   const section = resolve(s);
   const [now] = useState(() => Date.now());
+  const source = useApp((st) => st.source);
   // Every other section is static or reads the app state itself (src/state/app.ts), so it opens with its content.
   return (
     <View className="flex-1">
@@ -119,7 +121,8 @@ export function SettingsScreen() {
             ) : section === "source" ? (
               <>
                 <DataSource now={now} />
-                <GoogleHealthSection now={now} />
+                {/* Google Health adds to the owner's own data: nothing to fetch into the sample data. */}
+                {source === "health_connect" && <GoogleHealthSection now={now} />}
               </>
             ) : section === "app" ? (
               <AppSettings />

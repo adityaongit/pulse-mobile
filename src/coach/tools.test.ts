@@ -320,6 +320,11 @@ describe("strength", () => {
   it("get_strength reads logged sets and says why it can't without them", async () => {
     expect(await call((await blank()).get_strength, {})).toEqual({ strength: null, reason: "no_sets_logged" });
     const s = new MemoryStore();
+    // Two imported strength workouts; sets count only with their workout still there.
+    await s.upsertExercises([
+      { id: "w1", day: "2026-09-28", startTs: NOW - 4 * 86_400, endTs: NOW - 4 * 86_400 + 3600, type: "strength", name: null, calories: null, distanceM: null },
+      { id: "w2", day: TODAY, startTs: NOW - 3600, endTs: NOW, type: "strength", name: null, calories: null, distanceM: null },
+    ]);
     await s.workouts.putSets("w1", [{ id: "a", workoutId: "w1", exerciseId: "bench_press", setIndex: 0, reps: 5, weightKg: 100, rpe: null, ts: NOW - 4 * 86_400 }]);
     await s.workouts.putSets("w2", [{ id: "b", workoutId: "w2", exerciseId: "bench_press", setIndex: 0, reps: 5, weightKg: 105, rpe: null, ts: NOW - 3600 }]);
     const r = await call(coachTools(await ctxFor(s)).get_strength, {});

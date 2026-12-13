@@ -59,8 +59,8 @@ export interface Store {
   deleteExercises(ids: string[]): Promise<void>;
   /** ECG readings and irregular-rhythm notifications from the Google Health API (src/google), upserted by id. */
   upsertHealthRecords(rows: HealthRecord[]): Promise<void>;
-  /** Deletes every health record, or those of `kinds` (Settings › Google Health › Disconnect). */
-  deleteHealthRecords(kinds?: readonly HealthRecord["kind"][]): Promise<void>;
+  /** Deletes every health record (Settings › Google Health › Remove). */
+  deleteHealthRecords(): Promise<void>;
   /** Paired blood pressure readings, upserted by id. */
   upsertBloodPressure(rows: BloodPressureReading[]): Promise<void>;
   /** Blood glucose readings (Health Connect), upserted by id. */
@@ -88,6 +88,8 @@ export interface Store {
   allBloodPressure(): Promise<BloodPressureReading[]>;
   /** Blood glucose readings with lo <= ts < hi, oldest first. */
   glucoseReadings(lo: number, hi: number): Promise<GlucoseReading[]>;
+  /** The days of the stored glucose readings among `ids` (a Health Connect deletion's record ids), each once. */
+  glucoseDays(ids: readonly string[]): Promise<string[]>;
   /** HR with lo <= ts < hi, ascending. */
   readHr(lo: number, hi: number): Promise<HrSample[]>;
   readSteps(lo: number, hi: number): Promise<StepsMinute[]>;

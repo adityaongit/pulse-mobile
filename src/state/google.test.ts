@@ -1,0 +1,53 @@
+// The Google Health connection's state around a clear of the store: a fetch under way finishes before the clear, the
+// next fetch reads the whole history again, and a disconnect stops the quiet fetch. No phone: the fetch is a fake.
+import { describe, expect, it, vi } from "vitest";
+import { MemoryStore } from "@/data/memory";
+import type { GoogleSyncResult } from "@/google/sync";
+
+const fake = vi.hoisted(() => ({
+  storage: new Map([["pulse.google", JSON.stringify({ connected: true, lastFetchedAt: 1_000_000, problem: null, counts: { ecg: 2, irn: 1 } })]]),
+  sync: vi.fn<() => Promise<GoogleSyncResult>>(),
+  revoke: vi.fn(async () => true),
+}));
+
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: { getItem: async (k: string) => fake.storage.get(k) ?? null, setItem: async (k: string, v: string) => void fake.storage.set(k, v) },
+}));
+vi.mock("../../modules/pulse-google", () => ({ googleAuthAvailable: () => true }));
+vi.mock("@/google/auth", () => ({ googleDeps: () => ({}), revokeGoogle: fake.revoke }));
+vi.mock("@/google/sync", () => ({ syncGoogleHealth: fake.sync }));
+vi.mock("@/lib/telemetry", () => ({ report: vi.fn() }));
+
+const { disconnectGoogle, forgetGoogleRecords, refreshGoogle } = await import("./google");
+const OK: GoogleSyncResult = { ok: true, ecg: 1, irn: 0, rejected: 0 };
+const sinceOf = (call: number) => (fake.sync.mock.calls[call] as unknown[])[2];
+
+describe("Google Health around a clear", () => {
+  it("lets a fetch under way finish before the clear, then reads the whole history again", async () => {
+    let finish = () => {};
+    fake.sync.mockImplementationOnce(() => new Promise((done) => (finish = () => done(OK))));
+    const fetching = refreshGoogle(new MemoryStore(), "UTC");
+    await vi.waitFor(() => expect(fake.sync).toHaveBeenCalledTimes(1));
+    expect(sinceOf(0)).toMatchObject({ lastFetchedAt: 1_000_000 });
+
+    let forgot = false;
+    const forgetting = forgetGoogleRecords().then(() => (forgot = true));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(forgot).toBe(false);
+    finish();
+    await forgetting;
+    expect(await fetching).toBe(true);
+
+    fake.sync.mockResolvedValueOnce(OK);
+    await refreshGoogle(new MemoryStore(), "UTC");
+    expect(sinceOf(1)).toMatchObject({ lastFetchedAt: null, checkIdentity: false });
+  });
+
+  it("fetches nothing more once disconnected", async () => {
+    expect(await disconnectGoogle()).toEqual({ revoked: true });
+    const calls = fake.sync.mock.calls.length;
+    expect(await refreshGoogle(new MemoryStore(), "UTC")).toBe(false);
+    expect(fake.sync.mock.calls.length).toBe(calls);
+    expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, lastFetchedAt: null });
+  });
+});

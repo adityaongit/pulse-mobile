@@ -5,7 +5,7 @@ import { homeCategory, homeWeek, type HomeCategory } from "@/core/algorithms/hom
 import { metabolicIndices } from "@/core/algorithms/metabolic";
 import { addDays, localMidnight } from "@/lib/time";
 import type { QueryCtx } from "./ctx";
-import { cgmDays } from "./glucose";
+import { sensorOf } from "./glucose";
 import { homeReadings } from "./homeBp";
 import { panelValues, readPanels } from "./labs";
 import { trendLevelLabel, type TrendLevel } from "./log";
@@ -58,14 +58,14 @@ async function glucoseTile(ctx: QueryCtx): Promise<HealthExtrasVM["glucose"]> {
   const tz = ctx.timeZone;
   const rows = (await ctx.store.glucoseReadings(localMidnight(addDays(ctx.today, -89), tz), localMidnight(addDays(ctx.today, 1), tz))).filter((r) => r.day <= ctx.today);
   if (!rows.length) return null;
-  const sensor = cgmDays(rows);
+  const isSensor = sensorOf(rows);
   const from = addDays(ctx.today, -13);
-  const recent = rows.filter((r) => sensor.has(r.day) && r.day >= from);
+  const recent = rows.filter((r) => isSensor(r) && r.day >= from);
   if (recent.length) {
     const mean = recent.reduce((a, r) => a + r.mgdl, 0) / recent.length;
     return { kind: "cgm", mean, inRange: recent.filter((r) => r.mgdl >= 70 && r.mgdl <= 180).length / recent.length, days: new Set(recent.map((r) => r.day)).size };
   }
-  const meter = rows.filter((r) => !sensor.has(r.day));
+  const meter = rows.filter((r) => !isSensor(r));
   const fasting = meter.filter((r) => r.relationToMeal === "FASTING");
   return { kind: "spot", count: meter.length, fasting: fasting.length ? fasting.reduce((a, r) => a + r.mgdl, 0) / fasting.length : null };
 }

@@ -67,20 +67,28 @@ function signsOf(rows: LoggedEntryRow[]) {
   return { bleeds, lhPositive };
 }
 
+/**
+ * The periods logged up to `asOf` and the cycles read from them, with the scored days read for the temperature shift:
+ * from the start of the 13th-newest period (12 completed cycles and the running one). Null without a period.
+ */
+async function historyOf(ctx: QueryCtx, asOf: string) {
+  const { bleeds, lhPositive } = signsOf(await ctx.store.loggedEntriesOf(["menstrual-period", "ovulation-test"]));
+  const periods = periodsOf(bleeds).filter((p) => p.start <= asOf);
+  if (!periods.length) return null;
+  const from = periods[Math.max(0, periods.length - 1 - NORM_CYCLES)].start;
+  const rows = await loadDays(ctx, from, asOf);
+  const temps = new Map<string, number>();
+  for (const [d, r] of rows) if (finite(r.metrics?.nightlyTempC)) temps.set(d, r.metrics.nightlyTempC);
+  return { periods, from, rows, h: cycleHistory(periods, { lhPositive, temps }, asOf) };
+}
+
 export async function getCycle(ctx: QueryCtx): Promise<CycleVM> {
   const today = ctx.today;
   const base: CycleVM = { show: ctx.profile.sex === "female", today, current: null, prediction: null, late: 0, stats: null, completed: 0, luteal: { days: 0, own: false }, cycles: [], norms: emptyNorms(), todayValues: emptyValues(), periods: 0 };
   if (!base.show) return base;
-  const { bleeds, lhPositive } = signsOf(await ctx.store.loggedEntriesOf(["menstrual-period", "ovulation-test"]));
-  const periods = periodsOf(bleeds).filter((p) => p.start <= today);
-  if (!periods.length) return base;
-
-  // Days read: from the start of the 13th-newest period (12 completed cycles and the running one).
-  const from = periods[Math.max(0, periods.length - 1 - NORM_CYCLES)].start;
-  const rows = await loadDays(ctx, from, today);
-  const temps = new Map<string, number>();
-  for (const [d, r] of rows) if (finite(r.metrics?.nightlyTempC)) temps.set(d, r.metrics.nightlyTempC);
-  const h = cycleHistory(periods, { lhPositive, temps }, today);
+  const read = await historyOf(ctx, today);
+  if (!read) return base;
+  const { periods, from, rows, h } = read;
 
   const last = h.cycles[h.cycles.length - 1];
   const day = daysBetween(last.start, today) + 1;
@@ -161,13 +169,7 @@ export async function getCycleNote(ctx: QueryCtx): Promise<CycleNote | null> {
  */
 export async function cyclesOf(ctx: QueryCtx, asOf: string): Promise<Cycle[]> {
   if (ctx.profile.sex !== "female") return [];
-  const { bleeds, lhPositive } = signsOf(await ctx.store.loggedEntriesOf(["menstrual-period", "ovulation-test"]));
-  const periods = periodsOf(bleeds).filter((p) => p.start <= asOf);
-  if (!periods.length) return [];
-  const rows = await loadDays(ctx, periods[Math.max(0, periods.length - 1 - NORM_CYCLES)].start, asOf);
-  const temps = new Map<string, number>();
-  for (const [d, r] of rows) if (finite(r.metrics?.nightlyTempC)) temps.set(d, r.metrics.nightlyTempC);
-  return cycleHistory(periods, { lhPositive, temps }, asOf).cycles;
+  return (await historyOf(ctx, asOf))?.h.cycles ?? [];
 }
 
 /** The cycle and phase of a past day (the coach's and timeline's view); null without one. */

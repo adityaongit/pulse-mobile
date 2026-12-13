@@ -1,6 +1,7 @@
 // Pulse-only: an ECG reading's trace and its day's context, and the irregular-rhythm notifications with their alert
 // windows and context. The records come from the Google Health API (src/google); the context from the scored days and
 // the journal. Nothing here is a diagnosis: it places a reading beside the person's own numbers.
+import type { HealthRecord } from "@/data/types";
 import { behavior } from "@/lib/behaviors";
 import { addDays } from "@/lib/time";
 import { finite, loadDays } from "./common";
@@ -24,7 +25,8 @@ export type DayContext = {
 /** |z| above this reads as above or below the usual HRV. */
 const HRV_Z = 0.5;
 
-async function contextsOf(ctx: QueryCtx, days: string[]): Promise<Map<string, DayContext>> {
+/** Each day's context, read once for all of them. */
+export async function contextsOf(ctx: QueryCtx, days: string[]): Promise<Map<string, DayContext>> {
   const out = new Map<string, DayContext>();
   if (!days.length) return out;
   const sorted = [...days].sort();
@@ -50,13 +52,17 @@ async function contextsOf(ctx: QueryCtx, days: string[]): Promise<Map<string, Da
 export type EcgTrace = { waveform: string; hz: number; scale: number };
 export type EcgDetail = { trace: EcgTrace | null; context: DayContext };
 
+/** An ECG reading's kept trace; null when the reading came without one. */
+export function ecgTrace(r: HealthRecord): EcgTrace | null {
+  const d = r.data as { waveform?: unknown; hz?: number | null; scale?: number | null };
+  return typeof d.waveform === "string" && finite(d.hz) && d.hz > 0 && finite(d.scale) && d.scale > 0 ? { waveform: d.waveform, hz: d.hz, scale: d.scale } : null;
+}
+
 /** An ECG reading's kept trace (null when the reading came without one) and its day's context; null for an unknown id. */
 export async function getEcgDetail(ctx: QueryCtx, id: string): Promise<EcgDetail | null> {
   const r = (await ctx.store.healthRecords()).find((x) => x.id === id && x.kind === "ecg");
   if (!r) return null;
-  const d = r.data as { waveform?: unknown; hz?: number | null; scale?: number | null };
-  const trace = typeof d.waveform === "string" && finite(d.hz) && d.hz > 0 && finite(d.scale) && d.scale > 0 ? { waveform: d.waveform, hz: d.hz, scale: d.scale } : null;
-  return { trace, context: (await contextsOf(ctx, [r.day])).get(r.day)! };
+  return { trace: ecgTrace(r), context: (await contextsOf(ctx, [r.day])).get(r.day)! };
 }
 
 export type IrnWindow = { start: number; end: number; bpm: number[]; minBpm: number | null; maxBpm: number | null };

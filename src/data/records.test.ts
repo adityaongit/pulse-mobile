@@ -79,16 +79,19 @@ describe.each(STORES)("%s store", (_, open) => {
     expect((await store.healthRecords()).map((r) => r.id)).toEqual(["i1", "e1"]);
   });
 
-  it("deletes health records of some kinds, or all", async ({ onTestFinished }) => {
+  it("deletes every health record", async ({ onTestFinished }) => {
     const store = await open(onTestFinished);
-    await store.upsertHealthRecords([ecg("e1", "2026-11-02", T0), ecg("e2", "2026-11-03", T0 + 24 * H), irn("i1", "2026-11-03", T0 + 25 * H)]);
-    await store.deleteHealthRecords(["ecg"]);
-    expect((await store.healthRecords()).map((r) => r.id)).toEqual(["i1"]);
-    await store.upsertHealthRecords([ecg("e3", "2026-11-04", T0 + 48 * H)]);
-    await store.deleteHealthRecords([]);
-    expect(await store.healthRecords()).toHaveLength(2);
+    await store.upsertHealthRecords([ecg("e1", "2026-11-02", T0), irn("i1", "2026-11-03", T0 + 25 * H)]);
     await store.deleteHealthRecords();
     expect(await store.healthRecords()).toEqual([]);
+  });
+
+  it("finds the days of glucose readings by id, each once", async ({ onTestFinished }) => {
+    const store = await open(onTestFinished);
+    await store.upsertGlucose([glucose("a", T0, "2026-11-02", 95), glucose("b", T0 + H, "2026-11-02", 99), glucose("c", T0 + 24 * H, "2026-11-03", 101)]);
+    expect(await store.glucoseDays(["a", "b", "unknown"])).toEqual(["2026-11-02"]);
+    expect((await store.glucoseDays(["c", "a"])).sort()).toEqual(["2026-11-02", "2026-11-03"]);
+    expect(await store.glucoseDays([])).toEqual([]);
   });
 
   it("reads logged entries of some types in a range, newest first, and replaces a trend month by its id", async ({ onTestFinished }) => {
