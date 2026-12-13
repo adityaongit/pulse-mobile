@@ -44,6 +44,8 @@ From halo's Data check, last 10 days, origin `com.fitbit.FitbitMobile`:
 
 Lost by dropping the Google API:
 - ECG and irregular rhythm notifications. Health Connect does not carry them, so the Health Monitor's heart-rhythm card goes.
+  Since 2026-12 they come back through the Google Health API, for those two types only, with an on-device token and no
+  server (`docs/google-health-api.md`).
 - Google's own daily ranges.
 
 ## Base: keep this repo, move halo's engine in

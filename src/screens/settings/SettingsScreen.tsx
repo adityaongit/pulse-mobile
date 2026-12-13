@@ -11,6 +11,7 @@ import { AppSettings } from "./AppSettings";
 import { cn } from "@/ui/cn";
 import { ROW, ROW_RULE } from "./controls";
 import { DataSource } from "./DataSource";
+import { GoogleHealthSection } from "./GoogleHealthSection";
 import { LiveHeartRate } from "./LiveHeartRate";
 import { NotificationsSection } from "./NotificationsSection";
 import { GoalsSettings } from "@/screens/goals/GoalsSettings";
@@ -116,7 +117,10 @@ export function SettingsScreen() {
             ) : section === "goals" ? (
               <GoalsSettings />
             ) : section === "source" ? (
-              <DataSource now={now} />
+              <>
+                <DataSource now={now} />
+                <GoogleHealthSection now={now} />
+              </>
             ) : section === "app" ? (
               <AppSettings />
             ) : (

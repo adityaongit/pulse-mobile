@@ -54,6 +54,7 @@ import { DetectedRow } from "../activity/ActivityCost";
 import { HeartRateTile } from "./HeartRateTile";
 import { HomeInsight } from "./HomeInsight";
 import { HomeSkeleton } from "./HomeSkeleton";
+import { TextLink } from "../health/CardButton";
 import { CardButtonLink, GradientBanner, IconLink } from "./parts";
 import { RecordedActivityCard, StartActivityButton, useRecordedRows, type RecordedRow } from "./RecordedActivities";
 import { PlusKey } from "./PlusMenu";
@@ -130,6 +131,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   const d = vm.day;
   const { today } = vm;
   const at = (href: string) => dayHref(href, d, today);
+  const { t: tl } = useTranslation("timeline");
   const { dials } = vm;
   const { c } = useTheme();
   const { t } = useTranslation("home");
@@ -162,6 +164,8 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         <View className="gap-3">
           {vm.outlook && <DayBanner outlook={vm.outlook} />}
           <ActivitiesCard vm={vm} recorded={recorded} at={at} timeZone={timeZone} />
+          {/* Pulse-only: the day in time order, everything in one list (/timeline, TimelineScreen.tsx). */}
+          <TextLink href={at("/timeline")}>{tl("link")}</TextLink>
         </View>
       </SectionShell>
     ),

@@ -1,0 +1,130 @@
+// The Strength Trainer's exercises: each with the muscles it works most (primary) and also (secondary), its equipment and,
+// for a bodyweight exercise, the share of body weight a repetition moves. Keys are stored in strength sets
+// (StrengthSet.exerciseId); never rename one. Names are in the strength namespace (`exercise.<key>`). The bodyweight
+// shares are Pulse's own rough estimates, not measurements (docs/algorithms/muscular-load.md).
+import type { Exercise, Muscle } from "@/core/algorithms/muscularLoad";
+import { i18n } from "@/i18n/config";
+
+export { EQUIPMENT, LARGE_MUSCLES, MUSCLES, type Equipment, type Exercise, type Muscle } from "@/core/algorithms/muscularLoad";
+
+export const EXERCISES: readonly Exercise[] = [
+  { key: "bench_press", equipment: "barbell", primary: ["chest"], secondary: ["shoulders", "triceps"] },
+  { key: "incline_bench_press", equipment: "barbell", primary: ["chest", "shoulders"], secondary: ["triceps"] },
+  { key: "decline_bench_press", equipment: "barbell", primary: ["chest"], secondary: ["triceps", "shoulders"] },
+  { key: "close_grip_bench_press", equipment: "barbell", primary: ["triceps", "chest"], secondary: ["shoulders"] },
+  { key: "overhead_press", equipment: "barbell", primary: ["shoulders"], secondary: ["triceps", "upperBack"] },
+  { key: "push_press", equipment: "barbell", primary: ["shoulders"], secondary: ["triceps", "quads", "glutes"] },
+  { key: "back_squat", equipment: "barbell", primary: ["quads", "glutes"], secondary: ["hamstrings", "lowerBack", "adductors"] },
+  { key: "front_squat", equipment: "barbell", primary: ["quads"], secondary: ["glutes", "upperBack", "abs"] },
+  { key: "deadlift", equipment: "barbell", primary: ["hamstrings", "glutes", "lowerBack"], secondary: ["quads", "upperBack", "forearms", "lats"] },
+  { key: "sumo_deadlift", equipment: "barbell", primary: ["glutes", "quads", "adductors"], secondary: ["hamstrings", "lowerBack", "upperBack"] },
+  { key: "romanian_deadlift", equipment: "barbell", primary: ["hamstrings", "glutes"], secondary: ["lowerBack", "forearms"] },
+  { key: "trap_bar_deadlift", equipment: "barbell", primary: ["quads", "glutes", "hamstrings"], secondary: ["lowerBack", "upperBack", "forearms"] },
+  { key: "barbell_row", equipment: "barbell", primary: ["upperBack", "lats"], secondary: ["biceps", "lowerBack", "forearms"] },
+  { key: "pendlay_row", equipment: "barbell", primary: ["upperBack", "lats"], secondary: ["biceps", "lowerBack"] },
+  { key: "t_bar_row", equipment: "barbell", primary: ["upperBack", "lats"], secondary: ["biceps", "lowerBack"] },
+  { key: "barbell_curl", equipment: "barbell", primary: ["biceps"], secondary: ["forearms"] },
+  { key: "preacher_curl", equipment: "barbell", primary: ["biceps"], secondary: [] },
+  { key: "skull_crusher", equipment: "barbell", primary: ["triceps"], secondary: [] },
+  { key: "hip_thrust", equipment: "barbell", primary: ["glutes"], secondary: ["hamstrings", "quads"] },
+  { key: "good_morning", equipment: "barbell", primary: ["hamstrings", "lowerBack"], secondary: ["glutes"] },
+  { key: "barbell_lunge", equipment: "barbell", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"] },
+  { key: "barbell_shrug", equipment: "barbell", primary: ["upperBack"], secondary: ["forearms"] },
+  { key: "upright_row", equipment: "barbell", primary: ["shoulders", "upperBack"], secondary: ["biceps"] },
+  { key: "power_clean", equipment: "barbell", primary: ["hamstrings", "glutes", "upperBack"], secondary: ["quads", "shoulders", "calves", "forearms"] },
+  { key: "thruster", equipment: "barbell", primary: ["quads", "shoulders"], secondary: ["glutes", "triceps"] },
+  { key: "landmine_press", equipment: "barbell", primary: ["shoulders", "chest"], secondary: ["triceps"] },
+  { key: "dumbbell_bench_press", equipment: "dumbbell", primary: ["chest"], secondary: ["shoulders", "triceps"] },
+  { key: "incline_dumbbell_press", equipment: "dumbbell", primary: ["chest", "shoulders"], secondary: ["triceps"] },
+  { key: "dumbbell_fly", equipment: "dumbbell", primary: ["chest"], secondary: ["shoulders"] },
+  { key: "dumbbell_shoulder_press", equipment: "dumbbell", primary: ["shoulders"], secondary: ["triceps"] },
+  { key: "arnold_press", equipment: "dumbbell", primary: ["shoulders"], secondary: ["triceps"] },
+  { key: "lateral_raise", equipment: "dumbbell", primary: ["shoulders"], secondary: [] },
+  { key: "front_raise", equipment: "dumbbell", primary: ["shoulders"], secondary: [] },
+  { key: "rear_delt_fly", equipment: "dumbbell", primary: ["shoulders", "upperBack"], secondary: [] },
+  { key: "dumbbell_row", equipment: "dumbbell", primary: ["lats", "upperBack"], secondary: ["biceps", "forearms"] },
+  { key: "dumbbell_pullover", equipment: "dumbbell", primary: ["lats", "chest"], secondary: ["triceps"] },
+  { key: "dumbbell_curl", equipment: "dumbbell", primary: ["biceps"], secondary: ["forearms"] },
+  { key: "hammer_curl", equipment: "dumbbell", primary: ["biceps", "forearms"], secondary: [] },
+  { key: "concentration_curl", equipment: "dumbbell", primary: ["biceps"], secondary: [] },
+  { key: "incline_dumbbell_curl", equipment: "dumbbell", primary: ["biceps"], secondary: [] },
+  { key: "overhead_triceps_extension", equipment: "dumbbell", primary: ["triceps"], secondary: [] },
+  { key: "triceps_kickback", equipment: "dumbbell", primary: ["triceps"], secondary: [] },
+  { key: "goblet_squat", equipment: "dumbbell", primary: ["quads", "glutes"], secondary: ["abs", "adductors"] },
+  { key: "dumbbell_lunge", equipment: "dumbbell", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"] },
+  { key: "bulgarian_split_squat", equipment: "dumbbell", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"] },
+  { key: "step_up", equipment: "dumbbell", primary: ["quads", "glutes"], secondary: ["hamstrings", "calves"] },
+  { key: "dumbbell_romanian_deadlift", equipment: "dumbbell", primary: ["hamstrings", "glutes"], secondary: ["lowerBack", "forearms"] },
+  { key: "dumbbell_shrug", equipment: "dumbbell", primary: ["upperBack"], secondary: ["forearms"] },
+  { key: "wrist_curl", equipment: "dumbbell", primary: ["forearms"], secondary: [] },
+  { key: "kettlebell_swing", equipment: "kettlebell", primary: ["glutes", "hamstrings"], secondary: ["lowerBack", "shoulders", "abs"] },
+  { key: "kettlebell_snatch", equipment: "kettlebell", primary: ["glutes", "hamstrings", "shoulders"], secondary: ["upperBack", "abs"] },
+  { key: "turkish_get_up", equipment: "kettlebell", primary: ["shoulders", "abs"], secondary: ["glutes", "obliques", "quads"] },
+  { key: "kettlebell_clean_and_press", equipment: "kettlebell", primary: ["shoulders", "glutes"], secondary: ["hamstrings", "triceps", "upperBack"] },
+  { key: "leg_press", equipment: "machine", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"] },
+  { key: "hack_squat", equipment: "machine", primary: ["quads", "glutes"], secondary: ["hamstrings"] },
+  { key: "smith_squat", equipment: "machine", primary: ["quads", "glutes"], secondary: ["hamstrings"] },
+  { key: "leg_extension", equipment: "machine", primary: ["quads"], secondary: [] },
+  { key: "lying_leg_curl", equipment: "machine", primary: ["hamstrings"], secondary: ["calves"] },
+  { key: "seated_leg_curl", equipment: "machine", primary: ["hamstrings"], secondary: [] },
+  { key: "standing_calf_raise", equipment: "machine", primary: ["calves"], secondary: [] },
+  { key: "seated_calf_raise", equipment: "machine", primary: ["calves"], secondary: [] },
+  { key: "hip_abduction", equipment: "machine", primary: ["glutes"], secondary: [] },
+  { key: "hip_adduction", equipment: "machine", primary: ["adductors"], secondary: [] },
+  { key: "glute_kickback", equipment: "machine", primary: ["glutes"], secondary: ["hamstrings"] },
+  { key: "chest_press_machine", equipment: "machine", primary: ["chest"], secondary: ["shoulders", "triceps"] },
+  { key: "pec_deck", equipment: "machine", primary: ["chest"], secondary: ["shoulders"] },
+  { key: "shoulder_press_machine", equipment: "machine", primary: ["shoulders"], secondary: ["triceps"] },
+  { key: "reverse_fly_machine", equipment: "machine", primary: ["shoulders", "upperBack"], secondary: [] },
+  { key: "lat_pulldown", equipment: "machine", primary: ["lats"], secondary: ["biceps", "upperBack", "forearms"] },
+  { key: "machine_row", equipment: "machine", primary: ["upperBack", "lats"], secondary: ["biceps"] },
+  { key: "ab_crunch_machine", equipment: "machine", primary: ["abs"], secondary: [] },
+  { key: "back_extension", equipment: "bodyweight", primary: ["lowerBack", "glutes"], secondary: ["hamstrings"], bodyweight: 0.5 },
+  { key: "seated_cable_row", equipment: "cable", primary: ["upperBack", "lats"], secondary: ["biceps"] },
+  { key: "cable_fly", equipment: "cable", primary: ["chest"], secondary: ["shoulders"] },
+  { key: "triceps_pushdown", equipment: "cable", primary: ["triceps"], secondary: [] },
+  { key: "overhead_cable_extension", equipment: "cable", primary: ["triceps"], secondary: [] },
+  { key: "cable_curl", equipment: "cable", primary: ["biceps"], secondary: ["forearms"] },
+  { key: "face_pull", equipment: "cable", primary: ["shoulders", "upperBack"], secondary: ["biceps"] },
+  { key: "cable_lateral_raise", equipment: "cable", primary: ["shoulders"], secondary: [] },
+  { key: "straight_arm_pulldown", equipment: "cable", primary: ["lats"], secondary: ["triceps"] },
+  { key: "cable_crunch", equipment: "cable", primary: ["abs"], secondary: ["obliques"] },
+  { key: "woodchopper", equipment: "cable", primary: ["obliques"], secondary: ["abs", "shoulders"] },
+  { key: "pallof_press", equipment: "cable", primary: ["obliques", "abs"], secondary: [] },
+  { key: "cable_pull_through", equipment: "cable", primary: ["glutes", "hamstrings"], secondary: ["lowerBack"] },
+  { key: "push_up", equipment: "bodyweight", primary: ["chest"], secondary: ["triceps", "shoulders", "abs"], bodyweight: 0.65 },
+  { key: "diamond_push_up", equipment: "bodyweight", primary: ["triceps", "chest"], secondary: ["shoulders"], bodyweight: 0.65 },
+  { key: "pike_push_up", equipment: "bodyweight", primary: ["shoulders"], secondary: ["triceps", "chest"], bodyweight: 0.7 },
+  { key: "pull_up", equipment: "bodyweight", primary: ["lats"], secondary: ["biceps", "upperBack", "forearms"], bodyweight: 1.0 },
+  { key: "chin_up", equipment: "bodyweight", primary: ["lats", "biceps"], secondary: ["upperBack", "forearms"], bodyweight: 1.0 },
+  { key: "muscle_up", equipment: "bodyweight", primary: ["lats", "chest", "triceps"], secondary: ["biceps", "shoulders"], bodyweight: 1.0 },
+  { key: "dip", equipment: "bodyweight", primary: ["triceps", "chest"], secondary: ["shoulders"], bodyweight: 1.0 },
+  { key: "inverted_row", equipment: "bodyweight", primary: ["upperBack", "lats"], secondary: ["biceps"], bodyweight: 0.5 },
+  { key: "bodyweight_squat", equipment: "bodyweight", primary: ["quads", "glutes"], secondary: ["hamstrings"], bodyweight: 0.7 },
+  { key: "pistol_squat", equipment: "bodyweight", primary: ["quads", "glutes"], secondary: ["hamstrings", "abs"], bodyweight: 0.85 },
+  { key: "walking_lunge", equipment: "bodyweight", primary: ["quads", "glutes"], secondary: ["hamstrings", "adductors"], bodyweight: 0.7 },
+  { key: "glute_bridge", equipment: "bodyweight", primary: ["glutes"], secondary: ["hamstrings"], bodyweight: 0.5 },
+  { key: "nordic_curl", equipment: "bodyweight", primary: ["hamstrings"], secondary: ["glutes", "calves"], bodyweight: 0.6 },
+  { key: "calf_raise", equipment: "bodyweight", primary: ["calves"], secondary: [], bodyweight: 1.0 },
+  { key: "box_jump", equipment: "bodyweight", primary: ["quads", "glutes"], secondary: ["calves", "hamstrings"], bodyweight: 0.5 },
+  { key: "burpee", equipment: "bodyweight", primary: ["quads", "chest"], secondary: ["shoulders", "triceps", "abs", "glutes"], bodyweight: 0.5 },
+  { key: "sit_up", equipment: "bodyweight", primary: ["abs"], secondary: ["obliques"], bodyweight: 0.3 },
+  { key: "crunch", equipment: "bodyweight", primary: ["abs"], secondary: [], bodyweight: 0.25 },
+  { key: "hanging_leg_raise", equipment: "bodyweight", primary: ["abs"], secondary: ["obliques", "forearms"], bodyweight: 0.35 },
+  { key: "russian_twist", equipment: "bodyweight", primary: ["obliques"], secondary: ["abs"], bodyweight: 0.3 },
+];
+
+const BY_KEY = new Map(EXERCISES.map((e) => [e.key, e]));
+export const CUSTOM_PREFIX = "custom:";
+
+/** A catalogue exercise, or a custom one (`custom:<name>`, working no muscle Pulse knows). */
+export const exerciseOf = (id: string): Exercise | undefined => BY_KEY.get(id);
+export const isCustom = (id: string) => id.startsWith(CUSTOM_PREFIX);
+export const customId = (name: string) => `${CUSTOM_PREFIX}${name.trim().replace(/\s+/g, " ").slice(0, 60)}`;
+
+/** An exercise's name in the language in use; a custom one as typed. */
+export function exerciseName(id: string): string {
+  if (isCustom(id)) return id.slice(CUSTOM_PREFIX.length);
+  return BY_KEY.has(id) ? (i18n.t(`strength:exercise.${id}` as never) as unknown as string) : id;
+}
+export const muscleName = (m: Muscle) => i18n.t(`strength:muscle.${m}` as never) as unknown as string;

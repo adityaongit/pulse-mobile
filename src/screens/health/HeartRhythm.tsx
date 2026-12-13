@@ -75,15 +75,23 @@ export function HeartRhythm({ rhythm }: { rhythm: HeartRhythmVM }) {
         )}
       </Card>
 
-      <Card className={ROW}>
-        <Icon icon={HeartPulse} size={20} tone="muted-foreground" strokeWidth={1.5} />
-        <View className="min-w-0 flex-1">
-          <Text className={LABEL}>{t("rhythm.irn")}</Text>
-          <Text className={cn(CAPTION, "mt-0.5")}>
-            {irn.latestDay ? t("rhythm.irnLatest", { day: formatDay(irn.latestDay, DAY.short) }) : t("rhythm.irnNone")}
-          </Text>
-        </View>
-        <Text className="font-numeric text-xl leading-6 font-bold tabular-nums">{irn.count}</Text>
+      {/* Pulse opens the notifications' page (`/irn`, IrnPage.tsx) once there is one. */}
+      <Card className="p-0">
+        <Press activeBg="bg-accent" accessibilityRole="button" disabled={!irn.count} onPress={() => push("/irn")} className={cn(ROW, "w-full")}>
+          <Icon icon={HeartPulse} size={20} tone="muted-foreground" strokeWidth={1.5} />
+          <View className="min-w-0 flex-1">
+            <Text className={LABEL}>{t("rhythm.irn")}</Text>
+            <Text className={cn(CAPTION, "mt-0.5")}>
+              {irn.latestDay ? t("rhythm.irnLatest", { day: formatDay(irn.latestDay, DAY.short) }) : t("rhythm.irnNone")}
+            </Text>
+          </View>
+          <Text className="font-numeric text-xl leading-6 font-bold tabular-nums">{irn.count}</Text>
+          {irn.count > 0 && (
+            <View className="-mr-1">
+              <Icon icon={ChevronRight} size={16} tone="muted-foreground" strokeWidth={1.75} />
+            </View>
+          )}
+        </Press>
       </Card>
     </View>
   );

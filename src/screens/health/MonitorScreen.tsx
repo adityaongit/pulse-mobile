@@ -37,6 +37,8 @@ import { HeartRhythm } from "./HeartRhythm";
 import { MONITOR_INFO } from "./info";
 import { VitalTiles, VitalTilesSkeleton } from "./VitalTiles";
 import { BloodPressureCard, bpInfo } from "./BloodPressureCard";
+import { TextLink } from "./CardButton";
+import { CycleNote } from "./CycleNote";
 import { vitalHref } from "./vitals";
 
 const CHIP = {
@@ -224,15 +226,19 @@ export function MonitorScreen() {
               aside={<InfoButton info={bpInfo(bp.guideline)} label={bpTitle} variant="card" />}
               action={{ label: t("bloodPressure.detail"), href: vitalHref("bp", d, today) }}
             >
-              <BloodPressureCard summary={bp} day={d} />
+              <View className="gap-3">
+                <BloodPressureCard summary={bp} day={d} />
+                <TextLink href="/health/blood-pressure">{i18n.t("bloodPressure:link")}</TextLink>
+              </View>
             </SectionShell>
           )}
+          {d === today && <CycleNote />}
         </View>
       }
       footer={
         <View className="gap-8">
-          {/* ECG and irregular rhythm notifications come only from the Google Health API, which Pulse no longer reads:
-              Health Connect has neither, so the section shows only if an older import left readings. */}
+          {/* ECG and irregular rhythm notifications come only from the Google Health API (Settings › Data source ›
+              Google Health; Health Connect has neither), so the section shows once readings have been fetched. */}
           {(vm.heartRhythm.ecg.length > 0 || vm.heartRhythm.irn.count > 0) && (
             <SectionShell variant="section" title={t("title.heartRhythm")}>
               <HeartRhythm rhythm={vm.heartRhythm} />

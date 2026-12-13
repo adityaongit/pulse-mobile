@@ -246,7 +246,11 @@ export const PHONE_STATS: DashboardKey[] = ["steps", "distance", "calories", "ac
 
 // ── log.ts (types only: the metric screen's "entries" section shape) ────────
 
-export const LOG_TYPES = ["hydration-log", "nutrition-log", "weight", "body-fat", "oxygen-saturation", "moods", "symptoms", "menstrual-period", "ovulation-test"] as const;
+/**
+ * The Journal's types, then Pulse-only ones with their own pages: a blood panel typed or read from a lab report, and the
+ * month's blood pressure or insulin resistance trend as the Google Health app showed it (neither reaches Health Connect).
+ */
+export const LOG_TYPES = ["hydration-log", "nutrition-log", "weight", "body-fat", "oxygen-saturation", "moods", "symptoms", "menstrual-period", "ovulation-test", "lab-panel", "bp-trend", "ir-trend"] as const;
 export type LogType = (typeof LOG_TYPES)[number];
 
 /**

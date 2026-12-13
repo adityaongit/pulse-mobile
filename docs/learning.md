@@ -1009,3 +1009,32 @@ in a `Group` whose `clip` is a `rect` derived from a shared value, which Skia 2 
 "Remove animations".
 
 References: [Reanimated useAnimatedProps](https://docs.swmansion.com/react-native-reanimated/docs/core/useAnimatedProps/), [Reanimated ReducedMotionConfig](https://docs.swmansion.com/react-native-reanimated/docs/device/ReducedMotionConfig/), [Skia animations](https://shopify.github.io/react-native-skia/docs/animations/animations/)
+
+## Lab reports from the system document picker
+
+Blood work can be read from a PDF the lab emailed. `expo-document-picker`'s `getDocumentAsync({ type: "application/pdf",
+copyToCacheDirectory: true })` opens Android's system picker, which needs no storage permission: the person grants
+access to the one file they choose, and the picker copies it into the app's cache. `src/labs/document.ts` reads the copy
+with `expo-file-system`'s `File.base64()`, refuses one over 10 MB, and deletes the copy in a `finally`, so no report
+stays on the phone after it has been read. Photos of a report go through `expo-image-picker` with the system crop (so
+the person can cut their name and hospital number out) and `expo-image-manipulator` at 2048 px on the long side: small
+print stays legible, where the 1024 px of the meal photos would blur it. Both travel once to the person's Coach provider
+as an AI SDK file part (`application/pdf` or `image/jpeg`); providers without PDF input answer with an error the form
+explains.
+
+References: [DocumentPicker](https://docs.expo.dev/versions/v57.0.0/sdk/document-picker/), [FileSystem File](https://docs.expo.dev/versions/v57.0.0/sdk/filesystem/), [AI SDK file parts](https://ai-sdk.dev/docs/foundations/prompts#file-parts)
+
+## Google Health API tokens from Play services, not a browser flow
+
+ECG readings and irregular rhythm notifications exist only in the Google Health API. Pulse gets its token from Google
+Play services' Authorization API (`Identity.getAuthorizationClient(activity).authorize(...)`, play-services-auth 22.0.0)
+in a small local Expo module (`modules/pulse-google`), instead of an OAuth browser flow with `expo-auth-session`. The
+Android OAuth client is matched by package name and signing SHA-1, so no client id or secret ships in the app; Play
+services keeps the grant and returns a fresh one-hour access token without UI once the owner has consented, so there is
+no refresh token to store either. When consent is needed the module launches the result's `PendingIntent` with
+`startIntentSenderForResult` and reads the answer in the module's `OnActivityResult`. The Authorization API needs an
+activity, so the fetch runs after foreground syncs and from Settings, never from the background task. Revocation posts the
+token to Google's revocation endpoint: `revokeAccess` needs an `android.accounts.Account`, which the Authorization API
+doesn't return.
+
+References: [Authorize access to Google user data](https://developer.android.com/identity/authorization), [Expo Modules API: OnActivityResult](https://docs.expo.dev/modules/module-api/), [OAuth token revocation](https://developers.google.com/identity/protocols/oauth2/native-app#tokenrevoke)

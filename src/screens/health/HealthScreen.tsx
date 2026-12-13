@@ -33,6 +33,7 @@ import { categoryTone, categoryWord, ordinal } from "./format";
 import { LastReading } from "./LastReading";
 import { Fast, Slow } from "./pace";
 import { HrvStatusCard } from "./HrvStatusCard";
+import { HealthExtras } from "./HealthExtras";
 import { INSET_ROW } from "@/ui/Card";
 
 const TILE = "font-numeric text-4xl leading-10 font-bold tracking-[-0.01em]";
@@ -312,6 +313,7 @@ export function HealthScreen() {
           </SectionShell>
         )}
         <NutritionCard food={food} />
+        <HealthExtras />
       </View>
     </PageShell>
   );

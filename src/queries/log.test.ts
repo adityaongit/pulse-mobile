@@ -77,6 +77,22 @@ describe("describeEntry", () => {
     expect(describeEntry("ovulation-test", { result: "LUTEINIZING_HORMONE_SURGE" })).toEqual({ title: "Ovulation test", detail: "LH surge" });
   });
 
+  it("describes a blood panel and the monthly trends", () => {
+    const marker = { key: "glucose", value: 92, unit: "mg/dL" };
+    expect(describeEntry("lab-panel", { lab: "City Lab", fasting: true, via: "manual", markers: [marker, { ...marker, key: "hdl" }] })).toEqual({
+      title: "Blood work",
+      detail: "2 markers · fasting · City Lab",
+    });
+    expect(describeEntry("lab-panel", { lab: null, fasting: null, via: "photo", markers: [marker] })).toEqual({ title: "Blood work", detail: "1 marker" });
+    expect(describeEntry("bp-trend", { month: "2026-11", level: "higher" })).toEqual({ title: "Blood pressure trend", detail: "November 2026 · Higher than typical" });
+    // The app's own words, when typed, win over the level's label.
+    expect(describeEntry("ir-trend", { month: "2026-10", level: "typical", text: "Within your typical range" })).toEqual({
+      title: "Insulin resistance trend",
+      detail: "October 2026 · Within your typical range",
+    });
+    expect(describeEntry("ir-trend", { month: "2026-09", level: "not_enough_data", text: "  " }).detail).toBe("September 2026 · Not enough data");
+  });
+
   it("describes what Health Connect's shapes add: a food of unknown meal, and spotting", () => {
     expect(describeEntry("nutrition-log", { name: null, meal: "UNKNOWN", kcal: 120, protein: null, carbs: null, fat: null })).toEqual({ title: "Food", detail: "120 kcal" });
     expect(describeEntry("menstrual-period", { start: "2026-10-10", end: "2026-10-10", flow: "SPOTTING", spotting: true })).toEqual({ title: "Spotting", detail: "between periods" });

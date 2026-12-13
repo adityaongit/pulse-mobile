@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MemoryStore } from "./memory";
+import type { StrengthSet } from "./types";
 import type { RecordedWorkout, WorkoutSample } from "@/live/workout";
 
 const session = { schemaVersion: 1, id: "local-1", type: "walk", status: "completed", startedAt: 100, endedAt: 200, activeMs: 100, revision: 1 } as RecordedWorkout;
@@ -30,5 +31,32 @@ describe("personal workout ownership", () => {
     const second = await store.list(25, first.at(-1)!.startedAt);
     expect(first[0].startedAt).toBe(75);
     expect(second[0].startedAt).toBe(50);
+  });
+});
+
+const set = (id: string, workoutId: string, setIndex: number, ts: number, o: Partial<StrengthSet> = {}): StrengthSet => ({
+  id, workoutId, exerciseId: "bench_press", setIndex, reps: 8, weightKg: 60, rpe: 8, ts, ...o,
+});
+describe("strength sets", () => {
+  it("replaces a workout's sets, lists them in order and since a time, and goes with the workout", async () => {
+    const store = new MemoryStore().workouts;
+    await store.putSets("w1", [set("b", "w1", 1, 300), set("a", "w1", 0, 200)]);
+    await store.putSets("w2", [set("c", "w2", 0, 250, { exerciseId: "squat", weightKg: null, rpe: null })]);
+    expect((await store.sets("w1")).map((x) => x.id)).toEqual(["a", "b"]);
+    expect((await store.setsSince(250)).map((x) => x.id)).toEqual(["c", "b"]);
+    // Saving the workout's sets again replaces them all.
+    await store.putSets("w1", [set("d", "w1", 0, 400, { reps: 5, weightKg: 80 })]);
+    expect(await store.sets("w1")).toEqual([set("d", "w1", 0, 400, { reps: 5, weightKg: 80 })]);
+    await store.putSets("w1", []);
+    expect(await store.sets("w1")).toEqual([]);
+    await store.remove("w2");
+    expect(await store.setsSince(0)).toEqual([]);
+  });
+  it("survives a clear of the imported data", async () => {
+    const store = new MemoryStore();
+    await store.workouts.putSets("hc-ex-1", [set("a", "hc-ex-1", 0, 200)]);
+    await store.clearImported({ from: "2026-10-01", to: "2026-10-29" }, 0, 9_999_999);
+    await store.clearAll();
+    expect(await store.workouts.sets("hc-ex-1")).toHaveLength(1);
   });
 });

@@ -31,6 +31,7 @@ import { ACTIVITY_GLYPH, activityName } from "./activityKit";
 import { strainSetupOf, zoneRows } from "./LiveActivityScreen";
 import { ActivitySkeleton } from "../activity/ActivityScreen";
 import { ConfirmDialog } from "@/screens/settings/controls";
+import { StrengthSection } from "@/screens/strength/StrengthSection";
 
 /** How long a just-finished workout shows the activity page loading while it is saved and imported. */
 const IMPORT_WAIT_MS = 20_000;
@@ -135,12 +136,15 @@ export function RecordedActivityScreen() {
           </SectionShell>
         </View>
       }
-      // Only the statistics with a value; with none, no section.
-      secondary={tiles.length ? [
-        <SectionShell key="stats" variant="section" title={t("detail.keyStats")}>
-          <Tiles>{tiles}</Tiles>
-        </SectionShell>,
-      ] : []}
+      // Only the statistics with a value; with none, no section. Then the Strength Trainer's section.
+      secondary={[
+        ...(tiles.length ? [
+          <SectionShell key="stats" variant="section" title={t("detail.keyStats")}>
+            <Tiles>{tiles}</Tiles>
+          </SectionShell>,
+        ] : []),
+        <StrengthSection key="strength" activityId={session.id} startTs={session.startedAt / 1000} strength={session.type === "strength"} />,
+      ]}
     />
     <ConfirmDialog open={asking} title={t("detail.deleteTitle")} description={t("detail.deleteBody")} confirmLabel={t("detail.delete")} pendingLabel={t("detail.deleting")} pending={recorder.busy} error={failed && t(`recorder.errors.${failed}`, { defaultValue: t("recorder.errors.commandFailed") })} onCancel={() => { setAsking(false); setFailed(null); }} onConfirm={remove} />
     </>

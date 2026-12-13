@@ -442,6 +442,21 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
       sourceApplication: "com.omronhealthcare.omronconnect",
     });
   });
+
+  it("keeps every glucose reading as its own row beside the day mean", async () => {
+    const reading = (id: string, time: string, mgdl: number, relationToMeal = 0) => ({ metadata: { id, dataOrigin: "com.freestylelibre.app" }, time, level: { inMilligramsPerDeciliter: mgdl, inMillimolesPerLiter: mgdl / 18 }, specimenSource: 1, mealType: 0, relationToMeal });
+    hc.readAll.mockImplementation(startTimeRead({ BloodGlucose: [reading("g-1", "2026-10-06T06:00:00Z", 92, 2), reading("g-2", "2026-10-06T06:15:00Z", 104), reading("g-bad", "2026-10-06T06:30:00Z", 0)] } as never));
+    granted(["BloodGlucose"]);
+    const store = await profiled();
+    const res = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T12:00:00Z"), historyDays: 7 });
+    expect(res.counts.glucose).toBe(2);
+    const rows = await store.glucoseReadings(0, Number.MAX_SAFE_INTEGER);
+    expect(rows.map((r) => [r.id, r.mgdl, r.specimenSource, r.relationToMeal])).toEqual([
+      ["g-1", 92, "INTERSTITIAL_FLUID", "FASTING"],
+      ["g-2", 104, "INTERSTITIAL_FLUID", null],
+    ]);
+    expect((await store.dailyValues({ from: "2026-10-01", to: "2026-10-08" })).filter((v) => v.key === "glucose").map((v) => v.value)).toEqual([98]);
+  });
 });
 
 // Bugs people reported (GitHub issues, r/Pulse), as the data that showed them, so they can't come back. An open one is an

@@ -154,8 +154,47 @@ export type DailyValue = { day: string; key: string; value: number };
 export type JournalEntry = { day: string; tag: string; value: number };
 
 /**
- * An ECG reading or an irregular-rhythm notification (the web's health_records; only the Google Health API carries
- * them). `day` is the local day of `ts`, the start. `data` is `{ result, avgBpm }` for an ECG (never the waveform) and
+ * One blood glucose reading from Health Connect (a meter, a CGM or a lab), in mg/dL, at `ts` (Unix seconds); `day` is its local day.
+ * `specimenSource`, `mealType` and `relationToMeal` keep Health Connect's constant names ("CAPILLARY_BLOOD",
+ * "BREAKFAST", "FASTING"); null when the source left them unknown.
+ */
+export type GlucoseReading = {
+  id: string;
+  ts: number;
+  day: string;
+  mgdl: number;
+  specimenSource: string | null;
+  mealType: string | null;
+  relationToMeal: string | null;
+  sourceApplication: string | null;
+};
+
+/**
+ * One set of a strength exercise logged in Pulse (Strength Trainer). Kept in the workouts database, so a Health Connect
+ * re-import leaves it alone.
+ */
+export type StrengthSet = {
+  id: string;
+  /** The recorded workout (RecordedWorkout.id) or the imported workout (Exercise.id) the set belongs to. */
+  workoutId: string;
+  /** An exercise of src/lib/exercises.ts, or "custom:<name>" for one the person added. */
+  exerciseId: string;
+  /** Order within the workout, from 0. */
+  setIndex: number;
+  reps: number;
+  /** External load in kg; null for a bodyweight set. */
+  weightKg: number | null;
+  /** Rate of perceived exertion, 1 to 10; null when not given. */
+  rpe: number | null;
+  /** Unix seconds when the set was done. */
+  ts: number;
+};
+
+/**
+ * An ECG reading or an irregular-rhythm notification (the web's health_records), read from the Google Health API
+ * (src/google): Health Connect carries neither, and a Health Connect re-import leaves them. `day` is the local day of
+ * `ts`, the start. `data` is `{ result, avgBpm }` for an ECG, plus `{ hz, scale, lead, waveform }` when the reading's
+ * trace was kept (`waveform`: little-endian Int16 samples in base64; a sample / `scale` is millivolts), and
  * `{ alertWindows, endTs }` for a notification.
  */
 export type HealthRecord = { id: string; kind: "ecg" | "irn"; ts: number; day: string; data: Record<string, unknown> };

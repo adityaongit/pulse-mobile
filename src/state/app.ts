@@ -175,8 +175,12 @@ function run(scoreOnly = false): Promise<void> {
       if (!r.ran) console.log("[run] skipped:", r.skipped);
       const sync = await store.getSyncState();
       patch({ status: "ready", progress: null, sync, warnings: r.ran && !r.unchanged ? r.warnings : state.warnings, onboarded: true });
-      // Not awaited: the band's battery takes seconds and the sync's spinner shouldn't wait for it.
-      if (!scoreOnly) void refreshAirBattery();
+      // Not awaited: the band's battery takes seconds and the sync's spinner shouldn't wait for it. Nor the Google Health
+      // fetch (ECG, irregular rhythm), which runs only once connected and never opens a screen; loaded on demand.
+      if (!scoreOnly) {
+        void refreshAirBattery();
+        void import("./google").then((g) => g.refreshGoogle(store, profile.timeZone)).then((got) => got && dataChanged()).catch(() => {});
+      }
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       console.warn("[run]", message);

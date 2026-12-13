@@ -26,7 +26,7 @@ import type {
 } from "react-native-health-connect";
 
 import type { LoggedEntryRow } from "@/data/store";
-import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HrSample, HrvSample, Metrics, Segment, Session, Stage, StepsMinute } from "@/data/types";
+import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, GlucoseReading, HrSample, HrvSample, Metrics, Segment, Session, Stage, StepsMinute } from "@/data/types";
 import { emptyMetrics } from "@/data/types";
 import { addDays, localDay, localMidnight, localMinutes } from "@/lib/time";
 import { finish, PAUSE_EVERY, type Steps } from "@/lib/yield";
@@ -1120,6 +1120,38 @@ function extractPressure(val: unknown): number {
     }
   }
   return NaN;
+}
+
+/** Health Connect's blood glucose enums (the library's SpecimenSource, MealType and RelationToMeal) by number, as their constant names; UNKNOWN (0) is null. */
+const GLUCOSE_SPECIMEN: Record<number, string> = { 1: "INTERSTITIAL_FLUID", 2: "CAPILLARY_BLOOD", 3: "PLASMA", 4: "SERUM", 5: "TEARS", 6: "WHOLE_BLOOD" };
+const GLUCOSE_MEAL: Record<number, string> = { 1: "BREAKFAST", 2: "LUNCH", 3: "DINNER", 4: "SNACK" };
+const GLUCOSE_RELATION: Record<number, string> = { 1: "GENERAL", 2: "FASTING", 3: "BEFORE_MEAL", 4: "AFTER_MEAL" };
+
+/**
+ * Every blood glucose reading (a meter, a continuous monitor or a lab) as its own row, beside the day means
+ * mapDailyValues keeps for the charts. A reading at or below zero, over 1000 mg/dL or without a time is bad data and
+ * skipped. Sorted by time.
+ */
+export function mapGlucose(records: BloodGlucoseRecord[], tz: string): GlucoseReading[] {
+  const out: GlucoseReading[] = [];
+  for (const r of records) {
+    const ms = Date.parse(r.time);
+    const mgdl = r.level?.inMilligramsPerDeciliter;
+    if (!Number.isFinite(ms) || !(mgdl > 0) || mgdl > 1000) continue;
+    const at = Math.floor(ms / 1000);
+    const source = r.metadata?.dataOrigin ?? null;
+    out.push({
+      id: r.metadata?.id || `glucose_${at}_${Math.round(mgdl * 10)}_${source ?? ""}`,
+      ts: at,
+      day: localDay(at, tz),
+      mgdl: Math.round(mgdl * 10) / 10,
+      specimenSource: GLUCOSE_SPECIMEN[r.specimenSource] ?? null,
+      mealType: GLUCOSE_MEAL[r.mealType] ?? null,
+      relationToMeal: GLUCOSE_RELATION[r.relationToMeal] ?? null,
+      sourceApplication: source,
+    });
+  }
+  return out.sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1));
 }
 
 export function mapBloodPressure(

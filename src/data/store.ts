@@ -1,7 +1,7 @@
 import type { WorkoutStore } from "./workouts";
 // The storage contract every layer talks to: the importer writes rows, the pipeline reads rows and writes scores,
 // the screen queries read both. One implementation on expo-sqlite (db.ts); tests may use an in-memory one.
-import type { BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
+import type { BloodPressureReading, DailyValue, Exercise, GlucoseReading, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { Stage1Activity, Stage1Day, Stage2Row } from "@/pipeline/types";
 import type { Report } from "@/core/algorithms/reports";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
@@ -46,20 +46,25 @@ export interface Store {
   setJournal(entry: JournalEntry): Promise<void>;
   deleteJournal(day: string, tag: string): Promise<void>;
   /**
-   * Drops what an importer wrote for the days in `range` (daily metrics, sleep sessions and their segments, workouts,
-   * daily values and health records, by their `day`), the Health Connect log entries there (`source:
-   * "health_connect"`), the heart-rate, HRV and step samples with fromTs <= ts < toTs, and those days' scores and series,
-   * before a re-import (or the other source) writes them afresh. Pulse's own logs, the journal and the profile stay.
+   * Drops what the Health Connect importer wrote for the days in `range` (daily metrics, sleep sessions and their
+   * segments, workouts, daily values, blood pressure and blood glucose readings, by their `day`), the Health Connect log
+   * entries there (`source: "health_connect"`), the heart-rate, HRV and step samples with fromTs <= ts < toTs, and those
+   * days' scores and series, before a re-import (or the other source) writes them afresh. Pulse's own logs, the journal,
+   * the profile and the health records (ECG and irregular rhythm, from the Google Health API) stay.
    */
   clearImported(range: DayRange, fromTs: number, toTs: number, opts?: { keepScores?: boolean }): Promise<void>;
   /** Removes sleep sessions and their segments by id: nights the source no longer has (deleted in Fitbit). */
   deleteSessions(ids: string[]): Promise<void>;
   /** Removes workouts by id: workouts the source no longer has. */
   deleteExercises(ids: string[]): Promise<void>;
-  /** ECG readings and irregular-rhythm notifications (Google Health only), upserted by id. */
+  /** ECG readings and irregular-rhythm notifications from the Google Health API (src/google), upserted by id. */
   upsertHealthRecords(rows: HealthRecord[]): Promise<void>;
+  /** Deletes every health record, or those of `kinds` (Settings › Google Health › Disconnect). */
+  deleteHealthRecords(kinds?: readonly HealthRecord["kind"][]): Promise<void>;
   /** Paired blood pressure readings, upserted by id. */
   upsertBloodPressure(rows: BloodPressureReading[]): Promise<void>;
+  /** Blood glucose readings (Health Connect), upserted by id. */
+  upsertGlucose(rows: GlucoseReading[]): Promise<void>;
   /** Days whose intraday samples changed since the pipeline last ran (stage 1 reruns them). */
   markIntradayDirty(days: string[]): Promise<void>;
   /**
@@ -81,6 +86,8 @@ export interface Store {
   healthRecords(toDay?: string): Promise<HealthRecord[]>;
   /** All blood pressure readings, newest first. */
   allBloodPressure(): Promise<BloodPressureReading[]>;
+  /** Blood glucose readings with lo <= ts < hi, oldest first. */
+  glucoseReadings(lo: number, hi: number): Promise<GlucoseReading[]>;
   /** HR with lo <= ts < hi, ascending. */
   readHr(lo: number, hi: number): Promise<HrSample[]>;
   readSteps(lo: number, hi: number): Promise<StepsMinute[]>;
@@ -112,6 +119,12 @@ export interface Store {
   addLoggedEntries(rows: LoggedEntryRow[]): Promise<void>;
   /** Entries of every source with ts >= fromTs, newest first (ts, then createdAt, descending), at most `limit`. */
   loggedEntries(fromTs: number, limit?: number): Promise<LoggedEntryRow[]>;
+  /**
+   * Entries of the given types, every source, with fromTs <= ts < toTs (default: all time), newest first (ts, then
+   * createdAt, descending). For the pages that read one kind of entry over its whole history: lab panels, monthly
+   * trends, cycle logs.
+   */
+  loggedEntriesOf(types: readonly string[], fromTs?: number, toTs?: number): Promise<LoggedEntryRow[]>;
   /** Deletes one entry; returns it, or null when there was none. */
   deleteLoggedEntry(id: string): Promise<LoggedEntryRow | null>;
   /**

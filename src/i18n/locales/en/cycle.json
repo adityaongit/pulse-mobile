@@ -1,0 +1,96 @@
+{
+  "title": "Cycle",
+  "phase": {
+    "menstrual": "Period",
+    "follicular": "Follicular phase",
+    "ovulation": "Ovulation window",
+    "luteal": "Luteal phase",
+    "unknown": "Phase not placed yet"
+  },
+  "phaseShort": {
+    "menstrual": "Period",
+    "follicular": "Follicular",
+    "ovulation": "Ovulation",
+    "luteal": "Luteal"
+  },
+  "card": {
+    "day": "Cycle day {{day}}",
+    "next": "Next period expected around {{date}}",
+    "none": "Log a period to see your cycle here"
+  },
+  "today": {
+    "title": "Today",
+    "day": "Day {{day}}",
+    "started": "Started {{date}}",
+    "fromCounted": "Phase estimated by counting back from the expected next period.",
+    "fromLh": "Ovulation placed from your positive LH test.",
+    "fromTemp": "Ovulation confirmed after the fact by a rise in your skin temperature.",
+    "needSign": "Phases after the period need 3 complete cycles or a positive ovulation test.",
+    "noRecent": "No period logged in the last 60 days.",
+    "next": "Next period expected around {{date}}",
+    "range": "Usually between {{early}} and {{late}}",
+    "late_one": "1 day past the usual window.",
+    "late_other": "{{count}} days past the usual window.",
+    "predictNeed": "A prediction needs 3 complete cycles: {{count}} so far.",
+    "logPeriod": "Log a period",
+    "logTest": "Log an ovulation test"
+  },
+  "stats": {
+    "title": "Your cycles",
+    "length": "Cycle length",
+    "lengthValue": "{{median}} days, usually {{low}} to {{high}}",
+    "period": "Period",
+    "periodValue": "{{days}} days",
+    "count_one": "From your latest complete cycle",
+    "count_other": "From your latest {{count}} complete cycles",
+    "lutealOwn": "Ovulation is counted {{days}} days back from the next period: your own luteal length, from your ovulation signs.",
+    "lutealDefault": "Ovulation is counted {{days}} days back from the next period, near the real-world average luteal phase (12.4 days, Bull 2019), until 3 cycles show an LH test or a temperature rise.",
+    "figo": "Adult cycles usually last 24 to 38 days and vary by up to 7 to 9 days from one to the next (FIGO).",
+    "none": "Complete cycles show here once two periods are logged."
+  },
+  "norms": {
+    "title": "Your body by phase",
+    "intro": "Each phase's average from your earlier cycles, beside last night.",
+    "lastNight": "Last night {{value}}",
+    "need": "A phase's average needs 5 readings from 2 earlier cycles.",
+    "none": "Not enough cycles with wearable data yet.",
+    "metric": {
+      "rhr": "Resting HR",
+      "hrv": "HRV",
+      "temp": "Skin temperature against your baseline",
+      "resp": "Breathing rate",
+      "recovery": "Recovery",
+      "sleep": "Sleep Performance"
+    },
+    "unit": {
+      "rhr": "bpm",
+      "hrv": "ms",
+      "temp": "°C",
+      "resp": "br/min",
+      "recovery": "%",
+      "sleep": "%"
+    },
+    "note": "Differences between your phases are your own pattern: read today against the same phase, not against the whole month."
+  },
+  "history": {
+    "title": "Recent cycles",
+    "running": "Running",
+    "outside": "Left out",
+    "line": "{{days}} days · period {{period}} days",
+    "runningLine": "Day {{days}} · period {{period}} days",
+    "outsideNote": "Cycles under 15 or over 60 days are left out of the averages: usually a missed or an extra log.",
+    "ovulation": {
+      "lh": "Ovulation around {{date}}, from an LH test",
+      "temperature": "Ovulation around {{date}}, from a temperature rise",
+      "counted": "Ovulation around {{date}}, counted back"
+    }
+  },
+  "note": {
+    "line": "{{phase}} · cycle day {{day}}",
+    "lineUnknown": "Cycle day {{day}}",
+    "rhrHigher": "Your resting HR usually runs {{value}} bpm higher in this phase than in the follicular phase.",
+    "rhrLower": "Your resting HR usually runs {{value}} bpm lower in this phase than in the follicular phase."
+  },
+  "notShown": "Cycle insights show on female profiles (Settings › Profile).",
+  "disclaimer": "Estimates from what you log and your wearable. Not for contraception, fertility planning or diagnosis."
+}

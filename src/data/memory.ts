@@ -3,7 +3,7 @@ import { MemoryWorkoutStore } from "./workouts";
 // restart. Rows are copied on the way in and out (JSON round-trip), so callers never share objects with the
 // store, as they would not with SQLite.
 import type { CoachMemoryRow, DayRange, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
-import type { BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
+import type { BloodPressureReading, DailyValue, Exercise, GlucoseReading, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 
@@ -114,6 +114,7 @@ export class MemoryStore implements Store {
   private logged = new Map<string, LoggedEntryRow>();
   private records = new Map<string, HealthRecord>();
   private bloodPressure = new Map<string, BloodPressureReading>();
+  private glucose = new Map<string, GlucoseReading>();
 
   async getProfile() {
     return this.profile && copy(this.profile);
@@ -176,8 +177,9 @@ export class MemoryStore implements Store {
     }
     for (const [id, e] of this.exercises) if (inRange(e.day, range)) this.exercises.delete(id);
     for (const [k, v] of this.values) if (inRange(v.day, range)) this.values.delete(k);
-    for (const [id, r] of this.records) if (inRange(r.day, range)) this.records.delete(id);
+    // Health records come from the Google Health API, not Health Connect: a re-import leaves them.
     for (const [id, bp] of this.bloodPressure) if (inRange(bp.day, range)) this.bloodPressure.delete(id);
+    for (const [id, g] of this.glucose) if (inRange(g.day, range)) this.glucose.delete(id);
     for (const [id, r] of this.logged) if (r.source === "health_connect" && inRange(r.day, range)) this.logged.delete(id);
     if (!opts?.keepScores) {
       for (const [d] of this.scores) if (inRange(d, range)) this.scores.delete(d);
@@ -200,8 +202,14 @@ export class MemoryStore implements Store {
   async upsertHealthRecords(rows: HealthRecord[]) {
     for (const r of rows) this.records.set(r.id, copy(r));
   }
+  async deleteHealthRecords(kinds?: readonly HealthRecord["kind"][]) {
+    for (const [id, r] of this.records) if (kinds === undefined || kinds.includes(r.kind)) this.records.delete(id);
+  }
   async upsertBloodPressure(rows: BloodPressureReading[]) {
     for (const r of rows) this.bloodPressure.set(r.id, copy(r));
+  }
+  async upsertGlucose(rows: GlucoseReading[]) {
+    for (const r of rows) this.glucose.set(r.id, copy(r));
   }
   async markIntradayDirty(days: string[]) {
     for (const d of days) this.dirty.set(d, false);
@@ -238,6 +246,10 @@ export class MemoryStore implements Store {
   }
   async allBloodPressure(): Promise<BloodPressureReading[]> {
     return copy([...this.bloodPressure.values()].sort((a, b) => b.ts - a.ts || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)));
+  }
+  async glucoseReadings(lo: number, hi: number) {
+    const rows = [...this.glucose.values()].filter((g) => g.ts >= lo && g.ts < hi);
+    return copy(rows.sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
   }
   async readHr(lo: number, hi: number) {
     return this.hr.read(lo, hi).map((s) => ({ ts: s.ts, bpm: s.v }));
@@ -319,6 +331,11 @@ export class MemoryStore implements Store {
   async loggedEntries(fromTs: number, limit = 50) {
     const rows = [...this.logged.values()].filter((r) => r.ts >= fromTs).sort((a, b) => b.ts - a.ts || b.createdAt - a.createdAt);
     return copy(rows.slice(0, limit));
+  }
+  async loggedEntriesOf(types: readonly string[], fromTs = 0, toTs = Number.MAX_SAFE_INTEGER) {
+    const want = new Set(types);
+    const rows = [...this.logged.values()].filter((r) => want.has(r.type) && r.ts >= fromTs && r.ts < toTs).sort((a, b) => b.ts - a.ts || b.createdAt - a.createdAt);
+    return copy(rows);
   }
   async deleteLoggedEntry(id: string) {
     const r = this.logged.get(id);
@@ -402,6 +419,7 @@ export class MemoryStore implements Store {
     this.logged.clear();
     this.records.clear();
     this.bloodPressure.clear();
+    this.glucose.clear();
     this.memories.clear();
     this.hr.clear();
     this.steps.clear();

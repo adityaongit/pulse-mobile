@@ -136,9 +136,18 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="health/fitness" />
           <Stack.Screen name="health/healthspan" />
           <Stack.Screen name="health/heart-rate" />
+          <Stack.Screen name="health/blood-pressure" />
+          <Stack.Screen name="health/cycle" />
+          <Stack.Screen name="health/glucose" />
+          <Stack.Screen name="health/metabolic" />
           <Stack.Screen name="health/monitor" />
           <Stack.Screen name="health/stress" />
           <Stack.Screen name="journal/insights" />
+          <Stack.Screen name="irn" />
+          <Stack.Screen name="labs" />
+          <Stack.Screen name="labs/[id]" />
+          <Stack.Screen name="labs/add" />
+          <Stack.Screen name="labs/marker/[key]" />
           <Stack.Screen name="metric/[key]" />
           <Stack.Screen name="more/behaviours" />
           <Stack.Screen name="more/data" />
@@ -151,11 +160,15 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="sleep" />
           <Stack.Screen name="sleep/nap/[id]" />
           <Stack.Screen name="strain" />
+          <Stack.Screen name="strength/history" />
           <Stack.Screen name="trend/[key]" />
+          <Stack.Screen name="timeline" />
+          <Stack.Screen name="trend-log" />
           <Stack.Screen name="trends" />
           <Stack.Screen name="workout/start" options={{ animation: "slide_from_bottom" }} />
           <Stack.Screen name="workout/live" options={{ gestureEnabled: false }} />
           <Stack.Screen name="workout/[id]" />
+          <Stack.Screen name="workout/strength/[id]" />
           <Stack.Screen name="dev/kit" />
           <Stack.Screen name="dev/kit/charts" />
           <Stack.Screen name="dev/kit/detail" />

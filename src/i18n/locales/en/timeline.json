@@ -1,0 +1,37 @@
+{
+  "title": "Timeline",
+  "open": "Timeline",
+  "link": "Day timeline",
+  "intro": "Everything Pulse has for the day, in time order: sleep, workouts, what you logged and what your devices measured.",
+  "empty": "Nothing recorded on this day yet.",
+  "journal": "Journal",
+  "cycleDay": "Cycle day {{day}}",
+  "allDay": "All day",
+  "kind": {
+    "workout": "Workout",
+    "detected": "Detected",
+    "stress": "High stress",
+    "bp": "Blood pressure",
+    "glucose": "Glucose",
+    "glucoseSensor": "Glucose sensor",
+    "ecg": "ECG",
+    "irn": "Irregular rhythm notification"
+  },
+  "detail": {
+    "strain": "Strain {{value}}",
+    "detected": "Detected, {{duration}}",
+    "notSynced": "Recorded in Pulse, {{duration}}",
+    "stress": "{{duration}} in a row",
+    "bp": "{{systolic}}/{{diastolic}} mmHg",
+    "glucose": "{{value}} mg/dL",
+    "glucoseDay": "{{count}} readings, average {{mean}} mg/dL, {{inRange}}% in 70–180",
+    "ecg": "{{result}}, {{bpm}} bpm avg",
+    "ecgNoBpm": "{{result}}",
+    "irn_one": "1 alert window",
+    "irn_other": "{{count}} alert windows"
+  },
+  "chip": {
+    "sets_one": "1 set logged",
+    "sets_other": "{{count}} sets logged"
+  }
+}

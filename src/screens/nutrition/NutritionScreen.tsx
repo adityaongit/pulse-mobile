@@ -11,6 +11,9 @@ import { deleteLogEntry, setFoodSeparate } from "@/actions/log";
 import { DATA_COLORS } from "@/lib/bands";
 import { clock, DAY, formatDay, FORMATS } from "@/lib/format";
 import { TARGET_KEYS, TARGET_LIMITS } from "@/nutrition/targets";
+import type { MealResponse } from "@/core/algorithms/glucose";
+import { mealResponsesOn } from "@/queries/glucose";
+import { signedMgdl } from "@/screens/health/GlucoseScreen";
 import { getNutrition, type Averages, type FoodItem, type NutritionVM } from "@/queries/nutrition";
 import { ErrorView } from "@/screens/health/ErrorView";
 import { ConfirmDialog } from "@/screens/settings/controls";
@@ -56,8 +59,9 @@ const numbersOf = (f: FoodItem) =>
     .join(" · ");
 
 /** One food: how it was logged, name and portion, numbers, time and source; edit and delete for Pulse's own. */
-function FoodRow({ f, timeZone, onDelete, onSeparate }: { f: FoodItem; timeZone: string; onDelete: () => void; onSeparate: (on: boolean) => void }) {
+function FoodRow({ f, timeZone, glucose, onDelete, onSeparate }: { f: FoodItem; timeZone: string; glucose?: MealResponse; onDelete: () => void; onSeparate: (on: boolean) => void }) {
   const { t: tr } = useTranslation("nutrition");
+  const { t: tg } = useTranslation("glucose");
   const mine = f.source === "pulse";
   const from = !mine ? tr("row.fitbit") : f.duplicateOf ? tr("row.duplicate") : f.separate ? tr("row.separate") : f.via === "photo" ? tr("row.photo") : f.via === "text" ? tr("row.description") : null;
   const time = clock(f.ts * 1000, timeZone);
@@ -73,6 +77,7 @@ function FoodRow({ f, timeZone, onDelete, onSeparate }: { f: FoodItem; timeZone:
         </Text>
         <Text className={cn("text-sm leading-5 tabular-nums", f.duplicateOf && "text-muted-foreground line-through")}>{numbersOf(f)}</Text>
         <Text className={cn(CAPTION, "tabular-nums")}>{from ? `${time} · ${from}` : time}</Text>
+        {glucose && <RowLink label={tg("meals.chip", { rise: signedMgdl(glucose.rise), minutes: glucose.minutesToPeak })} onPress={() => push("/health/glucose")} />}
         {!!f.duplicateOf && <RowLink label={tr("row.countToo")} onPress={() => onSeparate(true)} />}
         {f.separate && !f.duplicateOf && <RowLink label={tr("row.undo")} onPress={() => onSeparate(false)} />}
       </View>
@@ -198,6 +203,7 @@ export function NutritionScreen() {
   const { t } = useTranslation("nutrition");
   const { custom, ready } = useNutritionTargets();
   const { data: vm, error, reload } = useScreen((ctx) => (ready ? getNutrition(ctx, custom) : Promise.resolve(null)), ["nutrition", custom, ready]);
+  const { data: glucose } = useScreen((ctx) => mealResponsesOn(ctx, ctx.today), ["mealResponses"]);
   const [remove, setRemove] = useState<FoodItem | null>(null);
   const [removing, setRemoving] = useState(false);
 
@@ -241,7 +247,7 @@ export function NutritionScreen() {
                     <SectionShell key={g.meal} variant="card" title={g.label} info={false} aside={`${grouped(g.kcal)} kcal`}>
                       {g.items.map((f, i) => (
                         <View key={f.id} className={i > 0 ? "border-t border-border" : undefined}>
-                          <FoodRow f={f} timeZone={vm.timeZone} onDelete={() => setRemove(f)} onSeparate={(on) => void separate(f, on)} />
+                          <FoodRow f={f} timeZone={vm.timeZone} glucose={glucose?.get(f.id)} onDelete={() => setRemove(f)} onSeparate={(on) => void separate(f, on)} />
                         </View>
                       ))}
                       {g.overlap && <Text className={cn(CAPTION, "mt-2")}>{t("screen.overlap", { meal: g.label })}</Text>}

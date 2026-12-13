@@ -1,0 +1,81 @@
+{
+  "title": "Metabolic health",
+  "card": {
+    "pheno": "Blood age",
+    "irTrend": "Insulin resistance trend",
+    "empty": "Add blood work to see insulin resistance markers and your blood age."
+  },
+  "ir": {
+    "title": "Insulin resistance markers",
+    "from": "From the panel drawn {{date}}",
+    "empty": "Add a fasting blood panel with glucose and triglycerides to see these.",
+    "addPanel": "Add blood work"
+  },
+  "index": {
+    "tyg": "TyG index",
+    "tgHdl": "Triglyceride/HDL ratio",
+    "homaIr": "HOMA-IR",
+    "metsIr": "METS-IR"
+  },
+  "cutoff": {
+    "tyg": "Clamp study cut-off {{value}} (Guerrero-Romero 2010)",
+    "tgHdl": "Cut-off {{value}} in overweight adults (McLaughlin 2003)",
+    "homaIr": "No single agreed cut-off. The model's reference adult is 1.0 (Matthews 1985).",
+    "metsIr": "Top quarter in the original study: over {{value}} (Bello-Chavolla 2018)"
+  },
+  "above": "Above the cut-off",
+  "below": "Below the cut-off",
+  "missing": "Needs {{markers}}",
+  "needFasting": "Needs a panel marked fasting",
+  "needBmi": "Needs your height (Settings › Profile) and a weight within 30 days of the draw",
+  "pheno": {
+    "title": "Blood age",
+    "subtitle": "Phenotypic Age (Levine 2018)",
+    "younger": "{{years}} years younger than your age",
+    "older": "{{years}} years older than your age",
+    "same": "The same as your age",
+    "asOf": "From blood drawn {{date}}",
+    "combined": "Combines {{count}} panels drawn within 90 days",
+    "pulseAge": "Pulse Age, from your wearable: {{age}}",
+    "missing": "Needs these markers within 90 days of each other: {{markers}}",
+    "about": "Phenotypic Age is the age whose average 10-year mortality risk matches what nine blood markers and your age give. It's a research measure, not a diagnosis."
+  },
+  "trends": {
+    "title": "Google Health trends",
+    "ir": "Insulin resistance",
+    "bp": "Blood pressure",
+    "none": "No months saved.",
+    "add": "Add a month"
+  },
+  "months": {
+    "title": "Your months",
+    "intro": "Each month's averages from your wearable beside that month's trends.",
+    "steps": "{{value}} steps",
+    "sleep": "{{value}} h sleep",
+    "rhr": "RHR {{value}}",
+    "hrv": "HRV {{value}} ms",
+    "vo2": "VO2 max {{value}}",
+    "strain": "Strain {{value}}%",
+    "alcohol_one": "{{count}} alcohol day",
+    "alcohol_other": "{{count}} alcohol days",
+    "noData": "No wearable data"
+  },
+  "compare": {
+    "title": "Higher months against typical",
+    "need": "Needs 3 months of each to compare: {{higher}} higher and {{typical}} typical so far.",
+    "higher": "Higher",
+    "typical": "Typical",
+    "field": {
+      "steps": "Steps",
+      "sleepH": "Sleep (h)",
+      "rhr": "Resting HR",
+      "hrv": "HRV (ms)",
+      "vo2": "VO2 max",
+      "weight": "Weight",
+      "strain": "Strain (%)",
+      "alcoholDays": "Alcohol days"
+    },
+    "note": "Months with a higher trend set against typical ones: a pattern to look at, not a cause."
+  },
+  "disclaimer": "These are wellness measures from research, not a diagnosis. Talk to a clinician about your results."
+}

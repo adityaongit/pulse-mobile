@@ -36,6 +36,7 @@ export default function Journal() {
 
 function Page({ vm, log, onSelect }: { vm: Awaited<ReturnType<typeof getJournal>>; log: Awaited<ReturnType<typeof getDayLog>>; onSelect: (day: string) => void }) {
   const { t } = useTranslation("journal");
+  const { t: tl } = useTranslation("timeline");
   const { day: d, today } = vm;
   // Only the days with water or food: an empty week has no card.
   const week = log.week.some((w) => w.water !== null || w.kcal !== null);
@@ -48,7 +49,7 @@ function Page({ vm, log, onSelect }: { vm: Awaited<ReturnType<typeof getJournal>
 
       <View className="gap-8">
         {/* Log tiles first: a drink or a weigh-in is a two-tap job; then the check-in, then what the day holds (spec §11 LG1). */}
-        <SectionShell variant="section" title={t("page.log")}>
+        <SectionShell variant="section" title={t("page.log")} action={<ActionLink label={tl("open")} href={d === today ? "/timeline" : `/timeline?d=${d}`} />}>
           <LogTiles vm={log} />
         </SectionShell>
 
