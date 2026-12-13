@@ -101,9 +101,9 @@ after consent: Pulse shows "Google needs your consent again" and **Fetch now** o
 |---|---|
 | Consent screen closed before a first connection (Google's Access blocked page ends this way) | Stays disconnected; Settings says what Access blocked means and shows the setup |
 | Play services `DEVELOPER_ERROR` (10): no Android client for this package and SHA-1 | "Google doesn't know this build yet"; Settings shows the package name and SHA-1 to register |
-| 401 | Drops the token (`clearToken`), asks Play services for another without a screen, retries once; then "consent again" |
+| 401 | Drops the token (`clearToken`), asks Play services for another (opening the consent screen on Connect or Fetch now; silent on background refreshes), retries once; then "consent again" |
 | 403 `SERVICE_DISABLED` ("has not been used in project … or it is disabled") | "The Google Health API is off in your Google Cloud project", with a link to enable it |
-| 403 `MISSING_OAUTH_SCOPE` and other 403 | "Allow both ECG and irregular rhythm on the consent screen" |
+| 403 `MISSING_OAUTH_SCOPE` (or 403 JSON without a reason) | "Allow both ECG and irregular rhythm on the consent screen" (drops the token so the next tap asks again); non-JSON or other 403 reasons report a fetch failure |
 | 403 "Could not mint UberMint from GaiaMint" | A legacy Fitbit account: treated as not linked |
 | 400 `FAILED_PRECONDITION` / `ACCOUNT_NOT_LINKED` | Not connected; Settings links to the Google Health sign-up |
 | 429 | Waits with full jitter (up to 1, 2 and 4 seconds) and retries three times |

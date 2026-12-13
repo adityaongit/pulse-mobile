@@ -77,6 +77,7 @@ function scripted(answers: [number, unknown][], tokens: (string | null)[] = ["t1
   const calls: Call[] = [];
   const dropped: string[] = [];
   const slept: number[] = [];
+  const asks: boolean[] = [];
   let ti = 0;
   const deps: GoogleDeps = {
     fetch: (async (url: string, init?: RequestInit) => {
@@ -84,12 +85,15 @@ function scripted(answers: [number, unknown][], tokens: (string | null)[] = ["t1
       const [status, body] = answers.shift() ?? [500, null];
       return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
     }) as typeof fetch,
-    token: async () => tokens[Math.min(ti++, tokens.length - 1)] ?? null,
+    token: async (ask) => {
+      asks.push(ask);
+      return tokens[Math.min(ti++, tokens.length - 1)] ?? null;
+    },
     drop: async (t) => void dropped.push(t),
     sleep: async (ms) => void slept.push(ms),
     random: () => 0.5,
   };
-  return { deps, calls, dropped, slept };
+  return { deps, calls, dropped, slept, asks };
 }
 
 describe("client", () => {
@@ -105,20 +109,59 @@ describe("client", () => {
     expect(s.calls.map((c) => c.auth)).toEqual(["Bearer t1", "Bearer t1"]);
   });
 
-  it("drops a refused token and retries once, then asks for consent", async () => {
+  it("drops a refused token and retries once with the same interactive flag, then asks for consent", async () => {
     const s = scripted([
       [401, null],
       [200, { ok: 1 }],
     ]);
     expect(await createClient(s.deps, false).get("users/me/identity")).toEqual({ ok: 1 });
     expect(s.dropped).toEqual(["t1"]);
+    expect(s.asks).toEqual([false, false]);
     expect(s.calls.map((c) => c.auth)).toEqual(["Bearer t1", "Bearer t2"]);
+    const interactive = scripted([
+      [401, null],
+      [200, { ok: 1 }],
+    ]);
+    expect(await createClient(interactive.deps, true).get("users/me/identity")).toEqual({ ok: 1 });
+    expect(interactive.dropped).toEqual(["t1"]);
+    expect(interactive.asks).toEqual([true, true]);
     const twice = scripted([
       [401, null],
       [401, null],
     ]);
     await expect(createClient(twice.deps, false).get("users/me/identity")).rejects.toMatchObject({ problem: "consent", status: 401 });
     await expect(createClient(scripted([], [null]).deps, false).get("x")).rejects.toMatchObject({ problem: "consent" });
+  });
+
+  it("reports a network error when a 200 response isn't valid JSON", async () => {
+    const badJson: GoogleDeps = {
+      ...scripted([]).deps,
+      fetch: (async () => ({ ok: true, status: 200, json: async () => Promise.reject(new SyntaxError("Unexpected token <")) }) as unknown as Response) as typeof fetch,
+    };
+    await expect(createClient(badJson, false).get("users/me/identity")).rejects.toMatchObject({ problem: "network", status: null });
+    expect(await syncGoogleHealth(openMemoryStore(), badJson, { interactive: false, timeZone: TZ, lastFetchedAt: null, checkIdentity: true })).toEqual({ ok: false, problem: "network", status: null, stage: "identity", authCode: null });
+  });
+
+  it("drops a token refused for missing scopes or an unlinked account, not for other errors", async () => {
+    const scope = scripted([[403, { error: { details: [{ reason: "MISSING_OAUTH_SCOPE" }] } }]]);
+    await expect(createClient(scope.deps, true).get("x")).rejects.toMatchObject({ problem: "scope", status: 403 });
+    expect(scope.dropped).toEqual(["t1"]);
+
+    const unlinked = scripted([[400, { error: { status: "FAILED_PRECONDITION", details: [{ reason: "ACCOUNT_NOT_LINKED" }] } }]]);
+    await expect(createClient(unlinked.deps, true).get("x")).rejects.toMatchObject({ problem: "not_linked", status: 400 });
+    expect(unlinked.dropped).toEqual(["t1"]);
+
+    const legacy = scripted([[403, { error: { message: "Could not mint UberMint from GaiaMint" } }]]);
+    await expect(createClient(legacy.deps, true).get("x")).rejects.toMatchObject({ problem: "not_linked", status: 403 });
+    expect(legacy.dropped).toEqual(["t1"]);
+
+    const apiOff = scripted([[403, { error: { details: [{ reason: "SERVICE_DISABLED" }] } }]]);
+    await expect(createClient(apiOff.deps, true).get("x")).rejects.toMatchObject({ problem: "api_off", status: 403 });
+    expect(apiOff.dropped).toEqual([]);
+
+    const serverErr = scripted([[500, null]]);
+    await expect(createClient(serverErr.deps, true).get("x")).rejects.toMatchObject({ problem: "server", status: 500 });
+    expect(serverErr.dropped).toEqual([]);
   });
 
   it("backs off on 429 three times with jitter, then gives up", async () => {
@@ -146,11 +189,15 @@ describe("client", () => {
     expect([problemOf(500, null), problemOf(503, null), problemOf(400, { error: { status: "INVALID_ARGUMENT" } })]).toEqual(["server", "server", "failed"]);
   });
 
-  it("tells an API that is off in the client's project from a missing scope", () => {
+  it("tells an API that is off in the client's project or another 403 from a missing scope", () => {
     const off = "Google Health API has not been used in project 1234 before or it is disabled. Enable it by visiting the console then retry.";
-    expect(problemOf(403, { error: { status: "PERMISSION_DENIED", message: off, details: [{ reason: "SERVICE_DISABLED" }] } })).toBe("api_off");
+    expect(problemOf(403, { error: { status: "PERMISSION_DENIED", details: [{ reason: "SERVICE_DISABLED" }] } })).toBe("api_off");
     expect(problemOf(403, { error: { status: "PERMISSION_DENIED", message: off } })).toBe("api_off");
     expect(problemOf(403, { error: { status: "PERMISSION_DENIED", details: [{ reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }] } })).toBe("scope");
+    expect(problemOf(403, null)).toBe("failed");
+    expect(problemOf(403, { error: { status: "PERMISSION_DENIED", details: [{ reason: "BILLING_DISABLED" }] } })).toBe("failed");
+    expect(problemOf(403, { error: { details: "bad" } })).toBe("scope");
+    expect(problemOf(403, { error: { status: "PERMISSION_DENIED" } })).toBe("scope");
   });
 
   it("names what the phone's authorization codes mean", () => {

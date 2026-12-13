@@ -9,6 +9,7 @@ const fake = vi.hoisted(() => ({
   storage: new Map([["pulse.google", JSON.stringify({ connected: true, lastFetchedAt: 1_000_000, problem: null, counts: { ecg: 2, irn: 1 } })]]),
   sync: vi.fn<() => Promise<GoogleSyncResult>>(),
   revoke: vi.fn(async () => true),
+  report: vi.fn(),
 }));
 
 vi.mock("@react-native-async-storage/async-storage", () => ({
@@ -17,9 +18,9 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 vi.mock("../../modules/pulse-google", () => ({ googleAuthAvailable: () => true, androidClient: () => null }));
 vi.mock("@/google/auth", () => ({ googleDeps: () => ({}), revokeGoogle: fake.revoke }));
 vi.mock("@/google/sync", () => ({ syncGoogleHealth: fake.sync }));
-vi.mock("@/lib/telemetry", () => ({ report: vi.fn() }));
+vi.mock("@/lib/telemetry", () => ({ report: fake.report }));
 
-const { connectGoogle, disconnectGoogle, forgetGoogleRecords, refreshGoogle } = await import("./google");
+const { connectGoogle, disconnectGoogle, forgetGoogleRecords, googleStatus, refreshGoogle } = await import("./google");
 const OK: GoogleSyncResult = { ok: true, ecg: 1, irn: 0, rejected: 0 };
 const sinceOf = (call: number) => (fake.sync.mock.calls[call] as unknown[])[2];
 
@@ -52,15 +53,36 @@ describe("Google Health around a clear", () => {
     expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, lastFetchedAt: null });
   });
 
-  it("keeps why a first connection failed, still disconnected, until one succeeds", async () => {
-    // Google's "Access blocked" page ends as a closed consent screen: Settings needs the reason to explain it.
+  it("keeps why a first connection failed in memory only, still disconnected, until one succeeds", async () => {
+    await disconnectGoogle();
+    fake.report.mockClear();
+
+    // Google's "Access blocked" page ends as a closed consent screen: Settings needs the reason this session,
+    // without persisting a permanent warning across restarts or reporting a cancel to telemetry.
     fake.sync.mockResolvedValueOnce({ ok: false, problem: "cancelled", status: null, stage: "identity", authCode: "CANCELLED" });
     await connectGoogle(new MemoryStore(), "UTC");
-    expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, problem: "cancelled" });
+    expect(googleStatus()).toMatchObject({ connected: false, problem: "cancelled" });
+    expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, problem: null });
+    expect(fake.report).not.toHaveBeenCalled();
     expect(await refreshGoogle(new MemoryStore(), "UTC")).toBe(false);
+
+    fake.sync.mockResolvedValueOnce({ ok: false, problem: "setup", status: null, stage: "identity", authCode: "DEVELOPER" });
+    await connectGoogle(new MemoryStore(), "UTC");
+    expect(googleStatus()).toMatchObject({ connected: false, problem: "setup" });
+    expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, problem: null });
+    expect(fake.report).toHaveBeenCalledWith("google.auth.failed", { reason: "DEVELOPER" });
 
     fake.sync.mockResolvedValueOnce(OK);
     await connectGoogle(new MemoryStore(), "UTC");
+    expect(googleStatus()).toMatchObject({ connected: true, problem: null, counts: { ecg: 1, irn: 0 } });
     expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: true, problem: null, counts: { ecg: 1, irn: 0 } });
+  });
+
+  it("drops a stale disconnected problem stored on disk when loading", async () => {
+    fake.storage.set("pulse.google", JSON.stringify({ connected: false, lastFetchedAt: null, problem: "cancelled", counts: null }));
+    vi.resetModules();
+    const fresh = await import("./google");
+    expect(await fresh.syncGoogleNow(new MemoryStore(), "UTC")).toBeNull();
+    expect(fresh.googleStatus()).toMatchObject({ connected: false, problem: null });
   });
 });

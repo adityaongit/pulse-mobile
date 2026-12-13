@@ -32,7 +32,7 @@ const loaded: Promise<void> = AsyncStorage.getItem(GOOGLE_KEY)
   .then((raw) => {
     const s = raw ? (JSON.parse(raw) as Partial<GoogleStatus>) : null;
     if (s && typeof s.connected === "boolean") {
-      status = { ...EMPTY, ...s };
+      status = { ...EMPTY, ...s, ...(s.connected ? {} : { problem: null }) };
       emit();
     }
   })
@@ -41,6 +41,7 @@ const loaded: Promise<void> = AsyncStorage.getItem(GOOGLE_KEY)
 export const googleSupported = () => googleAuthAvailable();
 /** This build's package name and SHA-1, for the Android OAuth client in the owner's Google Cloud project (Settings). */
 export const googleAndroidClient = () => androidClient();
+export const googleStatus = () => snapshot;
 export function useGoogleStatus() {
   return useSyncExternalStore(
     (l) => (listeners.add(l), () => listeners.delete(l)),
@@ -66,8 +67,13 @@ function fetchNow(store: Store, timeZone: string, interactive: boolean, first: b
     } else {
       reportProblem(r);
       // A connected one keeps its records and shows the problem. A first connection that failed stays disconnected and
-      // keeps why, so Settings can say what to set up (Google's "Access blocked" page ends as a cancel).
-      await set({ problem: r.problem });
+      // keeps why in memory for this session (never persisted across restarts, so backing out doesn't stick).
+      if (status.connected) {
+        await set({ problem: r.problem });
+      } else {
+        status = { ...status, problem: r.problem };
+        emit();
+      }
     }
     return r;
   })().finally(() => {

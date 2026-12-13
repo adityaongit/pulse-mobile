@@ -21,11 +21,11 @@
   "fetched_other": "{{count}} new or updated records",
   "wellness": "ECG and irregular rhythm results are wellness information from your watch, not a diagnosis.",
   "problem": {
-    "consent": "Google needs your consent again. Tap Fetch now.",
+    "consent": "Google needs your consent again.",
     "scope": "Allow both ECG and irregular rhythm on Google's consent screen.",
     "not_linked": "Your Google account has no Google Health profile yet. Sign in to the Google Health app, create or migrate your profile, then connect again.",
     "setup": "Google doesn't know this build yet. In your Google Cloud project, add an Android OAuth client with the package name and SHA-1 below.",
-    "api_off": "The Google Health API is off in your Google Cloud project. Enable it, then connect again.",
+    "api_off": "The Google Health API is off in your Google Cloud project. Enable it, then try again.",
     "rate_limited": "Google is limiting requests. Try again later.",
     "network": "No connection to Google. Try again later.",
     "server": "Google Health didn't answer. Try again later.",

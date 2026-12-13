@@ -53,14 +53,15 @@ type ApiError = { error?: { code?: number; status?: string; message?: string; de
 /** What an error response means for the owner. */
 export function problemOf(status: number, body: unknown): GoogleProblem {
   const e = (body as ApiError | null)?.error;
-  const reasons = (e?.details ?? []).map((d) => d?.reason).filter(Boolean);
+  const details = Array.isArray(e?.details) ? e.details : [];
+  const reasons = details.map((d) => d?.reason).filter((r): r is string => typeof r === "string" && r.length > 0);
   if (reasons.includes("ACCOUNT_NOT_LINKED") || (status === 400 && e?.status === "FAILED_PRECONDITION")) return "not_linked";
   if (status === 401) return "consent";
   // The token's Cloud project (the one holding the Android OAuth client) hasn't enabled the Google Health API.
   if (status === 403 && (reasons.includes("SERVICE_DISABLED") || /has not been used in project/.test(e?.message ?? ""))) return "api_off";
   // A legacy Fitbit account that consented before migrating to a Google Health profile.
   if (status === 403 && /UberMint|GaiaMint/.test(e?.message ?? "")) return "not_linked";
-  if (status === 403) return "scope";
+  if (status === 403) return !e || (reasons.length > 0 && !reasons.some((r) => /SCOPE/i.test(r))) ? "failed" : "scope";
   if (status === 429) return "rate_limited";
   if (status >= 500) return "server";
   return "failed";
@@ -95,13 +96,17 @@ export function createClient(deps: GoogleDeps, interactive: boolean) {
       } catch {
         throw new GoogleError("network");
       }
-      if (res.ok) return res.json();
+      if (res.ok) {
+        return res.json().catch(() => {
+          throw new GoogleError("network");
+        });
+      }
       const body = await res.json().catch(() => null);
       if (res.status === 401 && !refreshed) {
         refreshed = true;
         await deps.drop(bearer).catch(() => {});
         token = null;
-        await auth(false);
+        await auth(interactive);
         continue;
       }
       if (res.status === 429 && limited < RETRIES_429) {
@@ -110,7 +115,12 @@ export function createClient(deps: GoogleDeps, interactive: boolean) {
         await sleep(Math.round(random() * 1000 * 2 ** (limited - 1)));
         continue;
       }
-      throw new GoogleError(problemOf(res.status, body), res.status);
+      const problem = problemOf(res.status, body);
+      if (problem === "scope" || problem === "not_linked") {
+        await deps.drop(bearer).catch(() => {});
+        token = null;
+      }
+      throw new GoogleError(problem, res.status);
     }
   }
 

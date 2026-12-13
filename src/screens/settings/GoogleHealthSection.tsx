@@ -21,6 +21,7 @@ const SIGNUP = "https://fitbit.google.com/auth/signup";
 /** Google Auth Platform's Personal mode onboarding: a project whose OAuth client only its creator's account can use. */
 const PERSONAL_MODE = "https://console.cloud.google.com/auth/overview/personal";
 const ENABLE_API = "https://console.cloud.google.com/apis/library/health.googleapis.com";
+const open = (url: string) => void Linking.openURL(url).catch(() => {});
 
 export function GoogleHealthSection({ now }: { now: number }) {
   const { t } = useTranslation("googleHealth");
@@ -59,12 +60,12 @@ export function GoogleHealthSection({ now }: { now: number }) {
         <View className="mt-3 gap-2">
           <Text className={BODY}>{problem}</Text>
           {g.problem === "not_linked" && (
-            <Button variant="secondary" size="sm" className="self-start" onPress={() => void Linking.openURL(SIGNUP)}>
+            <Button variant="secondary" size="sm" className="self-start" onPress={() => open(SIGNUP)}>
               {t("linkProfile")}
             </Button>
           )}
           {g.problem === "api_off" && (
-            <Button variant="secondary" size="sm" className="self-start" onPress={() => void Linking.openURL(ENABLE_API)}>
+            <Button variant="secondary" size="sm" className="self-start" onPress={() => open(ENABLE_API)}>
               {t("enableApi")}
             </Button>
           )}
@@ -166,7 +167,7 @@ function CloudSetup() {
         </View>
       )}
       <View className="mt-2 flex-row flex-wrap items-center gap-2">
-        <Button variant="secondary" size="sm" onPress={() => void Linking.openURL(PERSONAL_MODE)}>
+        <Button variant="secondary" size="sm" onPress={() => open(PERSONAL_MODE)}>
           {t("setup.open")}
         </Button>
         {client && <SmallButton label={t("setup.share")} icon={Share2} onPress={share} />}
