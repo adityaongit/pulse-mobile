@@ -13,6 +13,9 @@ const fake = vi.hoisted(() => ({
     await store.setSyncState({ lastSyncTs: Math.floor(Date.now() / 1000), lastError: null });
     return { ran: true, warnings: [] as string[] };
   }),
+  refreshGoogle: vi.fn(async () => false),
+  forgetGoogle: vi.fn(async () => {}),
+  disconnectGoogle: vi.fn(async () => ({ revoked: true })),
 }));
 
 vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: (_: string, l: (next: string) => void) => (fake.appState.push(l), { remove: () => {} }) } }));
@@ -45,8 +48,11 @@ vi.mock("@/data/seed", () => ({ seedDemo: vi.fn() }));
 vi.mock("@/data/seedFood", () => ({ seedDemoFood: vi.fn() }));
 vi.mock("./display", () => ({ applyDisplay: () => {} }));
 vi.mock("./update", () => ({ checkForUpdate: async () => {} }));
+vi.mock("./google", () => ({ refreshGoogle: fake.refreshGoogle, forgetGoogleRecords: fake.forgetGoogle, disconnectGoogle: fake.disconnectGoogle }));
+vi.mock("@/live/workoutRecorder", () => ({ workoutRecorder: { settle: async () => {}, clearView: () => {} } }));
 
-const { appState, boot, dataVersion, isSyncing } = await import("./app");
+const { appState, boot, dataVersion, exploreSample, isSyncing, refresh, reset } = await import("./app");
+const { seedDemo } = await import("@/data/seed");
 
 const PROFILE: Profile = { birthDate: "1990-01-01", sex: "male", maxHr: null, heightCm: 180, timeZone: "UTC" } as Profile;
 const T0 = Date.UTC(2026, 10, 28, 8);
@@ -81,5 +87,20 @@ describe("staying current without a pull", () => {
     fake.taskRun?.();
     await vi.waitFor(() => expect(appState().sync.lastSyncTs).toBe(ts));
     expect(dataVersion()).toBeGreaterThan(before);
+  });
+
+  it("fetches Google Health on the owner's own data only, and a reset disconnects it", async () => {
+    await vi.waitFor(() => expect(isSyncing()).toBe(false));
+    const fetches = fake.refreshGoogle.mock.calls.length;
+    await refresh();
+    await vi.waitFor(() => expect(fake.refreshGoogle.mock.calls.length).toBe(fetches + 1));
+    vi.mocked(seedDemo).mockResolvedValueOnce(PROFILE);
+    await exploreSample();
+    expect(appState().source).toBe("demo");
+    expect(fake.forgetGoogle).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fake.refreshGoogle.mock.calls.length).toBe(fetches + 1);
+    await reset();
+    expect(fake.disconnectGoogle).toHaveBeenCalledTimes(1);
   });
 });

@@ -6,7 +6,7 @@ import { SqliteWorkoutStore } from "./workoutDb";
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { isDeadConnection } from "./deadConnection";
 import type { CoachChatRow, CoachMemoryRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
-import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
+import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, GlucoseReading, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 import { slice } from "@/lib/yield";
@@ -60,6 +60,7 @@ create table if not exists logged_entries (
   source text not null default 'pulse'
 );
 create index if not exists logged_entries_ts on logged_entries (ts);
+create index if not exists logged_entries_type_ts on logged_entries (type, ts);
 create table if not exists health_records (id text primary key, kind text not null, ts integer not null, day text not null, data text not null);
 create index if not exists health_records_day on health_records (day);
 create table if not exists blood_pressure_readings (
@@ -69,6 +70,12 @@ create table if not exists blood_pressure_readings (
 );
 create index if not exists blood_pressure_day on blood_pressure_readings (day);
 create index if not exists blood_pressure_ts on blood_pressure_readings (ts);
+create table if not exists glucose_readings (
+  id text primary key, ts integer not null, day text not null, mgdl real not null, specimen_source text, meal_type text,
+  relation_to_meal text, source_application text
+);
+create index if not exists glucose_readings_ts on glucose_readings (ts);
+create index if not exists glucose_readings_day on glucose_readings (day);
 create table if not exists coach_chats (id text primary key, title text not null, messages text not null, created_at integer not null, updated_at integer not null);
 create index if not exists coach_chats_recent on coach_chats (updated_at desc, id desc);
 create table if not exists coach_memories (
@@ -230,6 +237,21 @@ const bloodPressureOf = (r: BloodPressureRow): BloodPressureReading => ({
   sourceDevice: r.source_device,
   quality: r.quality,
   importedAt: r.imported_at,
+});
+
+type GlucoseRow = {
+  id: string; ts: number; day: string; mgdl: number; specimen_source: string | null; meal_type: string | null;
+  relation_to_meal: string | null; source_application: string | null;
+};
+const glucoseOf = (r: GlucoseRow): GlucoseReading => ({
+  id: r.id,
+  ts: r.ts,
+  day: r.day,
+  mgdl: r.mgdl,
+  specimenSource: r.specimen_source,
+  mealType: r.meal_type,
+  relationToMeal: r.relation_to_meal,
+  sourceApplication: r.source_application,
 });
 
 const SCORE_JSON = ["strain", "activities", "recovery", "sleep", "training_load", "strain_target", "sleep_planner", "energy_bank", "stress", "health_monitor", "healthspan", "fitness", "journal_impact", "detected", "hrv_status", "training"] as const;
@@ -470,8 +492,9 @@ class SqliteStore implements Store {
       await db.runAsync("delete from sleep_sessions where day >= ? and day <= ?", days);
       await db.runAsync("delete from exercises where day >= ? and day <= ?", days);
       await db.runAsync("delete from daily_values where day >= ? and day <= ?", days);
-      await db.runAsync("delete from health_records where day >= ? and day <= ?", days);
+      // Health records come from the Google Health API, not Health Connect: a re-import leaves them.
       await db.runAsync("delete from blood_pressure_readings where day >= ? and day <= ?", days);
+      await db.runAsync("delete from glucose_readings where day >= ? and day <= ?", days);
       await db.runAsync("delete from logged_entries where source = 'health_connect' and day >= ? and day <= ?", days);
       if (!opts?.keepScores) {
         await db.runAsync("delete from daily_scores where day >= ? and day <= ?", days);
@@ -564,6 +587,10 @@ class SqliteStore implements Store {
     );
   }
 
+  async deleteHealthRecords() {
+    await this.tx((db) => db.runAsync("delete from health_records"));
+  }
+
   async upsertBloodPressure(rows: BloodPressureReading[]) {
     if (!rows.length) return;
     await this.tx((db) =>
@@ -588,6 +615,17 @@ class SqliteStore implements Store {
           r.quality,
           r.importedAt,
         ]),
+      ),
+    );
+  }
+
+  async upsertGlucose(rows: GlucoseReading[]) {
+    if (!rows.length) return;
+    await this.tx((db) =>
+      this.many(
+        db,
+        "insert or replace into glucose_readings (id, ts, day, mgdl, specimen_source, meal_type, relation_to_meal, source_application) values (?, ?, ?, ?, ?, ?, ?, ?)",
+        rows.map((r) => [r.id, r.ts, r.day, r.mgdl, r.specimenSource, r.mealType, r.relationToMeal, r.sourceApplication]),
       ),
     );
   }
@@ -653,6 +691,22 @@ class SqliteStore implements Store {
   async allBloodPressure(): Promise<BloodPressureReading[]> {
     const rows = await this.db.getAllAsync<BloodPressureRow>("select * from blood_pressure_readings order by ts desc, id desc");
     return rows.map(bloodPressureOf);
+  }
+
+  async glucoseReadings(lo: number, hi: number): Promise<GlucoseReading[]> {
+    const rows = await this.db.getAllAsync<GlucoseRow>("select * from glucose_readings where ts >= ? and ts < ? order by ts, id", [lo, hi]);
+    return rows.map(glucoseOf);
+  }
+
+  async glucoseDays(ids: readonly string[]): Promise<string[]> {
+    const days = new Set<string>();
+    // In slices: SQLite caps the parameters of one statement.
+    for (let i = 0; i < ids.length; i += 500) {
+      const slice = ids.slice(i, i + 500);
+      const rows = await this.db.getAllAsync<{ day: string }>(`select distinct day from glucose_readings where id in (${slice.map(() => "?").join(", ")})`, slice);
+      for (const r of rows) days.add(r.day);
+    }
+    return [...days];
   }
 
   /** Samples with lo <= ts < hi from the buckets they can fall in, in time order. */
@@ -785,6 +839,14 @@ class SqliteStore implements Store {
     );
     return rows.map(loggedOf);
   }
+  async loggedEntriesOf(types: readonly string[], fromTs = 0, toTs = Number.MAX_SAFE_INTEGER) {
+    if (!types.length) return [];
+    const rows = await this.db.getAllAsync<LoggedRow>(
+      `select ${LOGGED_COLUMNS} from logged_entries where type in (${types.map(() => "?").join(", ")}) and ts >= ? and ts < ? order by ts desc, created_at desc`,
+      [...types, fromTs, toTs],
+    );
+    return rows.map(loggedOf);
+  }
   async deleteLoggedEntry(id: string) {
     return this.tx(async (db) => {
       const r = await db.getFirstAsync<LoggedRow>(`select ${LOGGED_COLUMNS} from logged_entries where id = ?`, [id]);
@@ -905,7 +967,7 @@ type SampleTable = "hr_days" | "steps_days" | "hrv_days";
 const TABLES = [
   "profile", "sync_state", "daily_metrics", "sleep_sessions", "sleep_segments", "exercises", "hr_days", "steps_days", "hrv_days", "daily_values",
   "journal_entries", "intraday_dirty", "daily_scores", "intraday_series", "reports", "activity_cost", "pipeline_checkpoint",
-  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings", "coach_memories",
+  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings", "glucose_readings", "coach_memories",
 ];
 
 /** Opens (and migrates) the database. WAL with synchronous=normal: durable across crashes, no fsync per autocommit write. */

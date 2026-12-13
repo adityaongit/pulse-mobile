@@ -31,6 +31,7 @@ import { activityView, strainWord, zonePosition, type ActivityStrainSetup } from
 import type { RecordedWorkout, WorkoutSample } from "@/live/workout";
 import { MIN_EXERCISE_SEC } from "@/health/exerciseDedup";
 import { activityName, barClock, CAPS, ZoneBar } from "./activityKit";
+import { LiveSets } from "@/screens/strength/LiveSets";
 
 /** The bpm on screen counts as current this long after the last beat. */
 const FRESH_MS = 10_000;
@@ -130,6 +131,7 @@ export function LiveActivityScreen() {
               { icon: "maxHeart", label: t("live.maxHr"), value: view.maxHr },
               { icon: "flame", label: t("live.calories"), value: view.kcal },
             ]} />
+            {session.type === "strength" && <LiveSets workoutId={session.id} startTs={session.startedAt / 1000} />}
           </>
         ) : (
           <>

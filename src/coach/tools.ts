@@ -15,6 +15,15 @@ import { dayStartOf, firstDay, loadDays, maybe, meanSd, todayOf, type QueryCtx }
 import { acwrStatus, getFitness, getHealthHub, getMonitor, getStress } from "@/queries/health";
 import { energyBankVM, latestReport } from "@/queries/home";
 import { getJournalInsights } from "@/queries/journal";
+import { MARKERS } from "@/lib/labs";
+import { getLabPanel, getLabs, getMarker } from "@/queries/labs";
+import { getMetabolic } from "@/queries/metabolic";
+import { CYCLE_METRICS, getCycle } from "@/queries/cycle";
+import { getStrength } from "@/queries/strength";
+import { contextsOf, ecgTrace, getIrnNotices } from "@/queries/heartRhythmExtras";
+import { getGlucose } from "@/queries/glucose";
+import { getHomeBp } from "@/queries/homeBp";
+import type { DriverRow } from "@/queries/drivers";
 import { getRecovery } from "@/queries/recovery";
 import { getReport } from "@/queries/reports";
 import { getSleep } from "@/queries/sleep";
@@ -136,6 +145,179 @@ export async function dayDigest(ctx: QueryCtx, day: string) {
       carbs: { ...eaten(row?.extra.carbs), unit: "g" },
       fat: { ...eaten(row?.extra.fat), unit: "g" },
     },
+  };
+}
+
+/** Panels the blood-work overview returns in full; older ones are only counted. */
+const LAB_PANELS = 3;
+
+/**
+ * Blood work for the coach: the newest panels' results as printed with their flags, the insulin-resistance indices,
+ * Phenotypic Age and the Google Health monthly trends; with `marker`, that marker's history instead. The values were
+ * typed or read from a report and checked by the person; nothing here is a diagnosis.
+ */
+export async function labsDigest(ctx: QueryCtx, marker?: string) {
+  if (marker) {
+    const m = await getMarker(ctx, marker);
+    if (!m) return { marker, history: null, reason: "no_data" };
+    return { marker: m.label, unit: m.unit, guideline: m.ref ? { low: m.ref.low ?? null, high: m.ref.high ?? null, source: m.ref.src } : null, history: m.points.map((p) => ({ day: p.day, value: round(p.value, 2), flag: p.flag })) };
+  }
+  const [labs, met] = await Promise.all([getLabs(ctx), getMetabolic(ctx)]);
+  const panels = (await Promise.all(labs.panels.slice(0, LAB_PANELS).map((p) => getLabPanel(ctx, p.id)))).filter((p) => p !== null);
+  return {
+    panels: panels.map((p) => ({
+      day: p.day,
+      lab: p.lab,
+      fasting: p.fasting,
+      results: p.groups.flatMap((g) =>
+        g.markers.map((r) => ({
+          marker: r.label,
+          value: r.value,
+          ...(r.cmp ? { printedAs: `${r.cmp}${r.value}` } : {}),
+          unit: r.unit,
+          flag: r.flag,
+          range: r.range ? { low: r.range.low, high: r.range.high, unit: r.range.unit, from: r.range.src === "report" ? "report" : `guideline ${r.range.src}` } : null,
+        })),
+      ),
+    })),
+    olderPanels: Math.max(0, labs.panels.length - LAB_PANELS),
+    insulinResistance: met.indices
+      ? {
+          panelDay: met.indices.day,
+          indices: met.indices.results.map((r) => ({ index: r.key, value: r.value === null ? null : round(r.value, 2), studyCutoff: r.cutoff, aboveCutoff: r.above, missingMarkers: r.missing, needs: r.need })),
+        }
+      : null,
+    phenotypicAge: met.pheno.value
+      ? { years: round(met.pheno.value.value, 1), age: round(met.pheno.value.age, 1), difference: round(met.pheno.value.delta, 1), day: met.pheno.value.day, panels: met.pheno.value.panels }
+      : { years: null, reason: met.pheno.reason ?? "no_data", missingMarkers: met.pheno.missing ?? [] },
+    pulseAge: met.pulseAge === null ? null : round(met.pulseAge, 1),
+    googleHealthTrends: {
+      insulinResistance: met.trends.ir.map((t) => ({ month: t.month, level: t.level, text: t.text })),
+      bloodPressure: met.trends.bp.map((t) => ({ month: t.month, level: t.level, text: t.text })),
+    },
+    higherVsTypicalMonths: { insulinResistance: met.compare.ir, bloodPressure: met.compare.bp },
+  };
+}
+
+const roundOrNull = (v: number | null, digits: number) => (v == null ? null : round(v, digits));
+
+/** A factor's effect for the coach: the clear ones and those without a clear difference; short ones are only counted. */
+function driversDigest(drivers: DriverRow[]) {
+  const shown = drivers.filter((d) => d.label !== "not_enough_data");
+  return {
+    factors: shown.map((d) => ({ factor: d.name, effect: d.label, daysWith: d.nYes, daysWithout: d.nNo, meanWith: roundOrNull(d.meanYes, 1), meanWithout: roundOrNull(d.meanNo, 1), difference: roundOrNull(d.delta, 1), ci90: d.ciLow == null || d.ciHigh == null ? null : [round(d.ciLow, 1), round(d.ciHigh, 1)] })),
+    factorsShortOfDays: drivers.length - shown.length,
+  };
+}
+
+/**
+ * Home blood pressure for the coach: the latest home week by the guideline protocol (first day left out), morning and
+ * evening over 30 days, weekly averages, what moves the morning reading, and the Google Health monthly trend as typed.
+ * Cuff readings only; a wearable's estimates are counted, never averaged.
+ */
+export async function bloodPressureDigest(ctx: QueryCtx) {
+  const vm = await getHomeBp(ctx);
+  const w = vm.week;
+  const pair = (m: { sys: number; dia: number; n: number } | null) => (m ? { systolic: round(m.sys, 0), diastolic: round(m.dia, 0), readings: m.n } : null);
+  return {
+    guideline: vm.guideline,
+    homeWeek:
+      w.status === "ok"
+        ? { from: w.from, to: w.to, days: w.days, readings: w.readings, firstDayLeftOut: w.leftOut, average: pair(w.mean), morning: pair(w.morning), evening: pair(w.evening), category: vm.category }
+        : { average: null, reason: "not_enough_data", measuredDaysInLatestWeek: w.days, needsDays: 4 },
+    last30Days: { morning: pair(vm.morning30), evening: pair(vm.evening30) },
+    weeklyAverages: vm.weekly.filter((x) => x.n > 0).map((x) => ({ from: x.from, to: x.to, systolic: roundOrNull(x.sys, 0), diastolic: roundOrNull(x.dia, 0), readings: x.n })),
+    morningSystolicDrivers: driversDigest(vm.drivers),
+    googleHealthTrend: vm.trends.map((t) => ({ month: t.month, level: t.level, text: t.text })),
+    cuffReadings90Days: vm.readings90,
+    wearableEstimatesLeftOut90Days: vm.derived90,
+  };
+}
+
+/**
+ * Glucose for the coach: with a sensor, the last 14 days (mean, GMI, CV, time in ranges, overnight mean), each logged
+ * meal's response and what moves the daily mean; with a meter, the readings by their relation to a meal.
+ */
+export async function glucoseDigest(ctx: QueryCtx) {
+  const vm = await getGlucose(ctx);
+  const share = (v: number) => round(v * 100, 1);
+  const s = vm.cgm?.summary;
+  return {
+    source: vm.kind === "cgm" ? "continuous_monitor" : vm.kind === "spot" ? "meter" : null,
+    ...(vm.kind === "none" ? { reason: "no_data" } : {}),
+    last14Days: s
+      ? {
+          days: s.days,
+          coveragePct: share(s.coverage),
+          meanMgdl: round(s.mean, 0),
+          gmiPct: s.gmi == null ? null : round(s.gmi, 1),
+          cvPct: round(s.cv, 1),
+          timeInRangesPct: { veryLowUnder54: share(s.ranges.veryLow), low54to69: share(s.ranges.low), inRange70to180: share(s.ranges.inRange), tight70to140: share(s.ranges.tight), high181to250: share(s.ranges.high), veryHighOver250: share(s.ranges.veryHigh) },
+          overnightMeanMgdl: s.overnightMean == null ? null : round(s.overnightMean, 0),
+          meetsDataSufficiency: s.sufficient,
+        }
+      : null,
+    meals: vm.meals.map((m) => ({ day: m.day, time: m.time, foods: m.foods, carbsG: m.carbs, baselineMgdl: round(m.response.baseline, 0), peakMgdl: round(m.response.peak, 0), riseMgdl: round(m.response.rise, 0), minutesToPeak: m.response.minutesToPeak, iauc2h: round(m.response.iauc, 0), anotherMealWithin2h: m.response.overlapped })),
+    meter: vm.spot
+      ? {
+          fasting: vm.spot.fasting && { meanMgdl: round(vm.spot.fasting.mean, 0), readings: vm.spot.fasting.n },
+          beforeMeal: vm.spot.beforeMeal && { meanMgdl: round(vm.spot.beforeMeal.mean, 0), readings: vm.spot.beforeMeal.n },
+          afterMeal: vm.spot.afterMeal && { meanMgdl: round(vm.spot.afterMeal.mean, 0), readings: vm.spot.afterMeal.n },
+          latest: vm.spot.recent.slice(0, 10).map((r) => ({ day: r.day, time: r.time, mgdl: round(r.mgdl, 0), relation: r.relation })),
+        }
+      : null,
+    dailyMeanDrivers: driversDigest(vm.drivers),
+  };
+}
+
+/**
+ * The menstrual cycle for the coach: today's cycle day and phase with how it was placed, the next period's window, the
+ * person's cycle statistics, each phase's usual wearable values from earlier cycles beside last night, and the recent
+ * cycles. Female profiles only.
+ */
+export async function cycleDigest(ctx: QueryCtx) {
+  const vm = await getCycle(ctx);
+  if (!vm.show) return { cycle: null, reason: "not_female_profile" };
+  if (!vm.periods) return { cycle: null, reason: "no_data" };
+  const c = vm.current;
+  return {
+    today: c ? { cycleDay: c.day, started: c.start, phase: c.phase, ovulation: c.ovulation && { day: c.ovulation.day, window: [c.ovulation.low, c.ovulation.high], from: c.ovulation.from } } : { cycleDay: null, reason: "no_period_in_60_days" },
+    nextPeriod: vm.prediction ? { expected: vm.prediction.day, usualWindow: [vm.prediction.early, vm.prediction.late], daysLate: vm.late } : { expected: null, reason: "needs_3_complete_cycles", completeCycles: vm.completed },
+    stats: vm.stats && { cycles: vm.stats.n, medianLength: round(vm.stats.median, 1), lengthQuartiles: [round(vm.stats.p25, 1), round(vm.stats.p75, 1)], medianPeriodDays: round(vm.stats.periodMedian, 1) },
+    lutealDaysUsed: vm.luteal.days,
+    lutealFromOwnSigns: vm.luteal.own,
+    phaseAverages: Object.fromEntries(CYCLE_METRICS.map((m) => [m, Object.fromEntries(Object.entries(vm.norms[m]).map(([p, n]) => [p, { mean: round(n.mean, 2), readings: n.n, cycles: n.cycles }]))])),
+    lastNight: Object.fromEntries(CYCLE_METRICS.map((m) => [m, vm.todayValues[m] == null ? null : round(vm.todayValues[m]!, 2)])),
+    units: { rhr: "bpm", hrv: "ms", temp: "°C from the skin-temperature baseline", resp: "breaths/min", recovery: "%", sleep: "%" },
+    recentCycles: vm.cycles.map((x) => ({ start: x.start, lengthDays: x.length, periodDays: x.periodDays, inAverages: x.counted, ovulation: x.ovulation && { day: x.ovulation.day, from: x.ovulation.from }, temperatureShift: x.shift })),
+  };
+}
+
+/** ECG readings and irregular-rhythm notifications (Google Health API), each with its day's numbers; never the trace. */
+export async function heartRhythmDigest(ctx: QueryCtx) {
+  const records = await ctx.store.healthRecords(ctx.today);
+  if (!records.length) return { heartRhythm: null, reason: "not_connected_or_no_records" };
+  const ecg = records.filter((r) => r.kind === "ecg").slice(0, 20);
+  const contexts = await contextsOf(ctx, [...new Set(ecg.map((r) => r.day))]);
+  const readings = ecg.map((r) => {
+    const d = r.data as { result?: string; avgBpm?: number | null };
+    return { day: r.day, result: d.result ?? "RESULT_CLASSIFICATION_UNSPECIFIED", avgBpm: d.avgBpm ?? null, traceKept: ecgTrace(r) !== null, thatDay: contexts.get(r.day) ?? null };
+  });
+  const notices = (await getIrnNotices(ctx)).slice(0, 20).map((n) => ({ day: n.day, alertWindows: n.windows.map((w) => ({ minutes: Math.round((w.end - w.start) / 60), minBpm: w.minBpm, maxBpm: w.maxBpm })), thatDay: n.context }));
+  return { ecgReadings: readings, irregularRhythmNotifications: notices, units: { avgBpm: "bpm", thatDay: "resting HR bpm, Recovery %, HRV ms with how it read against the baseline, Stress 0-100, sleep minutes the night before, journal answers of yes the day before" } };
+}
+
+/** Strength Trainer: freshness per muscle, the last 28 days, recent sessions, exercises' best estimated 1RM, records. */
+export async function strengthDigest(ctx: QueryCtx) {
+  const vm = await getStrength(ctx);
+  if (!vm.any) return { strength: null, reason: "no_sets_logged" };
+  return {
+    last28Days: { sessions: vm.last28.sessions, loadKg: Math.round(vm.last28.load) },
+    muscleFreshness: Object.fromEntries(vm.muscles.filter((m) => m.freshness != null).map((m) => [m.muscle, round(m.freshness!, 2)])),
+    recentSessions: vm.sessions.map((s) => ({ day: s.day, sets: s.sets, loadKg: Math.round(s.load) })),
+    exercises: vm.exercises.slice(0, 20).map((x) => ({ name: x.name, sessions: x.sessions, lastDay: x.lastDay, bestE1rmKg: x.best ? round(x.best.e1rm, 1) : null, bestDay: x.best?.day ?? null })),
+    records: vm.records.map((r) => ({ name: r.name, day: r.day, e1rmKg: round(r.e1rm, 1), previousKg: round(r.previous, 1) })),
+    units: { loadKg: "kg moved × reps, scaled by RPE (8 = 1)", e1rmKg: "Epley estimate", muscleFreshness: "1 = fresh, 0 = a whole usual session's load still fading" },
   };
 }
 
@@ -266,6 +448,36 @@ export function coachTools(ctx: QueryCtx, t: Texts = defaultTexts) {
           summary: r.insight,
         };
       },
+    }),
+    get_labs: tool({
+      description: t("tool.get_labs"),
+      inputSchema: z.object({ marker: z.enum(MARKERS.map((m) => m.key) as [string, ...string[]]).optional().describe(t("tool.get_labs.marker")) }),
+      execute: async ({ marker }) => labsDigest(ctx, marker),
+    }),
+    get_blood_pressure: tool({
+      description: t("tool.get_blood_pressure"),
+      inputSchema: z.object({}),
+      execute: async () => bloodPressureDigest(ctx),
+    }),
+    get_glucose: tool({
+      description: t("tool.get_glucose"),
+      inputSchema: z.object({}),
+      execute: async () => glucoseDigest(ctx),
+    }),
+    get_cycle: tool({
+      description: t("tool.get_cycle"),
+      inputSchema: z.object({}),
+      execute: async () => cycleDigest(ctx),
+    }),
+    get_heart_rhythm: tool({
+      description: t("tool.get_heart_rhythm"),
+      inputSchema: z.object({}),
+      execute: async () => heartRhythmDigest(ctx),
+    }),
+    get_strength: tool({
+      description: t("tool.get_strength"),
+      inputSchema: z.object({}),
+      execute: async () => strengthDigest(ctx),
     }),
     get_profile: tool({
       description: t("tool.get_profile"),

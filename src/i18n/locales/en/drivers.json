@@ -1,0 +1,21 @@
+{
+  "title": "What moves it",
+  "factor": {
+    "shortSleep": "Under 7 hours asleep the night before",
+    "hardDay": "A harder day before (Strain above your usual)",
+    "highStress": "A more stressful day before (stress above your usual)",
+    "tag": "{{label}} the day before"
+  },
+  "label": {
+    "higher": "Higher",
+    "lower": "Lower",
+    "noClear": "No clear difference",
+    "notEnough": "Not enough days"
+  },
+  "line": "{{with}} with ({{yes}} days) against {{without}} without ({{no}} days)",
+  "range": "90% range of the difference: {{low}} to {{high}}",
+  "none": "Nothing to set side by side yet: log check-ins and keep measuring.",
+  "note": "Your own days set side by side over the last 90 days: a pattern to look at, not a cause.",
+  "short_one": "1 more factor needs 5 days with and 5 without before it can be compared.",
+  "short_other": "{{count}} more factors need 5 days with and 5 without before they can be compared."
+}

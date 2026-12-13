@@ -8,7 +8,7 @@
 import { i18n } from "@/i18n/config";
 import type { LoggedEntryRow, Store } from "@/data/store";
 import { addDays, localDay, localMidnight } from "@/lib/time";
-import { quantityText } from "@/lib/format";
+import { DAY, formatDay, quantityText } from "@/lib/format";
 import { quantity } from "@/lib/units";
 import { FORMATS, LOG_TYPES, type LoggedEntry, type LogType } from "./_lib";
 import { type QueryCtx, todayOf } from "./common";
@@ -18,6 +18,8 @@ export { LOG_TYPES, type LoggedEntry, type LogType } from "./_lib";
 
 /** Text from the journal namespace, read when called (never at import) so it follows the language in use. */
 const tr = (key: string, o?: Record<string, unknown>) => i18n.t(`journal:${key}` as never, o as never) as unknown as string;
+/** The same from the labs namespace: blood panels and the monthly trends. */
+const trLabs = (key: string, o?: Record<string, unknown>) => i18n.t(`labs:${key}` as never, o as never) as unknown as string;
 /** An enum value as its key: `BRAIN_FOG` is `brainFog`. */
 const camel = (k: string) => k.toLowerCase().replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 /** A `[value, label]` pair whose label resolves when read; `extra` follows (the symptoms' cycle flag). */
@@ -137,6 +139,35 @@ export type OvulationResult = (typeof OVULATION_RESULTS)[number][0];
 
 const labelOf = (list: readonly (readonly [string, string, ...unknown[]])[], v: string) => list.find((x) => x[0] === v)?.[1] ?? v;
 
+/** How a blood panel reached Pulse: typed in, or read from a photo or a PDF of the lab's report (then checked by hand). */
+export const LAB_VIAS = ["manual", "photo", "pdf"] as const;
+export type LabVia = (typeof LAB_VIAS)[number];
+
+/**
+ * One result as the report printed it. `key` names it in the marker catalogue (src/lib/labs.ts), or is null for one the
+ * catalogue doesn't know, which keeps its printed `name`. `value` is in the printed `unit`; `cmp` marks a printed bound
+ * ("<0.2" is value 0.2 with cmp "<"). The lab's own reference range, when printed, beats the catalogue's.
+ */
+export type LabMarker = { key: string | null; name?: string; value: number; unit: string; cmp?: "<" | ">"; refLow?: number | null; refHigh?: number | null };
+
+/** A blood panel: the entry's day is the day it was drawn. `fasting` is null when the report doesn't say. */
+export type LabPanelData = { lab: string | null; fasting: boolean | null; via: LabVia; markers: LabMarker[]; note?: string };
+
+/**
+ * The Google Health app's monthly blood pressure and insulin resistance trends: a level per month, as the app showed it,
+ * typed in by hand (neither reaches Health Connect or the Google Health API). `month` is the month the trend covers;
+ * `text` keeps the app's own words when given.
+ */
+export const TREND_LEVELS = ["typical", "higher", "not_enough_data"] as const;
+export type TrendLevel = (typeof TREND_LEVELS)[number];
+export type TrendData = { month: string; level: TrendLevel; text?: string };
+export type TrendKind = "bp" | "ir";
+export const TREND_TYPE: Record<TrendKind, "bp-trend" | "ir-trend"> = { bp: "bp-trend", ir: "ir-trend" };
+/** One entry per kind and month: saving a month again replaces it. */
+export const trendId = (kind: TrendKind, month: string) => `trend:${kind}:${month}`;
+const LEVEL_KEY: Record<TrendLevel, string> = { typical: "typical", higher: "higher", not_enough_data: "notEnoughData" };
+export const trendLevelLabel = (level: TrendLevel) => trLabs(`level.${LEVEL_KEY[level] ?? "notEnoughData"}`);
+
 /**
  * What a logged entry's `data` holds, per type. Moods and symptoms keep Google's enum values, for Behaviour Insights later.
  * mobile: entries read from Health Connect (logged in Fitbit) use the same shapes, with two extras: a food log whose meal
@@ -153,6 +184,9 @@ export type LogData = {
   symptoms: { symptoms: Symptom[] };
   "menstrual-period": { start: string; end: string; flow: Flow | null; spotting?: true };
   "ovulation-test": { result: OvulationResult };
+  "lab-panel": LabPanelData;
+  "bp-trend": TrendData;
+  "ir-trend": TrendData;
 };
 
 /** One line for the recent-log list. */
@@ -190,6 +224,17 @@ export function describeEntry(type: LogType, data: unknown): { title: string; de
     }
     case "ovulation-test":
       return { title: tr("entry.ovulationTest"), detail: labelOf(OVULATION_RESULTS, (data as LogData[typeof type]).result) };
+    case "lab-panel": {
+      const p = data as LogData[typeof type];
+      const parts = [trLabs("entry.markers", { count: p.markers.length }), p.fasting ? trLabs("entry.fasting") : null, p.lab];
+      return { title: trLabs("entry.panel"), detail: parts.filter(Boolean).join(" · ") };
+    }
+    case "bp-trend":
+    case "ir-trend": {
+      const t = data as LogData[typeof type];
+      const detail = trLabs("entry.trendDetail", { month: formatDay(t.month, DAY.monthYear), level: t.text?.trim() || trendLevelLabel(t.level) });
+      return { title: trLabs(type === "bp-trend" ? "entry.bpTrend" : "entry.irTrend"), detail };
+    }
   }
 }
 

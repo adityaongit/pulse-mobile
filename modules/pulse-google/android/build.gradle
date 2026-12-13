@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.pulse'
+version = '1.0.0'
+
+android {
+  namespace "app.pulse.google"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+// Google Play services' Authorization API (com.google.android.gms.auth.api.identity): OAuth access tokens for the Google
+// Health API on the phone, with no client secret and no refresh token (docs/google-health-api.md).
+dependencies {
+  implementation 'com.google.android.gms:play-services-auth:22.0.0'
+}

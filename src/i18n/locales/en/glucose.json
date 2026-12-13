@@ -1,0 +1,71 @@
+{
+  "title": "Glucose",
+  "card": {
+    "title": "Glucose",
+    "cgm": "{{value}} mg/dL average, {{share}} in range over {{days}} days",
+    "fasting": "Fasting average {{value}} mg/dL",
+    "spot_one": "1 meter reading in 90 days",
+    "spot_other": "{{count}} meter readings in 90 days"
+  },
+  "empty": "No glucose readings in Health Connect yet. A meter or a continuous monitor that writes to Health Connect shows here.",
+  "summary": {
+    "title": "Last 14 days",
+    "average": "Average",
+    "days": "{{days}} days, {{coverage}} of possible readings",
+    "gmi": "GMI {{value}} %",
+    "gmiNeed": "GMI needs 10 days of sensor data: {{days}} so far.",
+    "gmiNote": "GMI estimates the HbA1c this average usually goes with (Bergenstal 2018); a lab HbA1c can differ.",
+    "cv": "Variability (CV) {{value}} %",
+    "cvNote": "The consensus aims for 36 % or less.",
+    "overnight": "Overnight (00:00 to 06:00) {{value}} mg/dL",
+    "short": "The consensus summary asks for 14 days with 70 % of readings: read this one as early."
+  },
+  "ranges": {
+    "title": "Time in ranges",
+    "veryHigh": "Very high, over 250",
+    "high": "High, 181 to 250",
+    "inRange": "In range, 70 to 180",
+    "tight": "of which 70 to 140",
+    "low": "Low, 54 to 69",
+    "veryLow": "Very low, under 54",
+    "note": "For people with diabetes the consensus (Battelino 2019) aims for over 70 % in range, under 4 % below 70 and under 1 % below 54. Without diabetes, people spend about 96 % of the day between 70 and 140 (Shah 2019)."
+  },
+  "shape": {
+    "title": "Your day, hour by hour",
+    "note": "The median of each hour over the window; the band is 70 to 140.",
+    "days": "Daily averages"
+  },
+  "meals": {
+    "title": "Meals",
+    "intro": "Each meal logged in Pulse or Fitbit in the last 14 days, against the sensor: the rise from the 30 minutes before, the peak, and the area above the start over 2 hours.",
+    "unnamed": "Meal",
+    "line": "{{day}} {{time}} · peak {{peak}} mg/dL after {{minutes}} min · area {{area}}",
+    "carbs": "{{grams}} g carbs",
+    "rise": "{{value}} mg/dL",
+    "overlapped": "Another meal came within 2 hours: this response mixes both.",
+    "none": "Log meals in Pulse or Fitbit to see how each one moved your glucose.",
+    "noSensor": "Meal responses need a continuous monitor: meter readings are too far apart.",
+    "chip": "Glucose {{rise}} mg/dL, peak after {{minutes}} min"
+  },
+  "spot": {
+    "title": "Meter readings, 90 days",
+    "fasting": "Fasting",
+    "beforeMeal": "Before a meal",
+    "afterMeal": "After a meal",
+    "mean": "{{value}} mg/dL average · {{count}} readings",
+    "none": "None marked",
+    "recent": "Latest readings",
+    "relation": {
+      "FASTING": "Fasting",
+      "BEFORE_MEAL": "Before a meal",
+      "AFTER_MEAL": "After a meal",
+      "GENERAL": "General"
+    },
+    "note": "A fasting reading under 100 mg/dL is the usual reference (ADA). Readings are marked by the app that wrote them."
+  },
+  "drivers": {
+    "title": "What moves your daily average",
+    "intro": "Each full sensor day's average, set against the night and the day before."
+  },
+  "disclaimer": "Pulse isn't a medical device. These numbers describe your readings and don't diagnose; talk to a clinician about readings that worry you."
+}

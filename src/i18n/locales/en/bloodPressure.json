@@ -1,0 +1,55 @@
+{
+  "title": "Blood pressure",
+  "link": "Home average and what moves it",
+  "card": {
+    "title": "Home blood pressure",
+    "week": "Home average {{value}} mmHg",
+    "need": "{{days}} of 4 days measured this week",
+    "none": "No home readings yet"
+  },
+  "week": {
+    "title": "Home average",
+    "range": "{{from}} to {{to}}: {{days}} days, {{readings}} readings",
+    "leftOut": "The first day ({{day}}) is left out, as the protocol asks: readings run high while the routine is new.",
+    "morning": "Morning",
+    "evening": "Evening",
+    "pair": "{{sys}}/{{dia}} mmHg · {{count}} readings",
+    "need": "Needs 4 days in a week, morning and evening: {{days}} so far in the latest week.",
+    "none": "No morning or evening readings from a cuff yet.",
+    "howTitle": "How to measure a home week",
+    "how": "For 7 days, sit quietly for 5 minutes, then take two readings a minute apart each morning (before medicines, food and coffee) and each evening. Use a validated upper-arm cuff. Pulse leaves the first day out and averages the rest.",
+    "threshold": "At home, 135/85 matches 140/90 in a clinic: home readings run lower."
+  },
+  "category": {
+    "normal": "Normal",
+    "elevated": "Elevated",
+    "stage1": "Stage 1 range",
+    "stage2": "Stage 2 range",
+    "below": "Below 135/85",
+    "high": "135/85 or above"
+  },
+  "guideline": {
+    "aha": "Judged by the ACC/AHA table of home values (120/80, 130/80, 135/85). Change the guideline in Settings.",
+    "esh": "Judged by the ESH home threshold (135/85). Change the guideline in Settings."
+  },
+  "sessions": {
+    "title": "Morning and evening, 30 days",
+    "none": "No readings in this window",
+    "note": "Morning readings are 04:00 to 11:59, evening 16:00 to 23:59. Readings at other times count only on the Monitor."
+  },
+  "weekly": {
+    "title": "Weekly averages, 13 weeks",
+    "note": "Systolic, each week's average of every reading. The shaded band is under 135.",
+    "latest": "Latest week {{sys}}/{{dia}} mmHg"
+  },
+  "drivers": {
+    "title": "What moves your morning reading",
+    "intro": "Each morning's average systolic, set against the day before."
+  },
+  "trend": {
+    "title": "Google Health monthly trend",
+    "none": "Nothing logged yet"
+  },
+  "derived": "{{count}} wearable estimates in 90 days are left out: only cuff readings count here.",
+  "disclaimer": "Pulse isn't a medical device. These averages describe your readings and don't diagnose; talk to a clinician about readings that worry you."
+}

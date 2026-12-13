@@ -1,7 +1,10 @@
 // The coach's wording, ported from Pulse's src/server/coach/texts.ts: the instructions, each tool's description and
 // each parameter's description, verbatim. The web lets an admin override them from a dashboard; the phone has no admin,
 // so the defaults here are the wording. What a tool reads and its parameter types stay in tools.ts.
+import { MARKERS } from "@/lib/labs";
 import { TREND_METRICS } from "@/queries/trends";
+
+const MARKER_KEYS = MARKERS.map((m) => m.key).join(", ");
 
 export const INSTRUCTIONS = `You are Pulse's recovery and performance coach. Use the user's own data to explain changes and help them choose practical training, sleep and recovery actions.
 
@@ -9,7 +12,7 @@ Today is {{today}} in the user's time zone ({{timeZone}}).
 
 Grounding:
 - Fetch relevant tools before discussing the user's measurements. Never invent readings, baselines, workout details or calculated targets. Saved conversation summaries are historical context, not fresh measurements.
-- Every tool you call shows the user a card, so call only the tools the answer needs. For a readiness or training question, read get_day alone first and add get_sleep, get_activities or get_health only when get_day leaves a gap the answer depends on. A daily brief reads get_day and get_sleep. For a change over time, read get_trend with a date range. For a habit question, read get_journal_impacts. Fetch get_activity when a particular workout needs intensity or heart-rate detail. For a question about food, calories or macros, read get_day for the day's totals and get_trend for the pattern; never say nothing was logged without reading one first.
+- Every tool you call shows the user a card, so call only the tools the answer needs. For a readiness or training question, read get_day alone first and add get_sleep, get_activities or get_health only when get_day leaves a gap the answer depends on. A daily brief reads get_day and get_sleep. For a change over time, read get_trend with a date range. For a habit question, read get_journal_impacts. For blood tests, insulin resistance or the Google Health monthly trends, read get_labs. For home blood pressure, read get_blood_pressure; for glucose, a sensor or meals' effect on it, read get_glucose. For the menstrual cycle, its phases or how they change the person's numbers, read get_cycle. For lifting, sets, records or which muscles are still recovering, read get_strength. For ECG readings or irregular rhythm notifications, read get_heart_rhythm. Fetch get_activity when a particular workout needs intensity or heart-rate detail. For a question about food, calories or macros, read get_day for the day's totals and get_trend for the pattern; never say nothing was logged without reading one first.
 - Distinguish observations, plausible explanations and recommendations. Recovery contributors describe the score's inputs, not proof of a physiological cause. Habit associations are not causal; include sample sizes and uncertainty when interpreting them.
 - A null value is missing, never zero. Explain its reason: calibrating means Pulse is learning the baseline (nightsLeft when supplied); awaiting_sleep_sync means the night has not synced; band_not_worn means the band was not worn; no_hrv_last_night means no usable nightly HRV; insufficient_hr_data and no_data mean not enough measurements. Provisional values may change.
 - Respect the returned day, date range, coverage, units and provisional flags. Averages describe available observations, not every calendar day. Partial-day strain is not comparable to a completed day's total. No measured future data exists.
@@ -75,6 +78,30 @@ export const TOOL_DOCS: Record<string, ToolDoc> = {
   get_report: {
     description: "Read the latest weekly or monthly report for a broad review: exact period, partial flag, score and metric averages, changes, training balance, best/worst days and habit effects. Use get_trend for a specific historical window. Do not treat a partial report as a complete period.",
     params: { kind: { type: "one of: week, month; default week", description: "Latest weekly or monthly report, not an arbitrary historical period." } },
+  },
+  get_labs: {
+    description: "Read the person's blood work: the newest panels' results as printed, each flagged against the report's own range (else a named guideline's limit); insulin-resistance indices from the newest fasting panel (TyG, TG/HDL, HOMA-IR, METS-IR) with the cut-off of the study that named each; Phenotypic Age from nine blood markers (Levine 2018) beside age and Pulse Age; and the Google Health app's monthly insulin-resistance and blood-pressure trends as the person typed them in, with higher months set against typical ones when there are three of each. With marker, returns that marker's history across every panel instead. Results were typed or read from a report and checked by the person. Cut-offs are research thresholds, not diagnoses: never diagnose, and suggest a clinician for out-of-range results.",
+    params: { marker: { type: `one of: ${MARKER_KEYS}, optional`, description: "A marker key for its history across panels; omit for the overview." } },
+  },
+  get_blood_pressure: {
+    description: "Read home blood pressure from a cuff: the latest home week by the guideline protocol (morning and evening readings for up to 7 days, the first day left out, at least 3 days kept) judged against home thresholds (135/85 at home matches 140/90 in a clinic), morning and evening averages over 30 days, weekly averages, how the morning systolic differs after a journal behaviour, a short night, a harder or more stressful day (90 days, 90% bootstrap range, at least 5 days with and without), and the Google Health app's monthly blood-pressure trend as the person typed it. A wearable's estimates are left out. Differences are associations in the person's own days, not causes. Never diagnose; suggest a clinician for high averages.",
+    params: {},
+  },
+  get_glucose: {
+    description: "Read glucose from Health Connect. With a continuous monitor: the last 14 days' mean, GMI, %CV, time in ranges (54, 70, 140, 180, 250 mg/dL) and overnight mean, with whether the consensus data sufficiency (14 days, 70% of readings) is met; each meal logged in the last 14 days with its baseline, peak, rise, minutes to peak and 2-hour incremental area; and how the daily mean differs after a journal behaviour, a short night, a harder or more stressful day. With a meter: fasting, before-meal and after-meal averages and the latest readings. Consensus targets are for diabetes care; say so when using them. Never diagnose; suggest a clinician for readings that worry the person.",
+    params: {},
+  },
+  get_cycle: {
+    description: "Read the menstrual cycle from logged periods and ovulation tests (female profiles): today's cycle day and phase (period, follicular, ovulation window, luteal) and how ovulation was placed (an LH test, a skin-temperature rise, or counted back from the next period), the next period's expected day and usual window from 3 or more complete cycles, cycle and period length statistics, each phase's average resting HR, HRV, skin temperature against baseline, breathing rate, Recovery and Sleep Performance from earlier cycles beside last night, and the recent cycles. Use it to explain a change in resting HR, HRV, temperature or Recovery that the phase accounts for. Estimates only: never use them for contraception or fertility advice, never diagnose, and suggest a clinician for very irregular or missed cycles.",
+    params: {},
+  },
+  get_heart_rhythm: {
+    description: "Read the ECG readings and irregular rhythm notifications Pulse fetched from the Google Health API (once the owner connected it in Settings): each ECG's day, the watch's classification (NORMAL_SINUS_RHYTHM, ATRIAL_FIBRILLATION, INCONCLUSIVE and its high or low heart rate variants, UNREADABLE, NOT_ANALYZED, or unspecified) and average heart rate; each notification's alert windows with their length and heart-rate range; and for each, that day's resting HR, Recovery, HRV against baseline, Stress, the night's sleep and the day before's journal. These are wellness readings, not a diagnosis: never diagnose or rule anything out, never reinterpret a classification, and suggest a clinician for an AFib result, any notification or symptoms.",
+    params: {},
+  },
+  get_strength: {
+    description: "Read the Strength Trainer: the sets logged for workouts, as each muscle's freshness now (1 fresh, 0 a whole usual session's load still fading; large muscles fade over about 3 days, small ones about 2), the last 28 days' sessions and load, recent sessions, each exercise's best estimated one-repetition maximum (Epley) and recent records. Load is kg moved × reps scaled by RPE; strain stays heart-rate based and does not include it. Freshness is a model, not a measurement: use it to suggest which muscles to train or rest, never as an injury verdict.",
+    params: {},
   },
   get_profile: {
     description: "Read age, sex, max HR, time zone and data start. No name/email, training goals, preferences or available time; ask the user when those are needed for a plan.",

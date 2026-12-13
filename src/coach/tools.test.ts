@@ -239,3 +239,114 @@ describe("coach nutrition", () => {
     expect(coachInstructions(ctx)).toMatch(/nutrition|food|calorie/i);
   });
 });
+
+describe("blood work", () => {
+  it("get_labs reads this person's panels, indices and trends, and says what is missing", async () => {
+    const empty = await call((await blank()).get_labs, {});
+    expect(empty).toMatchObject({ panels: [], olderPanels: 0, insulinResistance: null, phenotypicAge: { years: null, reason: "no_data" }, googleHealthTrends: { insulinResistance: [], bloodPressure: [] } });
+    expect((empty.phenotypicAge as { missingMarkers: string[] }).missingMarkers).toHaveLength(9);
+
+    const s = new MemoryStore();
+    const data = { lab: "City Lab", fasting: true, via: "manual", markers: [{ key: "glucose", value: 104, unit: "mg/dL" }, { key: "triglycerides", value: 150, unit: "mg/dL" }, { key: "hdl", value: 50, unit: "mg/dL" }, { key: "crp", value: 0.5, unit: "mg/L", cmp: "<" }] };
+    await s.addLoggedEntries([
+      { id: "p1", type: "lab-panel", ts: NOW - 30 * 86400, day: "2026-09-02", data, createdAt: NOW, source: "pulse" },
+      { id: "trend:ir:2026-08", type: "ir-trend", ts: NOW - 60 * 86400, day: "2026-08-01", data: { month: "2026-08", level: "higher", text: "Higher than typical" }, createdAt: NOW, source: "pulse" },
+    ]);
+    const tools = coachTools(await ctxFor(s));
+    const r = await call(tools.get_labs, {});
+    expect(r.panels).toHaveLength(1);
+    expect(r.panels?.[0]).toMatchObject({ day: "2026-09-02", lab: "City Lab", fasting: true });
+    expect(r.panels?.[0].results).toContainEqual({ marker: "Glucose", value: 104, unit: "mg/dL", flag: "high", range: { low: 70, high: 99, unit: "mg/dL", from: "guideline ada" } });
+    expect(r.panels?.[0].results).toContainEqual(expect.objectContaining({ marker: "C-reactive protein", printedAs: "<0.5" }));
+    expect(r.insulinResistance?.indices.find((i) => i.index === "tyg")).toMatchObject({ value: 8.96, aboveCutoff: true });
+    expect(r.insulinResistance?.indices.find((i) => i.index === "metsIr")).toMatchObject({ value: null, needs: "bmi" });
+    expect(r.googleHealthTrends?.insulinResistance).toEqual([{ month: "2026-08", level: "higher", text: "Higher than typical" }]);
+
+    expect(await call(tools.get_labs, { marker: "glucose" })).toEqual({ marker: "Glucose", unit: "mg/dL", guideline: { low: 70, high: 99, source: "ada" }, history: [{ day: "2026-09-02", value: 104, flag: "high" }] });
+    expect(await call(tools.get_labs, { marker: "hba1c" })).toMatchObject({ marker: "HbA1c", history: [] });
+    expect(defaultTexts("instructions")).toContain("get_labs");
+    expect(defaultTexts("tool.get_labs")).toMatch(/not diagnoses/);
+  });
+});
+
+describe("blood pressure and glucose", () => {
+  const at = (day: string, time: string) => Date.parse(`${day}T${time}:00+05:30`) / 1000;
+  const back = (n: number) => new Date(Date.parse(`${TODAY}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+
+  it("get_blood_pressure reads the home week and says when it is short", async () => {
+    expect(await call((await blank()).get_blood_pressure, {})).toMatchObject({ homeWeek: { average: null, reason: "not_enough_data", measuredDaysInLatestWeek: 0 }, weeklyAverages: [], googleHealthTrend: [] });
+    const s = new MemoryStore();
+    const rows = [];
+    for (let i = 4; i >= 0; i--) for (const [time, sys] of [["07:00", 128], ["21:00", 122]] as const) rows.push({ id: `${i}${time}`, ts: at(back(i), time), day: back(i), systolicMmhg: i === 4 ? 150 : sys, diastolicMmhg: 80, quality: "direct" as const, importedAt: NOW });
+    await s.upsertBloodPressure(rows);
+    const r = await call(coachTools(await ctxFor(s)).get_blood_pressure, {});
+    expect(r.homeWeek).toMatchObject({ days: 4, readings: 8, firstDayLeftOut: back(4), average: { systolic: 125, diastolic: 80, readings: 8 }, morning: { systolic: 128 }, evening: { systolic: 122 }, category: "stage1" });
+    expect(defaultTexts("instructions")).toContain("get_blood_pressure");
+    expect(defaultTexts("tool.get_blood_pressure")).toMatch(/Never diagnose/);
+  });
+
+  it("get_glucose reads meter readings by their relation to a meal", async () => {
+    expect(await call((await blank()).get_glucose, {})).toMatchObject({ source: null, reason: "no_data", last14Days: null, meals: [], meter: null });
+    const s = new MemoryStore();
+    await s.upsertGlucose([
+      { id: "a", ts: at(back(2), "07:00"), day: back(2), mgdl: 94, specimenSource: "CAPILLARY_BLOOD", mealType: null, relationToMeal: "FASTING", sourceApplication: null },
+      { id: "b", ts: at(back(1), "07:00"), day: back(1), mgdl: 98, specimenSource: "CAPILLARY_BLOOD", mealType: null, relationToMeal: "FASTING", sourceApplication: null },
+    ]);
+    const r = await call(coachTools(await ctxFor(s)).get_glucose, {});
+    expect(r).toMatchObject({ source: "meter", last14Days: null, meter: { fasting: { meanMgdl: 96, readings: 2 }, beforeMeal: null } });
+    expect(r.meter?.latest.map((x) => x.mgdl)).toEqual([98, 94]);
+    expect(defaultTexts("tool.get_glucose")).toMatch(/Never diagnose/);
+  });
+});
+
+describe("cycle", () => {
+  it("get_cycle reads logged periods on a female profile and says why it can't otherwise", async () => {
+    expect(await call((await blank()).get_cycle, {})).toEqual({ cycle: null, reason: "not_female_profile" });
+    const s = new MemoryStore();
+    const period = (start: string, end: string): LoggedEntryRow => ({ id: `p-${start}`, type: "menstrual-period", ts: Date.parse(`${start}T00:00:00+05:30`) / 1000, day: start, data: { start, end, flow: "MEDIUM" }, createdAt: NOW, source: "pulse" });
+    const female = async () => ({ ...(await ctxFor(s)), profile: { ...PROFILE, sex: "female" as const } });
+    expect(await call(coachTools(await female()).get_cycle, {})).toEqual({ cycle: null, reason: "no_data" });
+    await s.addLoggedEntries([period("2026-06-10", "2026-06-14"), period("2026-07-08", "2026-07-12"), period("2026-08-05", "2026-08-09"), period("2026-09-02", "2026-09-06"), period("2026-09-30", "2026-10-02")]);
+    const r = await call(coachTools(await female()).get_cycle, {});
+    expect(r.today).toMatchObject({ cycleDay: 3, started: "2026-09-30", phase: "menstrual" });
+    expect(r.nextPeriod).toEqual({ expected: "2026-10-28", usualWindow: ["2026-10-28", "2026-10-28"], daysLate: 0 });
+    expect(r.stats).toMatchObject({ cycles: 4, medianLength: 28 });
+    expect(r.recentCycles?.[0]).toMatchObject({ start: "2026-09-30", lengthDays: null });
+    expect(defaultTexts("tool.get_cycle")).toMatch(/never use them for contraception/);
+  });
+});
+
+describe("strength", () => {
+  it("get_strength reads logged sets and says why it can't without them", async () => {
+    expect(await call((await blank()).get_strength, {})).toEqual({ strength: null, reason: "no_sets_logged" });
+    const s = new MemoryStore();
+    // Two imported strength workouts; sets count only with their workout still there.
+    await s.upsertExercises([
+      { id: "w1", day: "2026-09-28", startTs: NOW - 4 * 86_400, endTs: NOW - 4 * 86_400 + 3600, type: "strength", name: null, calories: null, distanceM: null },
+      { id: "w2", day: TODAY, startTs: NOW - 3600, endTs: NOW, type: "strength", name: null, calories: null, distanceM: null },
+    ]);
+    await s.workouts.putSets("w1", [{ id: "a", workoutId: "w1", exerciseId: "bench_press", setIndex: 0, reps: 5, weightKg: 100, rpe: null, ts: NOW - 4 * 86_400 }]);
+    await s.workouts.putSets("w2", [{ id: "b", workoutId: "w2", exerciseId: "bench_press", setIndex: 0, reps: 5, weightKg: 105, rpe: null, ts: NOW - 3600 }]);
+    const r = await call(coachTools(await ctxFor(s)).get_strength, {});
+    expect(r.last28Days).toEqual({ sessions: 2, loadKg: 1025 });
+    expect(r.records).toEqual([{ name: "Bench press", day: TODAY, e1rmKg: 122.5, previousKg: 116.7 }]);
+    expect(r.exercises?.[0]).toMatchObject({ name: "Bench press", sessions: 2, bestE1rmKg: 122.5 });
+    expect(r.muscleFreshness?.chest).toBeLessThan(1);
+  });
+});
+
+describe("heart rhythm", () => {
+  it("get_heart_rhythm reads fetched records without the trace", async () => {
+    expect(await call((await blank()).get_heart_rhythm, {})).toEqual({ heartRhythm: null, reason: "not_connected_or_no_records" });
+    const s = new MemoryStore();
+    await s.upsertHealthRecords([
+      { id: "ecg:a", kind: "ecg", ts: NOW - 3600, day: TODAY, data: { result: "NORMAL_SINUS_RHYTHM", avgBpm: 64, hz: 250, scale: 1000, lead: 1, waveform: "AAABAA==" } },
+      { id: "irn:n", kind: "irn", ts: NOW - 7200, day: TODAY, data: { alertWindows: [{ start: NOW - 7200, end: NOW - 6600, beats: [{ t: NOW - 7100, bpm: 90 }, { t: NOW - 7000, bpm: 120 }] }], endTs: NOW - 6600 } },
+    ]);
+    const r = await call(coachTools(await ctxFor(s)).get_heart_rhythm, {});
+    expect(r.ecgReadings?.[0]).toMatchObject({ day: TODAY, result: "NORMAL_SINUS_RHYTHM", avgBpm: 64, traceKept: true });
+    expect(r.irregularRhythmNotifications?.[0].alertWindows).toEqual([{ minutes: 10, minBpm: 90, maxBpm: 120 }]);
+    expect(JSON.stringify(r)).not.toContain("AAABAA");
+    expect(defaultTexts("tool.get_heart_rhythm")).toMatch(/not a diagnosis/);
+  });
+});

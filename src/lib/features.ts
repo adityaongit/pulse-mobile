@@ -7,8 +7,8 @@ export const FEATURES = {
   startActivity: false,
   /** Add a past workout by hand (type picker, start and end). Pulse can't write a workout to Google Health. */
   logActivity: false,
-  /** Log a strength session exercise by exercise. */
-  strengthTrainer: false,
+  /** Log a strength session exercise by exercise (src/screens/strength, docs/algorithms/muscular-load.md). */
+  strengthTrainer: true,
   /** Share a live workout card. */
   liveShare: false,
   /** A multi-day coaching plan with progress. */
@@ -20,6 +20,6 @@ export const FEATURES = {
   /** Health's Blood Pressure Insights (Beta), an estimate from wearable signals. Pulse shows cuff readings from Health
    * Connect (Health Monitor) but estimates nothing. */
   bloodPressure: false,
-  /** An activity's strain split into cardio and muscular load. Pulse measures heart rate only. */
-  muscularLoad: false,
+  /** A strength session's muscular load beside its heart-rate strain, from the sets logged (strain itself stays heart-rate based). */
+  muscularLoad: true,
 } as const

@@ -228,5 +228,11 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     );
   }
   if (name === "get_profile") return <BasedOn bare href="/settings?s=profile">{t("evidence.profile")}</BasedOn>;
+  if (name === "get_labs") return <BasedOn bare href="/labs">{i18n.t("labs:title")}</BasedOn>;
+  if (name === "get_blood_pressure") return <BasedOn bare href="/health/blood-pressure">{i18n.t("bloodPressure:title")}</BasedOn>;
+  if (name === "get_glucose") return <BasedOn bare href="/health/glucose">{i18n.t("glucose:title")}</BasedOn>;
+  if (name === "get_cycle") return <BasedOn bare href="/health/cycle">{i18n.t("cycle:title")}</BasedOn>;
+  if (name === "get_heart_rhythm") return <BasedOn bare href="/irn">{i18n.t("googleHealth:irn.title")}</BasedOn>;
+  if (name === "get_strength") return <BasedOn bare href="/strength/history">{i18n.t("strength:page.title")}</BasedOn>;
   return null;
 }

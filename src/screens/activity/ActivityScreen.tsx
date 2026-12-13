@@ -1,6 +1,7 @@
 // Activity `/activity/[id]` (spec §7.4). No date switcher; back falls back to that day's Strain. Ported from pulse
-// src/app/(app)/activity/[id]/{page,loading}.tsx. Left out while their flags are off
-// (src/lib/features.ts): WorkoutBanner (FEATURES.strengthTrainer) and the cardio / muscular split (FEATURES.muscularLoad).
+// src/app/(app)/activity/[id]/{page,loading}.tsx. A strength workout gets the Strength Trainer's section
+// (src/screens/strength/StrengthSection.tsx): the banner that opens the set logger, or once sets are logged, their muscular
+// load beside the heart-rate strain (FEATURES.strengthTrainer, FEATURES.muscularLoad).
 import { ScrollView, useWindowDimensions, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useLocalSearchParams } from "expo-router"
@@ -35,6 +36,7 @@ import { cardInfoFor } from "@/screens/sleep/cardInfoFor"
 import { InfoButton } from "@/ui/shells/InfoButton"
 import { activityCostInfo, ActivityCostCard, measured } from "./ActivityCost"
 import { ActivityMenu } from "./ActivityMenu"
+import { StrengthSection } from "../strength/StrengthSection"
 import { ActivityCoach } from "../coach/ActivityCoach"
 import { coachReady } from "@/coach/providers"
 import { useCoachSetup } from "@/coach/session"
@@ -114,6 +116,7 @@ export function ActivityScreen() {
               <StatTiles tiles={tiles} />
             </SectionShell>
           ),
+          <StrengthSection key="strength" activityId={vm.id} startTs={vm.start / 1000} strength={vm.kind === "strength"} />,
           // Titled sections like Key statistics beside them, each only with a value.
           !noHr && vm.trainingEffect && <TrainingEffectCard key="te" te={vm.trainingEffect} />,
           !noHr && vm.hrr.value && (

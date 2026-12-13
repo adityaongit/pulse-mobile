@@ -1,11 +1,13 @@
 // My Day's "+": a white key that opens the action menu (the reference app, home-08), ported from pulse
 // (app)/_lib/PlusMenu.tsx. On a phone the menu is a sheet route (app/plus.tsx) instead of a dropdown under the key,
 // and the key does not turn into an X while it is open. Start activity records a workout on the phone
-// (docs/workout-tracker/whoop-ui.md); entries without a data source in Pulse (Strength trainer, Share live) are left out.
+// (docs/workout-tracker/whoop-ui.md); Strength trainer opens the Strength page (FEATURES.strengthTrainer). Share live has
+// no data source in Pulse and is left out.
 import { View } from "react-native";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { NotebookPen, Plus, Timer } from "lucide-react-native";
+import { Dumbbell, NotebookPen, Plus, Timer } from "lucide-react-native";
+import { FEATURES } from "@/lib/features";
 import { Gradient } from "@/ui/Gradient";
 import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
@@ -38,7 +40,7 @@ export function PlusKey({ label }: { label: string }) {
 
 /** The sheet's body: Start activity records a workout, "Complete your journal" opens the check-in. */
 export function PlusPage({ label }: { label: string }) {
-  const { t } = useTranslation(["home", "workouts"]);
+  const { t } = useTranslation(["home", "workouts", "strength"]);
   const item = "h-12 flex-row items-center gap-3 rounded-xl px-3";
   return (
     <TaskPage title={label}>
@@ -48,6 +50,12 @@ export function PlusPage({ label }: { label: string }) {
           <Icon icon={Timer} size={20} tone="foreground-secondary" strokeWidth={1.75} />
           <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{t("workouts:home.start")}</Text>
         </Press>
+        {FEATURES.strengthTrainer && (
+          <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => router.replace("/strength/history" as Href)} className={item}>
+            <Icon icon={Dumbbell} size={20} tone="foreground-secondary" strokeWidth={1.75} />
+            <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{t("strength:plus")}</Text>
+          </Press>
+        )}
         {/* Replaces the menu with the check-in rather than stacking a second sheet on it. */}
         <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => router.replace("/checkin" as Href)} className={item}>
           <Icon icon={NotebookPen} size={20} tone="foreground-secondary" strokeWidth={1.75} />

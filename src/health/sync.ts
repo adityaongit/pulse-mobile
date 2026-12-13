@@ -11,6 +11,7 @@ import {
   createBloodPressureDiagnostics,
   mapBloodPressure,
   mapDailyValuesSteps,
+  mapGlucose,
   SOURCE_DAILY_KEYS,
   mapExercisesSteps,
   mapExternalEntries,
@@ -60,9 +61,10 @@ export { forgetChanges };
  * equivalent sport codes and every strength code; a workout recorded in Pulse, then the longest copy, is the one kept.
  * 12: overlapping sleep from two apps is kept once, the longest copy (#121); a night written as parts with awake gaps of
  * up to three hours between 22:00 and 06:00 is one night (#122); lean body mass and weight give body fat when no
- * body-fat reading came (#120).
+ * body-fat reading came (#120). 13: every blood glucose reading is kept as its own row (meal responses, time in range),
+ * beside the day means.
  */
-export const IMPORT_VERSION = 12;
+export const IMPORT_VERSION = 13;
 
 /**
  * How far before the window's first local midnight the reads start. Health Connect returns a record only to a read whose
@@ -162,8 +164,9 @@ const recordStart = (r: { time?: string; startTime?: string }): number | null =>
 };
 
 /**
- * The earliest day of a stored workout, night or log made from one of the deleted Health Connect records (their ids are
- * Health Connect's own; a log's carries a `hc-<kind>-` prefix), or null when Pulse holds none of them.
+ * The earliest day of a stored workout, night, log, blood pressure or glucose reading made from one of the deleted Health
+ * Connect records (their ids are Health Connect's own; a log's carries a `hc-<kind>-` prefix), or null when Pulse holds
+ * none of them.
  */
 export async function dayOfStoredRecords(store: Store, deletedIds: readonly string[]): Promise<string | null> {
   if (!deletedIds.length) return null;
@@ -175,6 +178,9 @@ export async function dayOfStoredRecords(store: Store, deletedIds: readonly stri
   for (const s of await store.allSessions()) if (gone.has(s.id)) take(s.day);
   for (const e of await store.allExercises()) if (gone.has(e.id)) take(e.day);
   for (const l of await store.loggedEntries(0, Number.MAX_SAFE_INTEGER)) if (l.source === "health_connect" && gone.has(l.id.replace(/^hc-[a-z]+-/, ""))) take(l.day);
+  for (const b of await store.allBloodPressure()) if (gone.has(b.id)) take(b.day);
+  // A sensor writes hundreds of readings a day: looked up by id, not read whole.
+  for (const day of await store.glucoseDays(deletedIds)) take(day);
   return earliest;
 }
 
@@ -477,6 +483,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     const external = inWindow(mapExternalEntries(input, tz));
     const bpDiag = createBloodPressureDiagnostics();
     const bpReadings = inWindow(mapBloodPressure(input.BloodPressure ?? [], tz, nowTs, bpDiag));
+    const glucose = inWindow(mapGlucose(input.BloodGlucose ?? [], tz));
 
     // Every HRV sample (the Pulse engine labels them by sleep stage); their days rerun stage 1.
     const hrv = mapHrv(input.HeartRateVariabilityRmssd ?? []);
@@ -514,6 +521,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     await store.replaceDailyValues({ from: fromDay, to: today }, replaced, dailyValues);
     if (metrics.length) await store.upsertMetrics(metrics);
     if (bpReadings.length) await store.upsertBloodPressure(bpReadings);
+    if (glucose.length) await store.upsertGlucose(glucose);
     await store.replaceExternalEntries({ from: fromDay, to: today }, external);
     if (dirty.length) await store.markIntradayDirty(dirty);
     counts.sessions = sessions.length;
@@ -525,6 +533,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     counts.metrics = metrics.length;
     counts.bloodPressure = bpReadings.length;
     counts["bloodPressure:rejected"] = bpDiag.rejected;
+    counts.glucose = glucose.length;
     done++;
 
     for (const type of skipped) warnings.push(skippedWarning(type));

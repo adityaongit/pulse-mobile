@@ -20,6 +20,7 @@ import { statProps, TodayVsLegend } from "@/screens/_lib/view"
 import { WeeklyTrends, WeeklyTrendsSkeleton } from "@/screens/trends/WeeklyTrends"
 import { useScreen } from "@/screens/useScreen"
 import { HrvStatusCard } from "@/screens/health/HrvStatusCard"
+import { CycleNote } from "@/screens/health/CycleNote"
 import { BehaviorInsights } from "./BehaviorInsights"
 import { DialDetailSkeleton, Divided, ScreenError } from "./shared"
 
@@ -66,7 +67,7 @@ export function RecoveryScreen() {
       }
       insight={vm.insight ? <InsightCard body={vm.insight} action={{ label: t("exploreInsights"), href: trendHref("recovery", { d, today }) }} /> : null}
       primary={<BehaviorInsights chips={extras.behaviors} href={dayHref("/journal/insights", d, today)} />}
-      secondary={[<HrvStatusCard key="hrv" d={d} />]}
+      secondary={[<HrvStatusCard key="hrv" d={d} />, ...(d === today ? [<CycleNote key="cycle" />] : [])]}
       footer={<WeeklyTrends cards={weekly} d={d} today={today} />}
     />
   )
