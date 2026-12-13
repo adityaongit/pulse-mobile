@@ -5,10 +5,13 @@ export const API = "https://health.googleapis.com/v4";
 
 /**
  * consent: no usable token (never granted, or the grant lapsed); scope: a scope is missing; not_linked: the Google
- * account has no Google Health profile (or a Fitbit account not yet migrated); rate_limited, network, server: try later;
- * unavailable: no native module or no activity; cancelled: the owner closed the consent screen; failed: anything else.
+ * account has no Google Health profile (or a Fitbit account not yet migrated); setup: Google doesn't know this build (no
+ * Android OAuth client for its package name and SHA-1); api_off: the Google Health API isn't enabled in the OAuth
+ * client's Cloud project; rate_limited, network, server: try later; unavailable: no native module or no activity;
+ * cancelled: the consent screen closed without consent (the owner's choice, or Google's "Access blocked" page);
+ * failed: anything else.
  */
-export type GoogleProblem = "consent" | "scope" | "not_linked" | "rate_limited" | "network" | "server" | "unavailable" | "cancelled" | "failed";
+export type GoogleProblem = "consent" | "scope" | "not_linked" | "setup" | "api_off" | "rate_limited" | "network" | "server" | "unavailable" | "cancelled" | "failed";
 
 export class GoogleError extends Error {
   constructor(
@@ -19,15 +22,16 @@ export class GoogleError extends Error {
   }
 }
 
-/** The phone couldn't give a token: `code` is the native module's (CANCELLED, UNAVAILABLE, BUSY, NETWORK, FAILED). */
+/** The phone couldn't give a token: `code` is the native module's (CANCELLED, UNAVAILABLE, BUSY, NETWORK, DEVELOPER, FAILED). */
 export class GoogleAuthError extends Error {
   constructor(readonly code: string) {
     super(code);
   }
 }
 
+const AUTH_PROBLEMS: Record<string, GoogleProblem> = { CANCELLED: "cancelled", UNAVAILABLE: "unavailable", NETWORK: "network", DEVELOPER: "setup" };
 /** The problem a native authorization code means. */
-export const authProblem = (code: string): GoogleProblem => (code === "CANCELLED" ? "cancelled" : code === "UNAVAILABLE" ? "unavailable" : code === "NETWORK" ? "network" : "failed");
+export const authProblem = (code: string): GoogleProblem => AUTH_PROBLEMS[code] ?? "failed";
 
 export type GoogleDeps = {
   fetch: typeof fetch;
@@ -52,6 +56,8 @@ export function problemOf(status: number, body: unknown): GoogleProblem {
   const reasons = (e?.details ?? []).map((d) => d?.reason).filter(Boolean);
   if (reasons.includes("ACCOUNT_NOT_LINKED") || (status === 400 && e?.status === "FAILED_PRECONDITION")) return "not_linked";
   if (status === 401) return "consent";
+  // The token's Cloud project (the one holding the Android OAuth client) hasn't enabled the Google Health API.
+  if (status === 403 && (reasons.includes("SERVICE_DISABLED") || /has not been used in project/.test(e?.message ?? ""))) return "api_off";
   // A legacy Fitbit account that consented before migrating to a Google Health profile.
   if (status === 403 && /UberMint|GaiaMint/.test(e?.message ?? "")) return "not_linked";
   if (status === 403) return "scope";

@@ -8,7 +8,7 @@ import type { GoogleProblem } from "@/google/client";
 import { googleDeps, revokeGoogle } from "@/google/auth";
 import { syncGoogleHealth, type GoogleSyncResult } from "@/google/sync";
 import { report } from "@/lib/telemetry";
-import { googleAuthAvailable } from "../../modules/pulse-google";
+import { androidClient, googleAuthAvailable } from "../../modules/pulse-google";
 
 export const GOOGLE_KEY = "pulse.google";
 export type GoogleStatus = { connected: boolean; lastFetchedAt: number | null; problem: GoogleProblem | null; counts: { ecg: number; irn: number } | null };
@@ -39,6 +39,8 @@ const loaded: Promise<void> = AsyncStorage.getItem(GOOGLE_KEY)
   .catch(() => {});
 
 export const googleSupported = () => googleAuthAvailable();
+/** This build's package name and SHA-1, for the Android OAuth client in the owner's Google Cloud project (Settings). */
+export const googleAndroidClient = () => androidClient();
 export function useGoogleStatus() {
   return useSyncExternalStore(
     (l) => (listeners.add(l), () => listeners.delete(l)),
@@ -63,8 +65,9 @@ function fetchNow(store: Store, timeZone: string, interactive: boolean, first: b
       await set({ connected: true, lastFetchedAt: Math.floor(Date.now() / 1000), problem: null, counts: { ecg: r.ecg, irn: r.irn } });
     } else {
       reportProblem(r);
-      // A first connection that failed stays disconnected; a connected one keeps its records and shows the problem.
-      if (!first || status.connected) await set({ problem: r.problem });
+      // A connected one keeps its records and shows the problem. A first connection that failed stays disconnected and
+      // keeps why, so Settings can say what to set up (Google's "Access blocked" page ends as a cancel).
+      await set({ problem: r.problem });
     }
     return r;
   })().finally(() => {

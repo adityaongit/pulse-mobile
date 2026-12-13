@@ -5,7 +5,8 @@ card had no source after the move to Health Connect (`docs/rewrite-plan.md`). Pu
 only those, from the Google Health API (v4) on the phone. Everything else still comes from Health Connect.
 
 - No server and no client secret: the token comes from Google Play services' Authorization API
-  (`modules/pulse-google`), for the Android OAuth client registered in the owner's own Google Cloud project.
+  (`modules/pulse-google`), for the Android OAuth client registered in the owner's own Google Cloud project (a Personal
+  mode project, below).
 - No refresh token exists on the phone, and the access token (one hour) is held in memory only
   (`src/google/auth.ts`). Once the owner has consented, Play services hands out a fresh token without a screen.
 - Read-only scopes: `googlehealth.ecg.readonly` and `googlehealth.irn.readonly`.
@@ -14,6 +15,7 @@ only those, from the Google Health API (v4) on the phone. Everything else still 
 ```mermaid
 flowchart LR
   S[Settings › Google Health › Connect] --> A[Play services consent screen]
+  A -->|Access blocked, or no client for this build| P[Settings: Personal mode client for this build's package and SHA-1]
   A --> T[Access token, memory only]
   T --> I[GET users/me/identity]
   I -->|linked| E[List electrocardiogram data points]
@@ -26,23 +28,51 @@ flowchart LR
 
 ## One-time setup by the owner
 
-1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable the **Google Health API**.
-2. Configure the OAuth consent screen: user type **External**, publishing status **Testing**, your own Google account as a
-   test user. Add the scopes `https://www.googleapis.com/auth/googlehealth.ecg.readonly` and
+Pulse is installed from an APK and Google has never verified it. For an unverified app, Google lets in only the
+accounts its Cloud project allows and answers anyone else with **Access blocked** ("… has not completed the Google
+verification process", `Error 403: access_denied`). So the OAuth client goes in a **Personal mode** project: only the
+Google account that created it can authorize, with no verification, no unverified-app screen, no user cap and no 7-day
+expiry of the grant. Another account gets `client_user_mismatch`.
+
+1. Signed in with the Google account you use for Google Health, open the
+   [Personal mode onboarding page](https://console.cloud.google.com/auth/overview/personal) and create a project there.
+   Personal mode is chosen when a project is created: an External or Internal project can't switch to it.
+2. Application type **Android**: package name `in.portlabs.pulse` and the SHA-1 of the key that signed the APK you
+   install (below). Settings › Data source › Google Health shows both for the running build, with Share. No client id
+   goes into the code: Play services matches the app by package and signature.
+3. In the same project, enable the [Google Health API](https://console.cloud.google.com/apis/library/health.googleapis.com).
+   Data Access can list the scopes `https://www.googleapis.com/auth/googlehealth.ecg.readonly` and
    `https://www.googleapis.com/auth/googlehealth.irn.readonly`.
-3. Create an OAuth client of type **Android** with the package name `in.portlabs.pulse` and the SHA-1 of the key that
-   signs the build you run: the debug keystore for a development build, the release (or Play App Signing) key for a
-   release. Each key needs its own Android client. No client id goes into the code: Play services matches the app by
-   package and signature.
 4. Sign in to the Google Health app with the same Google account and create a Google Health profile, or migrate the
    legacy Fitbit account. Without a profile the API answers `400 FAILED_PRECONDITION` / `ACCOUNT_NOT_LINKED`, and
    Settings links to `https://fitbit.google.com/auth/signup`.
-5. In Pulse: Settings › Data source › Google Health › **Connect**.
+5. In Pulse: Settings › Data source › Google Health › **Connect**, and choose the same account.
 
-Limits of this setup: the scopes are Restricted, so an app in Testing serves at most 100 test users, and Google may ask
-for consent again after a few days; Pulse then shows "Google needs your consent again" and **Fetch now** opens the
-consent screen. A watch without ECG (such as the Fitbit Air) sends notifications only, and both features are available
-in some countries only.
+Google holds a package name and SHA-1 pair in one OAuth client across all of Google Cloud: delete an older Android
+client for the same pair (in an earlier project) before creating the new one.
+
+A watch without ECG (such as the Fitbit Air) sends notifications only, and both features are available in some
+countries only.
+
+### Which SHA-1
+
+The SHA-1 is the key that signed the installed APK's, whatever the build type. Settings shows it.
+
+| The APK came from | Signed with | SHA-1 |
+|---|---|---|
+| `pnpm android`, or a release from the generated `android/` (`gradlew assembleRelease`, `expo run:android --variant release`) | `android/app/debug.keystore`, the template's debug key, which prebuild also sets for release | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` |
+| `eas build` (cloud or `--local`) | The EAS project's keystore | `npx eas-cli@latest credentials` |
+| Google Play | Play App Signing | Play Console › App integrity |
+
+`~/.android/debug.keystore` signs other Android Studio projects, not this one. `apksigner verify --print-certs <apk>`
+(Android SDK build-tools) prints any APK's SHA-1. An APK signed with another key needs its own Android client, and
+Android won't install it over one signed with a different key.
+
+### An External project in Testing works too
+
+Add your Google account under Audience › Test users; without it on the list, Google answers Access blocked. Google then
+shows "Google hasn't verified this app" (tap Continue), serves at most 100 test users, and the grant ends seven days
+after consent: Pulse shows "Google needs your consent again" and **Fetch now** opens the consent screen.
 
 ## What is fetched
 
@@ -69,7 +99,10 @@ in some countries only.
 
 | Answer | Pulse |
 |---|---|
+| Consent screen closed before a first connection (Google's Access blocked page ends this way) | Stays disconnected; Settings says what Access blocked means and shows the setup |
+| Play services `DEVELOPER_ERROR` (10): no Android client for this package and SHA-1 | "Google doesn't know this build yet"; Settings shows the package name and SHA-1 to register |
 | 401 | Drops the token (`clearToken`), asks Play services for another without a screen, retries once; then "consent again" |
+| 403 `SERVICE_DISABLED` ("has not been used in project … or it is disabled") | "The Google Health API is off in your Google Cloud project", with a link to enable it |
 | 403 `MISSING_OAUTH_SCOPE` and other 403 | "Allow both ECG and irregular rhythm on the consent screen" |
 | 403 "Could not mint UberMint from GaiaMint" | A legacy Fitbit account: treated as not linked |
 | 400 `FAILED_PRECONDITION` / `ACCOUNT_NOT_LINKED` | Not connected; Settings links to the Google Health sign-up |
@@ -111,3 +144,7 @@ fetch from the background task (the Authorization API needs an activity).
   [AuthorizationResult](https://developers.google.com/android/reference/com/google/android/gms/auth/api/identity/AuthorizationResult),
   [ClearTokenRequest.Builder](https://developers.google.com/android/reference/com/google/android/gms/auth/api/identity/ClearTokenRequest.Builder).
 - OAuth: [revoking a token](https://developers.google.com/identity/protocols/oauth2/native-app#tokenrevoke).
+- Google Auth Platform: [Personal mode](https://support.google.com/cloud/answer/15544987),
+  [app audience and test users](https://support.google.com/cloud/answer/15549945),
+  [when verification is not needed](https://support.google.com/cloud/answer/13464323),
+  [unverified apps](https://support.google.com/cloud/answer/7454865).

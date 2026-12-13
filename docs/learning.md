@@ -1038,3 +1038,16 @@ token to Google's revocation endpoint: `revokeAccess` needs an `android.accounts
 doesn't return.
 
 References: [Authorize access to Google user data](https://developer.android.com/identity/authorization), [Expo Modules API: OnActivityResult](https://docs.expo.dev/modules/module-api/), [OAuth token revocation](https://developers.google.com/identity/protocols/oauth2/native-app#tokenrevoke)
+
+## The signing key an Android OAuth client matches
+
+Google's "Access blocked" and Play services' `DEVELOPER_ERROR` both come down to the owner's Cloud project: it must hold
+an Android OAuth client for the package name and the SHA-1 of the key that signed the installed APK, and for an app
+Google hasn't verified, let the account in (a Personal mode project lets in exactly its creator, with no verification and
+no 7-day expiry). Which key signed the APK depends on how it was built: prebuild signs release builds with the template's
+`android/app/debug.keystore`, EAS with its keystore, Play with its own. So `modules/pulse-google` reads it on the phone
+(`PackageManager.getPackageInfo(pkg, GET_SIGNING_CERTIFICATES).signingInfo` from API 28: each of `apkContentsSigners`
+with several signers, else the newest of `signingCertificateHistory`; `GET_SIGNATURES` below), hashes it with
+`MessageDigest.getInstance("SHA-1")`, and Settings shows it, with Share, until Google Health is connected.
+
+References: [SigningInfo](https://developer.android.com/reference/android/content/pm/SigningInfo), [Google Auth Platform: Personal mode](https://support.google.com/cloud/answer/15544987), [Authorize access to Google user data](https://developer.android.com/identity/authorization)

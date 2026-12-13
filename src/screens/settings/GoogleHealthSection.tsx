@@ -1,12 +1,14 @@
 // Settings › Data source › Google Health: connect the Google Health API for ECG readings and irregular rhythm
-// notifications (Health Connect carries neither), fetch now, disconnect, remove the records. src/state/google.ts.
+// notifications (Health Connect carries neither), fetch now, disconnect, remove the records, and what the owner's Google
+// Cloud project needs for this build. src/state/google.ts, docs/google-health-api.md.
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking, Share, View } from "react-native";
+import { Share2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ago } from "@/lib/format";
 import { useScreen } from "@/screens/useScreen";
 import { appState, appStore, dataChanged } from "@/state/app";
-import { connectGoogle, disconnectGoogle, googleSupported, syncGoogleNow, useGoogleStatus } from "@/state/google";
+import { connectGoogle, disconnectGoogle, googleAndroidClient, googleSupported, syncGoogleNow, useGoogleStatus } from "@/state/google";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
 import { haptic } from "@/ui/haptics";
@@ -16,6 +18,9 @@ import { toast } from "@/ui/Toast";
 import { BODY, ConfirmDialog, HINT, ROW, ROW_LABEL, ROW_RULE, SmallButton } from "./controls";
 
 const SIGNUP = "https://fitbit.google.com/auth/signup";
+/** Google Auth Platform's Personal mode onboarding: a project whose OAuth client only its creator's account can use. */
+const PERSONAL_MODE = "https://console.cloud.google.com/auth/overview/personal";
+const ENABLE_API = "https://console.cloud.google.com/apis/library/health.googleapis.com";
 
 export function GoogleHealthSection({ now }: { now: number }) {
   const { t } = useTranslation("googleHealth");
@@ -38,6 +43,9 @@ export function GoogleHealthSection({ now }: { now: number }) {
   };
 
   const line = g.busy ? (g.connected ? t("fetching") : t("connecting")) : !g.connected ? t("notConnected") : g.lastFetchedAt ? t("fetchedAgo", { ago: ago(g.lastFetchedAt * 1000, Math.max(now, g.lastFetchedAt * 1000)) }) : t("connected");
+  // A first connection whose consent screen closed: Google's "Access blocked" page ends the same way, so say what it means.
+  const problem = g.problem === "cancelled" && !g.connected ? t("blocked") : g.problem ? t(`problem.${g.problem}`) : null;
+  const setup = googleSupported() && (!g.connected || g.problem === "setup" || g.problem === "api_off");
 
   return (
     <SectionShell variant="card" title={t("title")}>
@@ -47,12 +55,17 @@ export function GoogleHealthSection({ now }: { now: number }) {
       </View>
       {!g.connected && <Text className={cn(BODY, "mt-3")}>{t("intro")}</Text>}
       {g.connected && !!g.counts && <Text className={cn(HINT, "mt-1")}>{t("counts", { ecg: g.counts.ecg, irn: g.counts.irn })}</Text>}
-      {!!g.problem && (
+      {!!problem && (
         <View className="mt-3 gap-2">
-          <Text className={BODY}>{t(`problem.${g.problem}`)}</Text>
+          <Text className={BODY}>{problem}</Text>
           {g.problem === "not_linked" && (
             <Button variant="secondary" size="sm" className="self-start" onPress={() => void Linking.openURL(SIGNUP)}>
               {t("linkProfile")}
+            </Button>
+          )}
+          {g.problem === "api_off" && (
+            <Button variant="secondary" size="sm" className="self-start" onPress={() => void Linking.openURL(ENABLE_API)}>
+              {t("enableApi")}
             </Button>
           )}
         </View>
@@ -74,6 +87,7 @@ export function GoogleHealthSection({ now }: { now: number }) {
         </View>
       )}
       <Text className={cn(HINT, "mt-3")}>{t("wellness")}</Text>
+      {setup && <CloudSetup />}
       {!g.connected && !!records && (
         <View className={cn(ROW, ROW_RULE, "mt-3")}>
           <View className="min-w-0 flex-1">
@@ -123,5 +137,52 @@ export function GoogleHealthSection({ now }: { now: number }) {
         }}
       />
     </SectionShell>
+  );
+}
+
+/**
+ * What the owner's Google Cloud project needs before Connect works. Google answers "Access blocked" when an app it hasn't
+ * verified asks for an account its project doesn't let in, so the OAuth client goes in a Personal mode project, as an
+ * Android client for this build's package name and SHA-1: read from the installed APK, so they are right for whatever
+ * key signed it.
+ */
+function CloudSetup() {
+  const { t } = useTranslation("googleHealth");
+  const [client] = useState(googleAndroidClient);
+  const share = () => {
+    if (client) void Share.share({ message: t("setup.shareText", { packageName: client.packageName, sha1: client.sha1.join(", ") }) }).catch(() => {});
+  };
+  return (
+    <View className={cn(ROW_RULE, "mt-4 gap-2 pt-4")}>
+      <Text className={ROW_LABEL}>{t("setup.title")}</Text>
+      <Text className={BODY}>{t("setup.body")}</Text>
+      <Text className={BODY}>{t("setup.steps")}</Text>
+      {client && (
+        <View className="mt-1 gap-2">
+          <SetupValue label={t("setup.packageName")} value={client.packageName} />
+          {client.sha1.map((sha1) => (
+            <SetupValue key={sha1} label={t("setup.sha1")} value={sha1} />
+          ))}
+        </View>
+      )}
+      <View className="mt-2 flex-row flex-wrap items-center gap-2">
+        <Button variant="secondary" size="sm" onPress={() => void Linking.openURL(PERSONAL_MODE)}>
+          {t("setup.open")}
+        </Button>
+        {client && <SmallButton label={t("setup.share")} icon={Share2} onPress={share} />}
+      </View>
+    </View>
+  );
+}
+
+/** A value to enter in the Cloud console; a long press selects and copies it. */
+function SetupValue({ label, value }: { label: string; value: string }) {
+  return (
+    <View>
+      <Text className={HINT}>{label}</Text>
+      <Text selectable className="text-[15px] leading-[22px] tabular-nums">
+        {value}
+      </Text>
+    </View>
   );
 }

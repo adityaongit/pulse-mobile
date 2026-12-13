@@ -2,6 +2,9 @@ package app.pulse.google
 
 import android.app.Activity
 import android.content.IntentSender
+import android.content.pm.PackageManager
+import android.content.pm.Signature
+import android.os.Build
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
@@ -12,6 +15,7 @@ import com.google.android.gms.common.api.Scope
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.security.MessageDigest
 
 /**
  * Access tokens for the Google Health API from Google Play services' Authorization API. The OAuth client is the Android
@@ -29,7 +33,8 @@ class PulseGoogleModule : Module() {
     /**
      * { accessToken, scopes } for `scopes`. When consent is needed: with `interactive`, Google's consent screen opens
      * and the call waits for it; without, it resolves null. Rejects with a stable code: UNAVAILABLE (no activity),
-     * BUSY, CANCELLED, NETWORK, FAILED.
+     * BUSY, CANCELLED, NETWORK, DEVELOPER (Play services found no Android OAuth client for this package and signing
+     * key), FAILED.
      */
     AsyncFunction("authorize") { scopes: List<String>, interactive: Boolean, promise: Promise ->
       val activity = appContext.currentActivity ?: return@AsyncFunction promise.reject("UNAVAILABLE", "No activity.", null)
@@ -64,7 +69,15 @@ class PulseGoogleModule : Module() {
       val promise = pending ?: return@OnActivityResult
       pending = null
       if (payload.resultCode != Activity.RESULT_OK) {
-        promise.reject("CANCELLED", "Consent was not given.", null)
+        // A closed screen is a cancel (Google's "Access blocked" page ends this way too), unless its answer says Play
+        // services found no client for this build or had no network.
+        val why = try {
+          payload.data?.let { Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(it) }
+          null
+        } catch (e: ApiException) {
+          codeOf(e)
+        }
+        promise.reject(if (why == "DEVELOPER" || why == "NETWORK") why else "CANCELLED", "Consent was not given.", null)
         return@OnActivityResult
       }
       try {
@@ -81,6 +94,14 @@ class PulseGoogleModule : Module() {
         .addOnSuccessListener { promise.resolve(null) }
         .addOnFailureListener { e -> promise.reject(codeOf(e), e.message, e) }
     }
+
+    /**
+     * What the Android OAuth client in the owner's Google Cloud project must name for Play services to match this
+     * build: { packageName, sha1 }, the SHA-1 of the certificate that signed the installed APK as AA:BB:… (one per
+     * signer). It is read from the phone, so it is right for any build: debug, a sideloaded APK, EAS or Play. Null
+     * when it can't be read.
+     */
+    Function("androidClient") { androidClient() }
   }
 
   private fun tokenOf(r: AuthorizationResult): Map<String, Any?> = mapOf("accessToken" to r.accessToken, "scopes" to r.grantedScopes)
@@ -88,8 +109,33 @@ class PulseGoogleModule : Module() {
   private fun codeOf(e: Exception): String = when ((e as? ApiException)?.statusCode) {
     CommonStatusCodes.CANCELED -> "CANCELLED"
     CommonStatusCodes.NETWORK_ERROR -> "NETWORK"
+    CommonStatusCodes.DEVELOPER_ERROR -> "DEVELOPER"
     else -> "FAILED"
   }
+
+  private fun androidClient(): Map<String, Any>? {
+    val ctx = appContext.reactContext ?: return null
+    return try {
+      val sha1 = signers(ctx.packageManager, ctx.packageName).map { sig -> MessageDigest.getInstance("SHA-1").digest(sig.toByteArray()).joinToString(":") { "%02X".format(it) } }
+      if (sha1.isEmpty()) null else mapOf("packageName" to ctx.packageName, "sha1" to sha1)
+    } catch (e: Exception) {
+      null
+    }
+  }
+
+  /** The certificates the installed APK is signed with now: each signer's, or after a key rotation the newest. */
+  @Suppress("DEPRECATION")
+  private fun signers(pm: PackageManager, name: String): List<Signature> =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      val info = pm.getPackageInfo(name, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
+      when {
+        info == null -> emptyList()
+        info.hasMultipleSigners() -> info.apkContentsSigners?.toList().orEmpty()
+        else -> listOfNotNull(info.signingCertificateHistory?.lastOrNull())
+      }
+    } else {
+      pm.getPackageInfo(name, PackageManager.GET_SIGNATURES).signatures?.toList().orEmpty()
+    }
 
   private companion object {
     const val REQUEST = 0x50ec

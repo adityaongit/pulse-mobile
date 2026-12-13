@@ -4,7 +4,13 @@
 import { requireOptionalNativeModule } from "expo";
 
 export type GoogleToken = { accessToken: string; scopes: string[] };
-type Native = { authorize(scopes: string[], interactive: boolean): Promise<GoogleToken | null>; clearToken(token: string): Promise<void> };
+/** What an Android OAuth client must name to match this build: its package name and signing certificates' SHA-1 (AA:BB:…). */
+export type AndroidClient = { packageName: string; sha1: string[] };
+type Native = {
+  authorize(scopes: string[], interactive: boolean): Promise<GoogleToken | null>;
+  clearToken(token: string): Promise<void>;
+  androidClient(): AndroidClient | null;
+};
 const native = requireOptionalNativeModule<Native>("PulseGoogle");
 
 const unavailable = () => Promise.reject(Object.assign(new Error("No native module."), { code: "UNAVAILABLE" }));
@@ -20,4 +26,16 @@ export function authorize(scopes: string[], interactive: boolean): Promise<Googl
 /** Drops a refused token from Google Play services' cache. */
 export function clearToken(token: string): Promise<void> {
   return native ? native.clearToken(token) : unavailable();
+}
+
+/**
+ * The package name and SHA-1 to register for this build in the owner's Google Cloud project, read from the installed
+ * APK's signature; null without the module or when the phone can't tell.
+ */
+export function androidClient(): AndroidClient | null {
+  try {
+    return native?.androidClient() ?? null;
+  } catch {
+    return null;
+  }
 }

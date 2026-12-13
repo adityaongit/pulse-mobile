@@ -1,5 +1,6 @@
 // The Google Health connection's state around a clear of the store: a fetch under way finishes before the clear, the
-// next fetch reads the whole history again, and a disconnect stops the quiet fetch. No phone: the fetch is a fake.
+// next fetch reads the whole history again, and a disconnect stops the quiet fetch. A first connection that failed
+// keeps its reason for Settings. No phone: the fetch is a fake.
 import { describe, expect, it, vi } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import type { GoogleSyncResult } from "@/google/sync";
@@ -13,12 +14,12 @@ const fake = vi.hoisted(() => ({
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async (k: string) => fake.storage.get(k) ?? null, setItem: async (k: string, v: string) => void fake.storage.set(k, v) },
 }));
-vi.mock("../../modules/pulse-google", () => ({ googleAuthAvailable: () => true }));
+vi.mock("../../modules/pulse-google", () => ({ googleAuthAvailable: () => true, androidClient: () => null }));
 vi.mock("@/google/auth", () => ({ googleDeps: () => ({}), revokeGoogle: fake.revoke }));
 vi.mock("@/google/sync", () => ({ syncGoogleHealth: fake.sync }));
 vi.mock("@/lib/telemetry", () => ({ report: vi.fn() }));
 
-const { disconnectGoogle, forgetGoogleRecords, refreshGoogle } = await import("./google");
+const { connectGoogle, disconnectGoogle, forgetGoogleRecords, refreshGoogle } = await import("./google");
 const OK: GoogleSyncResult = { ok: true, ecg: 1, irn: 0, rejected: 0 };
 const sinceOf = (call: number) => (fake.sync.mock.calls[call] as unknown[])[2];
 
@@ -49,5 +50,17 @@ describe("Google Health around a clear", () => {
     expect(await refreshGoogle(new MemoryStore(), "UTC")).toBe(false);
     expect(fake.sync.mock.calls.length).toBe(calls);
     expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, lastFetchedAt: null });
+  });
+
+  it("keeps why a first connection failed, still disconnected, until one succeeds", async () => {
+    // Google's "Access blocked" page ends as a closed consent screen: Settings needs the reason to explain it.
+    fake.sync.mockResolvedValueOnce({ ok: false, problem: "cancelled", status: null, stage: "identity", authCode: "CANCELLED" });
+    await connectGoogle(new MemoryStore(), "UTC");
+    expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: false, problem: "cancelled" });
+    expect(await refreshGoogle(new MemoryStore(), "UTC")).toBe(false);
+
+    fake.sync.mockResolvedValueOnce(OK);
+    await connectGoogle(new MemoryStore(), "UTC");
+    expect(JSON.parse(fake.storage.get("pulse.google")!)).toMatchObject({ connected: true, problem: null, counts: { ecg: 1, irn: 0 } });
   });
 });

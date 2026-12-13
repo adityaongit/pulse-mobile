@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openMemoryStore } from "@/data/memory";
-import { createClient, GoogleAuthError, problemOf, type GoogleDeps } from "./client";
+import { authProblem, createClient, GoogleAuthError, problemOf, type GoogleDeps } from "./client";
 import { ECG_RESULTS, mapEcg, mapIrn } from "./records";
 import { OVERLAP_S, syncGoogleHealth } from "./sync";
 import { decodeWaveform, encodeWaveform } from "./waveform";
@@ -145,6 +145,17 @@ describe("client", () => {
     expect(problemOf(403, { error: { message: "Could not mint UberMint from GaiaMint" } })).toBe("not_linked");
     expect([problemOf(500, null), problemOf(503, null), problemOf(400, { error: { status: "INVALID_ARGUMENT" } })]).toEqual(["server", "server", "failed"]);
   });
+
+  it("tells an API that is off in the client's project from a missing scope", () => {
+    const off = "Google Health API has not been used in project 1234 before or it is disabled. Enable it by visiting the console then retry.";
+    expect(problemOf(403, { error: { status: "PERMISSION_DENIED", message: off, details: [{ reason: "SERVICE_DISABLED" }] } })).toBe("api_off");
+    expect(problemOf(403, { error: { status: "PERMISSION_DENIED", message: off } })).toBe("api_off");
+    expect(problemOf(403, { error: { status: "PERMISSION_DENIED", details: [{ reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }] } })).toBe("scope");
+  });
+
+  it("names what the phone's authorization codes mean", () => {
+    expect(["CANCELLED", "UNAVAILABLE", "NETWORK", "DEVELOPER", "BUSY", "FAILED", "SOMETHING_NEW"].map(authProblem)).toEqual(["cancelled", "unavailable", "network", "setup", "failed", "failed", "failed"]);
+  });
 });
 
 describe("syncGoogleHealth", () => {
@@ -190,5 +201,7 @@ describe("syncGoogleHealth", () => {
     expect(await syncGoogleHealth(openMemoryStore(), scope.deps, { interactive: false, timeZone: TZ, lastFetchedAt: null, checkIdentity: false })).toMatchObject({ ok: false, problem: "scope", stage: "irregular-rhythm-notification" });
     const cancelled: GoogleDeps = { ...scripted([]).deps, token: async () => Promise.reject(new GoogleAuthError("CANCELLED")) };
     expect(await syncGoogleHealth(openMemoryStore(), cancelled, { interactive: true, timeZone: TZ, lastFetchedAt: null, checkIdentity: true })).toEqual({ ok: false, problem: "cancelled", status: null, stage: "identity", authCode: "CANCELLED" });
+    const unknownBuild: GoogleDeps = { ...scripted([]).deps, token: async () => Promise.reject(new GoogleAuthError("DEVELOPER")) };
+    expect(await syncGoogleHealth(openMemoryStore(), unknownBuild, { interactive: true, timeZone: TZ, lastFetchedAt: null, checkIdentity: true })).toEqual({ ok: false, problem: "setup", status: null, stage: "identity", authCode: "DEVELOPER" });
   });
 });
