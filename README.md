@@ -62,6 +62,11 @@ pnpm install && pnpm android
 Expo SDK 57 with a development build (Health Connect is a native module, so not Expo Go). [CONTRIBUTING.md](CONTRIBUTING.md) and
 [AGENTS.md](AGENTS.md) have the rest; releases are in [docs/releases.md](docs/releases.md).
 
+To build with your own Android package name without editing `app.json` (useful when setting up
+[Google Health ECG/IRN](docs/google-health-api.md) with the default debug keystore), copy `.env.example` to `.env.local`
+(git-ignored) and set `EXPO_PUBLIC_ANDROID_PACKAGE=com.yourname.pulse`. If you change it on an existing checkout, run
+`npx expo prebuild --platform android --clean` before rebuilding.
+
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE) · [Security](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md)

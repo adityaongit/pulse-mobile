@@ -37,9 +37,9 @@ expiry of the grant. Another account gets `client_user_mismatch`.
 1. Signed in with the Google account you use for Google Health, open the
    [Personal mode onboarding page](https://console.cloud.google.com/auth/overview/personal) and create a project there.
    Personal mode is chosen when a project is created: an External or Internal project can't switch to it.
-2. Application type **Android**: package name `in.portlabs.pulse` and the SHA-1 of the key that signed the APK you
-   install (below). Settings › Data source › Google Health shows both for the running build, with Share. No client id
-   goes into the code: Play services matches the app by package and signature.
+2. Application type **Android**: enter this build's package name and the SHA-1 of the key that signed the APK you
+   install (below), both shown in Settings › Data source › Google Health with Share. No client id goes into the code:
+   Play services matches the app by package and signature.
 3. In the same project, enable the [Google Health API](https://console.cloud.google.com/apis/library/health.googleapis.com).
    Data Access can list the scopes `https://www.googleapis.com/auth/googlehealth.ecg.readonly` and
    `https://www.googleapis.com/auth/googlehealth.irn.readonly`.
@@ -48,8 +48,14 @@ expiry of the grant. Another account gets `client_user_mismatch`.
    Settings links to `https://fitbit.google.com/auth/signup`.
 5. In Pulse: Settings › Data source › Google Health › **Connect**, and choose the same account.
 
-Google holds a package name and SHA-1 pair in one OAuth client across all of Google Cloud: delete an older Android
-client for the same pair (in an earlier project) before creating the new one.
+Google holds a `(package name, SHA-1)` pair globally across **all** Google Cloud projects (not just your own). If you
+already registered that pair in an earlier project, delete the old Android client first. Because the pair is global, a
+fork or local build using `in.portlabs.pulse` (or this fork's `com.pahnkcn.pulse`) with the template
+`android/app/debug.keystore` (`5E:8F:16:...`) hits `"The request failed because the Android package name and fingerprint
+are already in use"`. To fix it for local builds without dirtying git, copy `.env.example` to `.env.local` and set
+`EXPO_PUBLIC_ANDROID_PACKAGE` to your own package name (for `eas build`, set it in EAS environment variables or edit
+`expo.android.package` in `app.json`, since EAS ignores `.env.local`), then run
+`npx expo prebuild --platform android --clean` before rebuilding, or sign with your own keystore.
 
 A watch without ECG (such as the Fitbit Air) sends notifications only, and both features are available in some
 countries only.

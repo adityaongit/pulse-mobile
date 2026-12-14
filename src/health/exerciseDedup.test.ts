@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { finish } from "@/lib/yield";
+import app from "../../app.json";
 import { PULSE_PACKAGE, uniqueExercises } from "./exerciseDedup";
 
 const record = (id: string, source = "com.fitbit", start = 0, end = 1800, type = 8, title?: string) => ({
@@ -12,6 +13,22 @@ const record = (id: string, source = "com.fitbit", start = 0, end = 1800, type =
 const ids = (records: ReturnType<typeof record>[]) => finish(uniqueExercises(records)).map((r) => r.metadata.id);
 
 describe("cross-source exercise duplicates", () => {
+  it("reads Pulse's package name from app.json", () => {
+    expect(PULSE_PACKAGE).toBe(app.expo.android.package);
+  });
+
+  it("prefers EXPO_PUBLIC_ANDROID_PACKAGE when set", async () => {
+    try {
+      vi.stubEnv("EXPO_PUBLIC_ANDROID_PACKAGE", "  com.example.pulse  ");
+      vi.resetModules();
+      const mod = await import("./exerciseDedup");
+      expect(mod.PULSE_PACKAGE).toBe("com.example.pulse");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
   it("keeps one near-identical session, preferring a supplied title regardless of read order", () => {
     const a = record("a");
     const b = record("b", "com.samsung", 15, 1810, 8, "Morning ride");

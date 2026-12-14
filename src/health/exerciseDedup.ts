@@ -1,4 +1,5 @@
 import { PAUSE_EVERY, type Steps } from "@/lib/yield";
+import app from "../../app.json";
 
 export const MIN_EXERCISE_SEC = 2 * 60;
 
@@ -67,8 +68,8 @@ const sameSport = (a: number, b: number) => {
   return fa !== undefined && fa === fb;
 };
 
-/** Pulse's application id (`android.package` in app.json): the data origin of a workout recorded in Pulse (saveExercise). */
-export const PULSE_PACKAGE = "in.portlabs.pulse";
+/** Pulse's application id (`EXPO_PUBLIC_ANDROID_PACKAGE` or `expo.android.package` in app.json): the data origin of a workout recorded in Pulse (saveExercise). */
+export const PULSE_PACKAGE = process.env.EXPO_PUBLIC_ANDROID_PACKAGE?.trim() || app.expo.android.package;
 const isPulse = (r: ExerciseRecord) => r.metadata?.dataOrigin === PULSE_PACKAGE;
 
 /** App plus device, the same source key the steps importer uses: a band and a phone from one app are different sources. */

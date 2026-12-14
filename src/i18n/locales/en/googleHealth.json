@@ -38,7 +38,7 @@
   "setup": {
     "title": "Your Google Cloud project",
     "body": "Google blocks an app it hasn't verified for any account its project doesn't let in. For an app only you use, create the OAuth client in Personal mode, signed in with the Google account you use for Google Health: only that account can connect, with no verification and no new consent every 7 days.",
-    "steps": "Choose Android, enter this build's package name and SHA-1, then enable the Google Health API in the same project. An APK signed with another key has another SHA-1 and needs its own client.",
+    "steps": "Choose Android, enter this build's package name and SHA-1, then enable the Google Health API in the same project. An APK signed with another key has another SHA-1 and needs its own client. If Google Cloud says the package name and fingerprint are already in use, build with your own Android package name or signing key.",
     "packageName": "Package name",
     "sha1": "SHA-1 certificate fingerprint",
     "open": "Open Personal mode",

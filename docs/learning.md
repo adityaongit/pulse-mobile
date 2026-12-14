@@ -1051,3 +1051,14 @@ with several signers, else the newest of `signingCertificateHistory`; `GET_SIGNA
 `MessageDigest.getInstance("SHA-1")`, and Settings shows it, with Share, until Google Health is connected.
 
 References: [SigningInfo](https://developer.android.com/reference/android/content/pm/SigningInfo), [Google Auth Platform: Personal mode](https://support.google.com/cloud/answer/15544987), [Authorize access to Google user data](https://developer.android.com/identity/authorization)
+
+## Per-cloner Android package name via `app.config.js`
+
+Local forks that set up Google Health ECG/IRN with the template debug keystore need their own Android package name.
+`app.config.js` wraps `app.json` and overrides `android.package` from `EXPO_PUBLIC_ANDROID_PACKAGE` (loaded from a
+git-ignored `.env.local` by Expo CLI) with fail-fast format and Java/Kotlin keyword checks, keeping `app.json` clean. It
+returns `{ ...config, android: { ...config.android, package } }` directly rather than `{ expo: ... }`, because
+`@expo/config` attaches `NON_STANDARD_SYMBOL` to `config` and `expo-doctor` warns on an unused static `app.json` if that
+symbol is lost. `src/health/exerciseDedup.ts` reads `process.env.EXPO_PUBLIC_ANDROID_PACKAGE?.trim() || app.expo.android.package`
+directly so `babel-preset-expo` inlines it while the module stays pure and Node-testable without `expo-constants`.
+`eas build` runs with `EXPO_NO_DOTENV=1` and ignores `.env.local`, so cloud builds use EAS environment variables or `app.json`.
