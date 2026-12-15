@@ -7,7 +7,7 @@ import { Text } from "@/ui/Text"
 import type { InfoContent } from "@/ui/shells/InfoButton"
 
 /** A paragraph of an info card's body (the web card's 15/22 text). */
-function P({ children }: { children: ReactNode }) {
+export function P({ children }: { children: ReactNode }) {
   return <Text className="text-[15px] leading-[22px] text-foreground-body">{children}</Text>
 }
 

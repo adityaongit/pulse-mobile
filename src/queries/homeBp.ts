@@ -1,6 +1,7 @@
-// Home blood pressure (Health › Blood pressure, `/health/blood-pressure`): the latest home week by the guideline
-// protocol, morning against evening over 30 days, 13 weeks of weekly means, what moves the morning reading, and the
-// Google Health app's monthly blood pressure trend as typed in. Pulse-only; docs/algorithms/home-bp.md.
+// Blood pressure (Health › Blood pressure, `/health/blood-pressure`): the watch's signal, then from a cuff the latest home
+// week by the guideline protocol, morning against evening over 30 days, 13 weeks of weekly means and what moves the
+// morning reading, and the Google Health app's monthly trend as typed in. Pulse-only; docs/algorithms/home-bp.md and
+// watch-signals.md.
 import type { BpGuideline } from "@/core/scoring/bloodPressure";
 import { homeCategory, homeWeek, meanOf, sessionOf, weeklyMeans, type BpMean, type HomeCategory, type HomeReading, type HomeWeek } from "@/core/algorithms/homeBp";
 import type { BloodPressureReading } from "@/data/types";
@@ -9,8 +10,13 @@ import { loadDays } from "./common";
 import type { QueryCtx } from "./ctx";
 import { driversOf, factorDays, type DriverRow } from "./drivers";
 import { getTrends, type TrendRow } from "./metabolic";
+import { signalsFrom, watchSignal, type WatchSignalVM } from "./watchSignals";
 
 export type HomeBpVM = {
+  /** From the watch, with or without a cuff. */
+  signal: WatchSignalVM;
+  /** Any cuff reading at all; without one every part from a cuff is empty. */
+  cuff: boolean;
   guideline: BpGuideline;
   week: HomeWeek;
   /** The week's average against the home thresholds, as shown (rounded). */
@@ -50,14 +56,13 @@ export async function getHomeBp(ctx: QueryCtx): Promise<HomeBpVM> {
   const mornings = new Map<string, number[]>();
   for (const r of readings) if (r.day >= from90 && sessionOf(r.minute) === "morning") mornings.set(r.day, [...(mornings.get(r.day) ?? []), r.sys]);
   const values = new Map([...mornings].map(([d, xs]) => [d, xs.reduce((a, b) => a + b, 0) / xs.length]));
-  let drivers: DriverRow[] = [];
-  if (values.size) {
-    const rows = await loadDays(ctx, addDays(from90, -1), today);
-    drivers = driversOf(values, await factorDays(ctx, rows, from90, today), today, "bp:morning-sys");
-  }
+  const rows = await loadDays(ctx, signalsFrom(today), today);
+  const drivers: DriverRow[] = values.size ? driversOf(values, await factorDays(ctx, rows, from90, today), today, "bp:morning-sys") : [];
 
   const recent = stored.filter((r) => r.day >= from90);
   return {
+    signal: watchSignal("bp", rows, ctx.profile, today),
+    cuff: readings.length > 0,
     guideline,
     week,
     category,

@@ -1,6 +1,7 @@
-// Metabolic health (Health › Metabolic): insulin-resistance indices from the latest fasting panel, Phenotypic Age from
-// the blood markers, the Google Health app's monthly trends as typed in, and the months laid beside what the phone
-// measured. Pulse-only (no halo counterpart). Nothing here is a diagnosis; docs/algorithms/metabolic.md has the sources.
+// Metabolic health (Health › Metabolic): the watch's insulin resistance signal, the indices from the latest fasting
+// panel, Phenotypic Age from the blood markers, the Google Health app's monthly trends as typed in, and the months laid
+// beside what the phone measured. Pulse-only (no halo counterpart). Nothing here is a diagnosis;
+// docs/algorithms/metabolic.md and watch-signals.md have the sources.
 import { bmiOf, metabolicIndices, type IndexKey, type IndexResult } from "@/core/algorithms/metabolic";
 import { PHENOAGE_MARKERS, phenoAge } from "@/core/algorithms/phenoAge";
 import type { Metric } from "@/lib/reasons";
@@ -9,6 +10,7 @@ import { dayStrainOf, finite, loadDays, none, ok, vo2Of, type DayRow } from "./c
 import type { QueryCtx } from "./ctx";
 import { panelValues, readPanels, type LabPanel } from "./labs";
 import { TREND_LEVELS, type TrendData, type TrendKind, type TrendLevel } from "./log";
+import { signalsFrom, watchSignal, type WatchSignalVM } from "./watchSignals";
 
 /** Markers drawn further apart than this don't make one Phenotypic Age. */
 export const PHENO_WINDOW_DAYS = 90;
@@ -41,6 +43,8 @@ export type TrendCompare =
   | { kind: TrendKind; higher: number; typical: number; rows: null };
 
 export type MetabolicVM = {
+  /** From the watch, sharpened by weight and a fasting panel when there are any. */
+  signal: WatchSignalVM;
   /** The newest panel that gives an index, else the newest panel with what it lacks; null with no panel at all. */
   indices: IndicesVM | null;
   /** Each index across panels, oldest first. */
@@ -165,11 +169,10 @@ export async function getTrends(ctx: QueryCtx): Promise<{ trends: Record<TrendKi
 export async function getMetabolic(ctx: QueryCtx): Promise<MetabolicVM> {
   const today = ctx.today;
   const months = Array.from({ length: 12 }, (_, i) => monthStep(monthOf(today), -i));
-  const from = `${months.at(-1)}-01`;
   const [panels, trendEntries, journal] = await Promise.all([readPanels(ctx.store), ctx.store.loggedEntriesOf(["bp-trend", "ir-trend"]), ctx.store.allJournal()]);
-  // The months' days, and every panel's day (± the weight window) for BMI.
-  const earliest = panels.reduce((d, p) => (p.day < d ? p.day : d), from);
-  const rows = await loadDays(ctx, addDays(earliest, -WEIGHT_WINDOW_DAYS), today);
+  // The months' days and the signal's (from a month earlier), and every panel's day (± the weight window) for BMI.
+  const from = panels.map((p) => addDays(p.day, -WEIGHT_WINDOW_DAYS)).reduce((a, d) => (d < a ? d : a), signalsFrom(today));
+  const rows = await loadDays(ctx, from, today);
 
   const history: MetabolicVM["history"] = { tyg: [], tgHdl: [], homaIr: [], metsIr: [] };
   let indices: IndicesVM | null = null;
@@ -194,6 +197,7 @@ export async function getMetabolic(ctx: QueryCtx): Promise<MetabolicVM> {
   const alcohol = new Set(journal.filter((j) => j.tag === "alcohol" && j.value > 0).map((j) => j.day));
   const monthTable = monthRows(rows, alcohol, months, trends);
   return {
+    signal: watchSignal("ir", rows, ctx.profile, today, panels),
     indices: indices ?? fallback,
     history,
     pheno: phenoFrom(panels, ctx.profile.birthDate),

@@ -58,6 +58,17 @@ describe("getHomeBp", () => {
     expect(vm.trends.map((t) => [t.month, t.level])).toEqual([["2026-11", "typical"]]);
   });
 
+  it("has the watch's signal with or without a cuff, and knows which it is", async () => {
+    let vm = await getHomeBp(q());
+    expect(vm).toMatchObject({ cuff: false, signal: { kind: "bp", month: "2026-12", days: 0, level: null } });
+    // A wearable's estimate isn't a cuff reading; one from a cuff counts however old it is.
+    await store.upsertBloodPressure([bp(day(2), "07:00", 118, 76, "derived")]);
+    expect((await getHomeBp(q())).cuff).toBe(false);
+    await store.upsertBloodPressure([bp(day(300), "07:00", 124, 80)]);
+    vm = await getHomeBp(q());
+    expect(vm).toMatchObject({ cuff: true, readings90: 0 });
+  });
+
   it("sets morning systolic against the day before's journal", async () => {
     const rows: BloodPressureReading[] = [];
     for (let i = 0; i < 20; i++) {

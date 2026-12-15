@@ -1,6 +1,7 @@
-// Blood pressure `/health/blood-pressure`: the latest home week by the guideline protocol (first day left out, morning
-// and evening averaged), morning against evening over 30 days, 13 weekly averages, what moves the morning reading, and
-// the Google Health app's monthly trend as typed in. Pulse-only; docs/algorithms/home-bp.md.
+// Blood pressure `/health/blood-pressure`: the watch's signal (WatchSignal), then with a cuff the latest home week by the
+// guideline protocol (first day left out, morning and evening averaged), morning against evening over 30 days, 13 weekly
+// averages and what moves the morning reading (one line without a cuff), and the Google Health app's monthly trend as
+// typed in. Pulse-only; docs/algorithms/home-bp.md and watch-signals.md.
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { HomeCategory } from "@/core/algorithms/homeBp";
@@ -18,6 +19,7 @@ import { DetailShell } from "@/ui/shells/DetailShell";
 import { MORE_COLUMN } from "@/ui/shells/LinkList";
 import { Text } from "@/ui/Text";
 import { Drivers } from "./Drivers";
+import { WatchSignal } from "./WatchSignal";
 
 const BIG = "font-numeric text-4xl font-bold leading-10 tracking-[-0.01em]";
 const MONTH: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
@@ -69,29 +71,37 @@ export function HomeBpScreen() {
       primary={
         vm && (
           <View className={MORE_COLUMN}>
-            <Group title={t("week.title")}>
-              <Week vm={vm} />
-            </Group>
+            <WatchSignal signal={vm.signal} />
 
-            <Group title={t("sessions.title")}>
-              {(["morning", "evening"] as const).map((s) => {
-                const m = s === "morning" ? vm.morning30 : vm.evening30;
-                return <Row key={s} label={t(`week.${s}`)} description={m ? t("week.pair", { sys: r0(m.sys), dia: r0(m.dia), count: m.n }) : t("sessions.none")} />;
-              })}
-              <Text className={NOTE}>{t("sessions.note")}</Text>
-            </Group>
+            {vm.cuff ? (
+              <>
+                <Group title={t("week.title")}>
+                  <Week vm={vm} />
+                </Group>
 
-            {weekly.filter((w) => w.n > 0).length >= 2 && (
-              <Group title={t("weekly.title")}>
-                <Card className="gap-2 p-4">
-                  {latest && latest.sys != null && <Text className={BODY}>{t("weekly.latest", { sys: r0(latest.sys), dia: r0(latest.dia ?? 0) })}</Text>}
-                  <Sparkline className="h-16" values={weekly.map((w) => w.sys)} band={{ low: 90, high: 135 }} grid />
-                  <Text className={NOTE}>{t("weekly.note")}</Text>
-                </Card>
-              </Group>
+                <Group title={t("sessions.title")}>
+                  {(["morning", "evening"] as const).map((s) => {
+                    const m = s === "morning" ? vm.morning30 : vm.evening30;
+                    return <Row key={s} label={t(`week.${s}`)} description={m ? t("week.pair", { sys: r0(m.sys), dia: r0(m.dia), count: m.n }) : t("sessions.none")} />;
+                  })}
+                  <Text className={NOTE}>{t("sessions.note")}</Text>
+                </Group>
+
+                {weekly.filter((w) => w.n > 0).length >= 2 && (
+                  <Group title={t("weekly.title")}>
+                    <Card className="gap-2 p-4">
+                      {latest && latest.sys != null && <Text className={BODY}>{t("weekly.latest", { sys: r0(latest.sys), dia: r0(latest.dia ?? 0) })}</Text>}
+                      <Sparkline className="h-16" values={weekly.map((w) => w.sys)} band={{ low: 90, high: 135 }} grid />
+                      <Text className={NOTE}>{t("weekly.note")}</Text>
+                    </Card>
+                  </Group>
+                )}
+
+                {vm.drivers.length > 0 && <Drivers title={t("drivers.title")} intro={t("drivers.intro")} drivers={vm.drivers} unit="mmHg" />}
+              </>
+            ) : (
+              <Row label={t("cuff.none")} description={t("cuff.how")} />
             )}
-
-            {vm.drivers.length > 0 && <Drivers title={t("drivers.title")} intro={t("drivers.intro")} drivers={vm.drivers} unit="mmHg" />}
 
             <Group title={t("trend.title")}>
               <Row

@@ -29,6 +29,7 @@ import { getReport } from "@/queries/reports";
 import { getSleep } from "@/queries/sleep";
 import { getStrain } from "@/queries/strain";
 import { TREND_METRICS, trendMetric, type TrendMetricKey } from "@/queries/trends";
+import type { SignalInput, WatchSignalVM } from "@/queries/watchSignals";
 import { defaultTexts, type Texts } from "./texts";
 
 const round = (v: number, dp = 0) => Math.round(v * 10 ** dp) / 10 ** dp;
@@ -148,13 +149,32 @@ export async function dayDigest(ctx: QueryCtx, day: string) {
   };
 }
 
+const SIGNAL_INPUT: Record<SignalInput["key"], string> = { rhr: "restingHrBpm", hrv: "hrvMs", steps: "stepsPerDay", bedH: "hoursInBed", bedSdH: "nightToNightSpreadOfHoursInBed", weight: "weightKg" };
+
+/** A watch signal for the coach: the month against the person's own three before it, what moved it, and the study's third. */
+export function signalDigest(s: WatchSignalVM) {
+  const input = (i: SignalInput) => {
+    const [month, monthsBefore] = [round(i.now, 1), round(i.before, 1)];
+    return { input: SIGNAL_INPUT[i.key], month, monthsBefore, pushedTheSignal: month === monthsBefore ? "no" : i.up ? "up" : "down" };
+  };
+  return {
+    month: s.month,
+    monthNotOver: s.soFar,
+    comparedWithMonths: { from: s.from, to: s.to },
+    level: s.level,
+    ...(s.level === null && { reason: "not_enough_data", fullDaysInMonth: s.days, fullDaysInMonthsBefore: s.daysBefore, fewestDaysToGo: s.next.toGo }),
+    inputs: s.inputs.map(input),
+    amongStudyPeople: s.study && { third: (["lower", "middle", "upper"] as const)[s.study.third], per100WithTheCondition: s.study.per100 },
+  };
+}
+
 /** Panels the blood-work overview returns in full; older ones are only counted. */
 const LAB_PANELS = 3;
 
 /**
  * Blood work for the coach: the newest panels' results as printed with their flags, the insulin-resistance indices,
- * Phenotypic Age and the Google Health monthly trends; with `marker`, that marker's history instead. The values were
- * typed or read from a report and checked by the person; nothing here is a diagnosis.
+ * Phenotypic Age, the watch's insulin resistance signal and the Google Health monthly trends; with `marker`, that marker's
+ * history instead. The values were typed or read from a report and checked by the person; nothing here is a diagnosis.
  */
 export async function labsDigest(ctx: QueryCtx, marker?: string) {
   if (marker) {
@@ -191,6 +211,7 @@ export async function labsDigest(ctx: QueryCtx, marker?: string) {
       ? { years: round(met.pheno.value.value, 1), age: round(met.pheno.value.age, 1), difference: round(met.pheno.value.delta, 1), day: met.pheno.value.day, panels: met.pheno.value.panels }
       : { years: null, reason: met.pheno.reason ?? "no_data", missingMarkers: met.pheno.missing ?? [] },
     pulseAge: met.pulseAge === null ? null : round(met.pulseAge, 1),
+    watchInsulinResistanceSignal: signalDigest(met.signal),
     googleHealthTrends: {
       insulinResistance: met.trends.ir.map((t) => ({ month: t.month, level: t.level, text: t.text })),
       bloodPressure: met.trends.bp.map((t) => ({ month: t.month, level: t.level, text: t.text })),
@@ -211,9 +232,9 @@ function driversDigest(drivers: DriverRow[]) {
 }
 
 /**
- * Home blood pressure for the coach: the latest home week by the guideline protocol (first day left out), morning and
- * evening over 30 days, weekly averages, what moves the morning reading, and the Google Health monthly trend as typed.
- * Cuff readings only; a wearable's estimates are counted, never averaged.
+ * Blood pressure for the coach: the watch's monthly signal, then from a cuff the latest home week by the guideline
+ * protocol (first day left out), morning and evening over 30 days, weekly averages and what moves the morning reading,
+ * and the Google Health monthly trend as typed. A wearable's estimates are counted, never averaged.
  */
 export async function bloodPressureDigest(ctx: QueryCtx) {
   const vm = await getHomeBp(ctx);
@@ -228,6 +249,7 @@ export async function bloodPressureDigest(ctx: QueryCtx) {
     last30Days: { morning: pair(vm.morning30), evening: pair(vm.evening30) },
     weeklyAverages: vm.weekly.filter((x) => x.n > 0).map((x) => ({ from: x.from, to: x.to, systolic: roundOrNull(x.sys, 0), diastolic: roundOrNull(x.dia, 0), readings: x.n })),
     morningSystolicDrivers: driversDigest(vm.drivers),
+    watchSignal: signalDigest(vm.signal),
     googleHealthTrend: vm.trends.map((t) => ({ month: t.month, level: t.level, text: t.text })),
     cuffReadings90Days: vm.readings90,
     wearableEstimatesLeftOut90Days: vm.derived90,

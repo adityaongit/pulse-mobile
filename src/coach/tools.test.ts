@@ -8,10 +8,11 @@ import type { LoggedEntryRow, ScoreRow } from "@/data/store";
 import type { Metrics, Profile } from "@/data/types";
 import { runPipeline } from "@/pipeline";
 import type { QueryCtx } from "@/queries/ctx";
+import { getHomeBp } from "@/queries/homeBp";
 import { coachInstructions } from "./instructions";
 import { coachSuggestions } from "./suggestions";
 import { defaultTexts } from "./texts";
-import { coachTools, sleepDigest, trendDigest } from "./tools";
+import { coachTools, signalDigest, sleepDigest, trendDigest } from "./tools";
 
 const TZ = "Asia/Kolkata";
 const TODAY = "2026-10-02";
@@ -266,6 +267,33 @@ describe("blood work", () => {
     expect(await call(tools.get_labs, { marker: "hba1c" })).toMatchObject({ marker: "HbA1c", history: [] });
     expect(defaultTexts("instructions")).toContain("get_labs");
     expect(defaultTexts("tool.get_labs")).toMatch(/not diagnoses/);
+  });
+});
+
+describe("the watch's signals", () => {
+  it("come as a level and what moved it in plain units, with the reason when days are short", async () => {
+    const bp = (await call(coachTools(ctx).get_blood_pressure, {})).watchSignal;
+    const ir = (await call(coachTools(ctx).get_labs, {})).watchInsulinResistanceSignal;
+    for (const s of [bp, ir]) {
+      expect(s).toMatchObject({ month: "2026-09", monthNotOver: false, comparedWithMonths: { from: "2026-06", to: "2026-08" }, amongStudyPeople: { third: "lower" } });
+      expect(["higher", "same", "lower"]).toContain(s?.level);
+      expect(s?.inputs.find((i) => i.input === "stepsPerDay")?.month).toBeGreaterThan(1000);
+    }
+    expect(bp.inputs.find((i) => i.input === "hrvMs")?.month).toBeGreaterThan(20);
+    const none = (await call((await blank()).get_blood_pressure, {})).watchSignal;
+    expect(none).toEqual({ month: "2026-10", monthNotOver: true, comparedWithMonths: { from: "2026-07", to: "2026-09" }, level: null, reason: "not_enough_data", fullDaysInMonth: 0, fullDaysInMonthsBefore: 0, fewestDaysToGo: 45, inputs: [], amongStudyPeople: null });
+    expect(defaultTexts("tool.get_blood_pressure")).toMatch(/not a reading: give no mmHg/);
+    expect(defaultTexts("tool.get_labs")).toMatch(/not a blood test: give no HOMA-IR/);
+  });
+
+  it("say which way an input pushed, and neither way when both months read the same", async () => {
+    const { signal } = await getHomeBp(ctx);
+    const digest = signalDigest({ ...signal, inputs: [{ key: "steps", now: 6100, before: 8000, up: true }, { key: "rhr", now: 55, before: 58, up: false }, { key: "weight", now: 80.04, before: 80.01, up: true }] });
+    expect(digest.inputs).toEqual([
+      { input: "stepsPerDay", month: 6100, monthsBefore: 8000, pushedTheSignal: "up" },
+      { input: "restingHrBpm", month: 55, monthsBefore: 58, pushedTheSignal: "down" },
+      { input: "weightKg", month: 80, monthsBefore: 80, pushedTheSignal: "no" },
+    ]);
   });
 });
 

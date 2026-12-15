@@ -1,0 +1,84 @@
+{
+  "title": {
+    "bp": "Blood pressure signals",
+    "ir": "Insulin resistance signals"
+  },
+  "level": {
+    "higher": "Higher",
+    "same": "About the same",
+    "lower": "Lower"
+  },
+  "chip": {
+    "done": "{{month}} · {{level}}",
+    "soFar": "{{month}} so far · {{level}}"
+  },
+  "source": {
+    "bp": "From your watch, not a reading",
+    "ir": "From your watch, not a blood test"
+  },
+  "month": {
+    "done": "{{month}}, compared with your {{from}} to {{to}}",
+    "soFar": "{{month}} so far, compared with your {{from}} to {{to}}"
+  },
+  "next": {
+    "first": "No result yet. {{date}} at the earliest, if every day until then is a full one.",
+    "month": "Next: {{month}}",
+    "have_one": "{{count}} full day so far",
+    "have_other": "{{count}} full days so far",
+    "toGo_one": "{{count}} day to go",
+    "toGo_other": "{{count}} days to go",
+    "done": "Enough for a result",
+    "rule": "A result needs 15 full days in a month, and 30 in the three months before it. A full day has 12 hours of wear, 100 steps, a night's sleep, an HRV and a resting heart rate from your watch."
+  },
+  "inputs": {
+    "moved": "What moved it",
+    "same": "What went into it",
+    "spoken": "{{label}}: {{value}}, {{change}} against the months before",
+    "spokenSame": "{{label}}: {{value}}, the same as in the months before"
+  },
+  "input": {
+    "rhr": "Resting HR",
+    "hrv": "HRV",
+    "steps": "Steps a day",
+    "bedH": "Time in bed",
+    "bedSdH": "Time in bed varies by",
+    "weight": "Weight"
+  },
+  "weight": {
+    "note": "Weight isn't part of this signal, but it counts: in 25 trials, losing {{amount}} lowered systolic pressure by about 1 mmHg."
+  },
+  "year": {
+    "title": "The last 12 months",
+    "bp": "From the watch alone. Up is towards what people with high blood pressure showed.",
+    "ir": "From the watch alone. Up is towards what people with insulin resistance showed."
+  },
+  "study": {
+    "title": "Compared with people in Google's study",
+    "bp": "{{third}}, where {{n}} in 100 had high blood pressure.",
+    "ir": "{{third}}, where {{n}} in 100 had insulin resistance."
+  },
+  "third": {
+    "low": "Lower third",
+    "mid": "Middle third",
+    "high": "Upper third"
+  },
+  "basis": {
+    "bp": "Mostly your age: the watch adds a little to it.",
+    "irWatch": "From your watch, age and sex. Your height and a weigh-in sharpen it.",
+    "irWeight": "From your watch, weight, age and sex. A fasting blood panel sharpens it.",
+    "irLabs": "From your watch, weight and the fasting panel drawn {{date}}."
+  },
+  "note": {
+    "bp": "Not a blood pressure reading. It can't tell you whether your blood pressure is normal.",
+    "ir": "Not a blood test. It can't tell you whether you have insulin resistance."
+  },
+  "info": {
+    "bpFrom": "Pulse sets the month's watch values against your own three months before. The formula comes from Google's open WEAR-ME data: 1,104 people in the US, aged 21 to 80, of whom 211 said they had high blood pressure. It may fit other people less well.",
+    "bpSkill": "It's a weak signal. Shown one person with high blood pressure and one without, the formula picks the right one 73 times in 100. Age and sex alone manage 71, and a coin 50. Part of what the watch adds reflects body weight, and it adds least in people with a BMI under 30.",
+    "irFrom": "Pulse sets the month's watch values against your own three months before. The formula comes from Google's open WEAR-ME data: 1,099 people in the US, aged 21 to 80, of whom 267 had insulin resistance in a fasting blood test (HOMA-IR over 2.9). It may fit other people less well.",
+    "irSkill": "Shown one person with insulin resistance and one without, the formula picks the right one 71 times in 100 from the watch, 79 with weight and 89 with a fasting blood panel. A coin manages 50.",
+    "limits": "It compares different people; we found no study that tests whether it follows one person's changes. About the same doesn't mean all is well, only that the month looks like the ones before it.",
+    "bpOther": "A new watch, illness, pregnancy and medicines that slow the heart, such as beta blockers, can move it for other reasons. Only a cuff measures blood pressure.",
+    "irOther": "A new watch, illness, pregnancy and medicines that slow the heart, such as beta blockers, can move it for other reasons. Only a blood test can show insulin resistance."
+  }
+}

@@ -1,6 +1,7 @@
-// Metabolic health `/health/metabolic`: insulin-resistance markers from the latest fasting panel (each with the cut-off
-// of the study that named it), Phenotypic Age against age and Pulse Age, the Google Health app's monthly trends as typed
-// in, and the months laid beside the wearable's averages. Pulse-only; nothing here is a diagnosis.
+// Metabolic health `/health/metabolic`: the watch's insulin resistance signal (WatchSignal), the markers from the latest
+// fasting panel (each with the cut-off of the study that named it), Phenotypic Age against age and Pulse Age, the Google
+// Health app's monthly trends as typed in, and the months laid beside the wearable's averages. Pulse-only; nothing here
+// is a diagnosis.
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { IndexResult } from "@/core/algorithms/metabolic";
@@ -19,6 +20,7 @@ import { push } from "@/ui/navigate";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { MORE_COLUMN } from "@/ui/shells/LinkList";
 import { Text } from "@/ui/Text";
+import { WatchSignal } from "./WatchSignal";
 
 const BIG = "font-numeric text-4xl font-bold leading-10 tracking-[-0.01em]";
 const MONTH: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
@@ -121,6 +123,8 @@ export function MetabolicScreen() {
       primary={
         vm && (
           <View className={MORE_COLUMN}>
+            <WatchSignal signal={vm.signal} />
+
             <Group title={t("ir.title")}>
               {vm.indices ? (
                 <>

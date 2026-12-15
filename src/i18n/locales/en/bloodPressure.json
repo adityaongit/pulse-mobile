@@ -7,6 +7,10 @@
     "need": "{{days}} of 4 days measured this week",
     "none": "No home readings yet"
   },
+  "cuff": {
+    "none": "No cuff readings",
+    "how": "An upper-arm cuff that writes to Health Connect adds your home average here."
+  },
   "week": {
     "title": "Home average",
     "range": "{{from}} to {{to}}: {{days}} days, {{readings}} readings",
@@ -51,5 +55,5 @@
     "none": "Nothing logged yet"
   },
   "derived": "{{count}} wearable estimates in 90 days are left out: only cuff readings count here.",
-  "disclaimer": "Pulse isn't a medical device. These averages describe your readings and don't diagnose; talk to a clinician about readings that worry you."
+  "disclaimer": "Pulse isn't a medical device. This page describes your readings and your watch's values, and doesn't diagnose; talk to a clinician about readings that worry you."
 }
