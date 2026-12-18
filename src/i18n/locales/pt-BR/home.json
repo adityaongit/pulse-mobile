@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Ainda sem dados da pulseira",
     "short": "Ainda sem dados da pulseira",
-    "scored": "Sono, Recovery e Strain são calculados a partir da frequência cardíaca do seu Fitbit, que o celular não consegue medir.",
-    "phoneShows": "Até o seu Fitbit sincronizar, o Início mostra o que o celular conta: passos, distância, calorias e minutos ativos."
+    "scored": "Sono, Recovery e Strain precisam de dados de sono e frequência cardíaca de um dispositivo vestível compatível.",
+    "phoneShows": "Até seu dispositivo sincronizar, o Início mostra o que o celular conta: passos, distância, calorias e minutos ativos."
   },
   "vital": {
     "resp": "Frequência respiratória",

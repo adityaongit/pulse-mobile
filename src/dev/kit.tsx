@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { BookOpen, CalendarRange, ChevronRight, Code, HeartPulse, Maximize2, Timer } from "lucide-react-native";
 import { REASON_CODES, type Metric } from "@/lib/reasons";
@@ -97,6 +98,7 @@ function SegmentedDemo() {
 }
 
 export default function Kit() {
+  const { t } = useTranslation("home");
   return (
     <KitScreen title="Component kit" blurb="The UI every screen is built from, ported from pulse's web kit (src/app/dev/kit) with the same sample props. Compare each frame with the web page at /dev/kit, in light and in dark.">
       <View className="gap-2">
@@ -223,7 +225,7 @@ export default function Kit() {
         </Entry>
         <Entry name="EmptyState" file="src/ui/shells/EmptyState.tsx" use="Lists and screens with nothing to show yet, and error screens with a retry." props={["body (one line)", "icon", "action: { label, href | sheet | onClick }"]}>
           <Frame name="icon and action"><EmptyState icon={Timer} body="Couldn't load this screen." action={{ label: "Try again", href: "/dev/kit" }} /></Frame>
-          <Frame name="body only"><EmptyState body="No activities yet today. Workouts appear after Fitbit syncs them." /></Frame>
+          <Frame name="body only"><EmptyState body={t("activities.emptyToday")} /></Frame>
           <Frame name="at 320 px" narrow><EmptyState icon={CalendarRange} body="No data for this week." action={{ label: "Open this week", href: "/dev/kit" }} /></Frame>
         </Entry>
         <Entry name="MetricState" file="src/ui/shells/MetricState.tsx" use="The only branch on data state: loading, empty, reason, provisional, value. Every metric renders through it." props={["metric: Metric<T> | null | undefined", "skeleton", "empty", "reasonSize: sm | md | lg", "renderReason", "children(value, meta)"]}>

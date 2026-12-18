@@ -4,9 +4,9 @@
 
 # Pulse Mobile
 
-**Recovery, strain and sleep from your Fitbit, scored on your Android phone.**
+**Recovery, strain and sleep from Health Connect, scored on your Android phone.**
 
-No server, no account, no cloud: Pulse reads your Fitbit data from Health Connect and keeps every byte of it on the phone.
+No server, no account, no cloud: Pulse reads your health data from Health Connect and keeps every byte of it on the phone.
 It sends short error reports (never health data) so failures get fixed; Settings › App › Privacy turns them off ([what is sent](docs/telemetry.md)).
 
 [![CI](https://github.com/adityaongit/pulse-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/adityaongit/pulse-mobile/actions/workflows/ci.yml)
@@ -40,8 +40,8 @@ Every score is explained on the [metrics pages](https://pulse.portlabs.in/metric
 
 ```mermaid
 flowchart LR
-  F[Fitbit band] --> G[Google Health app]
-  G --> HC[(Health Connect)]
+  W[Compatible wearable or device] --> A[Companion app]
+  A --> HC[(Health Connect)]
   HC -->|read permissions| S[Import on the phone]
   S --> DB[(SQLite: expo-sqlite, async)]
   DB --> P[Pipeline: stage 1, stage 2, scoring v19]
@@ -50,7 +50,15 @@ flowchart LR
   Q --> UI[Screens: Expo Router, Skia charts]
 ```
 
-On first open, allow every Health Connect permission, including past data: Pulse imports the last 180 days and only ever reads.
+Pulse can use compatible data from different devices and companion apps, provided they share the measurements with
+Health Connect. Fitbit through Google Health is one option; other apps, including
+[Gadgetbridge](https://gadgetbridge.org/basics/integrations/health-connect/), can share supported
+measurements too. Available scores depend on the records your source provides, such as sleep, heart rate and HRV;
+support for Health Connect alone does not guarantee every metric.
+
+On first open, enable sharing to Health Connect in your companion app, then allow Pulse's Health Connect permissions,
+including past data: Pulse imports the last 180 days. Pulse only writes exercise sessions for workouts recorded in Pulse;
+it does not write other health records.
 
 ## Build from source
 

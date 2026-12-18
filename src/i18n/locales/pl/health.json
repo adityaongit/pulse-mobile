@@ -149,7 +149,7 @@
     "noLoad": "Wymaga treningów w około 10 z ostatnich 42 dni, w tym kilku niedawnych.",
     "noVo2": "Brak VO2 max",
     "fromRun": "Z biegu dnia {{day}}",
-    "daily": "Dzienne oszacowanie z Fitbit",
+    "daily": "Dzienne oszacowanie",
     "percentileLabel": "Percentyl VO2 max",
     "describe": "{{category}} dla: {{sex}} {{ageBand}}",
     "percentileLine": "{{ordinal}} percentyl dla: {{sex}} {{ageBand}}.",
@@ -191,8 +191,8 @@
     "healthspanTitle": "O Healthspan",
     "healthspanBody": "Pulse Age szacuje, na ile lat zachowuje się Twój organizm, na podstawie dziewięciu nawyków i parametrów z 28 dni kończących się w każdą niedzielę. Pace of Aging pokazuje, jak szybko zmienia się Twój Pulse Age: ostatnie 30 dni wobec ostatnich 6 miesięcy. 1,0x to rok na rok; mniej znaczy wolniej. Oba to szacunki do Twojej wiadomości, nie ocena medyczna.",
     "hrTitle": "O tętnie",
-    "hrBody1": "Opaska zapisuje tętno przez cały dzień. Aplikacja Google Health udostępnia je w Health Connect, a Pulse czyta je stamtąd.",
-    "hrBody2": "Gdy ten ekran pokazuje dzisiaj, nowe odczyty pojawiają się mniej więcej co minutę, kilka minut za opaską.",
+    "hrBody1": "Twoje urządzenie zapisuje tętno w ciągu dnia. Jego aplikacja udostępnia je w Health Connect, skąd odczytuje je Pulse.",
+    "hrBody2": "Gdy ten ekran jest otwarty na dzisiejszym dniu, Pulse sprawdza nowe odczyty co minutę. Czas ich pojawienia się zależy od urządzenia i jego aplikacji.",
     "hrBody3": "Wykres pokazuje średnią z każdej minuty. Minuty bez odczytu, gdy opaska była zdjęta lub się nie synchronizowała, pozostają puste."
   },
   "hrv": {
@@ -278,7 +278,7 @@
     "cardio": "Cardio wiąże się z wyraźnie niższą śmiertelnością; punkt odniesienia to 150 minut tygodniowo, a korzyść wypłaszcza się znacznie powyżej. Pulse liczy raz Twoje minuty w Zone 2 i Zone 3 (60 do 80% tętna maksymalnego) i podwójnie minuty w Zone 4 i Zone 5, tak jak zalecenia liczą podwójnie intensywny wysiłek. Tygodniowa średnia z 28 dni.",
     "strength": "Ćwiczenia wzmacniające mięśnie (trening siłowy, ciężary, kalistenika lub HIIT) wiążą się z niższą śmiertelnością. Punkt odniesienia to 10 minut tygodniowo, a korzyść wypłaszcza się powyżej około 40.",
     "steps": "Więcej kroków dziennie wiąże się z niższą śmiertelnością. Punkt odniesienia to 8 000 dziennie (6 000 od 60. roku życia), a zaliczanie kończy się na 10 000 (8 000 od 60). Dni bez tętna lub kroków są pomijane, więc opaska zostawiona na ładowarce nie jest odczytywana jako leniwy dzień.",
-    "vo2max": "Wyższa wydolność krążeniowo-oddechowa to jeden z najsilniejszych predyktorów dłuższego życia. Punkt odniesienia pochodzi z tabeli dla Twojego wieku i płci; każdy ml/kg/min powyżej odejmuje około 0,4 roku, każdy poniżej dodaje tyle samo. Z odczytów VO2 max z Fitbit.",
+    "vo2max": "Wyższa wydolność krążeniowo-oddechowa to jeden z najsilniejszych predyktorów dłuższego życia. Punkt odniesienia pochodzi z tabeli dla Twojego wieku i płci; każdy ml/kg/min powyżej odejmuje około 0,4 roku, każdy poniżej dodaje tyle samo. Z odczytów VO2 max udostępnionych w Health Connect.",
     "restingHr": "Pulse Age porównuje tętno spoczynkowe z wartością odniesienia dla Twojego wieku i płci. Maksymalna obniżka przypada na 10 bpm poniżej tej wartości.",
     "leanMass": "Część Twojej masy ciała bez tłuszczu, obliczona z odczytów tkanki tłuszczowej. Cel zależy od wieku i płci. Wynik poniżej celu dodaje lata do Pulse Age. W wieku 35 lat lub mniej osiągnięcie albo przekroczenie celu daje wkład 0,0 lat; nie obniża Pulse Age. Powyżej 35 lat przekroczenie celu może obniżyć Pulse Age, a efekt rośnie z wiekiem."
   },
@@ -286,7 +286,7 @@
     "source": "Populacyjne badania śmiertelności",
     "unitSteps": "kroków",
     "vo2Run": "Zmierzone",
-    "vo2Daily": "Szacunek Fitbit",
+    "vo2Daily": "Dzienne oszacowanie",
     "vo2Estimate": "Szacowane z tętna spoczynkowego i aktywności",
     "vo2From": "z {{date}}",
     "vo2Needs": "Twoje urządzenie nie przesłało VO2 max od 90 dni. Fitbit zwykle zapisuje je po biegu na zewnątrz z GPS.",
