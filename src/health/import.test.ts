@@ -621,6 +621,19 @@ describe("exercises and daily values", () => {
     expect(exercises[0]).toMatchObject({ calories: 300, distanceM: 5200 });
   });
 
+  it("#149: a workout's calories are what Health Connect holds over its window, not a coarse active record's share", () => {
+    const run = { startTime: at("2026-10-02", "07:00:00"), endTime: at("2026-10-02", "07:30:00") };
+    const input = {
+      ExerciseSession: [{ metadata: meta("run", "com.google.android.apps.fitness"), ...run, exerciseType: ExerciseType.RUNNING }],
+      // The run's app writes its calories as a total over the session; the band's active calories come in six-hour
+      // records (this one begun before the run), whose even share of the run's half hour reads 70.
+      TotalCaloriesBurned: [{ metadata: meta("t-run", "com.google.android.apps.fitness"), ...run, energy: energy(250) }],
+      ActiveCaloriesBurned: [{ metadata: meta("a-band", "com.fitbit.FitbitMobile"), startTime: at("2026-10-02", "06:00:00"), endTime: at("2026-10-02", "12:00:00"), energy: energy(840) }],
+    };
+    expect(mapRecords(input, TZ).exercises[0]).toMatchObject({ id: "run", calories: 250 });
+    expect(mapRecords({ ...input, TotalCaloriesBurned: [] }, TZ).exercises[0]).toMatchObject({ id: "run", calories: 70 });
+  });
+
   it("reverse-maps exercise codes to the library's names", () => {
     expect(exerciseTypeName(56)).toBe("RUNNING");
     expect(exerciseTypeName(83)).toBe("YOGA");

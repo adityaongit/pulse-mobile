@@ -669,34 +669,62 @@ export function mapExercises(
   activeCalories: ActiveCaloriesRecord[] = [],
   distance: DistanceRecord[] = [],
   tz: string,
+  totalCalories: TotalCaloriesRecord[] = [],
 ): Exercise[] {
-  return finish(mapExercisesSteps(sessions, activeCalories, distance, tz));
+  return finish(mapExercisesSteps(sessions, activeCalories, distance, tz, totalCalories));
 }
 
-/** mapExercises, pausing as it goes: every workout reads every calorie and distance record. */
+/** mapExercises, pausing as it goes: every workout reads the calorie and distance records that can touch it. */
 export function* mapExercisesSteps(
   sessions: ExerciseSessionRecord[],
   activeCalories: ActiveCaloriesRecord[] = [],
   distance: DistanceRecord[] = [],
   tz: string,
+  totalCalories: TotalCaloriesRecord[] = [],
 ): Steps<Exercise[]> {
   const out: Exercise[] = [];
   let n = 0;
+  // Each record set by start, so a workout reads only the records that can touch it (per-minute calories run to
+  // hundreds of thousands over the window): those starting from the set's longest record before it until its end.
+  const byStart = function* <T extends { startTime: string; endTime: string } & Sourced>(records: T[]) {
+    const xs: { r: T; w: Interval }[] = [];
+    for (const r of records) {
+      if (++n % PAUSE_EVERY === 0) yield;
+      xs.push({ r, w: interval(r) });
+    }
+    xs.sort((a, b) => a.w.startTs - b.w.startTs);
+    return { xs, maxLen: xs.reduce((m, x) => Math.max(m, x.w.endTs - x.w.startTs), 0) };
+  };
+  const active = yield* byStart(activeCalories);
+  const total = yield* byStart(totalCalories);
+  const dist = yield* byStart(distance);
   for (const r of yield* uniqueExercises(sessions)) {
     const w = interval(r);
     if (w.endTs - w.startTs < MIN_EXERCISE_SEC) continue;
     // The workout's share of each record, summed within a source; the largest source wins (band and phone both measure).
-    const largest = function* <T extends { startTime: string; endTime: string } & Sourced>(records: T[], value: (r: T) => number): Steps<number | null> {
+    const largest = function* <T extends Sourced>(set: { xs: { r: T; w: Interval }[]; maxLen: number }, value: (r: T) => number): Steps<number | null> {
       const bySource = new Map<string, number>();
-      for (const r of records) {
+      let i = 0;
+      for (let hi = set.xs.length; i < hi; ) {
+        const m = (i + hi) >> 1;
+        if (set.xs[m].w.startTs < w.startTs - set.maxLen) i = m + 1;
+        else hi = m;
+      }
+      for (; i < set.xs.length && set.xs[i].w.startTs < w.endTs; i++) {
         if (++n % PAUSE_EVERY === 0) yield;
-        const share = overlapShare(interval(r), w);
+        const { r, w: rw } = set.xs[i];
+        const share = overlapShare(rw, w);
         if (share > 0) bySource.set(sourceOf(r), (bySource.get(sourceOf(r)) ?? 0) + value(r) * share);
       }
       return bySource.size ? Math.max(...bySource.values()) : null;
     };
-    const kcal = yield* largest(activeCalories, (c) => c.energy.inKilocalories);
-    const metres = yield* largest(distance, (d) => d.distance.inMeters);
+    // Calories (#149): the larger of the active and the total calories over the workout, as Google Health and Health
+    // Connect show a workout's total. A source writing coarse active records shares only a sliver of each with the
+    // workout, while the app that recorded it writes the total over the session itself.
+    const activeKcal = yield* largest(active, (c) => c.energy.inKilocalories);
+    const totalKcal = yield* largest(total, (c) => c.energy.inKilocalories);
+    const kcal = activeKcal === null && totalKcal === null ? null : Math.max(activeKcal ?? 0, totalKcal ?? 0);
+    const metres = yield* largest(dist, (d) => d.distance.inMeters);
     out.push({
       id: r.metadata?.id ?? `hc-exercise-${w.startTs}-${w.endTs}`,
       day: localDay(w.startTs, tz),
@@ -1051,7 +1079,7 @@ export function mapRecords(input: HealthInput, tz: string): MappedRecords {
   const hrv = mapHrv(input.HeartRateVariabilityRmssd ?? []);
   const steps = mapSteps(input.Steps ?? []);
   const stepsByDay = stepsPerDay(input.Steps ?? [], tz);
-  const exercises = mapExercises(input.ExerciseSession ?? [], input.ActiveCaloriesBurned, input.Distance, tz);
+  const exercises = mapExercises(input.ExerciseSession ?? [], input.ActiveCaloriesBurned, input.Distance, tz, input.TotalCaloriesBurned);
   const dailyValues = mapDailyValues(input, tz);
   const metrics = mapMetrics(input, sessions, stepsByDay, tz);
   const externalEntries = mapExternalEntries(input, tz);

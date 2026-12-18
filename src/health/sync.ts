@@ -487,7 +487,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     const sessionIds = new Set(sessions.map((s) => s.id));
     const segments = sleep.segments.filter((g) => sessionIds.has(g.sessionId));
     await slice();
-    const exercises = inWindow(await sliced(mapExercisesSteps(input.ExerciseSession ?? [], input.ActiveCaloriesBurned, input.Distance, tz)));
+    const exercises = inWindow(await sliced(mapExercisesSteps(input.ExerciseSession ?? [], input.ActiveCaloriesBurned, input.Distance, tz, input.TotalCaloriesBurned)));
     const dailyValues = [...inWindow(await sliced(mapDailyValuesSteps(input, tz))), ...derived];
     const metrics = inWindow(await sliced(mapMetricsSteps(input, sessions, stepsByDay, tz)));
     await slice();
