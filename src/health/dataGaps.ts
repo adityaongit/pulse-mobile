@@ -2,7 +2,8 @@
 // crashes, where Pulse runs fine but shows less than Health Connect holds. At most once a day after a successful sync:
 // - mismatches: the data check (dataCheck.ts) over the last days, per metric, the days Health Connect has records and
 //   Pulse stored nothing or a different value;
-// - empty types: a granted core type with no record at all in the last 30 days;
+// - empty types: a granted core type with no record at all in the last 30 days (once per app version: a type the band
+//   never writes stays empty, and a daily report of it used most of the error quota);
 // - stuck states: Recovery, Sleep Performance or Strain held on one reason for 3 or more days running while the band
 //   was worn (heart rate or a sleep).
 // Only the metric, type, score and reason names and day counts are sent; never a value.
@@ -86,7 +87,7 @@ export async function runDataGapChecks(store: Store, timeZone: string, now = new
     const range = { start: new Date(now.getTime() - 30 * 86_400_000), end: now };
     for (const type of CORE_TYPES) {
       if (!granted.has(type)) continue;
-      if (!(await hasRecords(type, range).catch(() => true))) void report(`import.empty.${type}`);
+      if (!(await hasRecords(type, range).catch(() => true))) void report(`import.empty.${type}`, {}, { perVersion: true });
     }
 
     const yesterday = addDays(today, -1);

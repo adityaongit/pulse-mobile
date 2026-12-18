@@ -108,7 +108,7 @@ describe("runDataGapChecks", () => {
     const calls = telemetry.report.mock.calls as unknown as [string, Record<string, unknown>?][];
     expect(calls).toContainEqual(["import.mismatch.distance", { days: 3 }]);
     // Distance is granted and empty; glucose is an optional extra and heart rate is not granted.
-    expect(calls.filter(([code]) => code.startsWith("import.empty."))).toEqual([["import.empty.Distance"]]);
+    expect(calls.filter(([code]) => code.startsWith("import.empty."))).toEqual([["import.empty.Distance", {}, { perVersion: true }]]);
     expect(JSON.stringify(calls)).not.toMatch(/123|456/);
   });
 

@@ -103,6 +103,18 @@ describe("volume", () => {
     expect(sentry.captureMessage).toHaveBeenCalledTimes(3);
   });
 
+  it("sends a perVersion code once per app version, across days", async () => {
+    const t = await load();
+    await t.initTelemetry();
+    await t.report("import.empty.OxygenSaturation", {}, { perVersion: true });
+    vi.setSystemTime(new Date("2026-11-10T10:00:00"));
+    await t.report("import.empty.OxygenSaturation", {}, { perVersion: true });
+    expect(sentry.captureMessage).toHaveBeenCalledTimes(1);
+    // A daily code is unaffected by it.
+    await t.report("import.empty.OxygenSaturation");
+    expect(sentry.captureMessage).toHaveBeenCalledTimes(2);
+  });
+
   it("dedupes errors by code and kind, never crashes", async () => {
     const t = await load();
     await t.initTelemetry();

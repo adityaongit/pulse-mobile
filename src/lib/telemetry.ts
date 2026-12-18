@@ -186,15 +186,17 @@ const uuid = () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) =
 
 // ── Volume ──────────────────────────────────────────────────────────────────
 
-type Sent = { day: string; version: string; keys: string[] };
+/** `keys` resets each local day and app version, `kept` only with the version. */
+type Sent = { day: string; version: string; keys: string[]; kept?: string[] };
 let sent: Promise<Sent> | null = null;
 const today = () => localDay(Date.now() / 1000, Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
 
 /**
- * True the first time `key` is asked for on this local day and app version (and remembers it); false after, and false
- * whenever telemetry is not running. The data-gap checks use it for their once-a-day gate too.
+ * True the first time `key` is asked for on this local day and app version (with `perVersion`, on this app version)
+ * and remembers it; false after, and false whenever telemetry is not running. The data-gap checks use it for their
+ * once-a-day gate too.
  */
-export async function once(key: string): Promise<boolean> {
+export async function once(key: string, perVersion = false): Promise<boolean> {
   if (!(await sentry) || !on) return false;
   sent ??= storage()
     .then((s) => s.getItem(SENT_KEY))
@@ -203,9 +205,11 @@ export async function once(key: string): Promise<boolean> {
     .then((s) => s ?? { day: "", version: "", keys: [] });
   const s = await sent;
   const day = today();
+  if (s.version !== app.expo.version) s.kept = [];
   if (s.day !== day || s.version !== app.expo.version) Object.assign(s, { day, version: app.expo.version, keys: [] });
-  if (s.keys.includes(key)) return false;
-  s.keys.push(key);
+  const keys = perVersion ? (s.kept ??= []) : s.keys;
+  if (keys.includes(key)) return false;
+  keys.push(key);
   await storage().then((st) => st.setItem(SENT_KEY, JSON.stringify(s))).catch(() => {});
   return true;
 }
@@ -214,11 +218,15 @@ const keyOf = (code: string, tags: Tags) => `${code}${JSON.stringify(Object.entr
 /** Tag values are enums and small numbers; a string is cut short in case one ever carries more. */
 const clean = (tags: Tags): Tags => Object.fromEntries(Object.entries(tags).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 64) : v]));
 
-/** A coded problem without an exception. Grouped in Sentry by `code`. Never throws. */
-export async function report(code: string, tags: Tags = {}): Promise<void> {
+/**
+ * A coded problem without an exception. Grouped in Sentry by `code`. Sent once a day per code and tags, or with
+ * `perVersion` once per app version: for a state of the person's data that a new day does not change (a type their
+ * band never writes), which would otherwise spend the error quota on the same answer every day. Never throws.
+ */
+export async function report(code: string, tags: Tags = {}, { perVersion = false } = {}): Promise<void> {
   try {
     const S = await sentry;
-    if (!S || !(await once(keyOf(code, tags)))) return;
+    if (!S || !(await once(keyOf(code, tags), perVersion))) return;
     S.captureMessage(code, { level: "warning", fingerprint: [code], tags: { ...clean(tags), code } });
   } catch {
     // Telemetry never breaks the app.
