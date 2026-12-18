@@ -5,7 +5,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getChanges, type RecordResult } from "react-native-health-connect";
 import { readAhead } from "@/lib/ahead";
-import { READ_TYPES, ensureInitialized, isReadRefused, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
+import { READ_TYPES, ensureInitialized, isQuotaExceeded, isReadRefused, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
 import { deriveDayExtras, restingHrOn, type Interval } from "@/health/derive";
 import {
   createBloodPressureDiagnostics,
@@ -114,6 +114,8 @@ export type SyncOptions = {
 
 /** What a background sync throws when Health Connect refused its read (SyncOptions.background). */
 export const BACKGROUND_REFUSED = "background_read_refused";
+/** What a sync throws when Health Connect's rate limit stopped its reads (isQuotaExceeded). */
+export const RATE_LIMITED = "health_connect_rate_limited";
 
 export type SyncResult = {
   /** First and last local day of the window, "YYYY-MM-DD". */
@@ -562,6 +564,8 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
   } catch (e) {
     // Not a failed sync: nothing was read, and the stored error would greet every morning as "Last sync failed" (#124).
     if (opts.background && isReadRefused(e)) throw new Error(BACKGROUND_REFUSED);
+    // Nor is the rate limit: the quota refills, and the next sync reads what this one could not.
+    if (isQuotaExceeded(e)) throw new Error(RATE_LIMITED);
     const message = e instanceof Error ? e.message : String(e);
     await store.setSyncState({ lastError: message }).catch(() => {});
     throw e;

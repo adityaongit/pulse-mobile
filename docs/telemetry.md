@@ -66,6 +66,9 @@ breadcrumbs off (`maxBreadcrumbs: 0`); their messages come from Pulse's Kotlin m
 
 Sentry's free tier allows 5,000 errors a month. A coded report with the same tags is sent at most **once per install,
 app version and local day**; the sent set lives in AsyncStorage (`pulse.telemetry.sent`). Crashes are not deduplicated.
+Codes about a state of the person's data that a new day does not change (`import.empty.<type>`, `sync.type_skipped`)
+are sent **once per install and app version**: sent daily, a band that never writes SpO2 used most of the quota
+(December 2026, every event dropped after the 11th).
 The data-gap checks run at most once a day, after a successful sync. Traces are sampled (`TRACES_SAMPLE_RATE`, 0.2),
 well inside the free tier's 5M spans; logs are a handful per sync, well inside its 5 GB.
 
@@ -74,15 +77,16 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 | Code | Tags | When |
 |---|---|---|
 | `sync.failed` | `owner`, `kind` | A Health Connect sync threw |
-| `sync.type_skipped` | `type` | A record type could not be read this sync |
+| `sync.type_skipped` | `type` | A record type could not be read this sync (once per app version) |
 | `sync.background_refused` | | Health Connect refused the background task's read for want of permission (background reads not in effect); the run is skipped, not failed |
+| `sync.rate_limited` | `owner` | Health Connect's rate limit ("API call quota exceeded") stopped a sync's reads; the run is skipped, not failed, and a later sync reads |
 | `sync.permission_lost` | `read` | Health Connect read permissions are gone at boot |
 | `db.open_busy` | `tries` | Boot opened the database only after waiting out another runtime's lock (a background sync's write), on try `tries` |
 | `boot.failed` | `opened`, `busy`, `kind` | Boot failed before the store was up, after its retries: the error screen with its retry shows; `opened` says whether the database opened, `busy` whether the last error was a lock (#139) |
 | `pipeline.failed` | `owner`, `kind` | Scoring threw after a sync |
 | `maintenance.failed` | `kind` | Storage upkeep threw |
 | `import.mismatch.<metric>` | `days` | Health Connect has `<metric>` on 2 or more of the last days where Pulse stored nothing or a different value (the data check's comparison) |
-| `import.empty.<type>` | | A granted core type has no record at all in the last 30 days |
+| `import.empty.<type>` | | A granted core type has no record at all in the last 30 days (once per app version) |
 | `state.stuck.<score>` | `reason`, `days` | Recovery, Sleep Performance or Strain has shown the same reason instead of a value for 3 or more days while the band was worn |
 | `coach.<problem>` | `provider`, `status` | The AI Coach failed: `problem` is `key_test_failed`, `key`, `unavailable`, `refused` (the provider answered 400, 404 or 422), `provider`, `network`, or a pre-stream code (`bad_request` is Pulse's own saved chat failing validation); `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0 |
 | `coach.memory_extract_failed` | `provider`, `status` | Extracting a memory from a chat turn failed; `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0 |

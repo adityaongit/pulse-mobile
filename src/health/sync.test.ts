@@ -24,7 +24,7 @@ vi.mock("@/health/connect", async (actual) => ({
 const { MemoryStore } = await import("@/data/memory");
 const { emptyMetrics } = await import("@/data/types");
 const { permissionState, readAll } = await import("@/health/connect");
-const { BACKGROUND_REFUSED, IMPORT_VERSION, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
+const { BACKGROUND_REFUSED, IMPORT_VERSION, RATE_LIMITED, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
 const { IMPORT_STATE_KEY } = await import("./importState");
 
 const TZ = "UTC";
@@ -560,6 +560,17 @@ describe("reported bugs", () => {
     // On screen the same refusal is a real failure, and is shown.
     await expect(syncHealthConnect(store, { timeZone: TZ, now: night })).rejects.toBe(refused);
     expect((await store.getSyncState()).lastError).toContain("SecurityException");
+  });
+
+  // Sentry PULSE-MOBILE-4: Health Connect's rate limit failed syncs from the app and the task alike, stored as the error.
+  it("Health Connect's rate limit is not stored as a failed sync, on screen or off", async () => {
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    hc.readAll.mockRejectedValue(new Error("java.lang.IllegalStateException: android.health.connect.HealthConnectException: API call quota exceeded, availableQuota: 0.5 requested: 1"));
+    const later = new Date("2026-10-08T03:00:00Z");
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: later })).rejects.toThrow(RATE_LIMITED);
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: later, background: true })).rejects.toThrow(RATE_LIMITED);
+    expect((await store.getSyncState()).lastError).toBeNull();
   });
 
   // #54: every run with a change re-read from three days before the last sync (four days and the lead), though the

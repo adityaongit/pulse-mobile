@@ -7,7 +7,7 @@ import {
   insertRecords,
   getSdkStatus,
   initialize,
-  openHealthConnectSettings,
+  openHealthConnectSettings as openSettings,
   readRecords,
   requestPermission,
   SdkAvailabilityStatus,
@@ -111,7 +111,21 @@ export async function askBackgroundPermission(): Promise<PermissionState> {
   return permissionState();
 }
 
-export { openHealthConnectSettings };
+const STORE_PAGE = "market://details?id=com.google.android.apps.healthdata";
+const STORE_WEB = "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata";
+
+/**
+ * Health Connect's settings, or its Play Store page while it is missing or out of date: there the settings action has
+ * no activity, and the library starts it unguarded on the native side, which crashes the app (Sentry PULSE-MOBILE-P).
+ */
+export async function openHealthConnectSettings(): Promise<void> {
+  if ((await availability().catch(() => "unavailable")) === "available") return openSettings();
+  // Loaded here, not at the top: the Node tests import this file and cannot parse react-native.
+  const { Linking } = await import("react-native");
+  await Linking.openURL(STORE_PAGE)
+    .catch(() => Linking.openURL(STORE_WEB))
+    .catch(() => {});
+}
 
 /** The only write permission Pulse holds: exercise sessions (workouts recorded in Pulse). */
 const writeExercise = { accessType: "write", recordType: "ExerciseSession" } as const satisfies Permission;
@@ -176,6 +190,12 @@ const errorCode = (e: unknown) => (typeof e === "object" && e !== null && "code"
  */
 export const isReadRefused = (e: unknown) =>
   errorCode(e) === "PERMISSION_ERROR" || /SecurityException/.test(e instanceof Error ? e.message : String(e));
+
+/**
+ * Health Connect's rate limit: "API call quota exceeded, availableQuota: … requested: …". The quota refills with
+ * time, so a later sync reads (Sentry PULSE-MOBILE-4, from the app and the background task alike).
+ */
+export const isQuotaExceeded = (e: unknown) => /quota exceeded/i.test(e instanceof Error ? e.message : String(e));
 
 /** The sync warning for a type with records readAll left out: `skipped_records:<Type>`. */
 export const skippedWarning = (type: ReadType) => `skipped_records:${type}`;

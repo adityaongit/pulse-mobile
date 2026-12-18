@@ -9,7 +9,7 @@ import { AppState } from "react-native";
 import { openStore } from "@/data/db";
 import type { Store } from "@/data/store";
 import type { Profile } from "@/data/types";
-import { BACKGROUND_REFUSED, syncHealthConnect } from "@/health/sync";
+import { BACKGROUND_REFUSED, RATE_LIMITED, syncHealthConnect } from "@/health/sync";
 import { timed } from "@/lib/perf";
 import { errorKind, log, report, reportError, traced } from "@/lib/telemetry";
 import { skippedTypes } from "@/health/connect";
@@ -121,17 +121,22 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
       const t0 = Date.now();
       const background = opts.owner === "task";
       const r = await timed(`sync-health-connect (${opts.owner})`, () => syncHealthConnect(store, { timeZone: opts.timeZone, onProgress: opts.onProgress, background })).catch((e: unknown) => {
-        if (e instanceof Error && e.message === BACKGROUND_REFUSED) return null;
+        if (e instanceof Error && (e.message === BACKGROUND_REFUSED || e.message === RATE_LIMITED)) return e.message as typeof BACKGROUND_REFUSED | typeof RATE_LIMITED;
         void reportError("sync.failed", e, { owner: opts.owner });
         throw e;
       });
       // Health Connect would not let the task read (#124): skipped, not failed; the app's sync on screen reads it.
-      if (!r) {
+      if (r === BACKGROUND_REFUSED) {
         void report("sync.background_refused");
         return { ran: false, skipped: "Health Connect refused the background read", warnings: [] };
       }
+      // Health Connect's rate limit: skipped, not failed; the quota refills and a later sync reads.
+      if (r === RATE_LIMITED) {
+        void report("sync.rate_limited", { owner: opts.owner });
+        return { ran: false, skipped: "Health Connect's rate limit", warnings: [] };
+      }
       warnings.push(...(r.warnings ?? []));
-      for (const type of skippedTypes(r.warnings ?? [])) void report("sync.type_skipped", { type });
+      for (const type of skippedTypes(r.warnings ?? [])) void report("sync.type_skipped", { type }, { perVersion: true });
       unchanged = !!r.unchanged;
       // What the read covered, as counts only: how many types were read and how many records in all.
       const reads = Object.entries(r.counts).filter(([k, v]) => k.startsWith("read:") && typeof v === "number");
