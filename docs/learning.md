@@ -185,6 +185,10 @@ Android resizes the window for the keyboard itself, so a `KeyboardAvoidingView` 
 
 It is off. With it on, the app opts into Android's newer back callbacks (`enableOnBackInvokedCallback`). On some Android 13 to 15 phones (a Nothing Phone 1 on Android 15, a OnePlus Nord CE on OxygenOS 13, with the gesture and with buttons) Back then never reached the native stack, so Android ran its default and closed the app from any depth (#57). Pixel, Samsung and Xiaomi phones were fine. Turn it back on only after checking Back on a pushed screen on one of those phones.
 
+## Back on Home asks twice
+
+Back on a tab other than Home returns to Home: Expo Router's `<Tabs>` default `backBehavior` is `firstRoute`. On Home, Back would hand the press to Android, which sends the app to the background, and people pressed it by mistake (#111). `app/(tabs)/index.tsx` adds a `BackHandler` listener inside `useFocusEffect`, so it only runs while Home is on top: the first press shows a `ToastAndroid` and is consumed, a second within two seconds returns `false` and Android goes on as before. A pushed screen takes focus from Home, which removes the listener; a sheet opened on Home adds its own listener later, and the latest listener runs first.
+
 ## Headers stay custom, on the native stack
 
 The headers are the shells' own views (centred title, date switcher, collapsing hero) laid over a `Stack` whose native header is off. The native stack still gives the iOS edge swipe-back and the Android back gesture on every pushed route, because those belong to the screen, not the header.
