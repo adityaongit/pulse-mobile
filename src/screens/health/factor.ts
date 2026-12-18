@@ -1,4 +1,4 @@
-// The line under each Healthspan factor (spec §11 R43), worked out on screen from the years halo's query gives: where the factor stands for long-term health, from the years it
+// The heading of each Healthspan factor (spec §11 R43), worked out on screen from the years halo's query gives: where the factor stands for long-term health, from the years it
 // adds to or takes off Pulse Age. See docs/algorithms/healthspan.md, "Factor copy".
 
 import { i18n } from "@/i18n/config";
@@ -14,15 +14,8 @@ export function factorState(years: number): FactorState {
   return "on_track";
 }
 
-/** The heading and sentence for a factor, `label` as the user reads it ("Hours of sleep"). */
-export function factorCopy(label: string, years: number): { state: FactorState; title: string; body: string } {
-  // "Hours of sleep" reads "hours of sleep" mid-sentence; an initialism ("VO2 max") keeps its capitals. Other languages
-  // keep the label as written (German nouns stay capitalised).
-  const name = i18n.language.startsWith("en") && /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+/** The heading for a factor: where it stands for long-term health. */
+export function factorTitle(years: number): string {
   const state = factorState(years);
-  if (state === "outperforming")
-    return { state, title: i18n.t("health:factor.outperforming"), body: i18n.t("health:factor.bodyOutperforming", { name }) };
-  if (state === "underperforming")
-    return { state, title: i18n.t("health:factor.roomToImprove"), body: i18n.t("health:factor.bodyUnder", { name }) };
-  return { state, title: i18n.t("health:factor.onTrack"), body: i18n.t("health:factor.bodyOnTrack", { name }) };
+  return i18n.t(state === "outperforming" ? "health:factor.outperforming" : state === "underperforming" ? "health:factor.roomToImprove" : "health:factor.onTrack");
 }

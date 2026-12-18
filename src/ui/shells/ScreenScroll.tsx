@@ -1,14 +1,14 @@
 import { createContext, useCallback, useContext, useRef, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { useLocalSearchParams, usePathname } from "expo-router";
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useScrollViewOffset, useSharedValue, withTiming } from "react-native-reanimated";
+import { useFocusEffect, useLocalSearchParams, usePathname } from "expo-router";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useScrollViewOffset, useSharedValue, withTiming } from "react-native-reanimated";
 import { Ground, HealthspanGround } from "../Ground";
 import { useKeyboardInset, useRevealFocused } from "../keyboard";
 import { useTheme } from "../theme";
 import { FloatingCheckIn, showsCheckIn } from "./CheckInAction";
 import { HEADER_FADE } from "./Header";
-import { useBottomClearance } from "./layout";
+import { TAB_ROOTS, useBottomClearance } from "./layout";
 import { usePullToSync } from "./PullToSync";
 import { DURATION } from "../motion";
 
@@ -61,6 +61,8 @@ export type ScreenScrollProps = {
   floatingAction?: boolean;
   /** Pull to refresh: called when the user pulls down; the spinner stays until the promise settles. Wire it to "sync now". Without it the screen has no pull-to-refresh. */
   onRefresh?: () => void | Promise<unknown>;
+  /** A sideways swipe across the page: -1 to the right (back a day), 1 to the left (on a day). Home steps its day with it. */
+  onSwipe?: (dir: -1 | 1) => void;
   children: ReactNode;
 };
 
@@ -70,19 +72,52 @@ export type ScreenScrollProps = {
  * it and its fade), the check-in button floating over the foot of a detail screen, the web's pull to sync, and the keyboard:
  * the scroll view ends at its top and brings the focused field into view.
  */
-export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, floatingAction = true, onRefresh, children }: ScreenScrollProps) {
+export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, floatingAction = true, onRefresh, onSwipe, children }: ScreenScrollProps) {
   const { c } = useTheme();
   const clearance = useBottomClearance();
   const pathname = usePathname();
   const checkIn = floatingAction && showsCheckIn(pathname);
+  // Clipping is for pushed detail screens (the perf note below). A tab root is never pushed, and on Android its detached
+  // sections keep their old place when a card above them goes (a dismissed Home card): a blank hole at the bottom.
+  const clip = !TAB_ROOTS.includes(pathname);
   const { section } = useLocalSearchParams<{ section?: string }>();
   const scroll = useAnimatedRef<Animated.ScrollView>();
   const offset = useScrollViewOffset(scroll);
   const pull = usePullToSync(offset, onRefresh);
+  // Later than a chart's scrub (8 px) so a drag on a chart stays a scrub; a vertical drag fails it and scrolls.
+  const swipe = Gesture.Pan()
+    .enabled(!!onSwipe)
+    .activeOffsetX([-30, 30])
+    .failOffsetY([-15, 15])
+    .onEnd((e) => {
+      if (Math.abs(e.translationX) > 60 || Math.abs(e.velocityX) > 500) runOnJS(onSwipe!)(e.translationX < 0 ? 1 : -1);
+    });
   const { ref: keyboardRef, onLayout: measureKeyboard, inset: keyboardInset } = useKeyboardInset();
   const landed = useRef<string>(null);
   const content = useRef<View>(null);
   const reveal = useRevealFocused({ scroll, content, offset: () => offset.value, top: top + HEADER_FADE });
+  const viewport = useRef(0);
+  const height = useRef(0);
+  // Content that shrinks under a scrolled page (a new day at midnight, a sync that drops a card) leaves the offset past
+  // its end on Android, a blank screen until the next scroll; the clipped sections come back only on a scroll event too.
+  // So the offset is pulled back to the new end, which is that scroll.
+  const clampToEnd = () => {
+    const end = Math.max(0, height.current - viewport.current);
+    if (viewport.current && offset.value > end + 1) scroll.current?.scrollTo({ y: end, animated: false });
+  };
+  const onContentSizeChange = (_w: number, h: number) => {
+    reveal.onContentSizeChange();
+    height.current = h;
+    clampToEnd();
+  };
+  // Content can also shrink while another screen covers this one (Edit Home hides modules, then Back): Android drops a
+  // scrollTo on a covered screen, so Home came back scrolled past its new end, a blank stretch under the last card.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and a shared value; clampToEnd reads them when it runs
+  useFocusEffect(useCallback(() => clampToEnd(), []));
+  const onLayout = (e: LayoutChangeEvent) => {
+    viewport.current = e.nativeEvent.layout.height;
+    reveal.onLayout(e);
+  };
   // The anchor's place inside the content (which starts under the `top` padding, i.e. just below the header): scroll there.
   const register = useCallback(
     (id: string, node: View) => {
@@ -103,10 +138,11 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
       {/* The scroll view ends at the keyboard's top, so a form's fields scroll clear of it (src/ui/keyboard.ts). */}
       <View style={[StyleSheet.absoluteFill, { bottom: keyboardInset }]}>
         <Ground healthspan={!!healthspan} />
-        <GestureDetector gesture={Gesture.Simultaneous(pull.gesture, Gesture.Native())}>
+        <GestureDetector gesture={Gesture.Simultaneous(pull.gesture, swipe, Gesture.Native())}>
         <Animated.ScrollView
           ref={scroll}
-          {...reveal}
+          onLayout={onLayout}
+          onContentSizeChange={onContentSizeChange}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingTop: top + HEADER_FADE, paddingBottom: bottomPad ?? clearance }}
@@ -120,10 +156,10 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
           // Off-screen sections are detached from the native tree, so a push records only what shows. Measured on the
           // owner's phone: navigation's worst frames went from 65-77 ms to 32-36 ms (halo: 36 ms). The wrappers in
           // DetailShell pass it down; RN clips only children of views that set it.
-          removeClippedSubviews
+          removeClippedSubviews={clip}
         >
           <AnchorContext.Provider value={register}>
-            <View ref={content} collapsable={false} removeClippedSubviews>
+            <View ref={content} collapsable={false} removeClippedSubviews={clip}>
               {children}
             </View>
           </AnchorContext.Provider>

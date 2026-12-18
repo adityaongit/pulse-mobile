@@ -5,7 +5,7 @@
     "platforms": [
       "android"
     ],
-    "version": "0.5.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pulse",
@@ -16,7 +16,7 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": true,
+      "predictiveBackGestureEnabled": false,
       "package": "in.portlabs.pulse",
       "permissions": [
         "android.permission.health.READ_STEPS",
@@ -36,6 +36,7 @@
         "android.permission.health.READ_HEALTH_DATA_HISTORY",
         "android.permission.health.READ_WEIGHT",
         "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.READ_LEAN_BODY_MASS",
         "android.permission.health.READ_FLOORS_CLIMBED",
         "android.permission.health.READ_ELEVATION_GAINED",
         "android.permission.health.READ_HYDRATION",
@@ -81,8 +82,8 @@
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
             "minSdkVersion": 26,
-            "enableMinifyInReleaseBuilds": false,
-            "enableShrinkResourcesInReleaseBuilds": false,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
             "gifEnabled": false,
             "webpEnabled": false,
             "usesCleartextTraffic": true
@@ -118,7 +119,7 @@
           "microphonePermission": false
         }
       ],
-      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it", "tr", "tr"] } }]
+      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it", "tr"] } }]
     ],
     "experiments": {
       "typedRoutes": true,

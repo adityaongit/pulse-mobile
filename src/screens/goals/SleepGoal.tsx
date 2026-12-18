@@ -8,7 +8,7 @@ import { i18n } from "@/i18n/config";
 import { durationWords, unitLabel } from "@/lib/format";
 import { sleepGoalView } from "@/queries/sleepGoal";
 import { useScreen } from "@/screens/useScreen";
-import { BODY, HINT, RadioSegments, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton, TextField } from "@/screens/settings/controls";
+import { HINT, RadioSegments, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton, TextField } from "@/screens/settings/controls";
 import { appState, saveProfile } from "@/state/app";
 import { Skeleton } from "@/ui/Skeleton";
 import { SectionShell } from "@/ui/shells/SectionShell";
@@ -69,7 +69,7 @@ export function SleepGoal() {
   const [method, setMethod] = useState<Method | null>(null);
   if (!data)
     return (
-      <SectionShell variant="card" title={t("sleepGoal.title")}>
+      <SectionShell variant="card" title={t("sleepGoal.title")} info={{ title: t("sleepGoal.title"), body: t("sleepGoal.body") }}>
         <Skeleton className="h-[52px] rounded-[14px]" />
       </SectionShell>
     );
@@ -80,8 +80,7 @@ export function SleepGoal() {
     if (m === "automatic") void save(est?.hours ?? data.hours, "automatic");
   };
   return (
-    <SectionShell variant="card" title={t("sleepGoal.title")}>
-      <Text className={cn(BODY, "pb-1")}>{t("sleepGoal.body")}</Text>
+    <SectionShell variant="card" title={t("sleepGoal.title")} info={{ title: t("sleepGoal.title"), body: t("sleepGoal.body") }}>
       <View className={ROW}>
         <Text className={ROW_LABEL}>{t("sleepGoal.goal")}</Text>
         <Text className={ROW_VALUE}>{words(data.hours)}</Text>

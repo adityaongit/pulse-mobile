@@ -1,7 +1,7 @@
 // The check-in's pure logic, from pulse's (app)/journal/CheckIn.tsx: which answers Save writes, and the heading.
 // Tested in Node (checkin.test.ts).
 import { i18n } from "@/i18n/config";
-import { formatDay } from "@/lib/format";
+import { addDays } from "@/lib/url";
 
 export type Values = Record<string, number | undefined>;
 export type Answer = { tag: string; value: boolean | null; detail: number | null };
@@ -17,7 +17,6 @@ export function changedEntries(values: Values, details: Values, saved: Record<st
     .map((t) => ({ tag: t, value: values[t] === undefined ? null : values[t]! > 0, detail: values[t] ? (details[t] ?? null) : null }));
 }
 
+/** The sheet's question. The date is already in the day switcher above it, so the heading doesn't repeat it. */
 export const heading = (day: string, today: string) =>
-  day === today
-    ? i18n.t("journal:checkIn.headingToday", { date: formatDay(day, { month: "long", day: "numeric" }) })
-    : i18n.t("journal:checkIn.headingPast", { date: formatDay(day, { weekday: "long", month: "long", day: "numeric" }) });
+  i18n.t(day === today ? "journal:checkIn.headingToday" : day === addDays(today, -1) ? "journal:checkIn.headingYesterday" : "journal:checkIn.headingPast");

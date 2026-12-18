@@ -36,7 +36,7 @@
     "lessSleep_one": "Dein Schlaf war {{band}}. Du hast {{count}} Minute weniger geschlafen, als du gebraucht hättest; eine frühere Nacht hilft.",
     "lessSleep_other": "Dein Schlaf war {{band}}. Du hast {{count}} Minuten weniger geschlafen, als du gebraucht hättest; eine frühere Nacht hilft.",
     "onTrack": "Dein Schlaf war {{band}}. Du hast deinen üblichen Rhythmus gehalten und nah an deinem Bedarf geschlafen.",
-    "explore": "Entdecke deine Schlaf-Insights"
+    "explore": "Verlauf ansehen"
   },
   "cards": {
     "lastNight": "Schlaf der letzten Nacht",
@@ -54,7 +54,7 @@
     "recentStrain": "Jüngster Strain",
     "sleepDebt": "Sleep Debt",
     "naps": "Nickerchen",
-    "priorAverage": "Durchschnitt der 30 Nächte davor {{value}}%"
+    "priorAverage": "30-Tage-Ø {{value}}%"
   },
   "consistency": {
     "optimal": "Optimale Schlafens-/Aufstehzeit",
@@ -81,17 +81,8 @@
   },
   "weekly": {
     "sleep": "Sleep Performance",
-    "hours": "Stunden vs. Bedarf (Stunden)",
     "hoursNeed": "Stunden vs. Bedarf (%)",
-    "restorative": "Erholsamer Schlaf",
-    "consistency": "Sleep Consistency",
-    "timeInBed": "Zeit im Bett",
-    "efficiency": "Schlafeffizienz"
-  },
-  "skeleton": {
-    "healthyMinimum": "Gesundes Minimum",
-    "recentStrain": "Jüngster Strain",
-    "sleepDebt": "Sleep Debt"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Nickerchen",
@@ -101,10 +92,11 @@
     "activityStrain": "Aktivitäts-Strain",
     "duration": "Dauer",
     "keyStats": "Kennzahlen",
-    "vs30": "vs. 30-Tage-Durchschnitt",
+    "vs30": "vs. 30-Tage-Ø",
     "avgHr": "Ø HF",
     "maxHr": "Max. HF",
     "calories": "Kalorien",
     "hrr": "Herzfrequenz-Erholung"
-  }
+  },
+  "seeAllTrends": "Alle Verläufe ansehen"
 }

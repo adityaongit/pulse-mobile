@@ -38,11 +38,11 @@ export function CardFill({ ring }: { ring?: string }) {
   );
 }
 
-/** The card's lit top edge (and an optional inset `ring`), drawn again over a child that covers the card's own: a gradient. */
+/** The card's lit top edge, its outline (`card-ring`, AMOLED black only) and an optional inset `ring`, drawn again over a child that covers the card's own: a gradient. */
 export function CardEdge({ ring }: { ring?: string }) {
   const { c } = useTheme();
   const shadow = useShadow();
-  return <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: RADIUS["2xl"], boxShadow: shadow(edge(c["card-edge"]), ring && ringLayer(ring)) }} />;
+  return <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: RADIUS["2xl"], boxShadow: shadow(edge(c["card-edge"]), ringLayer(c["card-ring"]), ring && ringLayer(ring)) }} />;
 }
 
 /** True inside a <Card>: a row in a card steps down to a flat secondary row (the web's `in-data-[slot=card]:`), no card in a card. */
@@ -53,7 +53,7 @@ export const useInCard = () => useContext(InCard);
 export function useCardStyle(...extra: (string | false | undefined)[]): ViewStyle & { boxShadow: string } {
   const { c } = useTheme();
   const shadow = useShadow();
-  return { boxShadow: shadow(edge(c["card-edge"]), "card", ...extra) };
+  return { boxShadow: shadow(edge(c["card-edge"]), ringLayer(c["card-ring"]), "card", ...extra) };
 }
 
 /** `ring`: a 1 px ring colour (the web's `ring-1 ring-*`: an alert's red, a selected card's white) drawn inside the edge. */

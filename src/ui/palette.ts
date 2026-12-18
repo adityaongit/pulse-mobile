@@ -68,6 +68,8 @@ export const LIGHT = {
   "dial-track": "#e2e6e9",
   "dial-target": "#b3bbc1",
   "chart-grid": "rgba(16, 21, 24, 0.08)",
+  /** The grid behind live heart rate (GridBackdrop) at its brightest, in the middle; it fades out to the edges. */
+  "live-grid": "rgba(16, 21, 24, 0.1)",
   "chart-band": "rgba(16, 21, 24, 0.04)",
   "chart-cursor": "rgba(16, 21, 24, 0.35)",
   "chart-1": "#0093e7",
@@ -94,6 +96,7 @@ export const LIGHT = {
   "dim": "rgba(16, 21, 24, 0.45)",
   "dim-strong": "rgba(16, 21, 24, 0.7)",
   "card-edge": "rgba(255, 255, 255, 0)",
+  "card-ring": "rgba(255, 255, 255, 0)",
   "on-media": "#ffffff",
   "media-ground": "#000000",
   "orb-green": "#23a865",
@@ -216,6 +219,7 @@ export const DARK = {
   "dial-track": "#33383c",
   "dial-target": "#5a5e61",
   "chart-grid": "rgba(255, 255, 255, 0.08)",
+  "live-grid": "rgba(130, 170, 200, 0.2)",
   "chart-band": "rgba(255, 255, 255, 0.05)",
   "chart-cursor": "rgba(255, 255, 255, 0.4)",
   "chart-1": "#0093e7",
@@ -242,6 +246,7 @@ export const DARK = {
   "dim": "rgba(0, 0, 0, 0.65)",
   "dim-strong": "rgba(0, 0, 0, 0.85)",
   "card-edge": "rgba(255, 255, 255, 0.06)",
+  "card-ring": "rgba(255, 255, 255, 0)",
   "on-media": "#ffffff",
   "media-ground": "#000000",
   "orb-green": "#4cd48c",
@@ -329,7 +334,44 @@ export const VALUES = {
   },
 } as const;
 
-export type Palette = typeof LIGHT | typeof DARK;
+/**
+ * AMOLED black (Settings › App › Theme): the dark theme for OLED screens, black surfaces outlined by `card-ring`, as
+ * global.css's `.pure-black` block sets them for the views under the app's root.
+ */
+export const BLACK = {
+  ...DARK,
+  "background-top": "#000000",
+  "background-mid": "#000000",
+  "background": "#000000",
+  "ground-healthspan": "#000000",
+  "card": "#000000",
+  "card-top": "#000000",
+  "card-hover": "#101011",
+  "card-peek": "rgba(0, 0, 0, 0.6)",
+  "card-edge": "rgba(255, 255, 255, 0)",
+  "card-ring": "rgba(255, 255, 255, 0.13)",
+  "popover": "#000000",
+  "popover-top": "#000000",
+  "overlay-ring": "rgba(255, 255, 255, 0.16)",
+  "popover-ring": "rgba(255, 255, 255, 0.16)",
+  "primary-foreground": "#000000",
+  "secondary": "#1e1e20",
+  "muted": "#141416",
+  "accent": "#28282b",
+  "inset": "#0e0e0f",
+  "field": "#18181a",
+  "on-color": "#000000",
+  "key-foreground": "#000000",
+  "dial-track": "#202022",
+  "dial-target": "#48484c",
+  "glass-top": "rgba(0, 0, 0, 0.86)",
+  "glass-bottom": "rgba(0, 0, 0, 0.92)",
+  "glass-action-top": "rgba(0, 0, 0, 0.86)",
+  "glass-action-bottom": "rgba(0, 0, 0, 0.92)",
+  "action-face": "#000000",
+} as const;
+
+export type Palette = typeof LIGHT | typeof DARK | typeof BLACK;
 export type Scheme = "light" | "dark";
 export type TokenName = keyof typeof LIGHT;
 

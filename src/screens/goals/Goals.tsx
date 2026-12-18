@@ -21,7 +21,7 @@ import { goBack, push } from "@/ui/navigate";
 import { useSelectedDay } from "@/ui/shells/DateSwitcher";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { SectionShell } from "@/ui/shells/SectionShell";
-import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
+import { TaskPage } from "@/ui/shells/TaskPage";
 import { useShellCalendar } from "@/ui/shells/ShellStatus";
 import { SkeletonText } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
@@ -55,10 +55,13 @@ export function GoalsCard({ day, isToday }: { day: string; isToday: boolean }) {
         <EmptyState body={t("card.emptyBody")} action={{ label: t("card.emptyAction"), href: GOALS_SETTINGS }} />
       </SectionShell>
     );
+  // A goal with no value on the day is left out rather than drawn as "--" on an empty bar; with none left, so is the card.
+  const rows = data?.goals.filter((g) => g.value !== null);
+  if (rows && !rows.length && !data?.week) return null;
   return (
-    <SectionShell variant="card" title={title} href={`/goals?d=${day}`} aside={data && <Text className={ASIDE}>{t("card.done", { done: data.done, total: data.goals.length })}</Text>}>
+    <SectionShell variant="card" title={title} href={`/goals?d=${day}`} aside={rows && rows.length > 0 && <Text className={ASIDE}>{t("card.done", { done: rows.filter((g) => g.done).length, total: rows.length })}</Text>}>
       <Divided>
-        {data ? data.goals.map((g) => <GoalRowCompact key={g.key} g={g} />) : keys.map((k) => <RowSkeleton key={k} k={k} />)}
+        {rows ? rows.map((g) => <GoalRowCompact key={g.key} g={g} />) : keys.map((k) => <RowSkeleton key={k} k={k} />)}
         {data?.week && <WeekStrip week={data.week} dayTarget={goals.targets.azm} />}
       </Divided>
     </SectionShell>
@@ -69,18 +72,17 @@ export function GoalsCard({ day, isToday }: { day: string; isToday: boolean }) {
 function GoalRowCompact({ g }: { g: GoalRow }) {
   const { t } = useTranslation("goals");
   const { c } = useTheme();
-  const pct = g.value === null ? null : Math.round(g.progress * 100);
+  const pct = Math.round(g.progress * 100);
   return (
     <GoalRowShell
       icon={goalIcon(g.key)}
       label={g.short}
       value={valueText(g)}
       of={t("card.of", { target: targetText(g) })}
-      muted={g.value === null}
       mark={g.done ? DONE : null}
       spoken={t(g.done ? "card.spokenReached" : g.partial ? "card.spokenSoFar" : "card.spoken", { label: g.label, value: valueText(g), target: targetText(g) })}
     >
-      <BarLine value={g.done ? 1 : g.value === null ? null : g.progress} color={goalColor(c, g.key)} caption={pct === null ? null : `${pct}%`} />
+      <BarLine value={g.done ? 1 : g.progress} color={goalColor(c, g.key)} caption={`${pct}%`} />
     </GoalRowShell>
   );
 }
@@ -130,8 +132,8 @@ function GoalLine({ g }: { g: GoalRow }) {
   const spokenArgs = { label: g.label, value: valueText(g), target: targetText(g), pct, caption };
   return (
     <View className="pb-3">
-      <GoalRowShell icon={goalIcon(g.key)} label={g.label} caption={caption} value={valueText(g)} of={t("card.of", { target: targetText(g) })} muted={g.value === null} mark={g.done ? DONE : null} spoken={t(g.value === null ? "line.spoken" : "line.spokenPct", spokenArgs)}>
-        <BarLine value={g.done ? 1 : g.progress} color={goalColor(c, g.key)} caption={g.value === null ? MISSING : `${pct}%`} />
+      <GoalRowShell icon={goalIcon(g.key)} label={g.label} caption={caption} value={valueText(g)} of={t("card.of", { target: targetText(g) })} mark={g.done ? DONE : null} spoken={t("line.spokenPct", spokenArgs)}>
+        <BarLine value={g.done ? 1 : g.progress} color={goalColor(c, g.key)} caption={`${pct}%`} />
       </GoalRowShell>
       <WeekColumns cols={g.history.map((h) => ({ day: h.day, met: h.done }))} current={g.history[g.history.length - 1]?.day ?? ""} label={t("line.daysLabel", { label: g.label, met })} className={UNDER_LABEL} />
     </View>
@@ -157,21 +159,12 @@ export function GoalsPageBody() {
   );
 }
 
+/** The day's goals with a value (one without is left out, as on the card), then the week's Active Zone Minutes. */
 function GoalsList({ goals, rows, week }: { goals: Goals; rows: GoalRow[]; week: GoalsWeek | null }) {
-  const { t } = useTranslation("goals");
-  const off = GOAL_KEYS.filter((k) => !goals.enabled[k]);
   return (
-    <View>
-      <Divided>
-        {rows.map((g) => <GoalLine key={g.key} g={g} />)}
-        {week && <WeekStrip week={week} dayTarget={goals.targets.azm} days />}
-      </Divided>
-      {off.length > 0 && (
-        <View className="mt-5 gap-2">
-          <TaskSection>{t("page.off")}</TaskSection>
-          <Text className="text-sm leading-[19px] text-muted-foreground">{t("page.offBody", { labels: off.map((k) => GOAL_META[k].label).join(", ") })}</Text>
-        </View>
-      )}
-    </View>
+    <Divided>
+      {rows.filter((g) => g.value !== null).map((g) => <GoalLine key={g.key} g={g} />)}
+      {week && <WeekStrip week={week} dayTarget={goals.targets.azm} days />}
+    </Divided>
   );
 }

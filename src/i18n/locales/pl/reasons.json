@@ -21,7 +21,7 @@
   },
   "bandNotWorn": {
     "short": "Nie noszono",
-    "long": "Brak danych: opaska nie była noszona"
+    "long": "Opaska nie była noszona"
   },
   "noData": {
     "short": "--",
@@ -30,7 +30,7 @@
   "tag": {
     "provisionalLabel": "Wstępne",
     "provisionalExplain": "Oparte na krótkiej historii, gdy uzupełniają się Twoje wartości bazowe. Z kolejnymi dniami będzie dokładniejsze.",
-    "staleBaselineLabel": "Nieaktualna baza",
+    "staleBaselineLabel": "Mało ostatnich nocy",
     "staleBaselineExplain": "W Twojej bazie brakuje 14 nocy lub więcej. Wyniki staną się dokładniejsze z nowymi nocami.",
     "updatedLabel": "Zaktualizowano",
     "updatedExplain": "Zaktualizowano po późnej synchronizacji, która dodała dane."

@@ -183,6 +183,8 @@ Android resizes the window for the keyboard itself, so a `KeyboardAvoidingView` 
 
 `android.predictiveBackGestureEnabled` in `app.json` lets Android 13+ show the system's back preview (the app peeking out, or returning to the launcher) while the gesture is held. It is a native manifest flag, so Expo Go ignores it: it only shows in a development build.
 
+It is off. With it on, the app opts into Android's newer back callbacks (`enableOnBackInvokedCallback`). On some Android 13 to 15 phones (a Nothing Phone 1 on Android 15, a OnePlus Nord CE on OxygenOS 13, with the gesture and with buttons) Back then never reached the native stack, so Android ran its default and closed the app from any depth (#57). Pixel, Samsung and Xiaomi phones were fine. Turn it back on only after checking Back on a pushed screen on one of those phones.
+
 ## Headers stay custom, on the native stack
 
 The headers are the shells' own views (centred title, date switcher, collapsing hero) laid over a `Stack` whose native header is off. The native stack still gives the iOS edge swipe-back and the Android back gesture on every pushed route, because those belong to the screen, not the header.
@@ -306,10 +308,18 @@ flowchart LR
 
 ## Android screen transitions
 
-The native stack uses `ios_from_right` on Android, as halo does. react-native-screens times it with
-`config_shortAnimTime` (200 ms); `slide_from_right` uses `config_mediumAnimTime` (400 ms). A cold screen shows its
-skeleton until the slide ends, so the longer slide kept the skeleton up twice as long while the query (70 to 220 ms on
-the owner's phone) had long finished. Each incoming screen paints an opaque token background.
+The native stack uses `fade_from_bottom` on Android: the new page fades in and rises 8 % (210 ms, decelerate quint)
+over the page below, which does not move; back fades it out and lowers it (250 ms). It was `ios_from_right` (halo's),
+a full-width slide in 200 ms (`config_shortAnimTime`) that moved the whole page by about 60 px a frame on a 120 Hz
+screen, so any late frame showed as a hitch. A fade with a small rise hides one; Flutter apps that feel smooth (GymMane)
+use the same move. `slide_from_right` uses `config_mediumAnimTime` (400 ms), which kept a cold screen's skeleton up
+twice as long while the query (70 to 220 ms on the owner's phone) had long finished. Each incoming screen paints an
+opaque token background.
+
+The tabs fade through instead of cross-fading (`sceneStyleInterpolator` in `app/(tabs)/_layout.tsx`, native driver):
+opacity is 0 for any progress past ±0.5, so the old tab is gone by half way and the new one fades in over the second
+half. The interpolator sees only the progress, not which tab is leaving, so the split is symmetric; the decelerating
+ease makes the fade-out short and the fade-in long.
 Screen queries wait for the native opening `transitionEnd` event, instead of a guessed timeout, and hidden screens
 wait until focused to reload. Sync progress has its own signal, so its 4-second poll updates status instead of
 rerunning every screen query. Development logs measure transition duration, JS callback gaps and query load time;
@@ -355,14 +365,14 @@ frames of 60 to 90 ms (Fabric creating and measuring the page's views) after eve
 | Prerendered pages | 13 | 93 ms | 73 ms (first round), then under 16 ms |
 | Data only | 2 | 21 ms | under 16 ms |
 
-Without prerendering, the page's body mounts after the slide ends (`useScreen` waits for the transition), in frames of
+Without prerendering, the page's body mounts after the transition ends (`useScreen` waits for the transition), in frames of
 17 to 50 ms while nothing moves.
 
 A screen that mounts out of view renders its header and leaves the body to a React transition (`useBodyShown`
 in the shells), which renders in slices with taps in between.
 
-A cold push renders the top of the page first, because the native slide starts only after that render: `DetailShell`
-shows a card-shaped skeleton below the fold during the slide and fades the page in after.
+A cold push renders the top of the page first, because the native transition starts only after that render: `DetailShell`
+shows a card-shaped skeleton below the fold during the transition and fades the page in after.
 
 ```mermaid
 flowchart LR
@@ -370,7 +380,7 @@ flowchart LR
   Idle --> Data[Load one screen's data]
   Data --> Idle
   Tap --> Push[push: render the top of the page]
-  Push --> Slide[Native slide]
+  Push --> Slide[Native fade and rise]
   Slide --> Body[Body from the cached data]
   Sync[Sync or log] --> Changed[dataChanged]
   Changed --> Refresh[Refresh in background, keep showing the last result]
@@ -378,7 +388,7 @@ flowchart LR
 
 ## Sync while the app is open
 
-halo's rule (`src/state/app.ts`): boot shows the last scores at once and starts a run in the background, and coming back to the foreground after 10 minutes away runs again, because Health Connect gets new nights while the app sleeps. A run is serialised: a second call joins the one in flight. Pulling any tab root or detail page down runs Sync now through `ShellSync.syncNow`. The background task (WorkManager) shares the run body, `src/background/runSync.ts`, guarded by its lock.
+halo's rule (`src/state/app.ts`): boot shows the last scores at once and starts a run in the background, and coming back to the foreground after a minute away runs again, because Health Connect gets new data while the app sleeps (it was 10 minutes, which left Pulse and its widget a sync behind until a pull, #74). A run is serialised: a second call joins the one in flight. Pulling any tab root or detail page down runs Sync now through `ShellSync.syncNow`. The background task (WorkManager) shares the run body, `src/background/runSync.ts`, guarded by its lock. When the task runs in the app's runtime, `onTaskRun` lets the app read the new sync time and bump the data version, so the screens' memoised reads (`src/data/memo.ts`) do not outlive it.
 
 ```mermaid
 flowchart LR
@@ -863,6 +873,14 @@ That switch also adds the app to Android's exemption list, so `expo-battery`'s `
 reads it, and Settings › Notifications & background shows a Battery row: "Unrestricted", or a note and an Open button
 that opens Pulse's App info (`Linking.openSettings()`), where every maker puts the battery choice.
 
+A third part showed only in release builds. A cold background run of 0.5.0 on a Pixel 8 failed before any JavaScript
+ran: Expo couldn't load its headless app loader, `RNHeadlessAppLoader`, by the class name in its manifest
+(`ClassNotFoundException` in logcat). That is the R8 bug fixed in `expo-modules-core` 57.0.25 (expo/expo#52109): in
+57.0.21 only the class's constructor is marked `@DoNotStrip`, and R8 is on since `7a92057`. `expo-background-task`
+57.0.21 then waits for the failed dispatch until JobScheduler stops the job at 10 minutes. That day JobScheduler counted
+46 timeouts for Pulse and logged it as "considered buggy". A run in a process where the app is still loaded skips the
+loader, and debug builds aren't minified.
+
 Each run is also cheaper:
 
 - **Nothing new, nothing read.** When Health Connect's changes feed reports no record written or deleted since the
@@ -947,3 +965,38 @@ The accelerometer comes from `expo-sensors` (SDK 57's Expo module) rather than a
 
 References: [SDK 57 Accelerometer](https://docs.expo.dev/versions/v57.0.0/sdk/accelerometer/), [Android sensor rate limiting](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview#sensors-rate-limiting).
 
+
+## Local time without an Intl call each time
+
+`wall()` (`src/lib/time.ts`) turns an instant into the zone's local day and time for every step minute, interval record and nightly reading a sync maps, and for both ends of every sleep stage in stage 2's sleep consistency. `Intl.DateTimeFormat.formatToParts` is slow under Hermes, so the zone's offset is read from Intl once per UTC hour (its first and last second) and the wall time is worked out with `Date` arithmetic; an hour in which the offset changes is read from Intl instant by instant, and `src/lib/time.test.ts` checks the results against Intl's (in Node; Hermes has not been measured). `addDays` moves a plain `YYYY-MM-DD` day with `Date.UTC` instead of `Date.parse` and `toISOString`; anything else still goes through `Date.parse`, whose rules differ between Hermes and V8. On a local Node benchmark with synthetic Fitbit-like records (heart rate every 5 seconds, Asia/Kolkata), a sync and scoring run seven hours after the last went from about 11,000 `formatToParts` calls to a dozen, and a first 180-day import from about 327,000 to 8,700.
+
+## AMOLED black with a NativeWind class that sets variables
+
+NativeWind 4 compiles a plain CSS class that sets custom properties (`.pure-black { --background: 0 0 0; }` in `global.css`) into a rule that hands those values to every view under the one that takes the class, ahead of the `:root` and `.dark:root` values. The AMOLED black theme uses that: the dark scheme stays NativeWind's (`colorScheme.set("dark")`), and the app's root view in `src/ui/providers.tsx` takes `pure-black` while it is on, so the ground, cards, menus and glass bars turn black with no second palette; cards take their shape from a 1 px `--card-ring` instead of a lighter fill, since a lit pixel is what costs battery on OLED. Skia, the ground and the native chrome read `BLACK` from `src/ui/palette.ts` instead (`useTheme`), and `src/ui/palette.test.ts` keeps the two in step.
+
+The root view must hold a CSS variable from its first render, or adding the class later makes NativeWind swap the view for its variable provider, which remounts the whole app (in development its upgrade warning then throws "Couldn't find a navigation context"). That variable is a `vars({ "--ground-root": 1 })` style, not a class: NativeWind keeps a variable in a class only when some class reads it, so a class holding an unread variable compiles to nothing.
+
+## Prebuilt native libraries in a local Expo module
+
+`modules/pulse-air` ships Golden Gate's `libgg.so` and `libxp.so` under `android/src/main/jniLibs/arm64-v8a/`. AGP
+packages a library module's `jniLibs` into the app with no CMake or NDK step, so EAS and `pnpm android` build it like
+any Kotlin module. The libraries are 16 KB page-aligned (check with the NDK's `llvm-readelf -lW`: every `LOAD` aligns
+to `0x4000`), which Android 15+ needs on 16 KB-page phones. Only arm64 is bundled; elsewhere `System.loadLibrary`
+throws, the read fails with `NATIVE_UNAVAILABLE` and the header keeps the sync age. The native code finds its Kotlin
+classes by JNI name, so the module's `consumer-rules.pro` keeps `com.fitbit.goldengate.bindings.**` from R8.
+
+## Search ranking with match-sorter
+
+Global search (`src/lib/search.ts`) ranks destinations with `match-sorter`, a small pure-JS library with its own types
+(it brings `remove-accents` and `@babel/runtime`, nothing native). Its tiers fit a command palette: exact, prefix, word
+prefix, contains, acronym, then letters in order. Its accent table misses ł, ß and Cyrillic ё, so the code folds the
+query and every name itself (NFD, strip combining marks, ł → l, ß → ss) and passes `keepDiacritics: true`. The
+`sorter` option replaces its alphabetical tie-break with catalogue order.
+
+## Coach memory captured after the turn
+
+The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.
+
+## Opening SQLite during a background sync
+
+The foreground and background stores each set `busy_timeout` before accessing the database. The store records its schema version in `PRAGMA user_version` in the same transaction as the migrations. Once that transaction commits, the next launch can read the current WAL database while a background writer is active. Bump `SCHEMA_VERSION` when changing the schema or migrations.

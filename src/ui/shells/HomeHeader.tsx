@@ -15,6 +15,7 @@ import { HEADER_ROW, HeaderFrame } from "./Header";
 import { useShellCalendar } from "./ShellStatus";
 import { useNarrow } from "./layout";
 import { UserAvatar } from "./UserAvatar";
+import { SearchButton } from "./SearchButton";
 import { SyncStatus } from "./SyncStatus";
 import { cn } from "../cn";
 import { push } from "../navigate";
@@ -102,8 +103,8 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
               <View
                 accessible
                 accessibilityLabel={t("home.streak", { count: streak })}
-                className="flex-row items-center rounded-full bg-foreground/[0.045]"
-                style={{ marginLeft: -19 * u, height: 36 * u, gap: 10 * u, paddingLeft: 32 * u, paddingRight: 12 * u }}
+                className="flex-row items-center rounded-xl bg-foreground/[0.08]"
+                style={{ marginLeft: -19 * u, height: 36 * u, gap: 9 * u, paddingLeft: 28 * u, paddingRight: 11 * u }}
               >
                 <StreakFlame height={20 * u} />
                 <Text className="font-numeric font-bold tabular-nums" style={{ fontSize: 17 * u, lineHeight: 17 * u }}>
@@ -113,7 +114,11 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
             )}
           </View>
           <DateSwitcher mode="day" narrow />
-          <View className="flex-1 flex-row items-center justify-end">{right ?? <SyncStatus hideText={lt380 && !streakShown} />}</View>
+          <View className="flex-1 flex-row items-center justify-end">
+            {/* Search, then the sync status; below 400 px the status drops its text so the date pill stays centred. */}
+            <SearchButton />
+            {right ?? <SyncStatus hideText={lt400} />}
+          </View>
         </View>
         <Animated.View style={[row, { position: "absolute", left: 0, right: 0, top: HEADER_ROW, height: RING_ROW, flexDirection: "row", paddingHorizontal: 16 }]}>
           {RING_ORDER.map((key) => {

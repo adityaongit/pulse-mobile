@@ -5,8 +5,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { UIMessage } from "ai";
 import * as SecureStore from "expo-secure-store";
+import type { CoachMemoryRow } from "@/data/store";
 import { appStore } from "@/state/app";
 import { CHAT_PAGE, titleOf, type ChatCursor, type ChatRow } from "./chats";
+import { forgetMemories as forgetMemoryRows } from "./memory";
 
 /** What the screens may know about the setup: never the key itself. */
 export type CoachSetup = {
@@ -16,13 +18,15 @@ export type CoachSetup = {
   consent: boolean;
   instructions: string | null;
   autoAnalysis: boolean;
+  /** Whether the coach may remember facts from chats and use them in answers. */
+  memory: boolean;
   /** The person's own server (provider "custom"): its OpenAI-compatible URL. */
   baseUrl: string | null;
 };
 
 const SETUP_KEY = "pulse.coach.setup";
 const API_KEY = "pulse.coach.apiKey";
-const EMPTY: CoachSetup = { provider: null, model: null, last4: null, consent: false, instructions: null, autoAnalysis: true, baseUrl: null };
+const EMPTY: CoachSetup = { provider: null, model: null, last4: null, consent: false, instructions: null, autoAnalysis: true, memory: true, baseUrl: null };
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((f) => f());
@@ -31,6 +35,9 @@ export function subscribe(fn: () => void): () => void {
   listeners.add(fn);
   return () => void listeners.delete(fn);
 }
+
+/** Notify general memory/chat/setup subscribers after a write outside the storage wrappers. */
+export const memoriesChanged = (): void => emit();
 
 const now = () => Math.floor(Date.now() / 1000);
 
@@ -58,6 +65,9 @@ export const setConsent = (on: boolean) => patchSetup({ consent: on });
 export const setInstructions = (notes: string | null) => patchSetup({ instructions: notes?.trim() || null });
 
 export const setAutoAnalysis = (on: boolean) => patchSetup({ autoAnalysis: on });
+
+/** Whether the coach may remember facts from chats and fold them into answers. */
+export const setMemory = (on: boolean) => patchSetup({ memory: on });
 
 /**
  * Stores the provider, model and server URL, and the key in secure storage (call only after the test request worked).
@@ -111,3 +121,59 @@ export async function deleteAllChats(): Promise<void> {
   await appStore().deleteCoachChats();
   emit();
 }
+
+// ── Memories ─────────────────────────────────────────────────────────────────
+// In the same Store (src/data, table coach_memories). Every write emits so the hooks in session.ts refresh.
+
+export const coachMemories = (): Promise<CoachMemoryRow[]> => appStore().coachMemories();
+
+export async function putCoachMemory(row: CoachMemoryRow): Promise<void> {
+  await appStore().putCoachMemory(row);
+  emit();
+}
+
+/**
+ * Bumped by every wipe. A capture samples it before extracting and drops its facts if it changed, so a write that
+ * resolves after "Turn off" or "Delete all" cannot resurrect what the person just removed.
+ */
+let memoryEpoch = 0;
+export const memoryEpochNow = (): number => memoryEpoch;
+
+/** Forgets the named memories and restores any superseded rows those ids had replaced. */
+export async function forgetMemories(ids: string[]): Promise<void> {
+  await forgetMemoryRows(appStore(), ids);
+  memoryEpoch += 1;
+  emit();
+}
+
+export async function forgetAllMemories(): Promise<void> {
+  await appStore().deleteCoachMemories();
+  memoryEpoch += 1;
+  emit();
+}
+
+// ── Capture notice ───────────────────────────────────────────────────────────
+// The latest capture, kept out of the store so the screen can show "Saved a memory" without a query.
+
+export type CaptureNotice = { chatId: string; ids: string[]; text: string; at: number };
+
+let captured: CaptureNotice | null = null;
+const capturedListeners = new Set<() => void>();
+const emitCaptured = () => capturedListeners.forEach((f) => f());
+
+export const notifyCaptured = (n: CaptureNotice): void => {
+  captured = n;
+  emitCaptured();
+};
+
+export const clearCaptured = (): void => {
+  captured = null;
+  emitCaptured();
+};
+
+export const subscribeCaptured = (fn: () => void): (() => void) => {
+  capturedListeners.add(fn);
+  return () => void capturedListeners.delete(fn);
+};
+
+export const lastCaptured = (): CaptureNotice | null => captured;

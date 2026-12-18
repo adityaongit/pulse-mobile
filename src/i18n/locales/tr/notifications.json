@@ -1,6 +1,6 @@
 {
   "recovery": {
-    "title": "Toparlanma hazır",
+    "title": "Recovery hazır",
     "body": "{{percent}}%: {{band}}"
   },
   "cantSync": {
@@ -18,9 +18,9 @@
     "body": "Bugün nasıldı? Günlük kaydın için bir dakikanı ayır."
   },
   "strainTarget": {
-    "title": "Günlük yük hedefi tamamlandı",
-    "inside": "Günlük yük {{strain}}, bugünkü {{range}} hedef aralığında.",
-    "past": "Günlük yük {{strain}}, bugünkü {{range}} hedefini aştı. Toparlanmak için bu gece uykuya öncelik ver."
+    "title": "Strain hedefine ulaşıldı",
+    "inside": "Day Strain {{strain}}, bugünkü {{range}} hedef aralığında.",
+    "past": "Day Strain {{strain}}, bugünkü {{range}} hedefini aştı. Toparlanmak için bu gece uykuya öncelik ver."
   },
   "monitor": {
     "illnessTitle": "Vücudun bir şeylerle mücadele ediyor olabilir",
@@ -34,8 +34,8 @@
   },
   "report": {
     "title": "Haftalık rapor hazır",
-    "recovery": "Ortalama toparlanma: {{value}}%",
-    "strain": "Günlük yük {{value}}",
+    "recovery": "Ortalama Recovery: {{value}}%",
+    "strain": "Day Strain {{value}}",
     "withParts": "{{range}}: {{parts}}.",
     "empty": "{{range}} haftan hazır."
   },

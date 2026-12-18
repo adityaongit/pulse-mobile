@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factorCopy, factorState, ON_TRACK_YEARS } from "./factor";
+import { factorState, factorTitle, ON_TRACK_YEARS } from "./factor";
 
 describe("factorState", () => {
   it("splits at ±ON_TRACK_YEARS, younger is outperforming", () => {
@@ -10,8 +10,9 @@ describe("factorState", () => {
     expect(factorState(ON_TRACK_YEARS)).toBe("underperforming");
   });
 
-  it("names the factor in the sentence", () => {
-    expect(factorCopy("Hours of sleep", -1.1)).toMatchObject({ title: "Outperforming", body: expect.stringContaining("your hours of sleep") });
-    expect(factorCopy("VO2 max", 0.8)).toMatchObject({ title: "Room to improve", body: expect.stringContaining("Your VO2 max") });
+  it("titles the factor by where it stands", () => {
+    expect(factorTitle(-1.1)).toBe("Outperforming");
+    expect(factorTitle(0.8)).toBe("Room to improve");
+    expect(factorTitle(0)).toBe("On track");
   });
 });

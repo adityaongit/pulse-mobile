@@ -1,9 +1,9 @@
-// Home › My Dashboard's CUSTOMIZE (dashboard-03..06, spec §11 CD1, CD2, R41): the reference app's full-screen editor,
+// Home › My Dashboard's EDIT DASHBOARD (dashboard-03..06, spec §11 CD1, CD2, R41): the reference app's full-screen editor,
 // ported from pulse (app)/_lib/EditDashboard.tsx. "My Dashboard" holds the shown metrics in order, each dragged by its
 // handle and removed with its minus; "Add to My Dashboard" holds the rest by group with a search field, and a tap adds
-// one at the end. SAVE stores the list and shows Success. The sheet is a route (app/dashboard.tsx) that takes
+// one at the end. SAVE stores the list, goes back and confirms in a toast. The sheet is a route (app/dashboard.tsx) that takes
 // the metrics on Home now (`keys`) and the ones with no data (`empty`) as comma-separated params.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GestureHandlerRootView, Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -21,6 +21,7 @@ import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
+import { toast } from "@/ui/Toast";
 import { useShadow } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
 import { statIcon } from "../_lib/view";
@@ -28,18 +29,18 @@ import { Press } from "@/ui/Press";
 import { DURATION } from "@/ui/motion";
 import { goBack, push } from "@/ui/navigate";
 
-const CARD = "min-h-14 flex-row items-center gap-3 rounded-xl bg-foreground/[0.07] pl-4";
-const NAME = "min-w-0 flex-1 text-[13px] font-bold uppercase leading-4 tracking-[0.1em]";
+export const CARD = "min-h-14 flex-row items-center gap-3 rounded-xl bg-foreground/[0.07] pl-4";
+export const NAME = "min-w-0 flex-1 text-[13px] font-bold uppercase leading-4 tracking-[0.1em]";
 const ROW_H = 56;
 /** One row and the 12 px gap under it: the distance a dragged row travels per place. */
-const PITCH = ROW_H + 12;
-const moveTo = <T,>(items: T[], from: number, to: number) => {
+export const PITCH = ROW_H + 12;
+export const moveTo = <T,>(items: T[], from: number, to: number) => {
   const next = [...items];
   next.splice(to, 0, ...next.splice(from, 1));
   return next;
 };
 
-/** "CUSTOMIZE" with a pencil at My Dashboard's header (home-12): opens the editor sheet. */
+/** "EDIT DASHBOARD" with a pencil at My Dashboard's header (home-12): opens the editor sheet. */
 export function EditDashboardButton({ keys, empty }: { keys: DashboardKey[]; empty: DashboardKey[] }) {
   const { t } = useTranslation("home");
   return (
@@ -65,7 +66,6 @@ export function EditDashboardPage({ keys: rawKeys, empty: rawEmpty }: { keys?: s
   const [shown, setShown] = useState(() => keysOf(rawKeys));
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
-  const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
   const noData = new Set(keysOf(rawEmpty));
@@ -102,13 +102,13 @@ export function EditDashboardPage({ keys: rawKeys, empty: rawEmpty }: { keys?: s
       haptic.error();
       return setFailed(true);
     }
-    setDone(true);
+    toast.success(t("edit.savedToast"));
+    goBack();
   };
 
   return (
     <TaskPage
       title={t("edit.pageTitle")}
-      done={done ? { title: t("edit.success"), body: t("edit.saved"), onDone: goBack } : null}
       footer={
         <>
           {/* The web shows a toast; a phone sheet shows the line above its button. */}
@@ -127,7 +127,7 @@ export function EditDashboardPage({ keys: rawKeys, empty: rawEmpty }: { keys?: s
         <GestureHandlerRootView>
           <View accessibilityRole="list" className="mt-4" style={{ height: shown.length * PITCH - 12 }}>
             {shown.map((key, i) => (
-              <SortableRow key={key} id={key} index={i} count={shown.length} onMove={move} onRemove={() => remove(i)} />
+              <SortableRow key={key} label={DASHBOARD_LABEL[key]} icon={statIcon(key)} glyph={key === "stress" ? STRESS_GLYPH : undefined} index={i} count={shown.length} onMove={move} onRemove={() => remove(i)} />
             ))}
           </View>
         </GestureHandlerRootView>
@@ -217,13 +217,15 @@ function sortPan(p: Place, count: number, onMove: (from: number, to: number) => 
     });
 }
 
+/** dashboard-03: the chart tile carries a small bar-chart glyph. */
+const STRESS_GLYPH = <Icon icon={ChartNoAxesColumn} size={20} tone="muted-foreground" strokeWidth={1.5} />;
+
 /**
- * One row of My Dashboard. It is absolutely placed at `index × PITCH`; dragging its handle moves it with the finger (on the UI
+ * One row of My Dashboard (and of Edit Home). It is absolutely placed at `index × PITCH`; dragging its handle moves it with the finger (on the UI
  * thread) and asks the list to reorder each time it crosses a neighbour, the others slide to their new places.
  */
-function SortableRow({ id, index, count, onMove, onRemove }: { id: DashboardKey; index: number; count: number; onMove: (from: number, to: number) => void; onRemove: () => void }) {
+export function SortableRow({ label, icon, glyph, index, count, onMove, onRemove }: { label: string; icon: ReactNode; glyph?: ReactNode; index: number; count: number; onMove: (from: number, to: number) => void; onRemove: () => void }) {
   const { t } = useTranslation("home");
-  const label = DASHBOARD_LABEL[id];
   const top = useSharedValue(index * PITCH);
   const start = useSharedValue(0);
   const at = useSharedValue(index);
@@ -248,10 +250,9 @@ function SortableRow({ id, index, count, onMove, onRemove }: { id: DashboardKey;
   return (
     <Animated.View style={[{ position: "absolute", left: 0, right: 0, height: ROW_H, zIndex: lifted ? 10 : 0 }, place]}>
       <View className={cn(CARD, "h-14")} style={lifted ? { boxShadow: shadow("lifted") } : undefined}>
-        <View accessibilityElementsHidden className="size-5 shrink-0 items-center justify-center">{statIcon(id)}</View>
+        <View accessibilityElementsHidden className="size-5 shrink-0 items-center justify-center">{icon}</View>
         <Text className={NAME}>{label}</Text>
-        {/* dashboard-03: the chart tile carries a small bar-chart glyph. */}
-        {id === "stress" && <Icon icon={ChartNoAxesColumn} size={20} tone="muted-foreground" strokeWidth={1.5} />}
+        {glyph}
         {/* the reference app hides removal behind a swipe that members could not find; Pulse shows it (spec §11 CD2). */}
         <Press activeScale={0.96} accessibilityRole="button" accessibilityLabel={t("edit.remove", { label })} onPress={onRemove} className="size-11 items-center justify-center rounded-full">
           <View className="size-6 items-center justify-center rounded-full border border-foreground-secondary">

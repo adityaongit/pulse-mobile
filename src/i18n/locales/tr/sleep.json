@@ -36,7 +36,7 @@
     "lessSleep_one": "Uykun {{band}} düzeyindeydi. İhtiyacından {{count}} dakika daha az uyudun; daha erken yatmak yardımcı olabilir.",
     "lessSleep_other": "Uykun {{band}} düzeyindeydi. İhtiyacından {{count}} dakika daha az uyudun; daha erken yatmak yardımcı olabilir.",
     "onTrack": "Uykun {{band}} düzeyindeydi. Alışılmış programına uyudun ve ihtiyacına yakın süre uyku aldın.",
-    "explore": "Uyku içgörülerini keşfet"
+    "explore": "Trendi gör"
   },
   "cards": {
     "lastNight": "Dün geceki uyku",
@@ -51,10 +51,10 @@
     "sleepNeeded": "Gerekli uyku",
     "calibrating": "Uyku ihtiyacın 7 geceden sonra netleşir. O zamana kadar {{need}} kullanılıyor.",
     "healthyMinimum": "Sağlıklı minimum",
-    "recentStrain": "Yakın dönem Günlük Yük",
-    "sleepDebt": "Uyku borcu",
+    "recentStrain": "Son dönem Strain",
+    "sleepDebt": "Sleep Debt",
     "naps": "Şekerlemeler",
-    "priorAverage": "Önceki 30 gecenin ortalaması {{value}}%"
+    "priorAverage": "30 günlük ort. %{{value}}"
   },
   "consistency": {
     "optimal": "Optimal yatış/kalkış saatleri",
@@ -67,7 +67,7 @@
     "wakeEvents": "Uyanma sayısı"
   },
   "planner": {
-    "calibrating": "Uyku Planlayıcısı kalkış saatini öğrenmek için 7 geceye ihtiyaç duyar.",
+    "calibrating": "Sleep Planner'ın kalkış saatini öğrenmesi için 7 gece gerekir.",
     "shareOfNeed": "İhtiyacın %{{pct}}'si",
     "typicalWake": "Alışılmış kalkış",
     "weekdayWake": "Hafta içi kalkış saati",
@@ -80,18 +80,9 @@
     }
   },
   "weekly": {
-    "sleep": "Uyku Performansı",
-    "hours": "Gerekli süreye göre saat (saat)",
+    "sleep": "Sleep Performance",
     "hoursNeed": "Gerekli süreye göre saat (%)",
-    "restorative": "Onarıcı Uyku",
-    "consistency": "Uyku Düzenliliği",
-    "timeInBed": "Yatakta geçirilen süre",
-    "efficiency": "Uyku Verimliliği"
-  },
-  "skeleton": {
-    "healthyMinimum": "Sağlıklı minimum",
-    "recentStrain": "Yakın dönem Günlük Yük",
-    "sleepDebt": "Uyku borcu"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Şekerleme",
@@ -106,5 +97,6 @@
     "maxHr": "Maksimum kalp atış hızı",
     "calories": "Kalori",
     "hrr": "Kalp atış hızı toparlanması"
-  }
+  },
+  "seeAllTrends": "Tüm trendleri gör"
 }

@@ -48,8 +48,7 @@ export function FirstAge({ vm }: { vm: HealthspanVM }) {
   const first = useOptionalShellCalendar()?.firstDay;
   const days = first ? Math.max(0, daysBetween(first, vm.day) + 1) : 0;
   return (
-    <SectionShell variant="card" title={t("firstAge.title")}>
-      <Text className={`${CAPTION} mb-3`}>{t("firstAge.intro")}</Text>
+    <SectionShell variant="card" title={t("firstAge.title")} info={false}>
       <View className="gap-2">
         <Row done={days >= FIRST_AGE_DAYS} title={t("firstAge.recordedDays")} detail={t("firstAge.daysOf", { done: Math.min(days, FIRST_AGE_DAYS), total: FIRST_AGE_DAYS })} />
         {GROUPS.map((group) => {

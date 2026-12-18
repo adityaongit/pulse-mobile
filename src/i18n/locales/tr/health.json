@@ -1,4 +1,3 @@
-
 {
   "error": {
     "load": "Bu ekran yüklenemedi."
@@ -9,19 +8,25 @@
     "heartRate": "Kalp atış hızı",
     "nutrition": "Beslenme",
     "percentile": "Yüzdelik dilim",
-    "vo2Trend": "VO₂ maks. eğilimi",
-    "fitnessLoad": "Kondisyon, yorgunluk ve form",
-    "ageHistory": "Pulse Yaşı geçmişi",
+    "vo2Trend": "VO2 max eğilimi",
+    "fitnessLoad": "Yük eğilimi",
+    "ageHistory": "Pulse Age geçmişi",
     "sleep": "Uyku",
-    "totalDay": "Tüm gün",
+    "totalDay": "Seviyelere göre süre",
     "trend30": "30 günlük eğilim",
     "lastNight": "Dünkü gece ölçümleri",
     "heartRhythm": "Kalp ritmi",
     "measurements": "Ölçümler",
     "ecgReading": "EKG ölçümü",
-    "hrvStatus": "HRV durumu",
+    "hrvStatus": "HRV Status",
     "timeInZones": "Bölgelerde geçirilen süre",
-    "bloodPressure": "Kan basıncı"
+    "bloodPressure": "Kan basıncı",
+    "healthspan": "Healthspan",
+    "paceOfAging": "Pace of Aging",
+    "stressMonitor": "Stress Monitor",
+    "healthMonitor": "Health Monitor",
+    "trainingLoad": "Training Load",
+    "throughDay": "Gün boyunca"
   },
   "age": {
     "same": "Yaşınızla aynı",
@@ -44,38 +49,35 @@
   "factor": {
     "outperforming": "Beklentinin üzerinde",
     "onTrack": "Hedefte",
-    "roomToImprove": "Geliştirilebilir",
-    "bodyOutperforming": "{{name}} değerinizle uzun vadeli sağlığınızı destekliyorsunuz. Bu faydayı korumak için böyle devam edin.",
-    "bodyUnder": "{{name}} değeriniz Pulse Yaşınızı artırıyor. Yaşınıza uygun hedefe yaklaştırmak bu artışı ortadan kaldırabilir.",
-    "bodyOnTrack": "{{name}} değeriniz yaşınıza uygun hedefe yakın. Buradaki küçük iyileşmeler yıllar içinde birikir."
+    "roomToImprove": "Geliştirilebilir"
   },
   "group": {
     "sleep": "Uyku",
-    "strain": "Yük",
+    "strain": "Strain",
     "fitness": "Kondisyon"
   },
   "contributor": {
-    "infoTitle": "{{title}} ve Pulse Yaşı",
-    "infoBody": "Her etkenin çubuğu, son pazar günüyle biten 28 günlük dönemdeki ortalamanızı yaşınıza göre zayıftan iyiye doğru gösterir. Yanındaki yıl değeri, bu etkenin Pulse Yaşınıza kaç yıl eklediğini veya kaç yıl azalttığını belirtir.",
+    "infoTitle": "{{title}} ve Pulse Age",
+    "infoBody": "Her etkenin çubuğu, son pazar gününe kadarki 28 gündeki ortalamanızı yaşınıza göre zayıftan iyiye doğru gösterir. Yanındaki yıl değeri, o etkenin Pulse Age'inize eklediği veya ondan düşürdüğü süredir.",
     "target": "Yaşınıza uygun hedef: {{value}}",
     "source": "Kaynak: {{source}}.",
-    "viewTrend": "Eğilimi görüntüle"
+    "viewTrend": "Eğilimi görüntüle",
+    "openProfile": "Profil'de ekle"
   },
   "orb": {
-    "ariaDelta": "Pulse Yaşı {{age}}, gerçek yaşınızdan {{delta}}",
-    "ariaDeltaProvisional": "Pulse Yaşı {{age}}, gerçek yaşınızdan {{delta}}, geçici",
-    "ariaSame": "Pulse Yaşı {{age}}, gerçek yaşınızla aynı",
-    "ariaSameProvisional": "Pulse Yaşı {{age}}, gerçek yaşınızla aynı, geçici",
-    "ariaUnavailable": "Pulse Yaşı kullanılamıyor. {{reason}}"
+    "ariaDelta": "Pulse Age {{age}}, gerçek yaşınızdan {{delta}}",
+    "ariaDeltaProvisional": "Pulse Age {{age}}, gerçek yaşınızdan {{delta}}, geçici",
+    "ariaSame": "Pulse Age {{age}}, gerçek yaşınızla aynı",
+    "ariaSameProvisional": "Pulse Age {{age}}, gerçek yaşınızla aynı, geçici",
+    "ariaUnavailable": "Pulse Age kullanılamıyor. {{reason}}"
   },
   "firstAge": {
-    "title": "İlk Pulse Yaşınızı oluşturun",
-    "intro": "Profiliniz ve kaydedilen günler Pulse Yaşınızı oluşturur. Henüz kaydedilmemiş bilgiler, kaydedilene kadar eksik kalır.",
+    "title": "İlk Pulse Age'inizi oluşturun",
     "recordedDays": "Kaydedilen günler",
     "daysOf": "{{done}} / {{total}} gün",
     "measuresReady": "{{ready}} / {{total}} ölçüm hazır",
     "height": "Boy",
-    "heightHint": "İsteğe bağlı. Yağsız vücut kütlesinin hesaplanmasına katkı sağlar.",
+    "heightHint": "İsteğe bağlı. Yağsız vücut kütlesini ekler.",
     "rowAria": "{{title}}: {{detail}}",
     "rowAriaDone": "{{title}}: {{detail}}, tamamlandı"
   },
@@ -85,13 +87,11 @@
     "noChange": "Geçen haftaya göre değişiklik yok",
     "slower": "Geçen haftaya göre daha yavaş",
     "faster": "Geçen haftaya göre daha hızlı",
-    "younger": "yaşınızdan daha genç",
-    "older": "yaşınızdan daha yaşlı",
+    "younger": "daha yavaş yaşlanıyor",
+    "older": "daha hızlı yaşlanıyor",
     "normal": "normal hızda yaşlanıyor"
   },
   "rhythm": {
-    "none": "Henüz kalp ritmi ölçümü yok",
-    "noneBody": "Google Health uygulamasındaki EKG ölçümleri ve düzensiz ritim bildirimleri eşitlendiğinde burada görünür.",
     "latest": "Son EKG",
     "latestAria": "Son EKG, {{when}}: {{label}}, ortalama {{bpm}} bpm",
     "when": "{{day}}, {{time}}",
@@ -100,13 +100,13 @@
     "earlier": "Önceki EKG ölçümleri",
     "irn": "Düzensiz ritim bildirimleri",
     "irnLatest": "Son bildirim {{day}}",
-    "irnNone": "Yok. Hareketsizken zaman zaman kontrol yapılır; bildirim gelmemesi AFib olmadığı anlamına gelmez.",
+    "irnNone": "Yok. Bildirim gelmemesi AFib olmadığı anlamına gelmez.",
     "disclaimer": "Bu bir teşhis değildir. EKG ve düzensiz ritim bildirimleri kalp krizini, kan pıhtılarını veya inmeyi tespit edemez. Sonuçlarınız hakkında doktorunuza danışın.",
-    "pageEmpty": "Gösterilecek EKG ölçümü yok. Health Connect, EKG ölçümlerini içermez.",
+    "pageEmpty": "Bu EKG ölçümü artık mevcut değil.",
     "pageAt": "{{day}}, saat {{time}}"
   },
   "live": {
-    "rmssd": "HRV {{rmssd}} ms · RMSSD, son dakika",
+    "rmssd": "HRV {{rmssd}} ms · son dakika",
     "measuring": "HRV: ölçülüyor…",
     "noContact": "Cilt teması yok: bandı bileğinize sıkıca takın.",
     "unknown": "bilinmiyor",
@@ -116,11 +116,8 @@
     "ariaLostFrom": "Yeniden bağlanılıyor. {{device}} cihazından son anlık ölçüm: dakikada {{bpm}} atım",
     "reading": "Canlı, {{ago}}"
   },
-  "vitals": {
-    "note": "Aralığınız, son 30 gecedeki ortalamanızın ±1 standart sapmasıdır; cilt sıcaklığı ise referans değerinizden değişimi gösterir."
-  },
   "hub": {
-    "noHealthspan": "Pulse Yaşı için pazartesi öncesindeki 4 haftada 9 girdiden en az 5'inin bulunması gerekir.",
+    "noHealthspan": "Pulse Age, yaklaşık 3 haftalık veriden sonra görünür.",
     "noReading": "ölçüm yok",
     "inRange": "aralık içinde",
     "outRange": "aralık dışında",
@@ -130,83 +127,79 @@
     "noStress": "Bugün henüz stres puanı hesaplanmadı",
     "highStress": "Bugünkü yüksek stres",
     "vsTypical": "alışılmış {{weekday}} gününe göre",
-    "hrs": "sa.",
     "percentileForAge": "Yaşınıza göre {{ordinal}} yüzdelik dilim",
-    "noHr": "Henüz kalp atış hızı ölçümü yok. Bandınız eşitlendiğinde burada görünür.",
-    "footnote": "Kişisel içgörü amaçlı tahminlerdir, tıbbi tavsiye değildir.",
-    "nutritionBody": "Bugün tükettiğiniz yiyecekleri kalori ve protein hedeflerinizle karşılaştırın. Bir öğünü fotoğrafla, birkaç kelimeyle veya değerlerini girerek kaydedin.",
     "shortResp": "Sol.",
     "shortTemp": "Sıc.",
-    "goHealthspan": "Sağlıklı yaşam süresine git"
+    "goHealthspan": "Healthspan'e git",
+    "shortRhr": "RHR",
+    "shortHrv": "HRV",
+    "shortBp": "KB"
   },
   "load": {
     "detraining": "Kondisyon kaybı",
-    "detrainingBody": "Kondisyon kaybı: Son dönemdeki yükünüz alışılmış seviyenizin altında ve kondisyonunuz düşüyor.",
+    "detrainingBody": "Son dönemdeki yükünüz alışılmış seviyenizin altında ve kondisyonunuz düşüyor.",
     "optimal": "Optimal",
-    "optimalBody": "Optimal: Son dönemdeki yükünüz alışık olduğunuz seviyede.",
+    "optimalBody": "Son dönemdeki yükünüz alışık olduğunuz seviyede.",
     "pushing": "Zorlama",
-    "pushingBody": "Zorlama: Yükünüz alışılmış seviyenizin üzerinde, toparlanmanız ise düşük. Temponuzu azaltın.",
+    "pushingBody": "Yükünüz alışılmış seviyenizin üzerinde, Recovery'niz ise düşük. Temponuzu azaltın.",
     "highRisk": "Yüksek risk",
-    "highRiskBody": "Yüksek risk: Yükünüz alışılmış seviyenizin çok üzerine çıktı. Sakatlanma ve hastalık riski artar."
+    "highRiskBody": "Yükünüz alışılmış seviyenizin çok üzerine çıktı. Sakatlanma ve hastalık riski artar."
   },
   "fitness": {
     "noLoad": "Antrenman yükünü hesaplamak için son 42 günün yaklaşık 10 gününde, bunların birkaçında da yakın zamanda antrenman yapmış olmanız gerekir.",
-    "noFfs": "Kondisyon, yorgunluk ve form hesaplaması için kalp atış hızı içeren antrenmanlar gerekir.",
-    "noVo2": "Henüz VO₂ maks. değeri yok. Fitbit bunu koşularınızdan ve dinlenik kalp atış hızınızdan tahmin eder.",
+    "noVo2": "Henüz VO2 max yok",
     "fromRun": "{{day}} tarihli koşudan",
     "daily": "Fitbit tarafından günlük tahmin",
-    "percentileLabel": "VO₂ maks. yüzdelik dilimi",
+    "percentileLabel": "VO2 max yüzdelik dilimi",
     "describe": "{{sex}} için {{ageBand}} yaş grubunda {{category}}",
-    "percentileLine": "FRIEND kayıt sistemine göre {{sex}} için {{ageBand}} yaş grubunda {{ordinal}} yüzdelik dilim.",
+    "percentileLine": "{{sex}} için {{ageBand}} yaş grubunda {{ordinal}} yüzdelik dilim.",
     "men": "erkekler",
     "women": "kadınlar",
-    "ffsCaption": "Kondisyon 42 günlük yükünüzü, yorgunluk 7 günlük yükünüzü, form ise ikisi arasındaki farkı gösterir.",
-    "chartSummary": "90 günlük antrenman yükü: bugünkü kondisyon {{ctl}}, yorgunluk {{atl}}, form {{tsb}}.",
+    "ffsCaption": "Uzun vadeli yük son 42 günün antrenmanlarını, kısa vadeli yük son 7 günü, form ise ikisi arasındaki farkı gösterir.",
+    "chartSummary": "90 günlük yük: bugün uzun vadeli {{ctl}}, kısa vadeli {{atl}}, form {{tsb}}.",
     "chartEmpty": "Henüz antrenman yükü verisi yok.",
-    "ctl": "Kondisyon",
-    "atl": "Yorgunluk",
-    "tsb": "Form"
+    "ctl": "Uzun vadeli",
+    "atl": "Kısa vadeli",
+    "tsb": "Form",
+    "loadInfo": "Son bir haftalık antrenman yükünüzün son altı haftaya oranı. 0,8 ile 1,5 arası optimaldir; 1,5 ve üzeri ani artıştır.",
+    "loadRatio": "Bugünkü oran: {{ratio}}."
   },
   "healthspan": {
-    "needsInputs": "Pulse Yaşı için pazartesi öncesindeki 4 haftada 9 girdiden en az 5'inin bulunması gerekir.",
     "yourAge": "Yaşınız: {{age}}",
-    "firmsUp": "Daha fazla girdi geldikçe Pulse Yaşı tahmini netleşir.",
+    "firmsUp": "Pulse Age, girdileri geldikçe netleşir.",
     "yearsOlder": "Yıl daha yaşlı",
     "yearsYounger": "Yıl daha genç",
-    "paceStat": "Yaşlanma hızı",
     "nextUpdate_one": "Sonraki güncelleme {{count}} gün içinde",
     "nextUpdate_other": "Sonraki güncelleme {{count}} gün içinde",
-    "paceProvisional": "Yaşlanma Hızı, 6 aylık bir dönemi temel alır. Geçmiş veriler biriktikçe tahmin netleşir.",
-    "paceNormal": "Son 30 gününüzü 6 aylık Pulse Yaşınızla karşılaştırır.",
-    "yourAgeRef": "Yaşınız",
-    "historyEmpty": "Geçmiş veriler her hafta birikir."
+    "paceProvisional": "Pace of Aging 6 aylık bir dönemi kullanır. Geçmiş biriktikçe netleşir.",
+    "paceNormal": "Son 30 gününüzü 6 aylık Pulse Age'inizle karşılaştırır.",
+    "yourAgeRef": "Yaşınız"
   },
   "info": {
-    "monitorTitle": "Sağlık Monitörü hakkında",
-    "monitorBody": "Sağlık Monitörü, dün geceki hayati ölçümlerinizi kişisel normal aralığınızla karşılaştırır: Son 30 gecenin ortalaması artı veya eksi bir standart sapma. Kandaki oksijen seviyesi için %95'in altındaki değerler de işaretlenir. Birden fazla ölçümde aynı anda görülen değişiklikler hastalığın erken belirtisi olabilir. Pulse tıbbi cihaz değildir; kendinizi iyi hissetmiyorsanız doktorunuza danışın.",
-    "stressTitle": "Stres Monitörü hakkında",
-    "stressIntro": "Stres Monitörü, vücudunuzun etkinlik düzeyini 0 ile 100 arasında, her 6 dakikada bir puanlar. Bunun için kalp atış hızınızı son 30 gündeki uyanık kalp atış hızınızla; gece ise HRV değerinizi 30 günlük referans değerinizle karşılaştırır.",
+    "monitorTitle": "Health Monitor hakkında",
+    "monitorBody": "Health Monitor, dün geceki hayati ölçümlerinizi son 30 gecedeki alışılmış aralığınızla karşılaştırır. Birkaçının aynı anda değişmesi hastalığın erken bir belirtisi olabilir. Pulse tıbbi bir cihaz değildir; kendinizi iyi hissetmiyorsanız bir doktora danışın.",
+    "stressTitle": "Stress Monitor hakkında",
+    "stressIntro": "Stress Monitor, vücudunuzun ne kadar çalıştığını birkaç dakikada bir 0 ile 100 arasında gösterir. Kalp atış hızınızı alışılmış uyanık kalp atış hızınızla, gece ise HRV'nizi alışılmış seviyesiyle karşılaştırır.",
     "stressLow": "Düşük, 0 - 29: Sakin, rahat veya uykulu hissediyor olabilirsiniz.",
     "stressMedium": "Orta, 30 - 59: Nötr, tetikte veya hafifçe hareketlenmiş olabilirsiniz.",
     "stressHigh": "Yüksek, 60 - 100: Heyecanlı, stresli veya yoğun biçimde aktif olabilirsiniz.",
     "stressNote": "Antrenmanlar ve egzersizler hesaba katılmaz; dolayısıyla koşu yapmak stres olarak değerlendirilmez. Verileriniz 30 günü kapsayana kadar stres puanı geçicidir.",
     "fitnessTitle": "Kondisyon hakkında",
-    "fitnessBody": "VO₂ maks., yoğun egzersiz sırasında vücudunuzun kullanabildiği en yüksek oksijen miktarıdır. Pulse, bunu FRIEND kayıt sistemindeki yaş ve cinsiyet grubunuzdaki kişilerle karşılaştırır. Antrenman yükü, yorgunluğunuzu (yaklaşık bir haftalık antrenman yükü) kondisyonunuza (yaklaşık üç haftalık yük) böler; 1,4 üzerindeki değerler ani artış anlamına gelir.",
-    "healthspanTitle": "Sağlıklı yaşam süresi hakkında",
-    "healthspanBody": "Pulse Yaşı, her pazar sona eren 28 günlük dönemdeki dokuz alışkanlık ve hayati ölçüme dayanarak vücudunuzun ne kadar yaşlı davrandığını tahmin eder. Yaşlanma Hızı, Pulse Yaşınızın gerçek yaşınıza oranıdır: 1,0x vücudunuzun yaşınızla uyumlu davrandığını, 1,0x altı daha genç, üzeri ise daha yaşlı davrandığını gösterir. Her ikisi de kişisel içgörü amaçlı tahminlerdir; tıbbi değerlendirme değildir.",
+    "fitnessBody": "VO2 max, yoğun egzersiz sırasında vücudunuzun kullanabildiği en yüksek oksijen miktarıdır. Pulse bunu FRIEND kayıt sistemindeki yaşınız ve cinsiyetinizdeki kişilerle karşılaştırarak sıralar. Training Load, son haftanın antrenmanlarını son altı haftayla karşılaştırır; 1,5 ve üzeri ani artıştır.",
+    "healthspanTitle": "Healthspan hakkında",
+    "healthspanBody": "Pulse Age, her pazar sona eren 28 gündeki dokuz alışkanlık ve hayati ölçümden vücudunuzun kaç yaşında gibi davrandığını tahmin eder. Pace of Aging, Pulse Age'inizin ne kadar hızlı ilerlediğini gösterir: son 30 gününüz son 6 ayınıza karşı. 1,0x yılda bir yıl demektir; daha düşüğü daha yavaştır. İkisi de kişisel içgörü amaçlı tahminlerdir, tıbbi değerlendirme değildir.",
     "hrTitle": "Kalp atış hızı hakkında",
     "hrBody1": "Bandınız gün boyunca kalp atış hızınızı kaydeder. Google Health uygulaması bu verileri Health Connect ile paylaşır ve Pulse da buradan okur.",
-    "hrBody2": "Bugünün ekranı açıkken Pulse her dakika yeni ölçüm olup olmadığını kontrol eder. Bir ölçüm genellikle bandınız tarafından alındıktan bir ila üç dakika sonra gelir; bu nedenle en yeni ölçüm bile tam olarak şu anı göstermez.",
+    "hrBody2": "Bu ekran bugünü gösterirken yeni ölçümler yaklaşık her dakika gelir; bandınızın birkaç dakika gerisinden.",
     "hrBody3": "Grafik, her dakikanın ortalama değerini gösterir. Bandın takılı olmadığı veya eşitlenmediği zamanlarda ölçüm bulunmadığından ilgili dakikalar boş kalır."
   },
   "hrv": {
-    "infoTitle": "HRV durumu",
-    "info1": "Son 7 gecedeki ortalama gece HRV değerinizi alışılmış aralığınızla karşılaştırır; Garmin'in HRV Durumu yaklaşımına benzer. Alışılmış aralığınız, önceki 60 gecenin logaritmik ölçeğiyle hesaplanır ve oluşturulması için 21 gece veri gerekir.",
+    "infoTitle": "HRV Status",
+    "info1": "Son 7 gecedeki ortalama gece HRV'nizin alışılmış aralığınızla karşılaştırması. Alışılmış aralığınız bundan önceki 60 geceden hesaplanır ve oluşması için 21 gece gerekir.",
     "info2": "Dengeli: 7 günlük ortalama alışılmış aralığınızdadır. Dengesiz: Aralığın üzerindedir veya biraz altındadır. Düşük: Belirgin biçimde altındadır; bu durum genellikle yoğun yük, hastalık veya yetersiz uykuyla ilişkilidir. Tek bir gece sonucu fazla değiştirmez; günlere yayılan eğilim önemlidir.",
-    "info3": "Garmin, alışılmış aralığınız yaşınıza göre düşük olduğunda ayrıca Zayıf durumunu gösterir. Pulse, karşılaştırma yapabileceği yayımlanmış bir yaş normu bulunana kadar bu değerlendirmeyi göstermez.",
-    "calibrating": "HRV durumunun alışılmış aralığınızı öğrenmesi için 21 gecelik HRV verisi gerekir.",
+    "calibrating": "HRV Status'un alışılmış aralığınızı öğrenmesi için 21 gecelik HRV gerekir.",
     "avg7": "7 günlük ortalama",
-    "spoken": "HRV durumu {{status}}, 7 günlük ortalama {{avg}} milisaniye",
+    "spoken": "HRV Status {{status}}, 7 günlük ortalama {{avg}} milisaniye",
     "lastNight": "Dün gece",
     "lastNightAria": "Dün gece {{value}} milisaniye",
     "noHrv": "Dün gece HRV verisi yok",
@@ -228,61 +221,64 @@
     "chartInfoTitle": "Günlük kalp atış hızı",
     "chartInfoBody": "Seçilen gün boyunca dakikadaki kalp atışı sayısı. Boşluklar, o sırada kalp atış hızı ölçümü bulunmadığını gösterir.",
     "zonesEmptyToday": "Bugün henüz kalp atış hızı bölgesi verisi yok.",
-    "zonesEmptyDay": "Bu gün için kalp atış hızı bölgesi verisi yok."
+    "zonesEmptyDay": "Bu gün için kalp atış hızı bölgesi verisi yok.",
+    "rangeSpoken": "{{low}} ile {{high}} arası",
+    "zone": "Bölge {{zone}}"
   },
   "monitor": {
     "within": "Aralık içinde",
     "out": "Aralık dışında",
-    "legend": "Son ölçümün önceki 30 günle karşılaştırması",
     "priorAverage": "önceki 30 günün ortalaması",
     "countAria": "{{total}} ölçümden {{inRange}} tanesi aralık içinde",
-    "countUnavailable": "Aralık içindeki ölçüm sayısı kullanılamıyor: {{reason}}",
     "metricsWithin": "Aralık içindeki ölçümler",
     "illnessTitle": "Olası hastalık belirtisi",
-    "illnessBody": "Birden fazla hayati ölçüm aynı anda normal aralığınızdan uzaklaştı. Bu örüntü, kendinizi hasta hissetmeye başlamadan önce görülebilir. Daha hafif bir gün geçirmeyi ve fazladan uyumayı değerlendirin."
+    "illnessBody": "Birden fazla hayati ölçüm aynı anda normal aralığınızdan uzaklaştı. Daha hafif bir gün geçirmeyi düşünün."
   },
   "stress": {
     "empty": "Bugün henüz stres puanı hesaplanmadı.",
-    "typicalSame": "alışılmış yüksek stres süresiyle yaklaşık aynı",
-    "typicalMore": "{{duration}} daha fazla yüksek stres",
-    "typicalLess": "{{duration}} daha az yüksek stres",
-    "typicalLine": "alışılmış {{weekday}} gününe göre: {{delta}}",
-    "dayStress": "{{day}} stres",
-    "dayStressTypical": "{{day}} stres<muted> alışılmış {{weekday}} gününe göre</muted>",
     "levelAria": "{{word}}: {{duration}}",
     "levelAriaTypical": "{{word}}: {{duration}}, alışılmış {{typical}}",
-    "typicalValue": "{{value}} alışılmış",
     "lastUpdated": "Son güncelleme {{time}}",
     "dayAverage": "Günlük ortalama",
     "trendLabel": "Stres",
     "chartInfoTitle": "Gün boyunca stres",
     "chartInfoBody": "Vücudun etkinlik düzeyi, 0 ile 100 arasında her 6 dakikada bir puanlanır. Antrenman ve egzersiz dönemleri stres puanı olarak değil, hariç tutulan süreler olarak gösterilir.",
     "levelsInfoTitle": "Her stres seviyesinde geçirilen süre",
-    "levelsInfoBody": "Antrenmanlar dışındaki puanlanan süre, düşük, orta ve yüksek etkinlik seviyelerine ayrılır. Veri bulunduğunda soluk çubuk, yakın geçmişinizdeki aynı haftanın gününü karşılaştırır.",
+    "levelsInfoBody": "Antrenmanlar dışındaki sürenin düşük, orta ve yüksek stres seviyelerine dağılımı. Soluk çubuk, haftanın bu günündeki alışılmış dağılımınızdır.",
     "trendInfoTitle": "Günlük stres eğilimi",
-    "trendInfoBody": "Son 30 gün boyunca her günün puanlanan sürelerindeki ortalama etkinlik düzeyi. Yeterli veri bulunmayan günler grafikte boş kalır."
+    "trendInfoBody": "Son 30 gün boyunca her günün puanlanan sürelerindeki ortalama etkinlik düzeyi. Yeterli veri bulunmayan günler grafikte boş kalır.",
+    "emptyDay": "Bu gün için stres puanı yok."
+  },
+  "whatIf": {
+    "title": "Senaryo planı",
+    "intro": "Her hedef, ortalamada tutturduğunuzda tahmini Pulse Age'inizin nasıl değişeceğini gösterir. Sıralama, bu değişimi bu 28 günlük dönemde hedefe ne sıklıkla ulaştığınızla birleştirir.",
+    "steps": "Günde {{target}} adım",
+    "sleepHours": "Gecede {{target}} saat uyku",
+    "cardio": "Haftada {{target}} dakika kardiyo",
+    "strength": "Haftada {{target}} dakika kuvvet antrenmanı",
+    "benefit": "Tahmini Pulse Age değişimi · −{{years}} yıl",
+    "days": "Hedefte geçen günler · {{reached}}/{{observed}} kayıtlı",
+    "weeks": "Hedefte geçen haftalar · {{reached}}/{{observed}} tam kayıtlı"
   },
   "hsLabel": {
     "sleepHours": "Uyku süresi",
-    "sri": "Uyku düzenliliği",
-    "zone13": "Orta yoğunlukta aktivite",
-    "zone45": "4-5. kalp atış hızı bölgeleri",
+    "sri": "Sleep Consistency",
+    "cardio": "Kardiyo dakikaları",
     "strength": "Kuvvet antrenmanı süresi",
     "steps": "Günlük adım",
-    "vo2max": "VO₂ maks.",
+    "vo2max": "VO2 max",
     "restingHr": "Dinlenik kalp atış hızı",
     "leanMass": "Yağsız vücut kütlesi"
   },
   "hsText": {
-    "sleepHours": "Hem kısa hem de uzun uyku süresi daha yüksek ölüm riskiyle ilişkilidir. Gecede yaklaşık 7,5-9 saat uyku en düşük riskle ilişkilidir; 7 saat yaklaşık yarım yıl, 6 saat veya daha azı ise yaklaşık 2 yıl kayba karşılık gelir.",
-    "sri": "Her gün aynı saatlerde uyumak, uyku süresinden bağımsız olarak daha uzun yaşamla ilişkilidir. Referans düzenlilik değeri 70'tir: Bunun altındaki değerler yaşam süresini hızla azaltırken üzerindeki değerler bir miktar azaltır. Uyku ekranında gösterilen uyku düzenliliğinin bu dönem boyunca alınan ortalamasıdır.",
-    "zone13": "Orta yoğunlukta aktivite, ölüm riskinde belirgin azalmayla ilişkilidir. Referans haftada 150 dakikadır ve fayda bu değerin çok üzerinde giderek sabitlenir. Pulse, son 28 günün haftalık ortalaması olarak kalp atış hızınızı 2. ve 3. bölgelerde (%60-80 maksimum kalp atış hızı) ölçerek hesaplar.",
-    "zone45": "Yüksek yoğunluklu aktivite, orta yoğunluklu aktivitenin sağladığı faydaya ek katkı sağlar. Referans haftada 10 dakikadır; biraz daha fazlası fayda sağlar ancak etki kısa sürede sabitlenir. Kalp atış hızınızın 4. ve 5. bölgelerinde geçirilen süreye göre hesaplanır.",
+    "sleepHours": "Pulse Age, ortalama uyku sürenizi 7,5 saatle karşılaştırır. Hem kısa hem de uzun uyku tahmine yıl ekleyebilir.",
+    "sri": "Her gün aynı saatlerde uyumak, ne kadar uyuduğunuzdan bağımsız olarak daha uzun yaşamla ilişkilidir. Referans 70 düzenliliktir: altında kalmak hızla yıl ekler, üzerine çıkmak biraz yıl düşürür. Uyku ekranındaki Sleep Consistency'nin bu dönemdeki ortalamasıdır.",
+    "cardio": "Kardiyo, ölüm riskinde belirgin bir azalmayla ilişkilidir; referans haftada 150 dakikadır ve fayda bunun çok ötesinde sabitlenir. Egzersiz kılavuzları yüksek yoğunluklu eforu çift saydığı için Pulse, 2. ve 3. bölgelerdeki (maksimum kalp atış hızının %60-80'i) dakikalarınızı bir kez, 4. ve 5. bölgelerdeki dakikalarınızı iki kez sayar. 28 günün haftalık ortalamasıdır.",
     "strength": "Kas güçlendirme çalışmaları (kuvvet antrenmanı, ağırlık çalışması, vücut ağırlığı egzersizleri veya HIIT) daha düşük ölüm riskiyle ilişkilidir. Referans haftada 10 dakikadır ve fayda yaklaşık 40 dakikanın üzerinde sabitlenir.",
     "steps": "Günlük adım sayısının artması daha düşük ölüm riskiyle ilişkilidir. Referans günde 8.000 adımdır (60 yaşından itibaren 6.000); katkı 10.000 adımda (60 yaşından itibaren 8.000) sona erer. Kalp atış hızı veya adım verisi olmayan günler hesaba katılmaz; böylece şarjda kalan bir band, hareketsiz bir gün olarak değerlendirilmez.",
-    "vo2max": "Yüksek kardiyorespiratuvar kondisyon, uzun yaşamın en güçlü göstergelerinden biridir. Referans değer yaş ve cinsiyetinize uygun bir tablodan alınır; üzerindeki her ml/kg/dakika yaklaşık 0,4 yıl azaltırken altındaki her değer yaklaşık aynı miktarda artırır. Fitbit'in VO₂ maks. ölçümleri kullanılır.",
-    "restingHr": "Yüksek dinlenik kalp atış hızı, daha yüksek ölüm riskiyle ilişkilidir. Referans değer yaş ve cinsiyetinize uygun bir tablodan alınır; üzerindeki her 10 bpm yaklaşık 1,2 yıl ekler.",
-    "leanMass": "Vücut yağ ölçümlerinize göre hesaplanan, kilonuzun yağdan oluşmayan kısmıdır. Hedef değer yaşınıza ve cinsiyetinize bağlıdır. Hedefin altındaki değerler Pulse Yaşınıza yıl ekler. 35 yaş ve altında hedefe ulaşmak veya hedefi aşmak 0,0 yıl katkı sağlar; Pulse Yaşınızı düşürmez. 35 yaş üzerinde hedefi aşmak Pulse Yaşınızı düşürebilir ve yaşınız arttıkça etkisi büyür."
+    "vo2max": "Yüksek kardiyorespiratuvar kondisyon, uzun yaşamın en güçlü göstergelerinden biridir. Referans değer yaşınıza ve cinsiyetinize uygun bir tablodan alınır; üzerindeki her ml/kg/dakika yaklaşık 0,4 yıl düşürür, altındaki her biri yaklaşık aynı miktarda ekler. Fitbit'in VO2 max ölçümlerinden.",
+    "restingHr": "Pulse Age, dinlenik kalp atış hızınızı yaşınız ve cinsiyetiniz için referans değerle karşılaştırır. Katkı, bu referansın 10 bpm altında sabitlenir.",
+    "leanMass": "Vücut yağ ölçümlerinizden hesaplanan, kilonuzun yağ olmayan kısmıdır. Hedef yaşınıza ve cinsiyetinize bağlıdır. Hedefin altında kalmak Pulse Age'inize yıl ekler. 35 yaş ve altında hedefe ulaşmak veya hedefi aşmak 0,0 yıl katkı sağlar; Pulse Age'inizi düşürmez. 35 yaşın üzerinde hedefi aşmak Pulse Age'inizi düşürebilir ve yaşlandıkça etkisi büyür."
   },
   "hs": {
     "source": "Toplum genelinde ölüm oranı araştırmaları",
@@ -290,7 +286,9 @@
     "vo2Run": "Ölçüldü",
     "vo2Daily": "Fitbit tahmini",
     "vo2Estimate": "Dinlenik kalp atış hızı ve aktiviteden tahmin edildi",
-    "leanNeeds": "Vücut yağ oranı gerekir (akıllı tartıdan veya Günlük Kayıt › Kaydet › Vücut yağı bölümünden) ya da Profil'de boyunuzla birlikte kilonuz bulunmalıdır. Pulse Yaşı hesabına dahil edilmez.",
+    "vo2From": "{{date}} tarihinden",
+    "vo2Needs": "Cihazınız 90 gündür VO2 max göndermedi. Fitbit genellikle GPS'li bir açık hava koşusundan sonra bir değer kaydeder.",
+    "leanNeeds": "Vücut yağı veya boy gerekir",
     "leanBodyFat": "%{{pct}} vücut yağı",
     "leanMass": "{{lean}} {{unit}} yağsız kütle, {{fat}} {{unit}} yağ",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",
@@ -304,11 +302,11 @@
     "slower": "Daha yavaş yaşlanma",
     "faster": "Daha hızlı yaşlanma",
     "steady": "Dengeli ve sağlıklı",
-    "paceNone": "Yaşlanma Hızı, son 30 günün {{days}} gününde veri bulunduğunda gösterilir.",
-    "paceIs": "Yaşlanma Hızınız {{pace}}x: Pulse Yaşınızın gerçek yaşınıza oranı.",
+    "paceNone": "Pace of Aging, son 30 günün {{days}} gününde veri olduğunda görünür.",
+    "paceIs": "Pace of Aging'iniz {{pace}}x; son 30 gününüz son 6 ayınıza karşı.",
     "boost": "En büyük olumlu katkı {{label}} etkeninden geliyor: {{years}} yıl.",
     "adds": "En fazla artışa {{label}} neden oluyor: {{years}} yıl.",
-    "termsSome": "{{total}} girdiden {{used}} tanesine dayanır; mevcut girdiler, toplam {{total}} girdiyi temsil edecek şekilde ölçeklendirilir.",
+    "termsSome": "{{total}} girdiden {{used}} tanesine dayanır. Eksik girdiler sıfır yıl katkı sağlar.",
     "termsAll": "Toplam {{total}} girdinin tamamına dayanır."
   },
   "vital": {
@@ -347,8 +345,8 @@
     "none": "Uzun süren bir yüksek stres döneminiz olmadı."
   },
   "behavior": {
-    "sleep86": "%86 ve üzeri Uyku Performansı",
-    "strain7": "%33 ve üzeri Günlük Yük",
+    "sleep86": "%86+ Sleep Performance",
+    "strain7": "%33+ Strain",
     "earlyWorkout": "Erken saatlerde antrenman",
     "consistentWake": "Düzenli uyanma saati"
   },
@@ -359,34 +357,31 @@
     "deep": "Derin"
   },
   "bloodPressure": {
-    "title": "Kan basıncı",
     "detail": "Ayrıntı",
-    "noData": "Veri yok",
-    "show": "Göster",
-    "hide": "Gizle",
     "systolic": "Sistolik",
     "diastolic": "Diyastolik",
-    "noReadings30d": "Son 30 gün içinde kaydedilmiş kan basıncı ölçümü yok.",
     "trendPlotSummary": "30 günlük kan basıncı eğilimi: sistolik ve diyastolik ölçümler",
-    "breakdown": "30 günlük kategori dağılımı ({{count}})",
+    "breakdown": "Son 30 gün ({{count}})",
     "readingsOnDay": " · günde {{count}} ölçüm",
     "singleReading": "Tek ölçüme dayanır",
     "readingsOnDate": "{{date}} tarihindeki ölçümler",
     "guidelines": "AHA/ACC Sınıflandırma Kılavuzları",
     "disclaimer": "Pulse bir tanı cihazı değildir. Kan basıncının teşhisi ve tedavisi için bir doktora danışın.",
     "prior": "Önceki: {{value}}",
-    "noReadingWithPrior": "{{date}} tarihinde ölçüm yok. En son ölçüm: {{priorDate}} tarihinde {{value}} mmHg.",
-    "emptyDayHint": "Bu gün için kaydedilmiş kan basıncı ölçümü yok. Eğilimleri takip etmek için ölçümlerinizi Health Connect'e kaydedin.",
     "readingMeta": "{{date}}, saat {{time}}",
-    "ariaDetail": "Kan basıncı ayrıntısı: {{reading}} mmHg, {{status}}",
-    "ariaDetailNoReading": "Kan basıncı ayrıntısı: Ölçüm yok",
     "category": {
       "normal": "Normal",
       "elevated": "Yüksek",
       "stage1": "1. evre",
       "stage2": "2. evre",
       "crisis": "Şiddetli hipertansiyon",
-      "hypertensiveCrisis": "Şiddetli hipertansiyon"
+      "hypertensiveCrisis": "Şiddetli hipertansiyon",
+      "optimal": "Optimal",
+      "highNormal": "Yüksek normal",
+      "grade1": "1. derece",
+      "grade2": "2. derece",
+      "grade3": "3. derece",
+      "isolatedSystolic": "İzole sistolik"
     },
     "stageRange": {
       "normal": "< 120 ve < 80 mmHg",
@@ -394,6 +389,31 @@
       "stage1": "130–139 veya 80–89 mmHg",
       "stage2": "140+ veya 90+ mmHg",
       "crisis": "> 180 ve/veya > 120 mmHg"
+    },
+    "guidelinesEsh": "ESH Sınıflandırma Kılavuzları",
+    "stageRangeEsh": {
+      "optimal": "< 120 ve < 80 mmHg",
+      "normal": "120–129 ve/veya 80–84 mmHg",
+      "highNormal": "130–139 ve/veya 85–89 mmHg",
+      "grade1": "140–159 ve/veya 90–99 mmHg",
+      "isolatedSystolic": "140+ ve < 90 mmHg",
+      "grade2": "160–179 ve/veya 100–109 mmHg",
+      "grade3": "180+ ve/veya 110+ mmHg"
     }
+  },
+  "energy": {
+    "chargedBy": "Şarj edenler",
+    "drains": "En çok tüketenler",
+    "charge": {
+      "sleep": "Uyku",
+      "nap": "Şekerleme",
+      "calm": "Sakin zaman"
+    },
+    "calmNote": "Gün boyunca",
+    "span": "{{from}} – {{to}}",
+    "higher": "Alışılmışın %{{points}} üzerinde",
+    "lower": "Alışılmışın %{{points}} altında",
+    "same": "Alışılmış düzeyde",
+    "versusBody": "Son günlerinizdeki aynı saatle karşılaştırılır."
   }
 }

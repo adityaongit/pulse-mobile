@@ -1,21 +1,20 @@
 {
-  "title": "Toparlanma",
+  "title": "Recovery",
   "loadError": "Bu ekran yüklenemedi.",
-  "legendPeriod": "son 30 gün",
-  "legendSkeleton": "Bugün ve son 30 gün karşılaştırması",
-  "exploreInsights": "Toparlanma verilerini keşfet",
+  "legendPeriod": "30 günlük ort.",
+  "legendSkeleton": "Bugün ve 30 günlük ort.",
+  "exploreInsights": "Trendi gör",
   "weeklyTitle": {
-    "recovery": "Toparlanma",
+    "recovery": "Recovery",
     "hrv": "Kalp Atış Hızı Değişkenliği",
     "rhr": "Dinlenik Kalp Atış Hızı",
     "resp": "Solunum Hızı",
-    "sleep": "Uyku Performansı"
+    "sleep": "Sleep Performance"
   },
   "behaviors": {
     "title": "Davranış analizleri",
-    "body": "Dünkü bazı davranışların bugün Toparlanma puanını etkilemiş olabilir.",
-    "spokenUp": "{{label}}, daha yüksek Toparlanma ile ilişkilendirildi",
-    "spokenDown": "{{label}}, daha düşük Toparlanma ile ilişkilendirildi",
+    "spokenUp": "{{label}}, daha yüksek Recovery ile ilişkili",
+    "spokenDown": "{{label}}, daha düşük Recovery ile ilişkili",
     "spokenNeutral": "{{label}}, belirgin bir etkisi olmadı"
   },
   "subject": {
@@ -51,9 +50,9 @@
     "skinBad": "cilt sıcaklığınız normal değerinizden farklı"
   },
   "insight": {
-    "lifted": "{{phrase}}; bu da bugün Toparlanma puanınızı yükseltti.",
-    "heldBack": "{{phrase}}; bu da bugün Toparlanma puanınızı düşürdü.",
-    "mixed": "{{good}}, ancak {{bad}}. Bu ikisi birlikte bugünkü Toparlanma durumunuzu etkiledi.",
-    "steady": "Göstergeleriniz referans değerlerinize yakın; bu nedenle Toparlanma seviyeniz normal düzeyinizde."
+    "lifted": "{{phrase}}; bu da bugün Recovery'nizi yükseltti.",
+    "heldBack": "{{phrase}}; bu da bugün Recovery'nizi düşürdü.",
+    "mixed": "{{good}}, ancak {{bad}}. İkisi birlikte bugünkü Recovery'nizi şekillendirdi.",
+    "steady": "Göstergeleriniz olağan aralığınıza yakın, bu yüzden Recovery'niz olağan düzeyinde."
   }
 }

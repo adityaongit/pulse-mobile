@@ -6,13 +6,12 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { resources } from "./resources";
 
-export const NAMESPACES = ["common", "reasons", "metrics", "home", "sleep", "recovery", "strain", "health", "journal", "trends", "nutrition", "goals", "reports", "coach", "settings", "onboarding", "more", "howItWorks", "notifications", "errors", "ui", "coachTools", "widgets", "workouts"] as const;
+export const NAMESPACES = ["common", "reasons", "metrics", "home", "sleep", "recovery", "strain", "health", "journal", "trends", "nutrition", "goals", "reports", "coach", "settings", "onboarding", "more", "howItWorks", "notifications", "errors", "ui", "coachTools", "widgets", "workouts", "search"] as const;
 
 
 /** Each language by its own name. Add a code here with its folder under locales/. */
 export const LANGUAGES = [
   { code: "en", name: "English" },
-  { code: "tr", name: "Türkçe" },
   { code: "de", name: "Deutsch" },
   { code: "fr", name: "Français" },
   { code: "es", name: "Español" },
@@ -20,6 +19,7 @@ export const LANGUAGES = [
   { code: "ru", name: "Русский" },
   { code: "pl", name: "Polski" },
   { code: "it", name: "Italiano" },
+  { code: "tr", name: "Türkçe" },
 ] as const;
 /** A development-only language: English wrapped and padded by 40%, so a string that was not moved into keys stays plain and a layout that cannot take longer words overflows. */
 export const PSEUDO = "en-XA";

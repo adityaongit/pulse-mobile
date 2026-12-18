@@ -19,7 +19,7 @@ import type { InfoContent } from "@/ui/shells/InfoButton";
 import { Skeleton } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
-import { Hero, LINE, SOURCE_NOTE, StatRow } from "../strain/TrainingCards";
+import { Hero, LINE, StatRow } from "../strain/TrainingCards";
 import { useScreen } from "../useScreen";
 
 function P({ children }: { children: ReactNode }) {
@@ -36,8 +36,6 @@ export const HRV_STATUS_INFO: InfoContent = {
       <>
         <P>{i18n.t("health:hrv.info1")}</P>
         <P>{i18n.t("health:hrv.info2")}</P>
-        <P>{i18n.t("health:hrv.info3")}</P>
-        {SOURCE_NOTE}
       </>
     );
   },
@@ -77,10 +75,22 @@ function Nights({ vm }: { vm: HrvStatusVM }) {
 
 const skeleton = <Skeleton className="h-48 w-full rounded-lg" />;
 
-/** HRV Status for day `d` (none: today). */
-export function HrvStatusCard({ d }: { d?: string }) {
+/**
+ * HRV Status for day `d` (none: today). `row`: the Health hub's short form, the 7-day average and its status word as a
+ * link to Recovery (which shows the full card); hidden until there is a status.
+ */
+export function HrvStatusCard({ d, row }: { d?: string; row?: boolean }) {
   const { t } = useTranslation("health");
   const m = useScreen((ctx) => getHrvStatus(d ?? todayOf(ctx), ctx), ["hrv-status", d ?? null]).data;
+  if (row) {
+    const v = m?.value;
+    if (!v) return null;
+    return (
+      <SectionShell variant="card" title={t("title.hrvStatus")} info={false} href="/recovery">
+        <Hero value={formatValue("int", v.weekAverage)} unit="ms" band={v.status} caption={t("hrv.avg7")} spoken={t("hrv.spoken", { status: v.status, avg: Math.round(v.weekAverage) })} />
+      </SectionShell>
+    );
+  }
   return (
     <SectionShell variant="card" title={t("title.hrvStatus")} info={HRV_STATUS_INFO}>
       <MetricState
@@ -98,7 +108,8 @@ export function HrvStatusCard({ d }: { d?: string }) {
                 caption={t("hrv.avg7")}
                 spoken={t("hrv.spoken", { status: v.status, avg: Math.round(v.weekAverage) })}
               />
-              <Text className={LINE}>{v.line}</Text>
+              {/* The line only says more than the status word when it is Low. */}
+              {v.tone === "alert" && <Text className={LINE}>{v.line}</Text>}
             </View>
             <Divided>
               <StatRow label={t("hrv.lastNight")} value={formatValue("int", v.lastNight)} unit="ms" spoken={v.lastNight == null ? t("hrv.noHrv") : t("hrv.lastNightAria", { value: Math.round(v.lastNight) })} />

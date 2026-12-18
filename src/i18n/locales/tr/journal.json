@@ -211,7 +211,7 @@
     "lifestyle": "Yaşam tarzı",
     "mental": "Ruhsal iyilik hali",
     "nutrition": "Beslenme",
-    "recovery": "Toparlanma"
+    "recovery": "Recovery"
   },
   "section": {
     "daytime": "Gündüz",
@@ -220,15 +220,15 @@
     "custom": "Davranışlarınız"
   },
   "followUp": {
-    "lastConsumed": "En son ne zaman tükettiğiniz?",
+    "lastConsumed": "En son ne zaman tükettiniz?",
     "drinks": "Kaç içki?"
   },
   "checkIn": {
     "title": "Günlük",
     "selectBehaviours": "Davranışları seç",
     "saved": "Kaydedildi",
-    "savedBody": "Güzel bir gün geçirin!",
-    "saveFailed": "Kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    "savedBody": "Günlük kaydınız kaydedildi.",
+    "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
     "saving": "Kaydediliyor…",
     "save": "Günlüğü kaydet",
     "dayToolbar": "Günlük tarihi",
@@ -250,27 +250,27 @@
     "errExists": "Bu davranış zaten mevcut.",
     "errLimit": "Davranış sınırına ulaştınız.",
     "errAdd": "Eklenemedi. Yeniden deneyin.",
-    "headingToday": "Bugün neler oluyor, {{date}}?",
-    "headingPast": "{{date}} tarihinde neler oldu?"
+    "headingToday": "Bugün nasıl geçti?",
+    "headingPast": "O gün nasıl geçti?",
+    "headingYesterday": "Dün nasıl geçti?"
   },
   "card": {
     "checkedIn": "Günlük kayıt yapıldı",
     "behavioursLogged": "Kaydedilen davranışlar",
     "edit": "Günlük kaydını düzenle",
-    "prompt": "Bugün yaptıklarınızı kaydedin. Pulse bunları yarınki Toparlanma ile karşılaştırır."
+    "prompt": "Ertesi günkü Recovery'nizi nasıl etkilediklerini görmek için davranışlarınızı kaydedin."
   },
   "dismiss": {
-    "title": "Günlük kapatılsın mı?",
-    "body": "“Evet” seçeneği girdiğiniz bilgileri siler. Bu günlüğe daha sonra geri dönüp devam edebilirsiniz.",
+    "title": "Günlük kaydı silinsin mi?",
+    "body": "Girdiğiniz bilgiler kaybolacak. Daha sonra yeniden kayıt yapabilirsiniz.",
     "again": "Bu mesajı bir daha gösterme",
-    "keep": "Hayır, günlüğü tamamla",
-    "confirm": "Evet, günlüğü kapat"
+    "keep": "Düzenlemeye devam et",
+    "confirm": "Sil"
   },
   "history": {
     "empty": "Henüz günlük kaydı yok. İlk kaydınız bir dakikadan kısa sürer.",
     "row": "{{day}}: {{behaviours}}",
     "noneSpoken": "kaydedilmiş davranış yok",
-    "none": "Davranış yok",
     "showWeek": "Son haftayı göster",
     "show30": "30 günü göster"
   },
@@ -283,12 +283,12 @@
     "summary": "{{date}} tarihine kadar olan 7 günde günlük {{title}}"
   },
   "metricWord": {
-    "recovery": "Toparlanma",
+    "recovery": "Recovery",
     "hrv": "HRV",
-    "sleep": "uyku performansı"
+    "sleep": "Sleep Performance"
   },
   "metricTitle": {
-    "recovery": "Toparlanma",
+    "recovery": "Recovery",
     "hrv": "HRV",
     "sleep": "Uyku"
   },
@@ -296,12 +296,24 @@
     "footer": "Etkiler, ortalamalar arasındaki farkları gösterir; neden-sonuç ilişkisini kanıtlamaz. Gerçek etkisini görmek için her seferinde bir alışkanlığı değiştirin.",
     "outcome": "Sonuç",
     "unlockTitle": "Kilidi açmak için kayıt tutmaya devam edin",
-    "unlockBody": "Ertesi günkü {{word}} üzerindeki etkisini görmek için bir davranışı en az 5 gün Evet ve en az 5 gün Hayır olarak kaydedin.",
+    "unlockBody": "Davranışın olduğu 5 gün ve olmadığı 5 gün gerekir.",
     "progress": "{{label}}: 10 günün {{have}} günü kaydedildi",
-    "split": "Davranışın olduğu 5 günün {{yes}} günü, olmadığı 5 günün {{no}} günü"
+    "split": "{{yes}} evet · {{no}} hayır",
+    "intro": "Her davranışın ertesi gününüzü nasıl etkilediği.",
+    "effect": "Etki",
+    "clear": "Net etki",
+    "unclear": "Belirsiz",
+    "higher": "Daha yüksek",
+    "lower": "Daha düşük",
+    "title": "Davranış içgörüleri",
+    "behaviour": "Davranış",
+    "nextDay": "ertesi günkü {{word}}",
+    "daysWith": "Olduğu günler",
+    "daysWithout": "Olmadığı günler",
+    "averageWith": "Olduğunda ortalama",
+    "averageWithout": "Olmadığında ortalama"
   },
   "tiles": {
-    "none": "Yok",
     "logged": "Kaydedildi",
     "symptomsLogged_one": "{{count}} kaydedildi",
     "symptomsLogged_other": "{{count}} kaydedildi",
@@ -313,11 +325,10 @@
   "page": {
     "log": "Kaydet",
     "checkIn": "Günlük kayıt",
-    "loggedToday": "Bugün kaydedildi",
-    "insights": "Analizler",
+    "insights": "Davranış içgörüleri",
     "seeAll": "Tümünü gör",
-    "thisWeek": "Bu hafta",
-    "history": "Geçmiş"
+    "history": "Geçmiş",
+    "last7Days": "Son 7 gün"
   },
   "field": {
     "chooseDay": "Bir gün seçin",
@@ -339,8 +350,11 @@
     "result": "Sonucu seçin."
   },
   "teaser": {
-    "lowers": "Şu ana kadarki en güçlü etki: {{behaviour}}, ertesi günkü Toparlanma değerini %{{pct}} düşürüyor.",
-    "raises": "Şu ana kadarki en güçlü etki: {{behaviour}}, ertesi günkü Toparlanma değerini %{{pct}} artırıyor.",
-    "notReady": "Analizler, bir davranış için 5 gün Evet ve 5 gün Hayır kaydı olduğunda görünür."
+    "lowers": "Şu ana kadarki en güçlü etki: {{behaviour}}, ertesi günkü Recovery değerini %{{pct}} düşürüyor.",
+    "raises": "Şu ana kadarki en güçlü etki: {{behaviour}}, ertesi günkü Recovery değerini %{{pct}} artırıyor.",
+    "notReady": "İçgörüler, bir davranışın olduğu 5 gün ve olmadığı 5 gün kaydedildikten sonra görünür."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

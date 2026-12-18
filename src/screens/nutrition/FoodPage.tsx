@@ -40,7 +40,10 @@ import { Press } from "@/ui/Press";
 import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
-import { goBack } from "@/ui/navigate";
+import { goBack, push } from "@/ui/navigate";
+
+/** Where an AI key is added (the coach's settings), from the no-key notice. */
+const COACH_SETTINGS = "/coach/settings";
 
 type Step = "start" | "manual" | "estimating" | "review" | "failed";
 type Problem = EstimateProblem | "no_food";
@@ -393,7 +396,12 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     </Text>
   );
   const noKey = (
-    <Notice title={t("food.noKeyTitle")}>{t("food.noKeyBody")}</Notice>
+    <Notice title={t("food.noKeyTitle")}>
+      <Text className={BODY}>{t("food.noKeyBody")}</Text>
+      <Press accessibilityRole="link" onPress={() => push(COACH_SETTINGS)} className="mt-1 self-start">
+        <Text className="text-sm font-semibold leading-5 underline">{t("food.noKeyAction")}</Text>
+      </Press>
+    </Notice>
   );
   const startNotice =
     notice === "camera_denied" ? (

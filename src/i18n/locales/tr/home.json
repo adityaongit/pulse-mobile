@@ -1,4 +1,3 @@
-
 {
   "title": "Ana Sayfa",
   "sync": {
@@ -8,9 +7,8 @@
   "noBand": {
     "title": "Henüz band verisi yok",
     "short": "Henüz band verisi yok",
-    "scored": "Uyku, Toparlanma ve Günlük Yük, Fitbit'inizin telefonunuzun ölçemediği kalp atış hızı verilerinden hesaplanır.",
-    "phoneShows": "Fitbit'iniz eşitlenene kadar Ana Sayfa, telefonunuzun saydığı adım, mesafe, kalori ve aktif dakika verilerini gösterir.",
-    "plannerNeeds": "Uyku Planlayıcısı, uyanma saatinizi öğrenmek için 7 gece verisine ihtiyaç duyar."
+    "scored": "Uyku, Recovery ve Strain, Fitbit'inizin kalp atış hızından hesaplanır; telefonunuz bunu ölçemez.",
+    "phoneShows": "Fitbit'iniz eşitlenene kadar Ana Sayfa, telefonunuzun saydığı adım, mesafe, kalori ve aktif dakika verilerini gösterir."
   },
   "vital": {
     "resp": "Solunum hızı",
@@ -25,19 +23,16 @@
     "myDashboard": "Gösterge panelim",
     "myJournal": "Günlüğüm",
     "tonight": "Bu geceki uyku",
-    "energyBank": "Enerji Deposu",
-    "strainRecovery": "Günlük Yük ve Toparlanma",
+    "energyBank": "Energy Bank",
+    "strainRecovery": "Strain ve toparlanma",
     "weekReview": "Haftalık değerlendirme",
-    "fromPhone": "Telefonunuzdan",
-    "vsAverage": "30 günlük ortalamaya göre",
-    "vsAverageFull": "30 günlük ortalamaya göre"
+    "fromPhone": "Telefonunuzdan"
   },
   "activities": {
     "today": "Bugünkü aktiviteler",
     "other": "Aktiviteler",
     "all": "Tüm aktiviteler",
-    "add": "Aktivite ekle",
-    "emptyToday": "Bugün henüz aktivite yok. Antrenmanlar Fitbit eşitlendiğinde görünür.",
+    "emptyToday": "Bugün henüz aktivite yok.",
     "emptyDay": "Bu gün için aktivite yok."
   },
   "add": {
@@ -46,11 +41,11 @@
     "completeJournal": "Günlük kaydını tamamla"
   },
   "tonight": {
-    "openPlanner": "Uyku Planlayıcısını aç",
+    "openPlanner": "Sleep Planner'ı aç",
     "recommendedBedtime": "Önerilen\nuyku saati",
     "typicalWake": "Alışılmış\nuyanma",
     "sleepGoal": "Uyku hedefi",
-    "goalShare": "{{label}}, ihtiyacın %{{percent}}'i",
+    "goalShare": "{{label}}, ihtiyacınızın yüzde {{percent}} kadarı",
     "need": "Bu gece ihtiyaç: <t>{{time}}</t>"
   },
   "journal": {
@@ -60,29 +55,27 @@
     "insights": "Davranış içgörüleri"
   },
   "monitor": {
-    "title": "Sağlık Monitörü",
+    "title": "Health Monitor",
     "noReadings": "Ölçüm yok",
     "withinRange": "Aralık içinde",
     "outOfRange": "Aralık dışında",
     "ofMetrics": "{{n}} / {{total}} ölçüm",
-    "view": "Sağlık Monitörünü görüntüle"
+    "view": "Health Monitor'ü görüntüle"
   },
   "alert": {
-    "illnessTitle": "Vücudunuz bir şeyle mücadele ediyor olabilir",
+    "illnessTitle": "Olası hastalık sinyali",
     "flaggedTitle_one": "{{count}} hayati ölçüm normal aralığınızın dışında",
     "flaggedTitle_other": "{{count}} hayati ölçüm normal aralığınızın dışında",
-    "illnessBody": "Birden fazla hayati ölçüm aynı anda normal aralığınızdan uzaklaştı. Bu örüntü, kendinizi hasta hissetmeden önce ortaya çıkabilir. Daha hafif bir gün geçirmeyi değerlendirin.",
+    "illnessBody": "Birden fazla hayati ölçüm aynı anda normal aralığınızın dışına çıktı. Daha hafif bir gün geçirmeyi düşünün.",
     "flaggedBody_one": "{{names}} alışılmış aralığınızın dışında. Bu, hastalığın veya yoğun yükün erken belirtisi olabilir.",
     "flaggedBody_other": "{{names}} alışılmış aralığınızın dışında. Bu, hastalığın veya yoğun yükün erken belirtisi olabilir.",
     "someVitals": "Bazı hayati ölçümler",
     "namesAnd": "{{rest}} ve {{last}}"
   },
   "stress": {
-    "title": "Stres Monitörü",
+    "title": "Stress Monitor",
     "notWorn": "Takılmamış",
     "noneScored": "Henüz stres puanı yok",
-    "today": "Bugün",
-    "thisDay": "Bu gün",
     "dayAverage": "Günlük ortalama",
     "lastUpdated": "Son güncelleme <t>{{time}}</t>"
   },
@@ -90,14 +83,10 @@
     "label": "Enerji",
     "wokeAt": "<t>{{time}}</t> saatinde <t>%{{level}}</t> enerjiyle uyandınız",
     "charged": "Enerji kazanıldı",
-    "drained": "Enerji harcandı",
-    "drainAt": "{{label}}, <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Enerji harcandı"
   },
   "heartRate": {
     "title": "Kalp atış hızı",
-    "none": "Henüz kalp atış hızı verisi yok",
-    "demoNone": "Örnek verilerde henüz ölçüm yok.",
-    "notSynced": "Health Connect'ten henüz veri eşitlenmedi.",
     "lastMinutes": "Son {{minutes}} dakika",
     "live": "Anlık kalp atış hızı: dakikada {{bpm}} atım",
     "reconnecting": "Yeniden bağlanılıyor. Son anlık ölçüm: dakikada {{bpm}} atım",
@@ -108,11 +97,11 @@
     "label": "İçgörüler",
     "position": "{{n}} / {{total}}",
     "dismiss": "Bu içgörüyü kapat ({{left}} kaldı)",
-    "keepLight": "Yükünüzü hafif tutun",
-    "roomForMore": "Daha fazla yük için alan var",
-    "optimal": "Optimal yüke ulaşın",
+    "keepLight": "Strain'inizi hafif tutun",
+    "roomForMore": "Daha fazla Strain için alan var",
+    "optimal": "Optimal Strain'e ulaşıyorsunuz",
     "pastTarget": "Hedefinizi aştınız",
-    "recoveryGreen": "Yüke hazırsınız",
+    "recoveryGreen": "Strain'e hazırsınız",
     "recoveryYellow": "Dengeli bir gün",
     "recoveryRed": "Toparlanma zamanı",
     "lastNight": "Dün geceki uyku"
@@ -121,35 +110,33 @@
     "titleReview": "Günün değerlendirmesi",
     "titleOutlook": "Günlük görünümünüz",
     "band": {
-      "green": "yeşil",
-      "yellow": "sarı",
-      "red": "kırmızı"
+      "green": "Strain'e hazırsınız",
+      "yellow": "dengeli bir gün",
+      "red": "toparlanma zamanı"
     },
-    "recovery": "Toparlanmanız %{{value}}, {{band}}.",
-    "strainTarget": "Bugünkü Günlük Yük hedefiniz {{target}}.",
+    "recovery": "Recovery değeriniz %{{value}}, {{band}}.",
+    "strainTarget": "Bugünkü Strain Target değeriniz {{target}}.",
     "slept": "İhtiyacınız olan {{need}} sürenin {{asleep}} kadarını uyudunuz.",
-    "strainIs": "Günlük Yükünüz {{value}}.",
-    "strainIsTarget": "Günlük Yükünüz {{value}}, hedefiniz {{target}}.",
-    "strainIsActs_one": "Günlük Yükünüz {{value}}, {{count}} aktiviteyle.",
-    "strainIsActs_other": "Günlük Yükünüz {{value}}, {{count}} aktiviteyle.",
-    "strainIsTargetActs_one": "Günlük Yükünüz {{value}}, hedefiniz {{target}} ve {{count}} aktiviteyle.",
-    "strainIsTargetActs_other": "Günlük Yükünüz {{value}}, hedefiniz {{target}} ve {{count}} aktiviteyle.",
-    "strainWas": "Günlük Yükünüz {{value}} idi.",
-    "strainWasTarget": "Günlük Yükünüz {{value}} idi; hedefiniz {{target}}.",
-    "strainWasActs_one": "Günlük Yükünüz {{value}} idi, {{count}} aktiviteyle.",
-    "strainWasActs_other": "Günlük Yükünüz {{value}} idi, {{count}} aktiviteyle.",
-    "strainWasTargetActs_one": "Günlük Yükünüz {{value}} idi; hedefiniz {{target}}, {{count}} aktiviteyle.",
-    "strainWasTargetActs_other": "Günlük Yükünüz {{value}} idi; hedefiniz {{target}}, {{count}} aktiviteyle.",
-    "recoveryIs": "Toparlanmanız %{{value}}.",
-    "recoveryWas": "Toparlanmanız %{{value}} idi.",
+    "strainIs": "Day Strain değeriniz {{value}}.",
+    "strainIsTarget": "Day Strain değeriniz {{value}}, hedef {{target}}.",
+    "strainIsActs_one": "Day Strain değeriniz {{value}}, {{count}} aktiviteyle.",
+    "strainIsActs_other": "Day Strain değeriniz {{value}}, {{count}} aktiviteyle.",
+    "strainIsTargetActs_one": "Day Strain değeriniz {{value}}, hedef {{target}}, {{count}} aktiviteyle.",
+    "strainIsTargetActs_other": "Day Strain değeriniz {{value}}, hedef {{target}}, {{count}} aktiviteyle.",
+    "strainWas": "Day Strain değeriniz {{value}} oldu.",
+    "strainWasTarget": "Day Strain değeriniz {{value}} oldu, hedef {{target}}.",
+    "strainWasActs_one": "Day Strain değeriniz {{value}} oldu, {{count}} aktiviteyle.",
+    "strainWasActs_other": "Day Strain değeriniz {{value}} oldu, {{count}} aktiviteyle.",
+    "strainWasTargetActs_one": "Day Strain değeriniz {{value}} oldu, hedef {{target}}, {{count}} aktiviteyle.",
+    "strainWasTargetActs_other": "Day Strain değeriniz {{value}} oldu, hedef {{target}}, {{count}} aktiviteyle.",
+    "recoveryIs": "Recovery değeriniz %{{value}}.",
+    "recoveryWas": "Recovery değeriniz %{{value}} oldu.",
     "highStress": "{{duration}} boyunca yüksek stres yaşadınız."
   },
   "edit": {
     "customizeLabel": "Gösterge Panelimi Özelleştir",
     "customize": "Özelleştir",
     "pageTitle": "Gösterge panelini özelleştir",
-    "success": "Başarılı",
-    "saved": "Tercihleriniz kaydedildi.",
     "saveFailed": "Gösterge paneliniz kaydedilemedi. Tekrar deneyin.",
     "saving": "Kaydediliyor…",
     "myDashboard": "Gösterge panelim",
@@ -169,6 +156,24 @@
     "moveDown": "Aşağı taşı",
     "moved": "{{label}}, {{position}} / {{total}} konumuna taşındı",
     "removed": "{{label}} Ana Sayfa'dan kaldırıldı",
-    "added": "{{label}}, {{position}} konumuna eklendi"
+    "added": "{{label}}, {{position}} konumuna eklendi",
+    "savedToast": "Gösterge paneli kaydedildi"
+  },
+  "layout": {
+    "edit": "Ana Sayfa'yı düzenle",
+    "title": "Ana Sayfa'yı düzenle",
+    "onHome": "Ana Sayfa'da",
+    "hidden": "Gizli",
+    "reset": "Sıfırla",
+    "resetDone": "Ana Sayfa varsayılan düzene sıfırlandı",
+    "hiddenNow": "{{label}} gizlendi",
+    "empty": "Göstergelerin altında hiçbir şey yok. Aşağıdan bir kart ekleyin.",
+    "saveFailed": "Ana Sayfa kaydedilemedi. Tekrar deneyin.",
+    "todayOnly": "Yalnızca bugün",
+    "alert": "Sağlık uyarıları",
+    "saved": "Ana Sayfa kaydedildi"
+  },
+  "share": {
+    "title": "Günlük skorlar"
   }
 }

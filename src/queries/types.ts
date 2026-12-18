@@ -5,6 +5,7 @@
 import type { ChipTone, DashboardKey, FormatKey, GoodDirection, RecoveryBand as Band, StressLevel } from "./_lib";
 import type { Metric, MetricTag, ReasonCode } from "@/lib/reasons";
 import type { EnergyBand } from "@/core/engine/energyBank";
+import type { PulseAgePlanItem } from "@/core/engine/pulseAge";
 import type { BloodPressureCategory } from "@/core/scoring/bloodPressure";
 import type { BloodPressureSummary } from "./bloodPressure";
 
@@ -420,6 +421,7 @@ export type HealthspanVM = {
   /** Pulse Age at each week end. */
   history: DayPoint[];
   contributors: HealthspanContributor[];
+  plan: PulseAgePlanItem[];
 };
 
 export type MonitorVM = {
@@ -494,7 +496,7 @@ export type FitnessVM = {
 export type JournalTag = { tag: string; label: string; group: "evening" | "recovery" | "context" | "custom"; isDefault: boolean; hidden: boolean };
 
 /** More › Behaviours: every tag in check-in order, hidden ones included, with its answered-day count. */
-export type BehavioursVM = { tags: (JournalTag & { answers: number })[] };
+export type BehavioursVM = { tags: (JournalTag & { answers: number; removed: boolean })[] };
 
 export type JournalVM = {
   day: string;

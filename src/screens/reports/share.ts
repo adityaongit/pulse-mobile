@@ -60,7 +60,7 @@ export function reportShareText(vm: ReportPageVM): string {
   const nights = p.sleep.find((s) => s.key === "nightsMet");
 
   const parts = [
-    [i18n.t(vm.kind === "week" ? "reports:share.headerWeek" : "reports:share.headerMonth"), vm.partial ? i18n.t("reports:share.periodSoFar", { period: periodText(vm) }) : periodText(vm)].join("\n"),
+    i18n.t(vm.kind === "week" ? "reports:share.headerWeek" : "reports:share.headerMonth", { range: vm.partial ? i18n.t("reports:share.periodSoFar", { period: periodText(vm) }) : periodText(vm) }),
     section(
       i18n.t("reports:share.averagesVs", { period }),
       bullets(vm.averages.filter((s) => HEADLINE.includes(s.key)).map((s) => statLine(s))),

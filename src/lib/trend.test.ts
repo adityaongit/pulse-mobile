@@ -78,12 +78,12 @@ describe("verdict", () => {
     expect(verdict({ ...base, now: 85, prior: 80 })).toBe("Your average Sleep consistency this week (85) was above your previous 7-day average of 80.");
     expect(verdict({ ...base, range: "m", now: 46, prior: 47 })).toBe("Your average Sleep consistency this month (46) was below your previous 30-day average of 47.");
     expect(verdict({ ...base, now: 95.2, prior: 95 })).toContain("consistent with");
-    expect(verdict({ ...base, now: 95, prior: null })).toBe("Your average Sleep consistency this week (95).");
+    expect(verdict({ ...base, now: 95, prior: null })).toBe("Your average Sleep consistency this week was 95.");
     expect(verdict({ ...base, now: null, prior: 3 })).toBe("No Sleep consistency data this week.");
   });
   it("uses the typical range on the week when one is given", () => {
     expect(verdict({ ...base, label: "RHR", now: 60, prior: 59, typical: [58, 62] })).toBe(
-      "Your average RHR during this 7-day period was within its typical range (58 - 62).",
+      "Your average RHR during this 7-day period was within your usual range (58 - 62).",
     );
   });
   it("words weekly totals", () => {

@@ -9,6 +9,7 @@ import { UpdateCard } from "./UpdateCard";
 import { useShellSync } from "./ShellStatus";
 import { SyncStatus } from "./SyncStatus";
 import { HEADER_ROW, TitleHeader, useHeaderHeight } from "./Header";
+import { SearchButton } from "./SearchButton";
 import { ScreenScroll, type ScreenScrollProps, useCollapse } from "./ScreenScroll";
 import { useBodyShown } from "./useScreenReady";
 
@@ -26,7 +27,7 @@ export function HeaderSentinel({ className }: { className?: string }) {
 }
 
 /** Home: `top` (the dials) then `main` (My Day), `aside` (My Dashboard) and `bottom`, in phone reading order (web: laptop columns, D-L4). */
-export type HomeSlots = { top: ReactNode; main: ReactNode; aside: ReactNode; bottom?: ReactNode };
+export type HomeSlots = { top: ReactNode; main: ReactNode; aside?: ReactNode; bottom?: ReactNode };
 
 export type PageShellProps = {
   /** The page's title, shown centred in the header (Home's is only spoken). */
@@ -44,13 +45,14 @@ export type PageShellProps = {
   headerRight?: ReactNode;
   /** Pull to refresh (see ScreenScroll): wire it to "sync now". */
   onRefresh?: ScreenScrollProps["onRefresh"];
+  onSwipe?: ScreenScrollProps["onSwipe"];
   /** A route's loading state: says "Loading…" to screen readers while skeletons show. */
   loading?: boolean;
   children?: ReactNode;
 };
 
 /** Tab roots: Home, Health, Journal, More (spec §4.5). */
-export function PageShell({ title, dateSwitcher, actions, layout = "stack", slots, rings, headerRight, loading, onRefresh, children }: PageShellProps) {
+export function PageShell({ title, dateSwitcher, actions, layout = "stack", slots, rings, headerRight, loading, onRefresh, onSwipe, children }: PageShellProps) {
   const { scrollY, threshold, onScroll, progress } = useCollapse();
   const home = layout === "home";
   const top = useHeaderHeight(HEADER_ROW + (dateSwitcher && !home ? 40 : 0));
@@ -69,9 +71,9 @@ export function PageShell({ title, dateSwitcher, actions, layout = "stack", slot
   const streak = shellSync?.streak?.days;
   const right = headerRight ?? <SyncStatus />;
   const body = useBodyShown();
-  const header = home ? <HomeHeader rings={rings} progress={progress} right={headerRight} streak={streak} /> : <TitleHeader title={title} dateSwitcher={dateSwitcher} right={right} />;
+  const header = home ? <HomeHeader rings={rings} progress={progress} right={headerRight} streak={streak} /> : <TitleHeader title={title} dateSwitcher={dateSwitcher} left={<SearchButton />} right={right} />;
   return (
-    <ScreenScroll header={header} top={top} onScroll={onScroll} onRefresh={onRefresh ?? shellSync?.syncNow}>
+    <ScreenScroll header={header} top={top} onScroll={onScroll} onRefresh={onRefresh ?? shellSync?.syncNow} onSwipe={onSwipe}>
       {body && <View className="w-full px-4 pt-2" accessibilityState={{ busy: !!loading }}>
         {loading && <Text accessibilityLiveRegion="polite" className="absolute h-px w-px opacity-0">{title.trim() ? i18n.t("ui:loadingTitle", { title }) : i18n.t("common:loading")}</Text>}
         {!!actions && <View className="mb-4 flex-row justify-end gap-2">{actions}</View>}
@@ -83,7 +85,7 @@ export function PageShell({ title, dateSwitcher, actions, layout = "stack", slot
               <View>{slots.top}</View>
             </SentinelContext.Provider>
             <View className="min-w-0">{slots.main}</View>
-            <View className="min-w-0">{slots.aside}</View>
+            {!!slots.aside && <View className="min-w-0">{slots.aside}</View>}
             {!!slots.bottom && <View className="min-w-0">{slots.bottom}</View>}
           </View>
         ) : (

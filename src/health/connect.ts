@@ -37,6 +37,7 @@ export const READ_TYPES = [
   "Vo2Max",
   "Weight",
   "BodyFat",
+  "LeanBodyMass",
   // Extras the Fitbit app shows (floors, elevation, water, food, glucose, temperature) and the cycle log. Each is
   // optional: a type the person doesn't grant is skipped by the sync and listed as "Not allowed" in Settings.
   "FloorsClimbed",

@@ -6,7 +6,7 @@ import { emptyMetrics, type Profile } from "@/data/types";
 import { addDays } from "@/lib/time";
 import { NO_CUSTOM } from "@/nutrition/targets";
 import type { QueryCtx } from "./ctx";
-import { getNutrition } from "./nutrition";
+import { getNutrition, getTargets } from "./nutrition";
 
 const TZ = "Asia/Kolkata";
 const TODAY = "2026-10-02";
@@ -53,5 +53,19 @@ describe("calories in vs. out", () => {
     const { balance } = await getNutrition(ctx, { ...NO_CUSTOM, kcal: 1500 });
     expect(balance.goal).toBe(1500);
     expect(balance.days[6].zone).toBe("in");
+  });
+});
+
+describe("nutrition targets", () => {
+  it("gives the Settings form the same targets as the Nutrition screen, own or suggested", async () => {
+    for (let k = 1; k <= 14; k++) await burn(addDays(TODAY, -k), 2800);
+    const custom = { kcal: null, protein: 150, carbs: null, fat: null };
+    const targets = await getTargets(ctx, custom);
+    expect(targets).toEqual((await getNutrition(ctx, custom)).targets);
+    expect(targets.kcal).toMatchObject({ value: 2800, custom: false });
+    expect(targets.protein).toMatchObject({ value: 150, custom: true });
+    // Fat follows the calories (30 %), carbs take what is left after the own protein.
+    expect(targets.fat.value).toBe(Math.round((2800 * 0.3) / 9));
+    expect(targets.carbs.value).toBe(Math.round((2800 - 150 * 4 - targets.fat.value * 9) / 4));
   });
 });

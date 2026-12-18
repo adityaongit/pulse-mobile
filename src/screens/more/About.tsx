@@ -1,4 +1,4 @@
-// About (U21): the user's own wording, version, scoring version, the repo, and Report a bug (the in-app report page,
+// About (U21): one line, the version (and the scoring version in development builds), the repo, and Report a bug (the in-app report page,
 // docs/telemetry.md § Shake to report). Ported from
 // pulse (app)/more/About.tsx. Licence and full credits stay in LICENSE, NOTICE and the README.
 import { Linking, View } from "react-native";
@@ -22,7 +22,8 @@ export function About({ version, scoringVersion }: { version: string; scoringVer
       <View className="mt-3 border-t border-border">
         {[
           [t("about.version"), version],
-          [t("about.scoringVersion"), String(scoringVersion)],
+          // The scoring version is a developer's number: development builds only.
+          ...(__DEV__ ? [[t("about.scoringVersion"), String(scoringVersion)]] : []),
         ].map(([k, v], i) => (
           <View key={k} className={cn(ROW, i > 0 && ROW_RULE)}>
             <Text className="text-[15px] leading-[22px]">{k}</Text>

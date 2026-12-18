@@ -7,16 +7,15 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useNavigationContainerRe
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { StatusBar } from "expo-status-bar";
-import { colorScheme } from "nativewind";
 import { Platform, Text, View } from "react-native";
 import { enableFreeze } from "react-native-screens";
 import { Barlow_500Medium } from "@expo-google-fonts/barlow/500Medium";
 import { Barlow_600SemiBold } from "@expo-google-fonts/barlow/600SemiBold";
 import { Barlow_700Bold } from "@expo-google-fonts/barlow/700Bold";
-import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
-import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
-import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
-import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
+import { Figtree_400Regular } from "@expo-google-fonts/figtree/400Regular";
+import { Figtree_500Medium } from "@expo-google-fonts/figtree/500Medium";
+import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
+import { Figtree_700Bold } from "@expo-google-fonts/figtree/700Bold";
 
 import { i18n } from "@/i18n/config";
 import { useLanguage } from "@/i18n/useLanguage";
@@ -28,7 +27,7 @@ import { ShakeToReport } from "@/screens/report/ShakeToReport";
 import { initTelemetry, registerNavigation } from "@/lib/telemetry";
 import { boot, useApp } from "@/state/app";
 import { AppProviders } from "@/ui/providers";
-import { useTheme } from "@/ui/theme";
+import { applyTheme, useTheme } from "@/ui/theme";
 
 // Error telemetry (docs/telemetry.md) as early as the app's code runs; a no-op without a DSN or with it turned off.
 void initTelemetry();
@@ -48,12 +47,12 @@ SplashScreen.setOptions({ duration: 0, fade: false });
 export const unstable_settings = { anchor: "(tabs)", screenErrorBoundary: ScreenError };
 
 function RootLayout() {
-  // Fonts: Manrope for text, Barlow for numerals, as the web (pulse src/app/layout.tsx). Each weight is its own file
+  // Fonts: Figtree for text, Barlow for numerals, as the web (pulse src/app/layout.tsx). Each weight is its own file
   // and its own family name; src/ui/Text.tsx picks the name from the web's font classes.
-  const [fonts, fontError] = useFonts({ Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold });
+  const [fonts, fontError] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold });
   // Boot opens the database and reads the profile, the source and the saved theme (src/state/app.ts); the stored theme is
   // applied before the first frame, so a dark-mode person never sees a light flash.
-  useEffect(() => void boot((theme) => colorScheme.set(theme as "light" | "dark" | "system")), []);
+  useEffect(() => void boot(applyTheme), []);
   // Screen loads in traced sessions (docs/telemetry.md): Sentry's navigation integration follows Expo Router's container.
   const navigationRef = useNavigationContainerRef();
   useEffect(() => {
@@ -113,7 +112,9 @@ function Screens({ onboarded }: { onboarded: boolean }) {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack key={language} screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "ios_from_right" : "default", contentStyle: { backgroundColor: c.background } }}>
+      {/* A pushed page fades in and rises 8 % over the page below, which stays still (docs/learning.md § Android screen
+          transitions). A full-width slide moved the whole page by tens of pixels a frame, so any late frame showed. */}
+      <Stack key={language} screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "fade_from_bottom" : "default", contentStyle: { backgroundColor: c.background } }}>
         {/* First run: without a profile the person lands on onboarding and the tabs are out of reach; saving the profile
             flips the guards, and the navigator moves to the tabs (Stack.Protected). Declared first so each is the first screen. */}
         <Stack.Protected guard={!onboarded}>
@@ -131,6 +132,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="coach/settings" />
           <Stack.Screen name="chart" />
           <Stack.Screen name="connect" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="health/energy" />
           <Stack.Screen name="health/fitness" />
           <Stack.Screen name="health/healthspan" />
           <Stack.Screen name="health/heart-rate" />
@@ -161,6 +163,8 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="dev/kit/metrics" />
           {/* Task pages (the web's drawers) are ordinary pages: a route in app/ rendering <TaskPage>, opened with push(). */}
           <Stack.Screen name="dashboard" />
+          <Stack.Screen name="nutrition" />
+          <Stack.Screen name="edit-home" />
           <Stack.Screen name="plus" />
           <Stack.Screen name="trends-metric" />
           <Stack.Screen name="ecg" />
@@ -174,6 +178,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="chart-metric" />
           <Stack.Screen name="journal/impact" />
           <Stack.Screen name="dev/task" />
+          <Stack.Screen name="search" />
         </Stack.Protected>
         <Stack.Screen name="workout-live" />
       </Stack>

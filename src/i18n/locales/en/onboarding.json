@@ -3,7 +3,7 @@
     "title": "Your Fitbit, scored every morning",
     "subtitle": "Sleep, Recovery and Strain from Health Connect, worked out on this phone.",
     "exploreSample": "Explore with sample data",
-    "private": "Your health data stays on this phone, with no account. Error reports carry none of it; Settings turns them off.",
+    "private": "Your data stays on this phone. No account.",
     "sampleFailed": "Couldn’t build the sample data. Try again."
   },
   "progress": {
@@ -11,8 +11,8 @@
     "importing": "Importing from Health Connect"
   },
   "profile": {
-    "title": "Two things Health Connect doesn’t share",
-    "intro": "Pulse compares your heart rate with people of your age, using the reference ranges you choose. You can change these later in Settings.",
+    "title": "About you",
+    "intro": "Used for zones, sleep need and Pulse Age.",
     "saveContinue": "Save and continue",
     "saving": "Saving…"
   },

@@ -1,5 +1,3 @@
-import { i18n } from "@/i18n/config";
-import { push } from "@/ui/navigate";
 // First run `/onboarding` (docs/onboarding.md). Welcome (connect Health Connect or explore with sample data), then the
 // profile, then the explainer before Health Connect's permission sheet, then the first import with its progress. The
 // profile step is pulse's src/app/onboarding/Onboarding.tsx on the AuthShell frame: birth date, sex and the time zone
@@ -22,6 +20,7 @@ import { ConnectFlow } from "./Connect";
 import { Frame } from "./Frame";
 import { ConnectButton, TextButton } from "./buttons";
 import { HeartbeatMark } from "./HeartbeatMark";
+import { syncErrorText } from "@/screens/settings/syncError";
 import { ProfileForm, SaveButton } from "./ProfileForm";
 import { cn } from "@/ui/cn";
 import { BAR_CORNERS } from "@/ui/radius";
@@ -72,7 +71,9 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
       haptic.success();
     } catch (e) {
       setBuilding(false);
-      setError(e instanceof Error ? e.message : t("welcome.sampleFailed"));
+      // The raw message is no use to the person; the sentence is.
+      if (__DEV__) console.warn("[onboarding] sample:", e);
+      setError(t("welcome.sampleFailed"));
       haptic.error();
     }
   };
@@ -92,7 +93,6 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
             )}
             <ConnectButton onPress={onConnect} />
             <TextButton label={t("welcome.exploreSample")} onPress={explore} />
-            <TextButton label={i18n.t("workouts:recorder.start")} onPress={() => push("/workout-live")} />
             <View className="mt-2 flex-row items-center justify-center gap-1.5">
               <Icon icon={Lock} size={13} tone="muted-foreground" strokeWidth={2} />
               <Text className="text-[13px] leading-[18px] text-muted-foreground">{t("welcome.private")}</Text>
@@ -151,7 +151,7 @@ function Importing({ sample }: { sample: boolean }) {
         error ? (
           <>
             <Text accessibilityRole="alert" className="mb-2 text-center text-[13px] font-medium leading-[18px] text-recovery-red-text">
-              {error}
+              {syncErrorText(error)}
             </Text>
             <ConnectButton label={t("actions.tryAgain", { ns: "common" })} onPress={() => void refresh()} />
           </>

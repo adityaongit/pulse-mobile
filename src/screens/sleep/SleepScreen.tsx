@@ -6,7 +6,7 @@ import { ActivityCoach } from "../coach/ActivityCoach";
 import { Fragment } from "react";
 import { View } from "react-native";
 import { Trans, useTranslation } from "react-i18next";
-import { clock, hmm } from "@/lib/format";
+import { clock, DAY, formatDay, hmm } from "@/lib/format";
 import { trendHref } from "@/lib/url";
 import type { QueryCtx } from "@/queries/common";
 import { getSleepExtras, type SleepExtras } from "@/queries/mobileExtras";
@@ -14,28 +14,27 @@ import { getSleep } from "@/queries/sleep";
 import { getWeeklyTrends, type TrendViewKey, type TrendViewVM } from "@/queries/trendView";
 import type { SleepVM } from "@/queries/types";
 import { cn } from "@/ui/cn";
-import { Card, INSET_ROW } from "@/ui/Card";
 import { InsightCard } from "@/ui/metrics/InsightCard";
-import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
 import { CAPTION, LABEL } from "@/ui/metrics/primitives";
 import { ReasonPlaceholder } from "@/ui/metrics/ReasonPlaceholder";
 import { ScoreDial } from "@/ui/metrics/ScoreDial";
+import { ShareButton } from "@/ui/share/ShareButton";
 import { SleepStages } from "@/ui/metrics/SleepStages";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { useSelectedDay } from "@/ui/shells/DateSwitcher";
-import { SectionShell } from "@/ui/shells/SectionShell";
+import type { InfoContent } from "@/ui/shells/InfoButton";
+import { ActionLink, SectionShell } from "@/ui/shells/SectionShell";
 import { useShellCalendar } from "@/ui/shells/ShellStatus";
 import { Text } from "@/ui/Text";
 import { SLEEP_INFO, TONIGHT_INFO } from "../_lib/info";
-import { statProps } from "../_lib/view";
 import { useScreen } from "../useScreen";
 import { cardInfoFor } from "./cardInfoFor";
 import { HoursVsNeed, SleepConsistency, SleepEfficiency } from "./SleepCards";
 import { WeeklyTrends } from "../trends/WeeklyTrends";
 import { SLEEP_BODY_SKELETON, SleepSkeleton } from "./SleepSkeleton";
 
-/** Weekly Trends, in the reference app's order (sleep-28..34). */
-const WEEKLY: readonly TrendViewKey[] = ["sleep", "hours", "hours_need", "restorative", "consistency", "time_in_bed", "efficiency"];
+/** Weekly Trends: the three the page leads with; the rest are a tap away in Trends. */
+export const SLEEP_WEEKLY: readonly TrendViewKey[] = ["sleep", "hours_need", "consistency"];
 
 const STATUS_LEGEND = [
   ["bg-warning", "poor"],
@@ -43,19 +42,42 @@ const STATUS_LEGEND = [
   ["bg-optimal", "optimal"],
 ] as const;
 
-/** The page's query and key; Home prefetches them, so Sleep opens with content. */
-export const sleepQuery = (d: string) => async (ctx: QueryCtx) => {
-  const [sleep, weekly] = await Promise.all([getSleep(d, ctx), getWeeklyTrends(WEEKLY, d, ctx)]);
-  const extras = await getSleepExtras(d, ctx, sleep.stages);
-  // The reference app's three rows, each opening its Trend View (restorative sleep sits under the stages instead; the
-  // Sleep Stress row stays out, as on the PWA).
-  const summary = sleep.summary.flatMap((k) => (k.key in SUMMARY_TREND ? [{ ...k, href: trendHref(SUMMARY_TREND[k.key]) }] : []));
-  const vm: SleepPageVM = { ...sleep, ...extras, summary };
-  return { vm, weekly };
+/** The page's (i): the score's explainer, then the Poor / Sufficient / Optimal bands the dial's colour shows. */
+const SLEEP_PAGE_INFO: InfoContent = {
+  get title() {
+    return SLEEP_INFO.title;
+  },
+  get body() {
+    return (
+      <>
+        {SLEEP_INFO.body}
+        <StatusLegend />
+      </>
+    );
+  },
 };
 
-/** The summary rows the page shows, by key, and the Trend View each opens. */
-const SUMMARY_TREND: Record<string, TrendViewKey> = { hours: "hours_need", consistency: "consistency", efficiency: "efficiency" };
+function StatusLegend() {
+  const { t } = useTranslation("sleep");
+  return (
+    <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+      {STATUS_LEGEND.map(([swatch, word]) => (
+        <View key={word} className="flex-row items-center gap-1.5">
+          <View accessibilityElementsHidden className={cn("h-1 w-4 rounded-sm", swatch)} />
+          <Text className="text-xs font-medium leading-4 text-foreground-secondary">{t(`status.${word}`)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The page's query and key; Home prefetches them, so Sleep opens with content. */
+export const sleepQuery = (d: string) => async (ctx: QueryCtx) => {
+  const [sleep, weekly] = await Promise.all([getSleep(d, ctx), getWeeklyTrends(SLEEP_WEEKLY, d, ctx)]);
+  const extras = await getSleepExtras(d, ctx, sleep.stages);
+  const vm: SleepPageVM = { ...sleep, ...extras };
+  return { vm, weekly };
+};
 
 /** halo's SleepVM with Pulse's Restorative Sleep row and Sleep Efficiency card (src/queries/mobileExtras.ts). */
 type SleepPageVM = Omit<SleepVM, "restorative"> & SleepExtras;
@@ -78,45 +100,29 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
   const { today } = useShellCalendar();
   const d = vm.day;
   const p = vm.performance;
+  const dial = (
+    <ScoreDial
+      variant="sleep"
+      size="lg"
+      value={p.value}
+      reason={p.reason}
+      nightsLeft={p.nightsLeft}
+      provisional={p.provisional}
+      tags={p.tags}
+      status={p.value === null ? undefined : p.value >= 85 ? "optimal" : p.value >= 70 ? "sufficient" : "poor"}
+    />
+  );
   return (
     <View className="flex-1">
       <DetailShell
         title={t("title")}
         floatingAction={!coach}
         bodySkeleton={SLEEP_BODY_SKELETON}
-        info={SLEEP_INFO}
+        info={SLEEP_PAGE_INFO}
         dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
         notch
-        hero={
-          <ScoreDial
-            variant="sleep"
-            size="lg"
-            value={p.value}
-            reason={p.reason}
-            nightsLeft={p.nightsLeft}
-            provisional={p.provisional}
-            tags={p.tags}
-            status={p.value === null ? undefined : p.value >= 85 ? "optimal" : p.value >= 70 ? "sufficient" : "poor"}
-          />
-        }
-        summary={
-          <Card className="gap-0 px-4 py-1">
-            {vm.summary.map((k, i) => (
-              <Fragment key={k.key}>
-                {i > 0 && <View className="h-px bg-border" />}
-                <KeyStatRow variant="row" {...statProps(k, { d, today })} average={null} direction="none" />
-              </Fragment>
-            ))}
-            <View className={cn(INSET_ROW, "mb-3 mt-1 flex-row flex-wrap items-center gap-x-4 gap-y-1 py-2")}>
-              {STATUS_LEGEND.map(([swatch, word]) => (
-                <View key={word} className="flex-row items-center gap-1.5">
-                  <View accessibilityElementsHidden className={cn("h-1 w-4 rounded-sm", swatch)} />
-                  <Text className="text-xs font-medium leading-4 text-foreground-secondary">{t(`status.${word}`)}</Text>
-                </View>
-              ))}
-            </View>
-          </Card>
-        }
+        share={p.value !== null && <ShareButton title={t("title")} date={formatDay(d, DAY.short)}>{dial}</ShareButton>}
+        hero={dial}
         insight={vm.insight ? <InsightCard body={vm.insight} action={{ label: t("insight.explore"), href: trendHref("sleep", { d, today }) }} /> : undefined}
         primary={
           <SectionShell variant="card" title={t("cards.lastNight")} aside={t("cards.vsPrior30")} info={cardInfoFor("Last night’s sleep", t("cards.lastNight"))}>
@@ -137,7 +143,14 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
             <Planner vm={vm} timeZone={timeZone} />
           </SectionShell>,
         ]}
-        footer={<WeeklyTrends cards={weekly} d={d} today={today} />}
+        footer={
+          <View className="gap-3">
+            <WeeklyTrends cards={weekly} d={d} today={today} />
+            <View className="items-center">
+              <ActionLink label={t("seeAllTrends")} href="/trends" />
+            </View>
+          </View>
+        }
       />
       {coach && <ActivityCoach activity={{ kind: "sleep", id: d }} question={coachT("sleep.question", { day: d })} setup={setup} />}
     </View>

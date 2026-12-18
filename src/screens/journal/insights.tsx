@@ -1,5 +1,5 @@
 // Journal Insights' own pieces (pulse's (app)/journal/insights/{page,Impacts}.tsx): the metric words, the outcome toggle,
-// the impact list and the "Keep logging to unlock" group. The page is app/journal/insights.tsx.
+// the impact list, the "Keep logging to unlock" group and the header (i). The page is app/journal/insights.tsx.
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { useCallback, useState } from "react";
@@ -17,21 +17,12 @@ import { BAR_CORNERS } from "@/ui/radius";
 
 const METRIC_KEYS = ["recovery", "hrv", "sleep"] as const;
 /** `{ recovery, hrv, sleep }` as getters of one `journal` key family: the text resolves when it is read. */
-const byMetric = (family: "metricWord" | "metricTitle") => {
-  const o = {} as Record<ImpactMetricKey, string>;
-  for (const k of METRIC_KEYS) Object.defineProperty(o, k, { get: () => i18n.t(`journal:${family}.${k}`), enumerable: true });
-  return o;
-};
-/** The outcome in a sentence ("next-day sleep performance") and as a title ("Sleep impact analysis"). */
-export const WORD = byMetric("metricWord");
-export const TITLE = byMetric("metricTitle");
+/** The outcome in a sentence ("next-day Sleep Performance"), as getters: the text resolves when it is read. */
+export const WORD = {} as Record<ImpactMetricKey, string>;
+for (const k of METRIC_KEYS) Object.defineProperty(WORD, k, { get: () => i18n.t(`journal:metricWord.${k}`), enumerable: true });
 
-function FooterText() {
-  const { t } = useTranslation("journal");
-  return <>{t("insights.footer")}</>;
-}
-/** The footnote under the impact lists. An element, so `{FOOTER}` reads the language when it renders. */
-export const FOOTER = <FooterText />;
+/** The header (i): what the effects are and are not. Built when drawn, so it reads the current language. */
+export const insightsInfo = () => ({ title: i18n.t("journal:insights.title"), body: i18n.t("journal:insights.footer") });
 
 export const parseMetric = (raw: string | string[] | undefined): ImpactMetricKey => {
   const v = Array.isArray(raw) ? raw[0] : raw;
@@ -90,7 +81,7 @@ export function ImpactList({ vm }: { vm: JournalInsightsVM }) {
 }
 
 /** The reference app's "Keep logging to unlock" group [latest-journal-insights-1]: one card row per behaviour. */
-export function Unlock({ needsMore, word }: { needsMore: JournalInsightsVM["needsMore"]; word: string }) {
+export function Unlock({ needsMore }: { needsMore: JournalInsightsVM["needsMore"] }) {
   const { t } = useTranslation("journal");
   const shadow = useCardStyle();
   return (
@@ -99,7 +90,7 @@ export function Unlock({ needsMore, word }: { needsMore: JournalInsightsVM["need
         <Text accessibilityRole="header" className="text-xs font-bold uppercase leading-4 tracking-[0.1em]">
           {t("insights.unlockTitle")}
         </Text>
-        <Text className="max-w-[65ch] text-[15px] leading-[22px] text-muted-foreground">{t("insights.unlockBody", { word })}</Text>
+        <Text className="max-w-[65ch] text-[15px] leading-[22px] text-muted-foreground">{t("insights.unlockBody")}</Text>
       </View>
       <View className="gap-2">
         {needsMore.map((n) => {

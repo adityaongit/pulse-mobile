@@ -1,7 +1,6 @@
-// What Journal shows while its data loads: the web's loading.tsx (strip, then Log, Check-in, the day's log, Insights,
-// This week, History), box for box.
+// What Journal shows while its data loads, box for box with the page: the strip, then Log, Check-in, Behaviour insights
+// and History. Last 7 days is left out: the page shows it only when the week has water or food.
 import { useTranslation } from "react-i18next";
-import { cardInfo } from "@/ui/shells/cardInfo";
 import { View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { Card } from "@/ui/Card";
@@ -28,7 +27,7 @@ export function JournalSkeleton() {
           </View>
         </SectionShell>
         <SectionShell variant="section" title={t("page.checkIn")}>
-          <SectionShell variant="card" title={t("page.checkIn")}>
+          <Card className="px-4">
             <View className="gap-4">
               <View>
                 <SkeletonText className="w-full" lh={22} fs={15} />
@@ -36,17 +35,6 @@ export function JournalSkeleton() {
               </View>
               <Skeleton className="h-11 rounded-xl" />
             </View>
-          </SectionShell>
-        </SectionShell>
-        <SectionShell variant="section" title={t("page.loggedToday")}>
-          <Card className="gap-0 px-4 py-1">
-            {Array.from({ length: 4 }, (_, i) => (
-              <View key={i} className={i > 0 ? "min-h-14 flex-row items-center gap-3 border-t border-border py-2" : "min-h-14 flex-row items-center gap-3 py-2"}>
-                <Skeleton className="size-5 rounded-md" />
-                <SkeletonText className="w-24" />
-                <Skeleton className="ml-auto h-4 w-16 rounded-full" />
-              </View>
-            ))}
           </Card>
         </SectionShell>
         <SectionShell
@@ -54,12 +42,9 @@ export function JournalSkeleton() {
           title={t("page.insights")}
           action={<Text className="text-xs font-bold uppercase leading-4 tracking-[0.1em] text-foreground-secondary">{t("page.seeAll")}</Text>}
         >
-          <InsightCardSkeleton action />
+          <InsightCardSkeleton />
         </SectionShell>
-        <SectionShell variant="section" title={t("page.thisWeek")} info={cardInfo("This week")}>
-          <Skeleton className="h-[400px] rounded-2xl" />
-        </SectionShell>
-        <SectionShell variant="section" title={t("page.history")} info={cardInfo("History")}>
+        <SectionShell variant="section" title={t("page.history")}>
           <Card className="gap-0 px-4 py-1">
             {Array.from({ length: 7 }, (_, i) => (
               <View key={i} className={i > 0 ? "min-h-13 flex-row items-center gap-3 border-t border-border py-2" : "min-h-13 flex-row items-center gap-3 py-2"}>

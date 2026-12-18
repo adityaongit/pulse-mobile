@@ -1,8 +1,7 @@
 // Tool results as kit cards (spec §7.21 Messages), ported from pulse src/app/(app)/coach/Evidence.tsx and Coach.tsx's
 // DayCard: get_day as three MiniRings with contributors, the other tools as compact KeyStatRow cards, each followed by
-// a "Based on" link to the screen it read.
-import { unitLabel } from "@/lib/format";
-import { localeFixed } from "@/lib/locale";
+// an "Open" link to the screen it read. Dates show as the person reads them ("Nov 23"), never as the tool's ISO day.
+import { DAY, formatDay } from "@/lib/format";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -28,11 +27,15 @@ function metric(m: { value: number | null; reason?: string | null; provisional?:
   return { value: m.value, reason: m.value === null ? normalizeReason(m.reason) : null, provisional: m.provisional ?? false } as Metric<number>;
 }
 
-function BasedOn({ href, children }: { href: string; children: string }) {
+/** A tool's ISO day ("2026-11-23") or month ("2026-11") as "Nov 23"; anything else as it came. */
+const day = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? formatDay(s, DAY.monthDay) : /^\d{4}-\d{2}$/.test(s) ? formatDay(s, DAY.monthYear) : s);
+
+/** "Open", under the card: the card above already names what it opens, so the link doesn't repeat it (the label does). */
+function BasedOn({ href, children, bare }: { href: string; children: string; /** No card above: the link names its screen. */ bare?: boolean }) {
   const { t } = useTranslation("coach");
   return (
-    <Press accessibilityRole="link" onPress={() => push(href)} className="min-h-10 flex-row items-center gap-1.5 self-start">
-      <Text className="text-xs leading-4 text-coach-text">{t("evidence.basedOn", { what: children })}</Text>
+    <Press accessibilityRole="link" accessibilityLabel={t("evidence.openLabel", { what: children })} onPress={() => push(href)} className="min-h-10 flex-row items-center gap-1.5 self-start">
+      <Text className="text-xs leading-4 text-coach-text">{bare ? children : t("evidence.open")}</Text>
       <Icon icon={ArrowUpRight} size={14} tone="coach-text" />
     </Press>
   );
@@ -92,10 +95,21 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
   if (!output || typeof output !== "object") return null;
   if (name === "get_day") {
     const d = output as DayDigest;
+    const n = d.nutrition;
+    const logged = n.kcal.value !== null || n.protein.value !== null || n.carbs.value !== null || n.fat.value !== null;
+    // Readiness, Sleep and Strain always; the day's food too when any was logged, so a question about macros has its
+    // evidence on screen without the card cluttering a readiness answer.
     return (
       <View className="gap-2">
         <DayCard d={d} />
-        <BasedOn href={`/recovery?d=${d.day}`}>{t("evidence.dayTitle", { day: d.day })}</BasedOn>
+        {logged && (
+          <EvidenceCard title={t("evidence.nutritionTitle", { day: day(d.day) })}>
+            {(["kcal", "protein", "carbs", "fat"] as const).map((k) => (
+              <KeyStatRow key={k} variant="row" label={i18n.t(`nutrition:target.${k}`)} metric={metric(n[k])} unit={n[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />
+            ))}
+          </EvidenceCard>
+        )}
+        <BasedOn href={logged ? "/nutrition" : `/recovery?d=${d.day}`}>{logged ? t("evidence.nutritionTitle", { day: day(d.day) }) : t("evidence.dayTitle", { day: day(d.day) })}</BasedOn>
       </View>
     );
   }
@@ -103,11 +117,11 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     const d = output as CoachOutputs["get_trend"];
     return (
       <View className="gap-2">
-        <EvidenceCard title={t("evidence.trendTitle", { metric: d.metric, start: d.start, end: d.end })}>
+        <EvidenceCard title={t("evidence.trendTitle", { metric: d.metric, start: day(d.start), end: day(d.end) })}>
           <KeyStatRow variant="row" label={t("evidence.periodAverage")} metric={metric(d.average)} unit={d.unit ?? undefined} format="decimal1" direction="none" average={d.previous.average.value} averageLabel={t("evidence.previousPeriod")} caption={t("evidence.daysMeasured", { observed: d.observedDays, calendar: d.calendarDays })} />
           <Sparkline values={d.points.map((p) => p.value)} className="mt-2 h-14" />
         </EvidenceCard>
-        <BasedOn href="/trends">{t("evidence.trendTitle", { metric: d.metric, start: d.start, end: d.end })}</BasedOn>
+        <BasedOn href="/trends">{t("evidence.trendTitle", { metric: d.metric, start: day(d.start), end: day(d.end) })}</BasedOn>
       </View>
     );
   }
@@ -118,7 +132,7 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     const plan = d.planner.value;
     return (
       <View className="gap-2">
-        <EvidenceCard title={t("evidence.sleepTitle", { day: d.day })}>
+        <EvidenceCard title={t("evidence.sleepTitle", { day: day(d.day) })}>
           <KeyStatRow variant="row" label={t("evidence.timeAsleep")} metric={metric(d.asleepMinutes)} unit="min" format="int" direction="none" />
           {d.summary
             .filter((v) => v.key === "efficiency" || v.key === "consistency")
@@ -132,7 +146,7 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
             </Text>
           )}
         </EvidenceCard>
-        <BasedOn href={`/sleep?d=${d.day}`}>{t("evidence.plannerTitle", { day: d.day })}</BasedOn>
+        <BasedOn href={`/sleep?d=${d.day}`}>{t("evidence.plannerTitle", { day: day(d.day) })}</BasedOn>
       </View>
     );
   }
@@ -140,15 +154,15 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     const d = output as CoachOutputs["get_activities"];
     return (
       <View className="gap-2">
-        <EvidenceCard title={t("evidence.workoutsTitle", { start: d.start, end: d.end })}>
+        <EvidenceCard title={t("evidence.workoutsTitle", { start: day(d.start), end: day(d.end) })}>
           {d.workouts.length ? (
-            d.workouts.slice(0, 5).map((v) => <KeyStatRow key={v.id} variant="row" label={v.name} metric={metric(v.strain)} unit="%" format="int" direction="none" caption={t("evidence.workoutCaption", { day: v.day, minutes: v.minutes })} href={`/activity/${encodeURIComponent(v.id)}`} />)
+            d.workouts.slice(0, 5).map((v) => <KeyStatRow key={v.id} variant="row" label={v.name} metric={metric(v.strain)} unit="%" format="int" direction="none" caption={t("evidence.workoutCaption", { day: day(v.day), minutes: v.minutes })} href={`/activity/${encodeURIComponent(v.id)}`} />)
           ) : (
             <Text className={NOTE}>{t("evidence.noWorkouts")}</Text>
           )}
           {d.total > 5 && <Text className={cn(NOTE, "mt-2 text-xs")}>{t("evidence.showing", { total: d.total })}</Text>}
         </EvidenceCard>
-        <BasedOn href="/activities">{t("evidence.recordedTitle", { start: d.start, end: d.end })}</BasedOn>
+        <BasedOn href="/activities">{t("evidence.recordedTitle", { start: day(d.start), end: day(d.end) })}</BasedOn>
       </View>
     );
   }
@@ -157,14 +171,14 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     if (!a) return <Text className={NOTE}>{t("evidence.unavailable")}</Text>;
     return (
       <View className="gap-2">
-        <EvidenceCard title={t("evidence.workoutTitle", { name: a.name, day: a.day })}>
+        <EvidenceCard title={t("evidence.workoutTitle", { name: a.name, day: day(a.day) })}>
           <KeyStatRow variant="row" label={t("evidence.activityStrain")} metric={metric(a.strain)} unit="%" format="int" direction="none" />
           {a.stats.slice(0, 3).map((v) => (
             <KeyStatRow key={v.label} variant="row" label={v.label} metric={metric(v)} unit={v.unit ?? undefined} format="decimal1" average={v.baseline} direction="none" />
           ))}
           <ZoneBars variant="rows" data={zoneBars(a.zones)} note={a.zoneNote} />
         </EvidenceCard>
-        <BasedOn href={`/activity/${encodeURIComponent(a.id)}`}>{t("evidence.workoutTitle", { name: a.name, day: a.day })}</BasedOn>
+        <BasedOn href={`/activity/${encodeURIComponent(a.id)}`}>{t("evidence.workoutTitle", { name: a.name, day: day(a.day) })}</BasedOn>
       </View>
     );
   }
@@ -177,11 +191,7 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
           {d.effects.slice(0, 3).map((v) => (
             <View key={v.behaviour}>
               <KeyStatRow variant="row" label={v.behaviour} metric={metric({ value: v.delta })} unit={d.unit} format="signed1" direction="none" caption={t("evidence.withWithout", { yes: v.yesDays, no: v.noDays })} />
-              {v.confidenceInterval && (
-                <Text className="pb-2 text-xs leading-4 text-muted-foreground">
-                  {t(v.effect === "none" ? "evidence.intervalNone" : "evidence.interval", { from: localeFixed(v.confidenceInterval[0], 1), to: localeFixed(v.confidenceInterval[1], 1), unit: unitLabel(d.unit) })}
-                </Text>
-              )}
+              <Text className="pb-2 text-xs leading-4 text-muted-foreground">{t(v.effect === "none" ? "evidence.unclear" : "evidence.clear")}</Text>
             </View>
           ))}
           {!d.effects.length && <Text className={cn(NOTE, "mt-2")}>{t("evidence.noHabits")}</Text>}
@@ -194,12 +204,12 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     const d = output as CoachOutputs["get_health"];
     return (
       <View className="gap-2">
-        <EvidenceCard title={t("evidence.healthTitle", { day: d.day })}>
+        <EvidenceCard title={t("evidence.healthTitle", { day: day(d.day) })}>
           {d.vitals.map((v) => (
             <KeyStatRow key={v.vital} variant="row" label={v.vital} metric={metric(v)} unit={v.unit} format="decimal1" direction="none" caption={String(v.status).replaceAll("_", " ")} />
           ))}
         </EvidenceCard>
-        <BasedOn href={`/health/monitor?d=${d.day}`}>{t("evidence.healthTitle", { day: d.day })}</BasedOn>
+        <BasedOn href={`/health/monitor?d=${d.day}`}>{t("evidence.healthTitle", { day: day(d.day) })}</BasedOn>
       </View>
     );
   }
@@ -208,15 +218,15 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
     if (!("scores" in d) || !d.scores) return <Text className={NOTE}>{t("evidence.noReport")}</Text>;
     return (
       <View className="gap-2">
-        <EvidenceCard title={t(d.partial ? "evidence.reportPartial" : "evidence.reportTitle", { start: d.start, end: d.end })}>
+        <EvidenceCard title={t(d.partial ? "evidence.reportPartial" : "evidence.reportTitle", { start: day(d.start), end: day(d.end) })}>
           {d.scores.map((v) => (
             <KeyStatRow key={v.score} variant="row" label={v.score} metric={metric(v)} format="decimal1" direction="none" />
           ))}
         </EvidenceCard>
-        <BasedOn href={`/reports/${encodeURIComponent(d.period)}`}>{t("evidence.reportTitle", { start: d.start, end: d.end })}</BasedOn>
+        <BasedOn href={`/reports/${encodeURIComponent(d.period)}`}>{t("evidence.reportTitle", { start: day(d.start), end: day(d.end) })}</BasedOn>
       </View>
     );
   }
-  if (name === "get_profile") return <BasedOn href="/settings?s=profile">{t("evidence.profile")}</BasedOn>;
+  if (name === "get_profile") return <BasedOn bare href="/settings?s=profile">{t("evidence.profile")}</BasedOn>;
   return null;
 }

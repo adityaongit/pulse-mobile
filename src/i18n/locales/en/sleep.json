@@ -36,7 +36,7 @@
     "lessSleep_one": "Your sleep was {{band}}. You slept {{count}} minute less than you needed; an earlier night helps.",
     "lessSleep_other": "Your sleep was {{band}}. You slept {{count}} minutes less than you needed; an earlier night helps.",
     "onTrack": "Your sleep was {{band}}. You kept to your usual schedule and slept close to your need.",
-    "explore": "Explore your sleep insights"
+    "explore": "See trend"
   },
   "cards": {
     "lastNight": "Last night’s sleep",
@@ -50,11 +50,11 @@
     "hoursOfSleep": "Hours of sleep",
     "sleepNeeded": "Sleep needed",
     "calibrating": "Your need settles after 7 nights. Using {{need}} until then.",
-    "healthyMinimum": "Healthy Minimum",
+    "healthyMinimum": "Healthy minimum",
     "recentStrain": "Recent Strain",
     "sleepDebt": "Sleep Debt",
     "naps": "Naps",
-    "priorAverage": "Prior 30-night average {{value}}%"
+    "priorAverage": "30-day avg {{value}}%"
   },
   "consistency": {
     "optimal": "Optimal bed/wake time",
@@ -81,17 +81,8 @@
   },
   "weekly": {
     "sleep": "Sleep Performance",
-    "hours": "Hours vs. Needed (hours)",
     "hoursNeed": "Hours vs. Needed (%)",
-    "restorative": "Restorative Sleep",
-    "consistency": "Sleep Consistency",
-    "timeInBed": "Time in Bed",
-    "efficiency": "Sleep Efficiency"
-  },
-  "skeleton": {
-    "healthyMinimum": "Healthy minimum",
-    "recentStrain": "Recent strain",
-    "sleepDebt": "Sleep debt"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Nap",
@@ -101,10 +92,11 @@
     "activityStrain": "Activity strain",
     "duration": "Duration",
     "keyStats": "Key statistics",
-    "vs30": "vs. 30-day average",
+    "vs30": "vs. 30-day avg",
     "avgHr": "Avg HR",
     "maxHr": "Max HR",
     "calories": "Calories",
     "hrr": "Heart rate recovery"
-  }
+  },
+  "seeAllTrends": "See all trends"
 }

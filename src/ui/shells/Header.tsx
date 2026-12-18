@@ -87,10 +87,10 @@ export function HeaderRow({ left, center, right, className, tall }: { left?: Rea
 }
 
 /** Health, Journal and More (spec §4.3 "Other tab roots"): centred title, optional right slot (sync status), optional date pill under it. */
-export function TitleHeader({ title, dateSwitcher, right }: { title: string; dateSwitcher?: DateSwitcherProps; right?: ReactNode }) {
+export function TitleHeader({ title, dateSwitcher, left, right }: { title: string; dateSwitcher?: DateSwitcherProps; left?: ReactNode; right?: ReactNode }) {
   return (
     <HeaderFrame rows={HEADER_ROW + (dateSwitcher ? 40 : 0)}>
-      <HeaderRow center={<Text accessibilityRole="header" className={cn(HEADER_TITLE, "px-2")} numberOfLines={1}>{title}</Text>} right={right} className="px-4" />
+      <HeaderRow left={left} center={<Text accessibilityRole="header" className={cn(HEADER_TITLE, "px-2")} numberOfLines={1}>{title}</Text>} right={right} className="px-4" />
       {dateSwitcher && (
         <View className="items-center pt-1">
           <DateSwitcher {...dateSwitcher} />

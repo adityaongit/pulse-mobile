@@ -8,8 +8,7 @@
     "title": "Aún no hay datos de la pulsera",
     "short": "Aún no hay datos de la pulsera",
     "scored": "Sleep, Recovery y Strain se puntúan con la frecuencia cardíaca de tu Fitbit, que tu teléfono no puede medir.",
-    "phoneShows": "Hasta que tu Fitbit se sincronice, Inicio muestra lo que cuenta tu teléfono: pasos, distancia, calorías y minutos activos.",
-    "plannerNeeds": "Sleep Planner necesita 7 noches para aprender tu hora de despertar."
+    "phoneShows": "Hasta que tu Fitbit se sincronice, Inicio muestra lo que cuenta tu teléfono: pasos, distancia, calorías y minutos activos."
   },
   "vital": {
     "resp": "Frecuencia respiratoria",
@@ -27,16 +26,13 @@
     "energyBank": "Energy Bank",
     "strainRecovery": "Strain y Recovery",
     "weekReview": "Tu semana en resumen",
-    "fromPhone": "Desde tu teléfono",
-    "vsAverage": "vs. prom. 30 d",
-    "vsAverageFull": "vs. promedio de 30 días"
+    "fromPhone": "Desde tu teléfono"
   },
   "activities": {
     "today": "Actividades de hoy",
     "other": "Actividades",
     "all": "Todas las actividades",
-    "add": "Añadir actividad",
-    "emptyToday": "Aún no hay actividades hoy. Los entrenamientos aparecen después de que Fitbit los sincroniza.",
+    "emptyToday": "Aún no hay actividades hoy.",
     "emptyDay": "No hay actividades en este día."
   },
   "add": {
@@ -67,11 +63,11 @@
     "view": "Ver Health Monitor"
   },
   "alert": {
-    "illnessTitle": "Tu cuerpo podría estar luchando contra algo",
+    "illnessTitle": "Posible señal de enfermedad",
     "flaggedTitle_one": "{{count}} signo vital fuera de tu rango normal",
     "flaggedTitle_many": "{{count}} de signos vitales fuera de tu rango normal",
     "flaggedTitle_other": "{{count}} signos vitales fuera de tu rango normal",
-    "illnessBody": "Varios signos vitales se alejaron juntos de tu rango normal, un patrón que a menudo precede a sentirse mal. Considera un día más tranquilo.",
+    "illnessBody": "Varios signos vitales se alejaron juntos de tu rango normal. Considera un día más tranquilo.",
     "flaggedBody_one": "{{names}} está fuera de tu rango habitual. Puede ser una señal temprana de enfermedad o de mucho esfuerzo.",
     "flaggedBody_many": "{{names}} están fuera de tu rango habitual. Puede ser una señal temprana de enfermedad o de mucho esfuerzo.",
     "flaggedBody_other": "{{names}} están fuera de tu rango habitual. Puede ser una señal temprana de enfermedad o de mucho esfuerzo.",
@@ -82,8 +78,6 @@
     "title": "Stress Monitor",
     "notWorn": "Sin usar",
     "noneScored": "Aún no hay estrés puntuado",
-    "today": "Hoy",
-    "thisDay": "Este día",
     "dayAverage": "Promedio del día",
     "lastUpdated": "Última actualización <t>{{time}}</t>"
   },
@@ -91,14 +85,10 @@
     "label": "Energía",
     "wokeAt": "Despertaste a las <t>{{time}}</t> con <t>{{level}}%</t>",
     "charged": "Carga",
-    "drained": "Descarga",
-    "drainAt": "{{label}} a las <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Descarga"
   },
   "heartRate": {
     "title": "Frecuencia cardíaca",
-    "none": "Aún no hay frecuencia cardíaca",
-    "demoNone": "Los datos de ejemplo aún no tienen lecturas.",
-    "notSynced": "Aún no se ha sincronizado nada desde Health Connect.",
     "lastMinutes": "Últimos {{minutes}} min",
     "live": "Frecuencia cardíaca en vivo {{bpm}} latidos por minuto",
     "reconnecting": "Reconectando. Última lectura en vivo {{bpm}} latidos por minuto",
@@ -122,9 +112,9 @@
     "titleReview": "Tu día en resumen",
     "titleOutlook": "Tu panorama del día",
     "band": {
-      "green": "verde",
-      "yellow": "amarillo",
-      "red": "rojo"
+      "green": "listo para el Strain",
+      "yellow": "un día tranquilo",
+      "red": "hora de recuperarte"
     },
     "recovery": "Tu Recovery es {{value}}%, {{band}}.",
     "strainTarget": "El Strain Target de hoy es {{target}}.",
@@ -153,8 +143,6 @@
     "customizeLabel": "Personalizar Mi panel",
     "customize": "Personalizar",
     "pageTitle": "Personalizar panel",
-    "success": "Listo",
-    "saved": "Se guardaron tus preferencias.",
     "saveFailed": "No se pudo guardar tu panel. Inténtalo de nuevo.",
     "saving": "Guardando…",
     "myDashboard": "Mi panel",
@@ -174,6 +162,24 @@
     "moveDown": "Bajar",
     "moved": "{{label}} se movió a la posición {{position}} de {{total}}",
     "removed": "{{label}} quitada de Inicio",
-    "added": "{{label}} añadida en la posición {{position}}"
+    "added": "{{label}} añadida en la posición {{position}}",
+    "savedToast": "Panel guardado"
+  },
+  "layout": {
+    "edit": "Editar Inicio",
+    "title": "Editar Inicio",
+    "onHome": "En Inicio",
+    "hidden": "Ocultas",
+    "reset": "Restablecer",
+    "resetDone": "Inicio vuelve al diseño predeterminado",
+    "hiddenNow": "{{label}} oculta",
+    "empty": "Nada bajo los anillos. Añade una tarjeta abajo.",
+    "saveFailed": "No se pudo guardar Inicio. Inténtalo de nuevo.",
+    "todayOnly": "Solo hoy",
+    "alert": "Alertas de salud",
+    "saved": "Inicio guardado"
+  },
+  "share": {
+    "title": "Puntuaciones del día"
   }
 }

@@ -77,7 +77,6 @@ export function ScoreExplainerScreen() {
       ))}
       footer={
         <View className="gap-4">
-          <Text className="text-xs font-medium leading-4 text-muted-foreground">{t("screen.disclaimer")}</Text>
           <View accessibilityLabel={t("screen.otherScores")} className="flex-row gap-2">
             {prev ? (
               <Press activeScale={0.96} accessibilityRole="link" onPress={() => router.replace(`/more/how-it-works/${prev.slug}` as never)} className={STEP}>

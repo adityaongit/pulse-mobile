@@ -31,6 +31,8 @@ export type DetailShellProps = {
   align?: DetailHeaderProps["align"];
   titleIcon?: ReactNode;
   action?: ReactNode;
+  /** The share button (src/ui/share), left of the action or info button. */
+  share?: ReactNode;
   ground?: "default" | "healthspan";
   /** The hero component. With `collapse`, it must accept `compact` (or forward it to the component inside). */
   hero?: ReactNode;
@@ -52,15 +54,15 @@ export type DetailShellProps = {
   bodySkeleton?: ReactNode;
   /** A route's loading state: says "Loading…" to screen readers while skeletons show. */
   loading?: boolean;
-  /** A static page with nothing to read: its body draws in the first frame instead of waiting for the slide to end. */
+  /** A static page with nothing to read: its body draws in the first frame instead of waiting for the transition to end. */
   instant?: boolean;
 };
 
-export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
+export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, share, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
   const insets = useSafeAreaInsets();
   const side = summary ?? (hero ? insight : null);
   const inHeader = dateSwitcher?.placement === "header";
-  const headerProps = { title, subtitle, info, backHref, dismiss, align, titleIcon, action, dateTitle: inHeader ? dateSwitcher : undefined };
+  const headerProps = { title, subtitle, info, backHref, dismiss, align, titleIcon, action, share, dateTitle: inHeader ? dateSwitcher : undefined };
   const [headerHeight, setHeaderHeight] = useState(insets.top + HEADER_ROW);
   const { scrollY, threshold, onScroll, progress } = useCollapse();
   const heroBox = useRef<View>(null);
@@ -68,7 +70,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
   const compact = collapse && isValidElement<{ compact?: boolean }>(hero) ? cloneElement(hero, { compact: true }) : null;
   // The whole page renders at once when the screen is preloaded (Home preloads its dials' screens) or already settled.
   // A cold push renders the top first, because the native slide starts only after that render: the page below the fold
-  // holds skeletons of its sections during the slide and fades in when the slide ends. Once rendered it stays.
+  // holds skeletons of its sections during the transition and fades in when it ends. Once rendered it stays.
   const ready = useScreenReady();
   const focused = useIsFocused();
   const [below, setBelow] = useState(ready || !focused || !!instant);
@@ -136,7 +138,7 @@ function Notch() {
 
 
 /**
- * The page below the fold while it waits for the slide to end: one skeleton per section, each in the section's own
+ * The page below the fold while it waits for the transition to end: one skeleton per section, each in the section's own
  * chrome (a SectionShell with its real title), so the page's shape shows instead of one empty box. The first three are
  * enough to fill the screen.
  */

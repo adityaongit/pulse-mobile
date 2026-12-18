@@ -4,7 +4,7 @@
 // (the day each was last sent) stand in for its per-subscription claim columns. The smart alerts (strain target,
 // Health Monitor, weekly report, bedtime reminder) are decided in smart.ts and share these types and markers.
 import { i18n } from "@/i18n/config";
-import { BAND_WORD, recoveryBand } from "@/lib/bands";
+import { recoveryBand } from "@/lib/bands";
 import { localDay } from "@/lib/time";
 
 export type AlertKind = "recovery" | "cant_sync" | "strain_target" | "health_monitor" | "weekly_report";
@@ -84,8 +84,9 @@ export const DEEP_LINK = {
   monitor: "pulse://health/monitor",
 } as const;
 
-/** The web's "Recovery ready" body: "78%: Green". */
-export const recoveryBody = (value: number) => i18n.t("notifications:recovery.body", { percent: Math.round(value), band: BAND_WORD[recoveryBand(Math.round(value))] });
+/** "Recovery ready": "78%: Ready for strain", the Home insight's words for the band rather than its colour. */
+const BAND_PHRASE = { green: "home:insights.recoveryGreen", yellow: "home:insights.recoveryYellow", red: "home:insights.recoveryRed" } as const;
+export const recoveryBody = (value: number) => i18n.t("notifications:recovery.body", { percent: Math.round(value), band: i18n.t(BAND_PHRASE[recoveryBand(Math.round(value))]) });
 
 /** "38 hours" / "3 days", no Intl.PluralRules (Hermes). */
 export function sinceWords(seconds: number): string {

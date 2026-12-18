@@ -2,6 +2,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { beforeAll, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import { seedDemo } from "@/data/seed";
+import type { CoachMemoryRow } from "@/data/store";
 import type { Profile } from "@/data/types";
 import { runPipeline } from "@/pipeline";
 import type { QueryCtx } from "@/queries/ctx";
@@ -85,5 +86,19 @@ describe("shared activity analysis", () => {
     expect(calls).toBe(0);
     await expect(glance(deps, activity)).rejects.toThrow("provider");
     expect(await glance(deps, activity)).toBe("Worked.");
+  });
+
+  it("includes the remembered facts in the glance instructions", async () => {
+    const prompts: string[] = [];
+    const model = new MockLanguageModelV4({ doGenerate: async ({ prompt }) => {
+      prompts.push(JSON.stringify(prompt));
+      return { content: [{ type: "text", text: "A useful observation." }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
+    } });
+    const memory = async (): Promise<CoachMemoryRow[]> => [{ id: "m1", text: "Prefers walking", category: "preference", status: "active", supersededBy: null, sourceChat: null, sourceDay: TODAY, createdAt: 1, updatedAt: 1, expiresDay: null }];
+    const glance = createActivityGlance();
+    const deps = { ctx: () => ctx, model: async () => ({ model, provider: "openai", instructions: null }), memory, allow: () => true };
+    await glance(deps, { kind: "nap", id: "nap-1" } as const);
+    expect(prompts[0]).toContain("<user_memories>");
+    expect(prompts[0]).toContain("Prefers walking");
   });
 });

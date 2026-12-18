@@ -27,7 +27,7 @@ const SHAPES: Shape[] = [
   ["sleep-planner", "sleepPlanner", "/sleep", [[0,4],[3,0],[0,3],[1,0]]],
   ["pulse-age", "pulseAge", "/health/healthspan", [[1,9],[2,0],[0,4],[1,0]]],
   ["stress", "stress", "/health/stress", [[0,4],[1,0],[0,3],[1,0]]],
-  ["energy-bank", "energyBank", "/", [[0,4],[1,4],[1,3],[1,0]]],
+  ["energy-bank", "energyBank", "/health/energy", [[0,4],[1,4],[1,3],[1,0]]],
   ["health-monitor", "healthMonitor", "/health/monitor", [[0,4],[2,0],[0,3],[1,0]]],
   ["fitness", "fitness", "/health/fitness", [[0,2],[1,0],[0,5],[4,0],[1,0]]],
   ["training-balance", "trainingBalance", "/health/fitness", [[0,2],[1,0],[0,4],[1,0]]],

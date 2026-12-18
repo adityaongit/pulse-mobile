@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState, type ComponentProps } from "react";
 import { View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import type { Tabs } from "expo-router";
 import { HeartPulse, Menu, NotebookPen, type LucideIcon } from "lucide-react-native";
 import { alpha } from "../color";
@@ -59,15 +60,48 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
   // render for both would hold the feedback until the whole screen had rendered.
   const [tapped, setTapped] = useState<number | null>(null);
   if (tapped !== null && tapped === shown) setTapped(null);
-  const current = tapped ?? shown;
+  // The tab under a finger sliding along the bar: the lens follows it, and letting go opens it.
+  const [dragged, setDragged] = useState<number | null>(null);
+  const current = dragged ?? tapped ?? shown;
   const itemWidth = Math.max(0, (width - 8) / TABS.length);
+  const go = (i: number) => {
+    const route_ = state.routes.find((r) => r.name === TABS[i].route);
+    if (!route_) return;
+    const event = navigation.emit({ type: "tabPress", target: route_.key, canPreventDefault: true });
+    if (i !== shown && !event.defaultPrevented) {
+      setTapped(i);
+      requestAnimationFrame(() => navigation.navigate(route_.name));
+    }
+  };
+  const over = (i: number) => {
+    if (i !== current) haptic.select();
+    setDragged(i);
+  };
+  const end = (i: number) => {
+    setDragged(null);
+    go(i);
+  };
+  const last = TABS.length - 1;
+  const at = (x: number) => {
+    "worklet";
+    return Math.min(last, Math.max(0, Math.floor((x - 4) / itemWidth)));
+  };
+  const slide = Gesture.Pan()
+    .enabled(itemWidth > 0)
+    .activeOffsetX([-10, 10])
+    .onUpdate((e) => runOnJS(over)(at(e.x)))
+    .onEnd((e) => runOnJS(end)(at(e.x)))
+    .onFinalize((_e, ok) => {
+      if (!ok) runOnJS(setDragged)(null);
+    });
   return (
-    <Glass radius={GLASS_RADIUS} accessibilityRole="tablist" accessibilityLabel={t("tabs.primary")} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: TAB_BAR_HEIGHT, flex: 1, minWidth: 0, padding: 4 }}>
+    <GestureDetector gesture={slide}>
+    <View style={{ flex: 1, minWidth: 0 }}>
+    <Glass radius={GLASS_RADIUS} accessibilityRole="tablist" accessibilityLabel={t("tabs.primary")} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: TAB_BAR_HEIGHT, padding: 4 }}>
       {width > 0 && <Lens index={current} itemWidth={itemWidth} />}
       <View className="h-full flex-row">
         {TABS.map(({ route, labelKey, icon }, i) => {
           const label = t(labelKey);
-          const route_ = state.routes.find((r) => r.name === route);
           const on = i === current;
           return (
             <Press
@@ -77,13 +111,8 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
               accessibilityLabel={label}
               accessibilityState={{ selected: on }}
               onPress={() => {
-                if (!route_) return;
-                const event = navigation.emit({ type: "tabPress", target: route_.key, canPreventDefault: true });
-                if (!on && !event.defaultPrevented) {
-                  haptic.select();
-                  setTapped(i);
-                  requestAnimationFrame(() => navigation.navigate(route_.name));
-                }
+                if (!on) haptic.select();
+                go(i);
               }}
               className="h-full min-w-0 flex-1 items-center justify-center gap-0.5 rounded-[18px]"
             >
@@ -94,6 +123,8 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
         })}
       </View>
     </Glass>
+    </View>
+    </GestureDetector>
   );
 }
 

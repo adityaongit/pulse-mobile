@@ -8,8 +8,7 @@
     "title": "Ainda sem dados da pulseira",
     "short": "Ainda sem dados da pulseira",
     "scored": "Sono, Recovery e Strain são calculados a partir da frequência cardíaca do seu Fitbit, que o celular não consegue medir.",
-    "phoneShows": "Até o seu Fitbit sincronizar, o Início mostra o que o celular conta: passos, distância, calorias e minutos ativos.",
-    "plannerNeeds": "O Sleep Planner precisa de 7 noites para aprender seu horário de acordar."
+    "phoneShows": "Até o seu Fitbit sincronizar, o Início mostra o que o celular conta: passos, distância, calorias e minutos ativos."
   },
   "vital": {
     "resp": "Frequência respiratória",
@@ -27,16 +26,13 @@
     "energyBank": "Energy Bank",
     "strainRecovery": "Strain e Recovery",
     "weekReview": "Sua semana em resumo",
-    "fromPhone": "Do seu celular",
-    "vsAverage": "vs. méd. de 30 dias",
-    "vsAverageFull": "vs. média de 30 dias"
+    "fromPhone": "Do seu celular"
   },
   "activities": {
     "today": "Atividades de hoje",
     "other": "Atividades",
     "all": "Todas as atividades",
-    "add": "Adicionar atividade",
-    "emptyToday": "Ainda sem atividades hoje. Os treinos aparecem depois que o Fitbit os sincroniza.",
+    "emptyToday": "Ainda sem atividades hoje.",
     "emptyDay": "Sem atividades neste dia."
   },
   "add": {
@@ -67,11 +63,11 @@
     "view": "Ver Health Monitor"
   },
   "alert": {
-    "illnessTitle": "Seu corpo pode estar combatendo algo",
+    "illnessTitle": "Possível sinal de doença",
     "flaggedTitle_one": "{{count}} sinal vital fora da sua faixa normal",
     "flaggedTitle_many": "{{count}} de sinais vitais fora da sua faixa normal",
     "flaggedTitle_other": "{{count}} sinais vitais fora da sua faixa normal",
-    "illnessBody": "Vários sinais vitais saíram juntos da sua faixa normal, um padrão que muitas vezes vem antes de se sentir mal. Considere um dia mais leve.",
+    "illnessBody": "Vários sinais vitais saíram juntos da sua faixa normal. Considere um dia mais leve.",
     "flaggedBody_one": "{{names}} está fora da sua faixa habitual. Pode ser um sinal precoce de doença ou de esforço intenso.",
     "flaggedBody_many": "{{names}} estão fora da sua faixa habitual. Pode ser um sinal precoce de doença ou de esforço intenso.",
     "flaggedBody_other": "{{names}} estão fora da sua faixa habitual. Pode ser um sinal precoce de doença ou de esforço intenso.",
@@ -82,8 +78,6 @@
     "title": "Stress Monitor",
     "notWorn": "Não usada",
     "noneScored": "Ainda sem estresse calculado",
-    "today": "Hoje",
-    "thisDay": "Este dia",
     "dayAverage": "Média do dia",
     "lastUpdated": "Última atualização <t>{{time}}</t>"
   },
@@ -91,14 +85,10 @@
     "label": "Energia",
     "wokeAt": "Acordou às <t>{{time}}</t> com <t>{{level}}%</t>",
     "charged": "Carregou",
-    "drained": "Descarregou",
-    "drainAt": "{{label}} às <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Descarregou"
   },
   "heartRate": {
     "title": "Frequência cardíaca",
-    "none": "Ainda sem frequência cardíaca",
-    "demoNone": "Os dados de exemplo ainda não têm leituras.",
-    "notSynced": "Nada sincronizado do Health Connect ainda.",
     "lastMinutes": "Últimos {{minutes}} min",
     "live": "Frequência cardíaca ao vivo {{bpm}} batimentos por minuto",
     "reconnecting": "Reconectando. Última leitura ao vivo {{bpm}} batimentos por minuto",
@@ -122,9 +112,9 @@
     "titleReview": "Seu dia em resumo",
     "titleOutlook": "Sua previsão do dia",
     "band": {
-      "green": "verde",
-      "yellow": "amarela",
-      "red": "vermelha"
+      "green": "pronto para o Strain",
+      "yellow": "um dia estável",
+      "red": "hora de recuperar"
     },
     "recovery": "Sua Recovery é {{value}}%, {{band}}.",
     "strainTarget": "O Strain Target de hoje é {{target}}.",
@@ -153,8 +143,6 @@
     "customizeLabel": "Personalizar Meu painel",
     "customize": "Personalizar",
     "pageTitle": "Personalizar painel",
-    "success": "Pronto",
-    "saved": "Suas preferências foram salvas.",
     "saveFailed": "Não foi possível salvar seu painel. Tente de novo.",
     "saving": "Salvando…",
     "myDashboard": "Meu painel",
@@ -174,6 +162,24 @@
     "moveDown": "Mover para baixo",
     "moved": "{{label}} movido para a posição {{position}} de {{total}}",
     "removed": "{{label}} removido do Início",
-    "added": "{{label}} adicionado na posição {{position}}"
+    "added": "{{label}} adicionado na posição {{position}}",
+    "savedToast": "Painel salvo"
+  },
+  "layout": {
+    "edit": "Editar Início",
+    "title": "Editar Início",
+    "onHome": "No Início",
+    "hidden": "Ocultos",
+    "reset": "Redefinir",
+    "resetDone": "Início voltou ao layout padrão",
+    "hiddenNow": "{{label}} oculto",
+    "empty": "Nada abaixo dos anéis. Adicione um cartão abaixo.",
+    "saveFailed": "Não foi possível salvar o Início. Tente de novo.",
+    "todayOnly": "Só hoje",
+    "alert": "Alertas de saúde",
+    "saved": "Início salvo"
+  },
+  "share": {
+    "title": "Pontuações do dia"
   }
 }

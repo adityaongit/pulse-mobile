@@ -5,12 +5,14 @@ import { SqliteWorkoutStore } from "./workoutDb";
 // row per 1 Hz sample is far too slow over months. Every batch write runs in one exclusive transaction.
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import { isDeadConnection } from "./deadConnection";
-import type { CoachChatRow, DayRange, EntrySource, JournalTagChange, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
+import type { CoachChatRow, CoachMemoryRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
 import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 import { slice } from "@/lib/yield";
 
+// Bump when SCHEMA or MIGRATIONS changes so existing installs apply the update.
+const SCHEMA_VERSION = 1;
 const SCHEMA = `
 create table if not exists profile (
   id integer primary key check (id = 1), birth_date text not null, sex text not null, max_hr real, height_cm real, time_zone text not null,
@@ -53,7 +55,7 @@ create table if not exists activity_cost (id integer primary key check (id = 1),
 create table if not exists pipeline_checkpoint (id integer primary key check (id = 1), data text not null);
 create table if not exists journal_tags (
   tag text primary key, label text not null, is_default integer not null default 0, hidden integer not null default 0,
-  position integer not null default 0, seq integer not null
+  position integer not null default 0, seq integer not null, removed integer not null default 0
 );
 create table if not exists logged_entries (
   id text primary key, type text not null, ts integer not null, day text not null, data text not null, created_at integer not null,
@@ -71,6 +73,12 @@ create index if not exists blood_pressure_day on blood_pressure_readings (day);
 create index if not exists blood_pressure_ts on blood_pressure_readings (ts);
 create table if not exists coach_chats (id text primary key, title text not null, messages text not null, created_at integer not null, updated_at integer not null);
 create index if not exists coach_chats_recent on coach_chats (updated_at desc, id desc);
+create table if not exists coach_memories (
+  id text primary key, text text not null, category text not null, status text not null default 'active',
+  superseded_by text, source_chat text, source_day text not null,
+  created_at integer not null, updated_at integer not null, expires_day text
+);
+create index if not exists coach_memories_state on coach_memories (status, expires_day);
 `;
 
 /** Columns added after a release: each `alter` fails harmlessly on a database that already has it. */
@@ -93,12 +101,15 @@ const MIGRATIONS = [
   "alter table hr_days add column minute integer not null default 0",
   // Units and the clock, JSON { units, hours } (Settings › App).
   "alter table profile add column display text",
+  "alter table journal_tags add column removed integer not null default 0",
   // Blood pressure readings (Health Connect).
   "create table if not exists blood_pressure_readings (id text primary key, ts integer not null, day text not null, systolic_mmhg real not null, diastolic_mmhg real not null, body_position text, measurement_location text, recording_method text, source_platform text, source_application text, source_device text, quality text not null, imported_at integer not null)",
   "create index if not exists blood_pressure_day on blood_pressure_readings (day)",
   "create index if not exists blood_pressure_ts on blood_pressure_readings (ts)",
   // An unused view an earlier build created.
   "drop view if exists blood_pressure",
+  // The person's own heart-rate zones, JSON [z1..z5] lower bounds in bpm (Settings › Profile).
+  "alter table profile add column hr_zones text",
 ];
 
 const DAY = 86_400;
@@ -318,17 +329,18 @@ class SqliteStore implements Store {
   async getProfile() {
     const r = await this.db.getFirstAsync<{
       birth_date: string; sex: Profile["sex"]; max_hr: number | null; height_cm: number | null; waist_cm: number | null; time_zone: string;
-      name: string | null; photo: string | null; sleep_goal: string | null; display: string | null;
-    }>("select birth_date, sex, max_hr, height_cm, waist_cm, time_zone, name, photo, sleep_goal, display from profile where id = 1");
+      name: string | null; photo: string | null; sleep_goal: string | null; display: string | null; hr_zones: string | null;
+    }>("select birth_date, sex, max_hr, height_cm, waist_cm, time_zone, name, photo, sleep_goal, display, hr_zones from profile where id = 1");
     return r && {
       birthDate: r.birth_date, sex: r.sex, maxHr: r.max_hr, heightCm: r.height_cm, waistCm: r.waist_cm, timeZone: r.time_zone, name: r.name, photo: r.photo,
       sleepGoal: parse<NonNullable<Profile["sleepGoal"]>>(r.sleep_goal),
       display: parse<NonNullable<Profile["display"]>>(r.display),
+      hrZones: parse<number[]>(r.hr_zones),
     };
   }
   async setProfile(p: Profile) {
-    await this.tx((db) => db.runAsync("insert or replace into profile (id, birth_date, sex, max_hr, height_cm, waist_cm, time_zone, name, photo, sleep_goal, display) values (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
-      p.birthDate, p.sex, p.maxHr, p.heightCm, p.waistCm ?? null, p.timeZone, p.name ?? null, p.photo ?? null, json(p.sleepGoal), json(p.display),
+    await this.tx((db) => db.runAsync("insert or replace into profile (id, birth_date, sex, max_hr, height_cm, waist_cm, time_zone, name, photo, sleep_goal, display, hr_zones) values (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+      p.birthDate, p.sex, p.maxHr, p.heightCm, p.waistCm ?? null, p.timeZone, p.name ?? null, p.photo ?? null, json(p.sleepGoal), json(p.display), json(p.hrZones),
     ]));
   }
   async getSyncState(): Promise<SyncState> {
@@ -715,34 +727,42 @@ class SqliteStore implements Store {
   // ── Journal behaviours and logged entries ────────────────────────────────
 
   async journalTags() {
-    const rows = await this.db.getAllAsync<{ tag: string; label: string; is_default: number; hidden: number; position: number }>(
-      "select tag, label, is_default, hidden, position from journal_tags order by position, seq",
+    const rows = await this.db.getAllAsync<{ tag: string; label: string; is_default: number; hidden: number; position: number; removed: number }>(
+      "select tag, label, is_default, hidden, position, removed from journal_tags order by position, seq",
     );
-    return rows.map((r): JournalTagRow => ({ tag: r.tag, label: r.label, isDefault: !!r.is_default, hidden: !!r.hidden, position: r.position }));
+    return rows.map((r): JournalTagRow => ({ tag: r.tag, label: r.label, isDefault: !!r.is_default, hidden: !!r.hidden, position: r.position, removed: !!r.removed }));
   }
-  async insertJournalTags(rows: JournalTagRow[]) {
-    if (!rows.length) return [];
-    return this.tx(async (db) => {
-      const added: string[] = [];
-      for (const r of rows) {
-        const res = await db.runAsync(
-          `insert or ignore into journal_tags (tag, label, is_default, hidden, position, seq)
-           values (?, ?, ?, ?, ?, (select coalesce(max(seq), 0) + 1 from journal_tags))`,
-          [r.tag, r.label, bool(r.isDefault), bool(r.hidden), r.position],
-        );
-        if (res.changes > 0) added.push(r.tag);
-      }
-      return added;
-    });
+  insertJournalTags(rows: JournalTagRow[]) {
+    return rows.length ? this.tx((db) => this.writeJournalTags(db, rows, [])) : Promise.resolve([]);
   }
   async updateJournalTags(changes: JournalTagChange[]) {
-    if (!changes.length) return;
-    await this.tx(async (db) => {
-      for (const ch of changes) {
-        if (ch.hidden !== undefined) await db.runAsync("update journal_tags set hidden = ? where tag = ?", [bool(ch.hidden), ch.tag]);
-        if (ch.position !== undefined) await db.runAsync("update journal_tags set position = ? where tag = ?", [ch.position, ch.tag]);
-      }
+    if (changes.length) await this.tx((db) => this.writeJournalTags(db, [], changes));
+  }
+  editJournalTags<T>(edit: (rows: JournalTagRow[]) => JournalTagEdit<T>) {
+    return this.tx(async (db) => {
+      const { result, insert = [], update = [] } = edit(await this.journalTags());
+      await this.writeJournalTags(db, insert, update);
+      return result;
     });
+  }
+  private async writeJournalTags(db: SQLiteDatabase, rows: JournalTagRow[], changes: JournalTagChange[]) {
+    const added: string[] = [];
+    for (const r of rows) {
+      const res = await db.runAsync(
+        `insert or ignore into journal_tags (tag, label, is_default, hidden, position, removed, seq)
+         values (?, ?, ?, ?, ?, ?, (select coalesce(max(seq), 0) + 1 from journal_tags))`,
+        [r.tag, r.label, bool(r.isDefault), bool(r.hidden), r.position, bool(!!r.removed)],
+      );
+      if (res.changes > 0) added.push(r.tag);
+    }
+    for (const ch of changes) {
+      await db.runAsync(
+        `update journal_tags set hidden = coalesce(?, hidden), position = coalesce(?, position), removed = coalesce(?, removed)
+         where tag = ? and (removed = 0 or ?)`,
+        [ch.hidden == null ? null : bool(ch.hidden), ch.position ?? null, ch.removed == null ? null : bool(ch.removed), ch.tag, bool(ch.removed !== undefined)],
+      );
+    }
+    return added;
   }
 
   async addLoggedEntries(rows: LoggedEntryRow[]) {
@@ -837,6 +857,27 @@ class SqliteStore implements Store {
     if (id === undefined) await this.db.runAsync("delete from coach_chats");
     else await this.db.runAsync("delete from coach_chats where id = ?", [id]);
   }
+  async coachMemories() {
+    const rows = await this.db.getAllAsync<{
+      id: string; text: string; category: CoachMemoryRow["category"]; status: CoachMemoryRow["status"];
+      superseded_by: string | null; source_chat: string | null; source_day: string;
+      created_at: number; updated_at: number; expires_day: string | null;
+    }>("select id, text, category, status, superseded_by, source_chat, source_day, created_at, updated_at, expires_day from coach_memories order by created_at, id");
+    return rows.map((r): CoachMemoryRow => ({
+      id: r.id, text: r.text, category: r.category, status: r.status, supersededBy: r.superseded_by,
+      sourceChat: r.source_chat, sourceDay: r.source_day, createdAt: r.created_at, updatedAt: r.updated_at, expiresDay: r.expires_day,
+    }));
+  }
+  async putCoachMemory(row: CoachMemoryRow) {
+    await this.db.runAsync(
+      "insert into coach_memories (id, text, category, status, superseded_by, source_chat, source_day, created_at, updated_at, expires_day) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict(id) do update set text = excluded.text, category = excluded.category, status = excluded.status, superseded_by = excluded.superseded_by, source_chat = excluded.source_chat, source_day = excluded.source_day, created_at = excluded.created_at, updated_at = excluded.updated_at, expires_day = excluded.expires_day",
+      [row.id, row.text, row.category, row.status, row.supersededBy, row.sourceChat, row.sourceDay, row.createdAt, row.updatedAt, row.expiresDay],
+    );
+  }
+  async deleteCoachMemories(id?: string) {
+    if (id === undefined) await this.db.runAsync("delete from coach_memories");
+    else await this.db.runAsync("delete from coach_memories where id = ?", [id]);
+  }
 
   async clearAll() {
     await this.tx(async (db) => {
@@ -851,7 +892,7 @@ type SampleTable = "hr_days" | "steps_days" | "hrv_days";
 const TABLES = [
   "profile", "sync_state", "daily_metrics", "sleep_sessions", "sleep_segments", "exercises", "hr_days", "steps_days", "hrv_days", "daily_values",
   "journal_entries", "intraday_dirty", "daily_scores", "intraday_series", "reports", "activity_cost", "pipeline_checkpoint",
-  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings",
+  "journal_tags", "logged_entries", "health_records", "blood_pressure_readings", "coach_memories",
 ];
 
 /** Opens (and migrates) the database. WAL with synchronous=normal: durable across crashes, no fsync per autocommit write. */
@@ -865,16 +906,35 @@ const TABLES = [
  */
 async function openDb(name: string): Promise<SQLiteDatabase> {
   const db = await openDatabaseAsync(name, { useNewConnection: true });
-  // A JS reload mid-write (dev reloads, a crash) can leave the shared native connection inside our transaction.
-  if (db.isInTransactionSync()) await db.execAsync("rollback");
-  // busy_timeout: with a connection per handle, a write that meets another connection's lock waits instead of failing.
-  // auto_vacuum first: it takes effect only before the file is first written (setting WAL writes it), so only on a new
-  // database; an older one switches in reclaimSpace.
-  await db.execAsync("pragma auto_vacuum = incremental");
-  await db.execAsync("pragma journal_mode = wal; pragma synchronous = normal; pragma foreign_keys = on; pragma busy_timeout = 5000;");
-  await db.execAsync(SCHEMA);
-  for (const sql of MIGRATIONS) await db.execAsync(sql).catch(() => {});
-  return db;
+  try {
+    await db.execAsync("pragma busy_timeout = 5000");
+    if (db.isInTransactionSync()) await db.execAsync("rollback");
+    const version = async () => (await db.getFirstAsync<{ user_version: number }>("pragma user_version"))!.user_version;
+    if (await version() < SCHEMA_VERSION) {
+      // Set auto_vacuum before enabling WAL writes the header of a new file.
+      await db.execAsync("pragma auto_vacuum = incremental; pragma journal_mode = wal");
+      await db.execAsync("begin immediate");
+      // Another runtime may have completed the upgrade while we waited for the writer.
+      if (await version() < SCHEMA_VERSION) {
+        await db.execAsync(SCHEMA);
+        for (const sql of MIGRATIONS) {
+          try {
+            await db.execAsync(sql);
+          } catch (error) {
+            if (!/duplicate column name/i.test(String(error))) throw error;
+          }
+        }
+        await db.execAsync(`pragma user_version = ${SCHEMA_VERSION}`);
+      }
+      await db.execAsync("commit");
+    }
+    await db.execAsync("pragma synchronous = normal; pragma foreign_keys = on");
+    return db;
+  } catch (error) {
+    // Closing the private connection also rolls back an unfinished migration.
+    await db.closeAsync().catch(() => {});
+    throw error;
+  }
 }
 
 /** The database file. A new name: the drizzle-era `pulse.db` is never read (its rows came from the Google Health API). */

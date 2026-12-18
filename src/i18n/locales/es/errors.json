@@ -84,6 +84,7 @@
     "Vo2Max": "vo2max",
     "Weight": "peso",
     "BodyFat": "grasa corporal",
+    "LeanBodyMass": "masa magra",
     "FloorsClimbed": "pisos subidos",
     "ElevationGained": "desnivel positivo",
     "Hydration": "hidratación",

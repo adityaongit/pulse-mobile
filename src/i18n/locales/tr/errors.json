@@ -83,6 +83,7 @@
     "Vo2Max": "VO₂ max",
     "Weight": "kilo",
     "BodyFat": "vücut yağ oranı",
+    "LeanBodyMass": "yağsız vücut kütlesi",
     "FloorsClimbed": "çıkılan kat sayısı",
     "ElevationGained": "kazanılan yükseklik",
     "Hydration": "sıvı alımı",
@@ -100,7 +101,7 @@
     "stepWrite": "Verilerin kaydediliyor",
     "stepDone": "İçe aktarıldı",
     "stepStage1": "Günlerin puanları hesaplanıyor",
-    "stepStage2": "Toparlanma, Uyku ve Günlük Yük puanları hesaplanıyor",
+    "stepStage2": "Recovery, Uyku ve Strain puanları hesaplanıyor",
     "stepJournal": "Günlük kayıtların eşleştiriliyor",
     "readingDay": "Health Connect verileri okunuyor",
     "reading": "{{what}} okunuyor"

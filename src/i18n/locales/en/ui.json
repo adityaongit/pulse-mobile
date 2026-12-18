@@ -6,7 +6,6 @@
     "noClearEffect": "{{name}}: no clear effect",
     "raisedRecovery": "{{name}} raised Recovery by {{size}}",
     "loweredRecovery": "{{name}} lowered Recovery by {{size}}",
-    "ci": ", 90 percent confidence {{low}} to {{high}}",
     "fromDays": ", from {{yes}} days with and {{no}} without",
     "noEffectNext": "{{name}} had no clear effect on next-day {{outcome}}{{ci}}{{from}}",
     "raisedNext": "{{name}} raised next-day {{outcome}} by {{size}}{{ci}}{{from}}",
@@ -16,12 +15,13 @@
     "raised": "Raised",
     "hurts": "Hurts",
     "helps": "Helps",
-    "impactSd": "Impact (SD)",
-    "impactPct": "% Impact",
     "evidence": "{{yes}} days with, {{no}} without.",
-    "evidenceCi": "{{yes}} days with, {{no}} without. 90% CI {{low}} to {{high}}",
     "emptyRecovery": "No drivers yet: Recovery needs a second night first.",
-    "emptyImpact": "Not enough check-ins yet. Insights need 5 days with and 5 without a behaviour in the last 90 days."
+    "emptyImpact": "Behaviour insights need 5 days with and 5 without.",
+    "impact": "Impact",
+    "clearEffect": "Clear effect",
+    "unclear": "Unclear",
+    "evidenceVerdict": "{{yes}} days with, {{no}} without · {{verdict}}"
   },
   "contributor": {
     "notMeasured": "Not measured: left out of today’s score",
@@ -36,7 +36,7 @@
     "tookOff_one": ", took off {{count}} point",
     "tookOff_other": ", took off {{count}} points",
     "pts": " pts",
-    "baseline": "Baseline {{mean}} ± {{sd}}{{unit}}",
+    "baseline": "Usual {{low}} - {{high}}{{unit}}",
     "healthspanSentence": "{{label}}: 6-month average {{value}}{{recent}}{{years}}",
     "recentAverage": ", 30-day average {{value}}",
     "noChangeYears": ", no change in years",
@@ -49,7 +49,7 @@
   "dial": {
     "recovery": "Recovery",
     "strain": "Strain",
-    "sleepPerformance": "Sleep performance",
+    "sleepPerformance": "Sleep Performance",
     "sleep": "Sleep",
     "stress": "Stress",
     "statusPoor": "Poor",
@@ -62,7 +62,7 @@
     "restorative": "Restorative sleep",
     "awake": "Awake",
     "light": "Light",
-    "deep": "SWS (Deep)",
+    "deep": "Deep",
     "rem": "REM",
     "breakdown": "Breakdown",
     "timeline": "Timeline",
@@ -98,7 +98,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, no strain, {{start}} to {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs avg"
+    "vsAvg": "{{diff}} vs avg",
+    "yourRange": "Your range",
+    "avg30": "30-day avg"
   },
   "live": {
     "reconnectingAria": "Reconnecting to the band",
@@ -137,7 +139,9 @@
     "lastSync": "Last sync {{ago}}",
     "behind": "Sync is behind",
     "syncedAgo": "Synced {{ago}}",
-    "synced": "Synced"
+    "synced": "Synced",
+    "battery": "Fitbit Air battery {{percent}}%",
+    "batteryCharging": "Fitbit Air battery {{percent}}%, charging"
   },
   "calendar": {
     "close": "Close calendar",
@@ -182,7 +186,7 @@
   "rings": {
     "noScore": "{{label}}: no score. Open {{label}}",
     "recovery": "Recovery {{value}} percent, {{band}}. Open Recovery",
-    "sleep": "Sleep performance {{value}} percent. Open Sleep",
+    "sleep": "Sleep Performance {{value}} percent. Open Sleep",
     "strain": "Strain {{value}} percent. Open Strain",
     "sleepLabel": "Sleep",
     "recoveryLabel": "Recovery",
@@ -262,7 +266,8 @@
     "days_other": "{{count}} days",
     "emptyRows": "No heart-rate zones yet today.",
     "emptyStacked": "No days with Recovery in this period.",
-    "zone": "Zone {{n}}"
+    "zone": "Zone {{n}}",
+    "noteTitle": "Heart-rate zones"
   },
   "strainRecovery": {
     "range": "from {{low}} to {{high}} percent",
@@ -271,7 +276,6 @@
     "summary_other": "Strain and Recovery over the last {{count}} days: Strain {{strain}}, Recovery {{recovery}}."
   },
   "infoCards": {
-    "sourceNote": "Pulse scores, computed from your Fitbit data.",
     "recoveryTitle": "How Recovery works",
     "recoveryIntro": "Recovery shows how ready your body is to take on strain, from 1 to 100%. Pulse scores it each morning from last night’s heart rate variability (40%), resting heart rate (30%) and Sleep Performance (30%), the first two against your last 60 days. Breathing faster than usual, or running warm, lowers it.",
     "recoveryGreen": "Green, 67-100%: your body is primed for strain.",
@@ -288,7 +292,7 @@
     "strainTargetTitle": "Strain Target",
     "strainTargetBody": "Your Strain Target is a range for today, set from your Recovery and your Strain over the last 14 days. Inside it, training builds fitness without digging a recovery hole.",
     "sleepTitle": "How Sleep works",
-    "sleepIntro": "Sleep Performance scores last night against your need from six parts: time asleep, deep and REM sleep, how far your heart rate dipped, efficiency and how rarely you woke. Your need is a 7.5-hour goal, plus a little more after a harder day than usual, plus a quarter of your sleep debt.",
+    "sleepIntro": "Sleep Performance scores last night against your need from six parts: time asleep, deep and REM sleep, how far your heart rate dipped, efficiency and how rarely you woke. Your need is a 7.5-hour goal, plus up to 1.7 hours for the day’s Strain, plus half your sleep debt (at most an hour).",
     "sleepDebt": "Sleep debt comes from the last 7 days’ sleep, naps included, against 7.5 hours each, recent nights counting most. Sleep consistency is how closely the times you are asleep agree across those days.",
     "tonightTitle": "Tonight’s sleep",
     "tonightBody": "Bedtimes are worked back from your typical wake time and how efficiently you sleep. Peak gets you 100% of tonight’s need, Perform 85%, Get by 70%.",
@@ -299,10 +303,7 @@
     "energyLow": "1-33: running low.",
     "strainRecoveryTitle": "Strain & recovery",
     "strainRecovery1": "Your last 7 days side by side: Day Strain in blue on the left scale, from 0 to 100%, and Recovery on the right scale, from 0 to 100%.",
-    "strainRecovery2": "High strain on one day often shows up as lower Recovery the next morning. Days without a score are left as gaps.",
-    "addActivityTitle": "Add an activity",
-    "addActivity1": "Pulse reads your workouts from Fitbit through Health Connect, so it cannot add one here.",
-    "addActivity2": "Start or log the workout in the Fitbit app. It appears in your activities after the next sync, with its Strain."
+    "strainRecovery2": "High strain on one day often shows up as lower Recovery the next morning. Days without a score are left as gaps."
   },
   "legend": {
     "todayVs": "<b>Today</b> vs. {{period}}"
@@ -402,13 +403,13 @@
       "within": "within"
     },
     "noData": "No {{label}} data {{period}}.",
-    "typical": "Your average {{label}} during this 7-day period was {{where}} its typical range ({{lo}} - {{hi}}).",
+    "typical": "Your average {{label}} during this 7-day period was {{where}} your usual range ({{lo}} - {{hi}}).",
     "weeklyWeek": "During this 7-day period, your total {{label}} ({{value}}) was {{cmp}} your previous 7-day total of {{prior}}.",
-    "weeklyWeekNoPrior": "During this 7-day period, your total {{label}} ({{value}}).",
+    "weeklyWeekNoPrior": "During this 7-day period, your total {{label}} was {{value}}.",
     "weekly": "Your average weekly {{label}} {{period}} ({{value}}) was {{cmp}} your {{priorName}} of {{prior}}.",
-    "weeklyNoPrior": "Your average weekly {{label}} {{period}} ({{value}}).",
+    "weeklyNoPrior": "Your average weekly {{label}} {{period}} was {{value}}.",
     "avg": "Your average {{label}} {{period}} ({{value}}) was {{cmp}} your {{priorName}} average of {{prior}}.",
-    "avgNoPrior": "Your average {{label}} {{period}} ({{value}})."
+    "avgNoPrior": "Your average {{label}} {{period}} was {{value}}."
   },
   "logForm": {
     "title": {
@@ -421,7 +422,6 @@
       "period": "Log period",
       "ovulation": "Log ovulation test"
     },
-    "keptOnPhone": "Kept on this phone",
     "saving": "Saving…",
     "saveFailed": "Couldn’t save. Try again.",
     "saved": "{{kind}} saved",
@@ -447,7 +447,7 @@
     "reading": "Reading",
     "bloodOxygen": "Blood oxygen",
     "bloodOxygenExample": "e.g. 95",
-    "bloodOxygenNote": "The morning reading from the Fitbit app (Google Health doesn’t share blood oxygen with Health Connect).",
+    "bloodOxygenNote": "The morning reading from the Fitbit app.",
     "overall": "Overall",
     "feelings": "Feelings",
     "symptoms": "Symptoms",
@@ -462,20 +462,14 @@
     "profileSave": "Save profile",
     "profileDescription": "Changing it recomputes every day’s scores.",
     "profileSaved": "Profile saved. Scores are being recomputed.",
-    "behaviourInsights": "Behaviour insights",
-    "updatedDaily": "Updated daily",
-    "impactHeading": "{{metric}} impact analysis",
-    "impactIntro": "How each behaviour changed your next-day {{word}} over the last 90 days. Tap a behaviour for details.",
-    "behaviour": "Behaviour",
-    "nextDay": "next-day {{word}}",
-    "daysWith": "Days with",
-    "daysWithout": "Days without",
-    "confidence": "90% confidence",
-    "averageWith": "Average with",
-    "averageWithout": "Average without",
-    "seeAllInsights": "See all insights",
     "bootDatabase": "Couldn’t open the database: {{error}}",
     "profileTitle": "Profile"
   },
-  "trainingLoad": "Training load"
+  "trainingLoad": "Training load",
+  "share": {
+    "open": "Share {{title}}",
+    "send": "Share",
+    "close": "Close",
+    "failed": "Couldn’t create the image"
+  }
 }

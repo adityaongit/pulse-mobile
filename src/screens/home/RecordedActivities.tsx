@@ -1,5 +1,5 @@
 // Home's pieces of the activity flow (docs/workout-tracker/whoop-ui.md § Where it starts): the START ACTIVITY button
-// beside ADD ACTIVITY, and the workouts recorded on the phone among the day's activities.
+// under My Day's activities, and the workouts recorded on the phone among the day's activities.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { Timer } from "lucide-react-native";
@@ -16,10 +16,10 @@ import { CardButtonLink } from "./parts";
 const KIND: Record<WorkoutType, ActivityKind> = { walk: "walk", run: "run", cycle: "ride", strength: "strength", hiit: "workout", other: "workout" };
 
 /** START ACTIVITY, or RESUME ACTIVITY while one is running. */
-export function StartActivityButton() {
+export function StartActivityButton({ className }: { className?: string }) {
   const { t } = useTranslation("workouts");
   const state = useSyncExternalStore(workoutRecorder.subscribe, workoutRecorder.getSnapshot, workoutRecorder.getSnapshot);
-  return <CardButtonLink href={state.active ? "/workout/live" : "/workout/start"} icon={Timer} label={t(state.active ? "home.resume" : "home.start")} className="min-w-0 flex-1 px-3" compact />;
+  return <CardButtonLink href={state.active ? "/workout/live" : "/workout/start"} icon={Timer} label={t(state.active ? "home.resume" : "home.start")} className={className} />;
 }
 
 export type RecordedRow = { session: RecordedWorkout; strain: number; start: number };

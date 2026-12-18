@@ -21,15 +21,15 @@ const base: DecideInput = {
 describe("decide: Recovery ready", () => {
   it("sends once today's Recovery exists, with the web's wording and the recovery deep link", () => {
     const [a] = decide(base);
-    expect(a).toMatchObject({ kind: "recovery", title: "Recovery ready", body: "78%: Green", url: DEEP_LINK.recovery, day: TODAY });
+    expect(a).toMatchObject({ kind: "recovery", title: "Recovery ready", body: "78%: Ready for strain", url: DEEP_LINK.recovery, day: TODAY });
     expect(decide(base)).toHaveLength(1);
   });
 
   it("bands the rounded value like the dials: 66.9 is yellow, 33.9 is red", () => {
-    expect(decide({ ...base, recoveryToday: 66.9 })[0].body).toBe("67%: Green");
-    expect(decide({ ...base, recoveryToday: 66.4 })[0].body).toBe("66%: Yellow");
-    expect(decide({ ...base, recoveryToday: 33.4 })[0].body).toBe("33%: Red");
-    expect(recoveryBody(100)).toBe("100%: Green");
+    expect(decide({ ...base, recoveryToday: 66.9 })[0].body).toBe("67%: Ready for strain");
+    expect(decide({ ...base, recoveryToday: 66.4 })[0].body).toBe("66%: A steady day");
+    expect(decide({ ...base, recoveryToday: 33.4 })[0].body).toBe("33%: Time to recover");
+    expect(recoveryBody(100)).toBe("100%: Ready for strain");
   });
 
   it("waits while today has no Recovery yet", () => {

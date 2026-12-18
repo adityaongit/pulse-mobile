@@ -3,7 +3,9 @@
   "settingsTitle": "Ajustes del Coach",
   "chatsTitle": "Chats",
   "providerFallback": "tu proveedor",
-  "provider": { "custom": "Tu propio servidor" },
+  "provider": {
+    "custom": "Tu propio servidor"
+  },
   "suggestions": {
     "brief": "Resumen de hoy",
     "sync": "¿Qué puedo hacer mientras se sincroniza el sueño de anoche?",
@@ -35,6 +37,9 @@
     "key": "Tu clave dejó de funcionar. Vuelve a añadirla en los ajustes del Coach.",
     "profile": "Configura primero tu perfil.",
     "provider": "Tu proveedor rechazó la solicitud (clave, cuota o facturación). Revisa tu cuenta con ellos.",
+    "unavailable": "Tu proveedor está ocupado o no está disponible. Inténtalo de nuevo en un momento.",
+    "refused": "Tu proveedor rechazó la solicitud. Es posible que el modelo o el servidor no admitan este formato de chat.",
+    "httpStatus": " (HTTP {{status}})",
     "network": "No se pudo contactar a tu proveedor. Revisa tu conexión e inténtalo de nuevo.",
     "default": "No se pudo obtener una respuesta. Inténtalo de nuevo."
   },
@@ -47,14 +52,18 @@
     "shareAnswer": "Compartir respuesta",
     "regenerate": "Regenerar respuesta",
     "emptyTitle": "¿Qué te gustaría saber?",
-    "emptyBody": "El Coach consulta tus propios números de Pulse antes de responder, usando {{provider}}. No es consejo médico.",
+    "emptyBody": "El Coach consulta tus propios números de Pulse antes de responder, usando {{provider}}.",
     "checkIn": "Registro de hoy",
     "chatLabel": "Chatear con el Coach de Pulse",
     "retry": "Reintentar",
     "placeholder": "Escribe al Coach",
     "askLabel": "Preguntar al Coach",
     "stop": "Detener",
-    "send": "Enviar"
+    "send": "Enviar",
+    "remembered": "Recordado: {{text}}",
+    "rememberedMore": " (+{{count}})",
+    "undo": "Deshacer",
+    "rememberedLabel": "{{text}} recordado. Deshacer."
   },
   "bar": {
     "chats": "Chats",
@@ -79,8 +88,34 @@
     "deleteConfirm": "Borrar chat",
     "deleting": "Borrando…"
   },
+  "memoryTitle": "Lo que recuerda el Coach",
+  "memory": {
+    "intro": "Datos que dijiste en un chat y que el Coach guarda para chats posteriores. Los envía a tu proveedor cada vez que responde.",
+    "empty": "Nada aún. Di algo como «He estado enfermo esta semana» en un chat y aparecerá aquí.",
+    "off": "Recordar está desactivado. El Coach no añadirá ni usará nada aquí hasta que lo vuelvas a activar.",
+    "until": "Hasta {{date}}",
+    "inUse": "En uso",
+    "replaced": "Reemplazado",
+    "expired": "Caducado",
+    "add": "Añadir algo",
+    "addPlaceholder": "p. ej. Tomo amoxicilina hasta el 6 de diciembre",
+    "editLabel": "Editar {{text}}",
+    "deleteLabel": "Borrar {{text}}",
+    "delete": "Borrar",
+    "deleteAll": "Borrar todos los recuerdos",
+    "deleteAllTitle": "¿Borrar todos los recuerdos?",
+    "deleteAllBody": "El Coach olvida todo lo que recuerda sobre ti en este teléfono. No se puede deshacer.",
+    "deleteAllConfirm": "Borrar recuerdos",
+    "saved": "Guardado.",
+    "saveFailed": "No se pudo guardar en este teléfono. Inténtalo de nuevo.",
+    "deleted": "Borrado.",
+    "deleteFailed": "No se pudo borrar. Inténtalo de nuevo."
+  },
   "settings": {
     "saveFailed": "No se pudo guardar en este teléfono. Inténtalo de nuevo.",
+    "remember": "Dejar que el Coach recuerde cosas",
+    "rememberHint": "Los datos que mencionas en un chat se guardan en este teléfono y se usan en chats posteriores. Desactiva esto para dejar de añadirlos y usarlos.",
+    "memories": "Lo que recuerda el Coach",
     "aboutYou": "Sobre ti",
     "aboutHint": "Cómo quieres que hable el Coach y qué debería saber. Nunca cambia las reglas de seguridad del Coach.",
     "aboutPlaceholder": "Breve y directo. Levanto pesas cuatro días a la semana y entreno para un medio maratón.",
@@ -97,7 +132,7 @@
     "deleteChats": "Borrar chats",
     "chatsDeleted": "Chats borrados.",
     "turnOffTitle": "¿Apagar el Coach?",
-    "turnOffBody": "Se quita tu clave y el Coach vuelve a pedir tu consentimiento. Tus chats se quedan hasta que los borres.",
+    "turnOffBody": "Se quita tu clave, el Coach vuelve a pedir tu consentimiento y todo lo que recuerda sobre ti se borra. Tus chats se quedan hasta que los borres.",
     "turnOff": "Apagar",
     "turnedOff": "Coach apagado.",
     "provider": "Proveedor",
@@ -109,7 +144,7 @@
     "change": "Cambiar",
     "cancel": "Cancelar",
     "analyze": "Analizar cada actividad",
-    "analyzeHint": "Un resumen de IA al abrir una actividad, incluidos entrenamientos, sueño y siestas. Desactivado, Coach solo responde al tocar.",
+    "analyzeHint": "Un breve resumen al abrir una actividad, un sueño o una siesta.",
     "chats": "Chats",
     "chatsHint": "Se guardan en este teléfono y solo tú los ves.",
     "saving": "Guardando…",
@@ -117,7 +152,7 @@
   },
   "setup": {
     "consentTitle": "Antes de empezar",
-    "consentSend": "Para responder, el Coach envía tus preguntas y los números de Pulse que consulta (puntuaciones, signos vitales, entrenamientos, hábitos del diario) al proveedor de IA que elijas a continuación, directo desde este teléfono, con tu propia clave. Nada te identifica.",
+    "consentSend": "Para responder, el Coach envía tus preguntas, los números de Pulse que consulta (puntuaciones, signos vitales, entrenamientos, hábitos del diario) y todo lo que le has pedido recordar al proveedor de IA que elijas a continuación, directo desde este teléfono, con tu propia clave. Nada te identifica.",
     "consentTerms": "Se aplican los términos y precios de tu proveedor. Pulse no añade ningún costo.",
     "consentLocal": "Los chats se guardan en este teléfono y solo tú los ves. Bórralos cuando quieras.",
     "consentAccuracy": "Las respuestas pueden ser incorrectas y no son consejo médico.",
@@ -152,7 +187,6 @@
     "testFailed": "No funcionó: revisa la clave y el id del modelo, y que tu cuenta tenga crédito."
   },
   "evidence": {
-    "basedOn": "Basado en {{what}}",
     "ringSleep": "Sueño",
     "ringRecovery": "Recovery",
     "ringStrain": "Strain",
@@ -163,6 +197,7 @@
     "previousPeriod": "Periodo anterior",
     "daysMeasured": "{{observed}} de {{calendar}} días medidos",
     "dayTitle": "Recovery, sueño y Strain · {{day}}",
+    "nutritionTitle": "Nutrition · {{day}}",
     "sleepTitle": "Sueño · {{day}}",
     "timeAsleep": "Tiempo dormido",
     "sleepDebt": "Sleep Debt",
@@ -180,15 +215,17 @@
     "habitsTitle": "Asociaciones de hábitos · {{outcome}}",
     "habitsNote": "Diferencias en promedios del día siguiente, no prueba de causa.",
     "withWithout": "{{yes}} días con, {{no}} sin",
-    "interval": "Intervalo del 90%: {{from}} a {{to}} {{unit}}.",
-    "intervalNone": "Intervalo del 90%: {{from}} a {{to}} {{unit}}. Sin asociación clara.",
     "noHabits": "Aún no hay suficientes registros para comparar hábitos.",
-    "insights": "Datos de hábitos",
+    "insights": "Análisis de hábitos",
     "healthTitle": "Health Monitor · {{day}}",
     "noReport": "Aún no hay informe disponible.",
     "reportTitle": "Informe · {{start}} a {{end}}",
     "reportPartial": "Informe · {{start}} a {{end}} · Parcial",
-    "profile": "Tu perfil"
+    "profile": "Tu perfil",
+    "open": "Abrir",
+    "openLabel": "Abrir {{what}}",
+    "clear": "Efecto claro",
+    "unclear": "No está claro"
   },
   "sleep": {
     "question": "Analiza mi sueño que termina el {{day}}."

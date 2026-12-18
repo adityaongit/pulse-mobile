@@ -8,8 +8,7 @@
     "title": "Noch keine Banddaten",
     "short": "Noch keine Banddaten",
     "scored": "Schlaf, Recovery und Strain werden aus der Herzfrequenz deines Fitbit bewertet, die dein Handy nicht messen kann.",
-    "phoneShows": "Bis dein Fitbit synchronisiert, zeigt der Start, was dein Handy zählt: Schritte, Distanz, Kalorien und aktive Minuten.",
-    "plannerNeeds": "Der Sleep Planner braucht 7 Nächte, um deine Aufwachzeit zu lernen."
+    "phoneShows": "Bis dein Fitbit synchronisiert, zeigt der Start, was dein Handy zählt: Schritte, Distanz, Kalorien und aktive Minuten."
   },
   "vital": {
     "resp": "Atemfrequenz",
@@ -27,16 +26,13 @@
     "energyBank": "Energy Bank",
     "strainRecovery": "Strain & Recovery",
     "weekReview": "Deine Woche im Rückblick",
-    "fromPhone": "Von deinem Handy",
-    "vsAverage": "vs. 30-Tage-Ø",
-    "vsAverageFull": "vs. 30-Tage-Durchschnitt"
+    "fromPhone": "Von deinem Handy"
   },
   "activities": {
     "today": "Aktivitäten heute",
     "other": "Aktivitäten",
     "all": "Alle Aktivitäten",
-    "add": "Aktivität hinzufügen",
-    "emptyToday": "Heute noch keine Aktivitäten. Workouts erscheinen, nachdem Fitbit sie synchronisiert hat.",
+    "emptyToday": "Heute noch keine Aktivitäten.",
     "emptyDay": "Keine Aktivitäten an diesem Tag."
   },
   "add": {
@@ -67,10 +63,10 @@
     "view": "Health Monitor ansehen"
   },
   "alert": {
-    "illnessTitle": "Dein Körper kämpft vielleicht gegen etwas",
+    "illnessTitle": "Mögliches Krankheitssignal",
     "flaggedTitle_one": "{{count}} Vitalwert außerhalb deines Normalbereichs",
     "flaggedTitle_other": "{{count}} Vitalwerte außerhalb deines Normalbereichs",
-    "illnessBody": "Mehrere Vitalwerte haben sich gemeinsam von deinem Normalbereich entfernt, ein Muster, das oft vor einem Unwohlsein auftritt. Überlege dir einen ruhigeren Tag.",
+    "illnessBody": "Mehrere Vitalwerte haben sich gemeinsam von deinem Normalbereich entfernt. Überlege dir einen ruhigeren Tag.",
     "flaggedBody_one": "{{names}} liegt außerhalb deines üblichen Bereichs. Das kann ein frühes Zeichen für Krankheit oder starke Belastung sein.",
     "flaggedBody_other": "{{names}} liegen außerhalb deines üblichen Bereichs. Das kann ein frühes Zeichen für Krankheit oder starke Belastung sein.",
     "someVitals": "Einige Vitalwerte",
@@ -80,8 +76,6 @@
     "title": "Stress Monitor",
     "notWorn": "Nicht getragen",
     "noneScored": "Noch kein Stress bewertet",
-    "today": "Heute",
-    "thisDay": "Dieser Tag",
     "dayAverage": "Tagesdurchschnitt",
     "lastUpdated": "Zuletzt aktualisiert <t>{{time}}</t>"
   },
@@ -89,14 +83,10 @@
     "label": "Energie",
     "wokeAt": "Um <t>{{time}}</t> mit <t>{{level}}%</t> aufgewacht",
     "charged": "Aufgeladen",
-    "drained": "Verbraucht",
-    "drainAt": "{{label}} um <t>{{time}}</t> · <t>{{amount}}</t>"
+    "drained": "Verbraucht"
   },
   "heartRate": {
     "title": "Herzfrequenz",
-    "none": "Noch keine Herzfrequenz",
-    "demoNone": "Die Beispieldaten haben noch keine Messwerte.",
-    "notSynced": "Noch nichts aus Health Connect synchronisiert.",
     "lastMinutes": "Letzte {{minutes}} Min.",
     "live": "Live-Herzfrequenz {{bpm}} Schläge pro Minute",
     "reconnecting": "Verbindet neu. Letzter Live-Messwert {{bpm}} Schläge pro Minute",
@@ -120,9 +110,9 @@
     "titleReview": "Dein Tag im Rückblick",
     "titleOutlook": "Dein Tagesausblick",
     "band": {
-      "green": "grün",
-      "yellow": "gelb",
-      "red": "rot"
+      "green": "bereit für Strain",
+      "yellow": "ein ruhiger Tag",
+      "red": "Zeit zur Erholung"
     },
     "recovery": "Deine Recovery liegt bei {{value}}%, {{band}}.",
     "strainTarget": "Das heutige Strain Target ist {{target}}.",
@@ -147,8 +137,6 @@
     "customizeLabel": "Mein Dashboard anpassen",
     "customize": "Anpassen",
     "pageTitle": "Dashboard anpassen",
-    "success": "Geschafft",
-    "saved": "Deine Einstellungen wurden gespeichert.",
     "saveFailed": "Dein Dashboard konnte nicht gespeichert werden. Versuch es noch einmal.",
     "saving": "Wird gespeichert…",
     "myDashboard": "Mein Dashboard",
@@ -168,6 +156,24 @@
     "moveDown": "Nach unten",
     "moved": "{{label}} auf Position {{position}} von {{total}} verschoben",
     "removed": "{{label}} vom Start entfernt",
-    "added": "{{label}} auf Position {{position}} hinzugefügt"
+    "added": "{{label}} auf Position {{position}} hinzugefügt",
+    "savedToast": "Dashboard gespeichert"
+  },
+  "layout": {
+    "edit": "Start bearbeiten",
+    "title": "Start bearbeiten",
+    "onHome": "Auf Start",
+    "hidden": "Ausgeblendet",
+    "reset": "Zurücksetzen",
+    "resetDone": "Start auf die Standardanordnung zurückgesetzt",
+    "hiddenNow": "{{label}} ausgeblendet",
+    "empty": "Nichts unter den Ringen. Füge unten eine Karte hinzu.",
+    "saveFailed": "Start konnte nicht gespeichert werden. Versuch es noch mal.",
+    "todayOnly": "Nur heute",
+    "alert": "Gesundheitswarnungen",
+    "saved": "Startseite gespeichert"
+  },
+  "share": {
+    "title": "Tageswerte"
   }
 }

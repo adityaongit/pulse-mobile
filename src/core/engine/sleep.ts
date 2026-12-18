@@ -1,4 +1,5 @@
-// The sleep family: Sleep Score, Sleep Bank, Sleep Consistency and Sleep Needed. Reference study, sleep.md.
+// The sleep family: Sleep Score, Sleep Bank, Sleep Consistency and Sleep Needed. Reference study, sleep.md; Sleep Needed
+// follows WHOOP's published structure instead (fix 19, issue #71).
 import type { Stage } from "@/data/types";
 import { clamp, mean } from "./math";
 
@@ -125,24 +126,52 @@ export function sleepBank(asleepS: readonly number[], goalHours: number): number
   return out;
 }
 
-/** The night's need, seconds: goal, plus the strain term, plus a quarter of the debt (sleep.md § Per-day SleepNeeded). */
+/** The night's need, seconds: the goal and its terms, the total held to 6.5–11 h (fix 19, WHOOP's published structure). */
 export type SleepNeed = { goalS: number; strainS: number; debtS: number; needS: number };
 
 /**
- * `prevStrain` against `recentStrains` (up to 30 days before it, population SD): each SD above the mean asks 2 % more
- * sleep, never less. `bankMin`: the bank the need repays (a quarter of a negative bank).
+ * Sleep Needed follows WHOOP's published structure (patent US12318226B2; `core/algorithms/sleepPlanner.ts`) instead of
+ * the study's strain z-score (issue #71): a day's strain adds sleep on its own absolute scale, so an ordinary day for a
+ * person whose strain always runs high still asks for more sleep. The strain term is 1.7 h / (1 + e^((17 − S) / 3.5))
+ * for Day Strain S on 0–21 (the engine's percent × 21 / 100); the debt term repays half the bank, at most an hour. The
+ * need stays in 6.5–11 h, as WHOOP's planner does.
  */
-export function sleepNeeded(goalHours: number, prevStrain: number | null, recentStrains: readonly number[], bankMin: number): SleepNeed {
+export const SLEEP_NEED = {
+  strainMaxH: 1.7,
+  strainMid: 17,
+  strainWidth: 3.5,
+  debtShare: 0.5,
+  debtCapMin: 60,
+  rangeH: [6.5, 11],
+} as const;
+
+/**
+ * The engine's Day Strain percent on WHOOP's 0–21 scale: its ring fills at 100, the scale's maximum is 21 (the same
+ * mapping as halo's Effort, core/scoring/strain.ts toStrainScale). Values above 100 stay above 21.
+ */
+const STRAIN_21_PER_PERCENT = 21 / 100;
+
+/** The strain term, seconds, from the day's Daily Strain in percent (0–100 on most days, up to about 129). */
+export function strainNeedS(dayStrain: number | null): number {
+  if (dayStrain == null) return 0;
+  const { strainMaxH, strainMid, strainWidth } = SLEEP_NEED;
+  const strain21 = Math.max(0, dayStrain) * STRAIN_21_PER_PERCENT;
+  return (strainMaxH * 3600) / (1 + Math.exp((strainMid - strain21) / strainWidth));
+}
+
+/** The debt term, seconds: half the negative bank, at most an hour. A surplus never lowers the need. */
+export function debtNeedS(bankMin: number): number {
+  return Math.min(Math.max(0, -bankMin) * SLEEP_NEED.debtShare, SLEEP_NEED.debtCapMin) * 60;
+}
+
+/** The night's need. `dayStrain`: the day before the night, a percent; `bankMin`: the bank before it. */
+export function sleepNeeded(goalHours: number, dayStrain: number | null, bankMin: number): SleepNeed {
   const goalS = goalHours * 3600;
-  const m = mean(recentStrains);
-  let mult = 1;
-  if (m != null && prevStrain != null) {
-    const sd = Math.sqrt(recentStrains.reduce((a, x) => a + (x - m) ** 2, 0) / recentStrains.length);
-    mult = Math.max(1, 1 + 0.02 * (sd === 0 ? 0 : (prevStrain - m) / sd));
-  }
-  const strainS = Math.max(0, goalS * mult - goalS);
-  const debtS = bankMin < 0 ? bankMin * -60 * 0.25 : 0;
-  return { goalS, strainS, debtS, needS: goalS + strainS + debtS };
+  const strainS = strainNeedS(dayStrain);
+  const debtS = debtNeedS(bankMin);
+  const [lo, hi] = SLEEP_NEED.rangeH;
+  const needS = Math.min(hi * 3600, Math.max(lo * 3600, goalS + strainS + debtS));
+  return { goalS, strainS, debtS, needS };
 }
 
 /**

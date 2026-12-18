@@ -10,6 +10,7 @@ import { saveProfileAction, type ProfileFormState } from "@/actions/profile";
 import { displayPrefs, feetInches, fromFeetInches } from "@/lib/units";
 import { appState, saveProfile } from "@/state/app";
 import { Button } from "@/ui/Button";
+import { InfoButton } from "@/ui/shells/InfoButton";
 import { Text } from "@/ui/Text";
 import { Field, RadioSegments, SmallButton, TextField } from "../settings/controls";
 import { BirthDatePicker } from "./BirthDatePicker";
@@ -85,7 +86,11 @@ export function ProfileForm({
       </Field>
 
       <View accessibilityRole="radiogroup" className="gap-2">
-        <Text className={`${compact ? "" : "mb-2 "}text-xs font-bold uppercase leading-4 tracking-[0.1em] text-foreground-secondary`}>{t("form.rangesLabel")}</Text>
+        {/* Why male and female tables, and which to pick, sit behind the (i). */}
+        <View className={`${compact ? "" : "mb-2 "}flex-row items-center justify-between`}>
+          <Text className="text-xs font-bold uppercase leading-4 tracking-[0.1em] text-foreground-secondary">{t("form.rangesLabel")}</Text>
+          <InfoButton info={{ title: t("form.rangesLabel"), body: t("form.rangesHint") }} label={t("form.rangesLabel")} variant="card" />
+        </View>
         <RadioSegments
           label={t("form.rangesLabel")}
           value={sex}
@@ -95,13 +100,9 @@ export function ProfileForm({
             { value: "female", label: t("form.female") },
           ]}
         />
-        {f?.sex ? (
+        {!!f?.sex && (
           <Text accessibilityLiveRegion="polite" className="text-[13px] font-medium leading-[18px] text-recovery-red-text">
             {t("form.chooseOne")}
-          </Text>
-        ) : (
-          <Text className="text-[13px] leading-[18px] text-muted-foreground">
-            {t("form.rangesHint")}
           </Text>
         )}
       </View>

@@ -50,7 +50,7 @@
     "nutrition": "Nutrición",
     "vitals": "Signos vitales"
   },
-  "derivedNote": "Con una cuenta de Google, el número propio de Fitbit. Con Health Connect, que no lo incluye, Pulse lo calcula con la frecuencia cardíaca y los pasos de tu pulsera, siguiendo las reglas de Fitbit tan de cerca como Health Connect lo permite, por lo que el número de Fitbit puede diferir un poco.",
+  "derivedNote": "Pulse lo calcula a partir de tu frecuencia cardíaca y tus pasos.",
   "info": {
     "stress": "Cuánto está trabajando tu cuerpo, de 0 a 100, según la frecuencia cardíaca frente a tu rango habitual y la HRV de noche. Se excluyen los entrenamientos.",
     "hoursOfSleep": "Tiempo dormido durante tu sesión principal de sueño, sin contar los periodos despierto.",
@@ -98,7 +98,7 @@
     "sleepConsistency": "Qué tan parecidos son los horarios en que duermes en los últimos 7 días.",
     "restorativeSleep": "Tiempo en sueño profundo y REM, las fases agrupadas aquí como sueño reparador.",
     "sleepEfficiency": "Tiempo dormido como porcentaje de la duración de la sesión principal de sueño.",
-    "sleepDebt": "Tu déficit de sueño en los últimos 7 días, con más peso en las noches recientes. Una cuarta parte se suma a tu Sleep Need.",
+    "sleepDebt": "Tu déficit de sueño en los últimos 7 días, con más peso en las noches recientes. La mitad se suma a tu Sleep Need, como máximo una hora.",
     "restorativeSleepPct": "La parte de tu tiempo dormido que pasas en sueño profundo y REM.",
     "restorativeSleepHours": "Tiempo en sueño profundo y REM, las fases agrupadas aquí como sueño reparador.",
     "dayStrain": "La carga de tu día en porcentaje, de 0 a 100 la mayoría de los días. Contribuyen tanto los entrenamientos como la actividad diaria.",

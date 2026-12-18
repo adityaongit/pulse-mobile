@@ -2,7 +2,7 @@ import { MemoryWorkoutStore } from "./workouts";
 // An in-memory Store on Maps: the pipeline tests run on it, and "demo" mode can when nothing need survive a
 // restart. Rows are copied on the way in and out (JSON round-trip), so callers never share objects with the
 // store, as they would not with SQLite.
-import type { DayRange, JournalTagChange, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
+import type { CoachMemoryRow, DayRange, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
 import type { BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
@@ -269,24 +269,40 @@ export class MemoryStore implements Store {
   }
 
   async journalTags() {
+    return this.orderedTags();
+  }
+  private orderedTags() {
     const rows = [...this.tags.values()].sort((a, b) => a.position - b.position || a.seq - b.seq);
     return copy(rows.map(({ seq: _, ...r }) => r));
   }
-  async insertJournalTags(rows: JournalTagRow[]) {
+  private insertMissingTags(rows: JournalTagRow[]) {
     const added: string[] = [];
     for (const r of rows) {
       if (this.tags.has(r.tag)) continue;
-      this.tags.set(r.tag, { ...copy(r), seq: ++this.tagSeq });
+      this.tags.set(r.tag, { removed: false, ...copy(r), seq: ++this.tagSeq });
       added.push(r.tag);
     }
     return added;
   }
+  async insertJournalTags(rows: JournalTagRow[]) {
+    return this.insertMissingTags(rows);
+  }
+  async editJournalTags<T>(edit: (rows: JournalTagRow[]) => JournalTagEdit<T>) {
+    const { result, insert = [], update = [] } = edit(this.orderedTags());
+    this.insertMissingTags(insert);
+    this.applyTagChanges(update);
+    return result;
+  }
   async updateJournalTags(changes: JournalTagChange[]) {
+    this.applyTagChanges(changes);
+  }
+  private applyTagChanges(changes: JournalTagChange[]) {
     for (const ch of changes) {
       const t = this.tags.get(ch.tag);
-      if (!t) continue;
+      if (!t || (t.removed && ch.removed === undefined)) continue;
       if (ch.hidden !== undefined) t.hidden = ch.hidden;
       if (ch.position !== undefined) t.position = ch.position;
+      if (ch.removed !== undefined) t.removed = ch.removed;
     }
   }
 
@@ -331,6 +347,7 @@ export class MemoryStore implements Store {
   }
 
   private chats = new Map<string, { title: string; messages: unknown[]; updatedAt: number }>();
+  private memories = new Map<string, CoachMemoryRow>();
   async coachChats(limit: number, before?: { updatedAt: number; id: string }) {
     const after = (c: { id: string; updatedAt: number }) => !before || c.updatedAt < before.updatedAt || (c.updatedAt === before.updatedAt && c.id < before.id);
     return [...this.chats]
@@ -353,6 +370,16 @@ export class MemoryStore implements Store {
     if (id === undefined) this.chats.clear();
     else this.chats.delete(id);
   }
+  async coachMemories() {
+    return copy([...this.memories.values()].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+  }
+  async putCoachMemory(row: CoachMemoryRow) {
+    this.memories.set(row.id, copy(row));
+  }
+  async deleteCoachMemories(id?: string) {
+    if (id === undefined) this.memories.clear();
+    else this.memories.delete(id);
+  }
 
   async compactHr(beforeTs: number) {
     return this.hr.compact(beforeTs);
@@ -372,6 +399,7 @@ export class MemoryStore implements Store {
     this.logged.clear();
     this.records.clear();
     this.bloodPressure.clear();
+    this.memories.clear();
     this.hr.clear();
     this.steps.clear();
     this.hrv.clear();

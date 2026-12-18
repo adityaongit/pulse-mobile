@@ -1,32 +1,30 @@
 {
-  "sourceNote": "Pulse puanları Fitbit verilerinden hesaplanır.",
   "training": {
-    "readiness": "Antrenman Hazırlığı",
-    "status": "Antrenman Durumu",
+    "readiness": "Training Readiness",
+    "status": "Training Status",
     "effect": "Antrenman etkisi",
     "ofHundred": "100 üzerinden",
     "ofFive": "5 üzerinden"
   },
   "trainingInfo": {
-    "readinessP1": "Garmin'in Antrenman Hazırlığı yaklaşımına benzer şekilde, bugün yoğun antrenmana ne kadar hazır olduğunu 1 ile 100 arasında gösterir. En çok dün geceki uyku ve toparlanma süresi (her biri dörtte bir) etkiler; ardından HRV durumu ve yük oranı, son 3 gecedeki uyku ve son 3 gündeki stres gelir. Çok zayıf tek bir etken puanı sınırlar. Dün gece öncesinde çok uzun süre uyanık kalmış olman da puandan 10 düşürür.",
-    "readinessP2": "95-100 Zirve, 75-94 Yüksek, 50-74 Orta, 25-49 Düşük, 1-24 Çok düşük. Uyanınca belirlenir ve antrenman sonrasında toparlanma süresi arttıkça düşer.",
-    "readinessP3": "Toparlanma süresi, başka bir yoğun antrenmana hazır olana kadar gereken süredir: her antrenman, Antrenman Etkisinden saat ekler (3,5 düzeyinde yaklaşık bir gün, 5 düzeyinde üç gün), en fazla 96 saate kadar. İyi uyku sırasında daha hızlı azalır; stresli saatlerde veya kötü bir gecenin ardından daha yavaş azalır.",
-    "readinessP4": "Garmin ağırlıklandırma değerlerini yayımlamıyor; bunlar Pulse'ın değerleridir.",
-    "statusP1": "Garmin'in Antrenman Durumu yaklaşımına benzer şekilde, yakın dönem antrenmanlarının etkisini gösterir: yük oranından (Garmin'in akut ve kronik yük karşılaştırması), Fitbit VO2 maks. değerinin 28 günlük eğiliminden ve HRV Durumundan hesaplanır.",
-    "statusP2": "Verimli: yük alışılmış düzeyde veya üzerinde ve VO2 maks. yükseliyor ya da HRV sabit. Korunuyor: kondisyonu korumaya yetecek düzeyde. Toparlanma: daha hafif bir dönem. Zirve: yük azalırken kondisyon yükseliyor. Verimsiz: yük sabit ancak VO2 maks. düşüyor. Aşırı yüklenme: çok yüksek yük artık olumsuz etkiliyor. Zorlanmış: yük altında HRV düşük. Antrenmansızlaşma: bir hafta boyunca alışılmış yükün çok altında.",
-    "statusP3": "Fitbit'in VO2 maks. değeri yavaş değişir; bu nedenle eğilim Garmin'in 14 günü yerine 28 gün üzerinden değerlendirilir. Yaklaşık 3 haftalık veri ve bir VO2 maks. değeri ya da HRV Durumu gerekir.",
-    "effectP1": "Garmin'in Aerobik Antrenman Etkisine benzer şekilde, bu antrenmanın aerobik kondisyonunu ne kadar geliştirdiğini 0 ile 5 arasında gösterir. Pulse, kalp atış hızından ve VO2 maks. değerinden antrenman sonrası vücudun toparlanmak için kullandığı ek oksijen olan EPOC'u tahmin eder ve bunu kondisyonun ile yakın dönem antrenmanlarının normal düzeyiyle karşılaştırır. Aynı koşu, kondisyonun ve antrenman yoğunluğun arttıkça daha düşük etki sayılır.",
-    "effectP2": "0-0,9 Fayda yok, 1-1,9 Küçük, 2-2,9 Koruyor, 3-3,9 Geliştiriyor, 4-4,9 Çok geliştiriyor, 5 Aşırı yüklenme.",
-    "effectP3": "Garmin EPOC'u yayımlamadığı vuruş-vuruş verileri ve sabitlerle tahmin eder; Pulse ise yalnızca kalp atış hızını kullanır ve Firstbeat'in yayımladığı verilerle uyarlanır. Anaerobik Antrenman Etkisi yoktur; bunun için tempo veya güç verisi gerekir."
+    "readinessP1": "Bugün yoğun antrenmana ne kadar hazır olduğunu 1 ile 100 arasında gösterir. En çok dün geceki uyku ve toparlanma süresi etkiler; ardından HRV, son yük ve son birkaç gündeki uyku ve stres gelir.",
+    "readinessP2": "Toparlanma süresi, başka bir yoğun antrenmana hazır olana kadar geçecek süredir. Her antrenman bu süreyi artırır, iyi uyku ise daha hızlı azaltır.",
+    "statusP1": "Son antrenmanlarının kondisyonuna etkisini gösterir: son yükünün alışılmış yükünle karşılaştırmasından, VO2 max eğiliminden ve HRV Status'undan hesaplanır.",
+    "statusP2": "Yaklaşık 3 haftalık veri ve bir VO2 max değeri ya da HRV Status gerekir.",
+    "effectP1": "Bu antrenmanın aerobik kondisyonunu ne kadar geliştirdiğini 0 ile 5 arasında gösterir. Kondisyonun ve antrenman yoğunluğun arttıkça aynı antrenman daha az etki sayılır.",
+    "effectP2": "Pulse bunu kalp atış hızından ve VO2 max değerinden tahmin eder. Tempo veya güç verisi olmadan yalnızca aerobik etkiyi gösterir.",
+    "readinessBands": "95-100 Zirve, 75-94 Yüksek, 50-74 Orta, 25-49 Düşük, 1-24 Çok düşük.",
+    "statusBands": "Verimli: kondisyon gelişiyor. Koruyor: kondisyon korunuyor. Toparlanma: daha hafif bir dönem. Zirve: yük azalırken kondisyon yükseliyor. Verimsiz: sabit yük altında kondisyon düşüyor. Aşırı yüklenme: yük çok yüksek. Zorlanmış: yük altında HRV düşük. Antrenmansızlaşma: alışılmış yükünün çok altında.",
+    "effectBands": "0-0,9 Fayda yok, 1-1,9 Küçük, 2-2,9 Koruyor, 3-3,9 Geliştiriyor, 4-4,9 Çok geliştiriyor, 5 Aşırı yüklenme."
   },
   "hours": {
     "whole": "{{h}} sa",
     "wholeMin": "{{h}} sa {{min}} dk"
   },
   "readiness": {
-    "calibrating": "Antrenman Hazırlığı için puanlanmış bir gece ve yaklaşık 3 haftalık antrenman verisi gerekir.",
+    "calibrating": "Training Readiness için puanlanmış bir gece ve yaklaşık 3 haftalık antrenman verisi gerekir.",
     "atWake": "Uyanınca {{score}}",
-    "spoken": "Antrenman Hazırlığı 100 üzerinden {{score}}, {{band}}",
+    "spoken": "Training Readiness 100 üzerinden {{score}}, {{band}}",
     "recoveryTime": "Toparlanma süresi",
     "recovered": "Toparlanmış",
     "readyAround": "{{time}} civarında yoğun antrenmana hazır",
@@ -34,26 +32,21 @@
     "readyAroundDays_other": "{{count}} gün içinde, {{time}} civarında yoğun antrenmana hazır",
     "spokenRecoveryTime": "Toparlanma süresi {{time}}",
     "spokenRecovered": "Toparlanma süresi: tamamen toparlandı",
-    "spokenFactor": "{{label}}: 100 üzerinden {{value}}",
-    "spokenFactorNone": "{{label}}: kullanılamıyor"
+    "spokenFactor": "{{label}}: 100 üzerinden {{value}}"
   },
   "status": {
-    "calibrating": "Antrenman Durumu için yaklaşık 3 haftalık antrenman verisi gerekir.",
-    "noData": "Antrenman Durumu için Fitbit'ten bir VO2 maks. değeri veya HRV Durumu gerekir.",
-    "loadRatio": "Yük oranı",
-    "spokenLoad": "Yük oranı {{value}}",
-    "spokenLoadNone": "Yük oranı kullanılamıyor",
-    "vo2Trend": "VO2 maks. eğilimi",
+    "calibrating": "Training Status için yaklaşık 3 haftalık antrenman verisi gerekir.",
+    "noData": "Training Status için Fitbit'ten bir VO2 max değeri veya HRV Status gerekir.",
+    "loadRatio": "Son yük / alışılmış",
+    "spokenLoad": "Son yük / alışılmış {{value}}",
+    "vo2Trend": "VO2 max eğilimi",
     "aMonth": "bir ay",
-    "spokenVo2": "VO2 maks. eğilimi, ayda {{value}}",
-    "spokenVo2None": "VO2 maks. eğilimi kullanılamıyor",
+    "spokenVo2": "VO2 max eğilimi, ayda {{value}}",
     "hrv": "HRV durumu",
-    "notYet": "Henüz değil",
-    "spokenHrv": "HRV durumu {{value}}",
-    "spokenHrvNone": "HRV durumu henüz yok"
+    "spokenHrv": "HRV durumu {{value}}"
   },
   "effect": {
-    "spoken": "Aerobik Antrenman Etkisi 5 üzerinden {{value}}, {{label}}",
+    "spoken": "Aerobik Training Effect 5 üzerinden {{value}}, {{label}}",
     "mainBenefit": "Ana fayda",
     "spokenBenefit": "Ana fayda {{benefit}}. {{line}}",
     "addsRecovery": "Toparlanma süresi ekler",
@@ -70,7 +63,7 @@
     "sleep": "Dün geceki uyku",
     "recoveryTime": "Toparlanma süresi",
     "hrv": "HRV durumu",
-    "load": "Yük oranı",
+    "load": "Son yük / alışılmış",
     "sleepHistory": "Son 3 gecenin uykusu",
     "stressHistory": "Son 3 günün stresi"
   },
@@ -84,7 +77,7 @@
   },
   "readinessLongDay": "Dün gece öncesinde çok uzun süre uyanık kalmış olman puanı sınırlıyor.",
   "readinessAllGood": "Puanı etkileyen tüm etkenler iyi durumda.",
-    "statusWord": {
+  "statusWord": {
     "productive": "Verimli",
     "maintaining": "Koruyor",
     "recovery": "Toparlanma",
@@ -117,7 +110,7 @@
     "base": "Temel",
     "tempo": "Tempo",
     "threshold": "Eşik",
-    "vo2max": "VO2 maks."
+    "vo2max": "VO2 max"
   },
   "benefitLine": {
     "recovery": "Toparlanmana yardımcı olan hafif çalışma.",
@@ -162,8 +155,8 @@
   },
   "bounce": {
     "notEnough": "Henüz yeterli veri yok",
-    "barely": "Ertesi sabahki Toparlanmayı çok az etkiliyor",
-    "higher": "Ertesi sabah daha yüksek Toparlanma",
+    "barely": "Ertesi sabahki Recovery'yi çok az etkiliyor",
+    "higher": "Ertesi sabah daha yüksek Recovery",
     "notBack": "Bir hafta içinde referans değere dönmedi",
     "back_one": "Ertesi sabah referans değere döndü",
     "back_other": "Yaklaşık {{count}} gün içinde referans değere döndü"
@@ -173,13 +166,13 @@
     "based": "{{bounce}} · {{sessions}}",
     "early": "{{bounce}} · {{sessions}}, erken tahmin"
   },
-    "costSentence": {
-    "needs": "Pulse, antrenmanların etkisini ölçmek için ertesi sabah Toparlanma puanı bulunan {{needed}} antrenmana ihtiyaç duyuyor; şu ana kadar {{have}} tane var.",
-    "same": "{{activity}} sonrasında ertesi sabahki Toparlanma, {{against}} günlerindekiyle yaklaşık aynı.",
-    "above": "{{activity}} sonrasında ertesi sabahki Toparlanma ortalama olarak {{against}} değerinden {{pts}}% daha yüksek.",
-    "belowOpen": "{{activity}} sonrasında ertesi sabahki Toparlanma ortalama olarak {{against}} değerinden {{pts}}% daha düşük ve bir hafta sonra da düşük kalıyor.",
-    "belowDays_one": "{{activity}} sonrasında ertesi sabahki Toparlanma ortalama olarak {{against}} değerinden {{pts}}% daha düşük; toparlanmış sayılacak kadar yakın.",
-    "belowDays_other": "{{activity}} sonrasında ertesi sabahki Toparlanma ortalama olarak {{against}} değerinden {{pts}}% daha düşük ve normale dönmesi yaklaşık {{count}} gün sürüyor."
+  "costSentence": {
+    "needs": "Pulse'un antrenmanların sana maliyetini ölçebilmesi için ertesi sabah Recovery puanı olan {{needed}} gerekiyor; şu ana kadar {{have}} var.",
+    "same": "{{activity}} sonrasında ertesi sabahki Recovery'n {{against}} ile yaklaşık aynı.",
+    "above": "{{activity}} sonrasında ertesi sabahki Recovery'n ortalama olarak {{against}} düzeyinden %{{pts}} daha yüksek.",
+    "belowOpen": "{{activity}} sonrasında ertesi sabahki Recovery'n ortalama olarak {{against}} düzeyinden %{{pts}} daha düşük ve bir hafta sonra da düşük kalıyor.",
+    "belowDays_one": "{{activity}} sonrasında ertesi sabahki Recovery'n ortalama olarak {{against}} düzeyinden %{{pts}} daha düşük; toparlanmış sayılacak kadar yakın.",
+    "belowDays_other": "{{activity}} sonrasında ertesi sabahki Recovery'n ortalama olarak {{against}} düzeyinden %{{pts}} daha düşük ve normale dönmesi yaklaşık {{count}} gün sürüyor."
   },
   "costBaseline": "{{against}} ile karşılaştırıldı ({{value}}%)",
   "detectedKind": {
@@ -188,16 +181,15 @@
     "cardio": "Diğer kardiyo"
   },
   "cost": {
-    "spoken": "{{name}}: ertesi sabah Toparlanma {{value}}. {{caption}}",
+    "spoken": "{{name}}: ertesi sabah Recovery {{value}}. {{caption}}",
     "spokenNone": "{{name}}: {{caption}}",
-    "footer": "{{baseline}}. Geçmişindeki ortalamalar; nedenselliğin kanıtı değildir.",
     "caveat": "Geçmişindeki ortalamalar; nedenselliğin kanıtı değildir.",
-    "afterThis": "Bu antrenmandan sonraki Toparlanma",
+    "afterThis": "Bu antrenmandan sonraki Recovery",
     "bounceBack": "Tipik toparlanma",
-    "restDay": "Dinlenme günü Toparlanması",
-    "average": "Ortalama Toparlanma",
-    "spokenValue": "Ertesi sabah Toparlanma {{value}}",
-    "nextMorning": "Ertesi sabah Toparlanma"
+    "restDay": "Dinlenme günü Recovery'si",
+    "average": "Ortalama Recovery",
+    "spokenValue": "Ertesi sabah Recovery {{value}}",
+    "nextMorning": "Ertesi sabah Recovery"
   },
   "detected": {
     "spoken": "Algılanan aktivite, muhtemelen {{label}}, ortalama kalp atış hızı {{hr}} bpm, {{start}} - {{end}}. Kaydedilmiş bir antrenman değil.",
@@ -208,14 +200,14 @@
   },
   "menu": {
     "more": "Bu aktivite hakkında daha fazla",
-    "strainForDay": "Bu günün Günlük Yükü",
+    "strainForDay": "Bu günün Strain'i",
     "hrSettings": "Kalp atış hızı ayarları"
   },
   "glance": {
-    "ask": "Antrenman hakkında koça sor",
+    "ask": "Bu antrenmanı Coach'a sor",
     "analyzing": "Analiz ediliyor…",
-    "spokenText": "Koç: {{text}}. Bu antrenman hakkında koça sor.",
-    "spokenAnalyzing": "Koç bu antrenmanı analiz ediyor. Bunun hakkında koça sor."
+    "spokenText": "Coach: {{text}} Bu antrenmanı Coach'a sor.",
+    "spokenAnalyzing": "Coach bu antrenmanı analiz ediyor. Coach'a sor."
   },
   "stat": {
     "zones13": "Kalp atış hızı bölgeleri 1-3",
@@ -230,10 +222,10 @@
     "calories": "Kalori"
   },
   "coach": {
-    "rest": "Bugün vücudunun dinlenmeye ihtiyacı var. Günlük Yükünü {{low}} ile {{high}} arasında tut.",
-    "below_one": "Bugünkü hedefin {{range}}. Günlük Yükün {{strain}}; yaklaşık {{count}} dakika orta yoğunlukta aktivite seni hedef aralığına getirir.",
-    "below_other": "Bugünkü hedefin {{range}}. Günlük Yükün {{strain}}; yaklaşık {{count}} dakika orta yoğunlukta aktivite seni hedef aralığına getirir.",
-    "inside": "Bugünkü {{range}} hedef aralığındasın. Bundan sonra daha fazla yük, faydadan çok yükü artırır.",
+    "rest": "Bugün vücudunun dinlenmeye ihtiyacı var. Strain'ini {{low}} ile {{high}} arasında tut.",
+    "below_one": "Bugünkü hedefin {{range}}. Strain'in {{strain}}; yaklaşık {{count}} dakika orta yoğunlukta aktivite seni hedef aralığına getirir.",
+    "below_other": "Bugünkü hedefin {{range}}. Strain'in {{strain}}; yaklaşık {{count}} dakika orta yoğunlukta aktivite seni hedef aralığına getirir.",
+    "inside": "Bugünkü {{range}} hedef aralığındasın. Bundan sonra eklenen Strain, faydadan çok yük getirir.",
     "past": "Bugünkü hedefini aştın. Bu gece toparlanmak için uykuya öncelik ver."
   },
   "zoneNote": "Bölgeler maksimum kalp atış hızının yüzdesine göre belirlenir ({{maxHr}} bpm): 1. bölge %50'den, 5. bölge %90'dan başlar.",
@@ -250,11 +242,11 @@
     "easy_one": "1. ve 2. bölgelerde {{count}} dakika geçirdin; toparlanmana yardımcı olan hafif hareket.",
     "easy_other": "1. ve 2. bölgelerde {{count}} dakika geçirdin; toparlanmana yardımcı olan hafif hareket."
   },
-    "screen": {
-    "title": "Günlük Yük",
-    "prior30": "önceki 30 gün",
-    "todayVsPrior": "Bugün ve önceki 30 gün",
-    "exploreInsights": "Günlük Yük içgörülerini keşfet",
+  "screen": {
+    "title": "Strain",
+    "prior30": "30 günlük ort.",
+    "todayVsPrior": "Bugün / 30 günlük ort.",
+    "exploreInsights": "Eğilimi gör",
     "heartRate": "Kalp atış hızı",
     "explore": "Keşfet",
     "timeInZones": "Bölgelerde geçirilen süre",
@@ -262,16 +254,16 @@
     "noZonesToday": "Bugün henüz kalp atış hızı bölgeleri yok.",
     "noZonesDay": "Bu gün kalp atış hızı bölgeleri yok.",
     "noActivities": "Bu gün aktivite yok.",
-    "liveWorkout": "Canlı antrenman"
+    "liveWorkout": "Aktivite başlat"
   },
   "target": {
-    "label": "Günlük Yük hedefi",
+    "label": "Strain Target",
     "range": "{{low}} - {{high}}",
-    "spoken": "Günlük Yük hedefi {{low}} ile {{high}} arasında",
-    "spokenReason": "Günlük Yük hedefi: {{reason}}"
+    "spoken": "Strain Target {{low}} ile {{high}} arasında",
+    "spokenReason": "Strain Target: {{reason}}"
   },
   "weekly": {
-    "strain": "Günlük Yük",
+    "strain": "Strain",
     "zones13": "Kalp atış hızı bölgeleri 1-3",
     "zones45": "Kalp atış hızı bölgeleri 4-5",
     "steps": "Adımlar",
@@ -287,8 +279,8 @@
     "kindWalk": "Yürüyüşler",
     "kindStrength": "Kuvvet antrenmanları",
     "kindWorkout": "Antrenmanlar",
-    "recoveryCost": "Toparlanma maliyeti",
-    "empty": "Son bir ayda antrenman yok. Fitbit veya telefonunda kaydettiğin antrenmanlar senkronizasyondan sonra burada görünür.",
+    "recoveryCost": "Recovery maliyeti",
+    "empty": "Son bir ayda antrenman yok.",
     "showOlder": "Daha eski olanları göster",
     "noOlder": "Daha eski aktivite yok",
     "lastDays_one": "Son {{count}} gün",
@@ -296,10 +288,10 @@
     "statActivity_one": "Aktivite",
     "statActivity_other": "Aktiviteler",
     "statTime": "Süre",
-    "statAvgStrain": "Ort. Günlük Yük",
+    "statAvgStrain": "Ort. Strain",
     "steps": "{{value}} adım",
-    "dayStrain": "Günlük Yük <b>{{value}}</b>",
-    "noneToday": "Bugün henüz aktivite yok. Fitbit senkronizasyonundan sonra antrenmanlar burada görünür."
+    "dayStrain": "Day Strain <b>{{value}}</b>",
+    "noneToday": "Bugün henüz aktivite yok."
   },
   "activity": {
     "title": "Aktivite",
@@ -313,69 +305,15 @@
     "keyStats": "Temel istatistikler",
     "vsAverage": "30 günlük ortalamaya göre",
     "hrRecovery": "Kalp atış hızı toparlanması",
-    "recoveryCost": "Toparlanma maliyeti",
-    "heroStrain": "Aktivite yükü",
+    "recoveryCost": "Recovery maliyeti",
+    "heroStrain": "Aktivite Strain'i",
     "heroSteps": "Aktivite adımları",
     "heroDuration": "Süre",
     "spokenAverage": "Bu aktivite türünün 30 günlük ortalaması {{value}}",
-    "noHrBand": "Bileklik takılmadığı için bu aktivitede kalp atış hızı, bölgeler veya Günlük Yük yok.",
-    "noHrData": "Bu aktivitede kalp atış hızı, bölgeler veya Günlük Yük göstermek için yeterli kalp atış hızı verisi yok.",
-    "hrrNone": "Antrenman sonrasında yeterli kalp atış hızı verisi yok.",
-    "hrrNote": "Durdurduktan sonraki ilk 60 saniyedeki düşüş. Formda yetişkinlerde 20'nin üzeri tipiktir."
+    "noHrBand": "Bileklik takılmadığı için bu aktivitede kalp atış hızı, bölge veya Strain verisi yok.",
+    "noHrData": "Bu aktivitede kalp atış hızı, bölge veya Strain göstermek için yeterli kalp atış hızı verisi yok.",
+    "hrrNote": "Durdurduktan sonraki ilk 60 saniyedeki düşüş. Formda yetişkinlerde 20'nin üzeri tipiktir.",
+    "avgChip": "ort. {{value}}"
   },
-    "live": {
-    "title": "Canlı antrenman",
-    "infoTitle": "Canlı Antrenman hakkında",
-    "infoBody": "Bilekliğinin canlı kalp atış hızı üzerinden Günlük Yük Koçu. Antrenman yaptıkça Günlük Yük, Pulse'ın geri kalanında kullandığı aynı hesaplama yöntemiyle, bugünkü mevcut yükünden başlayarak artar. Koç bunu bugünkü Günlük Yük hedefinle ve kalp atış hızını bugünkü Toparlanmanın belirlediği aralıkla karşılaştırır: gün için hafif kaldığında daha fazla zorlamanı, hedef aralığına ulaştığında veya Toparlanmanın karşılayabileceğinden daha fazla yüklenmeye başladığında ise yavaşlamanı söyler. Buradaki hiçbir şey puanlarına kaydedilmez; antrenman Fitbit senkronize ettiğinde puanlarına dahil edilir.",
-    "dayStrain": "Günlük Yük",
-    "end": "Antrenmanı bitir",
-    "start": "Antrenmana başla",
-    "startAnother": "Başka bir antrenman başlat",
-    "done": "Tamam",
-    "haptics": "Titreşimli uyarılar",
-    "hapticsHint": "Zorlamak için bir titreşim, yavaşlamak için iki titreşim, hedefinde bir titreşim",
-    "recent": "Son canlı antrenmanlar",
-    "recentEmpty": "Burada koç eşliğinde yaptığın antrenmanlar bu telefonda özetlenir. Antrenmanın kendisi Fitbit tarafından puanlarına senkronize edilir.",
-    "guidanceSpoken": "{{title}}. {{body}}",
-    "elapsed": "Geçen süre",
-    "heartRate": "Kalp atış hızı",
-    "workout": "Antrenman",
-    "noReading": "ölçüm yok",
-    "beatsPerMinute": "Dakikada {{bpm}} atım",
-    "workoutStrainSpoken": "antrenman yükü yüzde {{value}}",
-    "now": "Şimdi",
-    "cellSpoken": "{{label}}: {{spoken}}",
-    "zoneSpoken": "{{zone}}. bölge: {{time}}",
-    "zoneSpokenCurrent": "{{zone}}. bölge, şu an: {{time}}",
-    "zoneShort": "B{{zone}}",
-    "belowZone1": "1. bölgenin altında",
-    "zone": "{{zone}}. bölge",
-    "waiting": "Kalp atışı bekleniyor",
-    "zoneWithBand": "{{zone}} · bugünkü aralık {{floor}}–{{ceiling}} bpm",
-    "today": "Bugün",
-    "readError": "Bugünkü puanlar okunamadı.",
-    "reading": "Bugünkü puanlar okunuyor…",
-    "targetLine": "Bugünkü hedef {{low}} - {{high}}.",
-    "noTarget": "Bugün henüz Günlük Yük hedefi yok: bunun için bugünkü Toparlanma gerekir. Koç yalnızca kalp atış hızı aralığını kullanır.",
-    "recoveryLine": "Toparlanma {{value}}%, koçun ne kadar zorlamana izin vereceğini belirler.",
-    "notSynced": "Bugünkü kalp atış hızı henüz senkronize olmadı; bu nedenle Günlük Yük bu antrenmandan başlayarak hesaplanır.",
-    "connect": "Bilekliğini bağla",
-    "connectBody": "Canlı Antrenman, bilekliğinin kalp atış hızını Bluetooth üzerinden gerektirir. Google Health'te Kalp atış hızını paylaş seçeneğini aç, ardından bağlan.",
-    "noHeartRate": "Henüz kalp atış hızı yok",
-    "workoutStrain": "Antrenman yükü",
-    "time": "Süre",
-    "avgMax": "{{avg}} ort. · {{max}} maks.",
-    "verdictPast": "Bugünkü hedefi aştın: bu gece uykuya öncelik ver.",
-    "verdictInside": "Bugünkü hedef aralığındasın.",
-    "verdictBelow": "Bugünkü hedefin {{value}} altında.",
-    "summary": "Antrenman özeti",
-    "rowSpoken": "{{label}}: {{value}}",
-    "to": "ile",
-    "timeInZones": "Bölgelerde geçirilen süre",
-    "keptOnPhone": "Bu telefonda saklanır; Fitbit antrenmanın kendisini puanlarına senkronize eder.",
-    "when": "{{day}}, {{time}}",
-    "recentSpoken": "{{when}}: {{duration}}, antrenman yükü yüzde {{value}}",
-    "recentLine": "{{duration}} · ort. {{bpm}} bpm",
-    "strain": "Günlük Yük"
-  }
+  "zoneNoteOwn": "Ayarlar › Profil'de belirlediğin kendi bölgelerin."
 }

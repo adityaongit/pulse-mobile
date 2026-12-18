@@ -1,12 +1,14 @@
 import { workoutRecorder } from "@/live/workoutRecorder";
 import { useEffect, useState, type ReactNode } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { vars } from "nativewind";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { todayIn } from "@/lib/url";
 import { LiveBleProvider } from "@/state/liveBle";
 import { LiveHrTicker } from "@/state/liveHr";
 import { ShellCalendarProvider } from "./shells/ShellStatus";
+import { usePureBlack } from "./theme";
 import { ToastHost } from "./Toast";
 
 /**
@@ -21,17 +23,25 @@ import { ToastHost } from "./Toast";
 export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => workoutRecorder.mount(), []);
   const [calendar] = useState(() => ({ today: todayIn() }));
+  // AMOLED black: global.css's `.pure-black` sets the black tokens for every view below. ROOT_VARS gives this view a
+  // variable from the first render, so NativeWind wraps it in its variable provider once and the class later only
+  // changes values; otherwise adding the class swaps the root view's type and remounts the app, losing the navigation
+  // context. It is a style, not a class: NativeWind drops a class's variable that no class reads.
+  const black = usePureBlack();
   return (
     <GestureHandlerRootView style={styles.root}>
-      <SafeAreaProvider>
-        <ShellCalendarProvider value={calendar}>
-          <LiveBleProvider>{children}</LiveBleProvider>
-          <ToastHost />
-          <LiveHrTicker />
-        </ShellCalendarProvider>
-      </SafeAreaProvider>
+      <View className={black ? "pure-black flex-1" : "flex-1"} style={ROOT_VARS}>
+        <SafeAreaProvider>
+          <ShellCalendarProvider value={calendar}>
+            <LiveBleProvider>{children}</LiveBleProvider>
+            <ToastHost />
+            <LiveHrTicker />
+          </ShellCalendarProvider>
+        </SafeAreaProvider>
+      </View>
     </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({ root: { flex: 1 } });
+const ROOT_VARS = vars({ "--ground-root": 1 });

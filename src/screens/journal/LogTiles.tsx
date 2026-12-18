@@ -27,13 +27,13 @@ export const ICON: Record<LogKind, LucideIcon> = {
 
 const moodLabel = (v: string) => [...MOODS, ...VALENCES].find(([k]) => k === v)?.[1];
 
-/** Each tile's figure for the day shown: a total, the latest reading, or nothing yet. */
+/** Each tile's figure for the day shown: a total or the latest reading. Nothing logged: no figure, on every tile alike. */
 function tileValue(k: LogKind, vm: LogVM): { value: string; sub?: string } | null {
   switch (k) {
     case "water":
-      return vm.water.total ? { value: quantityText(vm.water.total, "ml", "grouped") } : { value: i18n.t("journal:tiles.none") };
+      return vm.water.total ? { value: quantityText(vm.water.total, "ml", "grouped") } : null;
     case "food":
-      return vm.food.kcal ? { value: `${FORMATS.grouped(vm.food.kcal)} kcal` } : { value: i18n.t("journal:tiles.none") };
+      return vm.food.kcal ? { value: `${FORMATS.grouped(vm.food.kcal)} kcal` } : null;
     case "weight": {
       const w = vm.body.latest;
       return w ? { value: quantityText(w.kg, "kg", "decimal1"), sub: w.day === vm.day ? undefined : formatDay(w.day, DAY.monthDay) } : null;
@@ -45,7 +45,7 @@ function tileValue(k: LogKind, vm: LogVM): { value: string; sub?: string } | nul
       return m ? { value: moodLabel(m.moods[0] ?? m.valence ?? "") ?? i18n.t("journal:tiles.logged") } : null;
     }
     case "symptoms":
-      return { value: vm.symptoms.length ? i18n.t("journal:tiles.symptomsLogged", { count: vm.symptoms.length }) : i18n.t("journal:tiles.none") };
+      return vm.symptoms.length ? { value: i18n.t("journal:tiles.symptomsLogged", { count: vm.symptoms.length }) } : null;
     default:
       return null;
   }

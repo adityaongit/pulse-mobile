@@ -39,7 +39,7 @@
     "lessSleep_many": "Ton sommeil était {{band}}. Tu as dormi {{count}} de minutes de moins que ton besoin ; une nuit plus tôt aide.",
     "lessSleep_other": "Ton sommeil était {{band}}. Tu as dormi {{count}} minutes de moins que ton besoin ; une nuit plus tôt aide.",
     "onTrack": "Ton sommeil était {{band}}. Tu as gardé ton rythme habituel et dormi presque autant que ton besoin.",
-    "explore": "Explore tes analyses de sommeil"
+    "explore": "Voir la tendance"
   },
   "cards": {
     "lastNight": "Sommeil de cette nuit",
@@ -57,7 +57,7 @@
     "recentStrain": "Strain récent",
     "sleepDebt": "Sleep Debt",
     "naps": "Siestes",
-    "priorAverage": "Moyenne des 30 nuits précédentes : {{value}}%"
+    "priorAverage": "Moy. 30 jours {{value}}%"
   },
   "consistency": {
     "optimal": "Heure de coucher/lever optimale",
@@ -84,17 +84,8 @@
   },
   "weekly": {
     "sleep": "Sleep Performance",
-    "hours": "Heures vs besoin (heures)",
     "hoursNeed": "Heures vs besoin (%)",
-    "restorative": "Sommeil réparateur",
-    "consistency": "Sleep Consistency",
-    "timeInBed": "Temps au lit",
-    "efficiency": "Efficacité du sommeil"
-  },
-  "skeleton": {
-    "healthyMinimum": "Minimum sain",
-    "recentStrain": "Strain récent",
-    "sleepDebt": "Sleep Debt"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Sieste",
@@ -104,10 +95,11 @@
     "activityStrain": "Strain de l’activité",
     "duration": "Durée",
     "keyStats": "Statistiques clés",
-    "vs30": "vs moyenne sur 30 jours",
+    "vs30": "vs moy. sur 30 jours",
     "avgHr": "FC moy.",
     "maxHr": "FC max.",
     "calories": "Calories brûlées",
     "hrr": "Récupération de la fréquence cardiaque"
-  }
+  },
+  "seeAllTrends": "Voir toutes les tendances"
 }

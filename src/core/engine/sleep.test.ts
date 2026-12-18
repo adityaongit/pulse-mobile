@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoSleepGoal, continuityFactor, defaultSleepGoal, hrDip, sleepBank, sleepConsistency, sleepNeeded, sleepScore, sleepTargets, stageSums, tonightNeeded, type SleepSeg } from "./sleep";
+import { autoSleepGoal, continuityFactor, defaultSleepGoal, hrDip, sleepBank, sleepConsistency, sleepNeeded, sleepScore, sleepTargets, stageSums, strainNeedS, tonightNeeded, type SleepSeg } from "./sleep";
 
 const H = 3600;
 /** Consecutive segments from [stage, hours] pairs, from t = 0. */
@@ -78,19 +78,34 @@ describe("Sleep Bank", () => {
 });
 
 describe("Sleep Needed", () => {
-  it("goal, plus 2 % per SD of yesterday's strain above the mean, plus a quarter of the debt", () => {
-    const n = sleepNeeded(7.5, 60, [40, 50, 60], -120);
-    const z = (60 - 50) / Math.sqrt(200 / 3);
-    expect(n.strainS).toBeCloseTo(27000 * 0.02 * z);
-    expect(n.debtS).toBe(1800);
-    expect(n.needS).toBeCloseTo(27000 + n.strainS + 1800);
-    expect(sleepNeeded(7.5, 30, [40, 50, 60], 60)).toEqual({ goalS: 27000, strainS: 0, debtS: 0, needS: 27000 });
+  it("WHOOP's strain sigmoid: the day's absolute strain, up to 1.7 h (fix 19)", () => {
+    expect(strainNeedS(null)).toBe(0);
+    expect(strainNeedS(0) / 60).toBeCloseTo(0.79, 2);
+    expect(strainNeedS(74.8) / 60).toBeCloseTo(41.69, 1);
+    expect(strainNeedS(80) / 60).toBeCloseTo(49.54, 1);
+    expect(strainNeedS(100) / 60).toBeCloseTo(77.34, 1);
+    expect(strainNeedS(80)).toBeGreaterThan(strainNeedS(60));
+  });
+  it("repays half the bank, at most an hour; a surplus never lowers the need", () => {
+    expect(sleepNeeded(7.5, 60, 0).debtS).toBe(0);
+    expect(sleepNeeded(7.5, 60, -30).debtS).toBe(15 * 60);
+    expect(sleepNeeded(7.5, 60, -90).debtS).toBe(45 * 60);
+    expect(sleepNeeded(7.5, 60, -120).debtS).toBe(60 * 60);
+    expect(sleepNeeded(7.5, 60, -500).debtS).toBe(60 * 60);
+  });
+  it("a hard day asks for about 50 more minutes, and the need stays in 6.5–11 h", () => {
+    const easy = sleepNeeded(7.5, 20, 0);
+    const hard = sleepNeeded(7.5, 80, 0);
+    expect((hard.strainS - easy.strainS) / 60).toBeCloseTo(46.97, 1);
+    expect(hard.needS).toBeCloseTo(27000 + hard.strainS + hard.debtS);
+    expect(sleepNeeded(12, 100, -500).needS).toBe(11 * 3600);
+    expect(sleepNeeded(4, null, 0).needS).toBe(6.5 * 3600);
   });
   it("tonight adds the usual efficiency loss and time to fall asleep, each at most an hour", () => {
-    const t = tonightNeeded(sleepNeeded(7.5, null, [], 0), [90], [15]);
+    const t = tonightNeeded(sleepNeeded(7.5, null, 0), [90], [15]);
     expect(t.effS).toBeCloseTo(3000);
     expect(t.latS).toBe(900);
-    expect(tonightNeeded(sleepNeeded(7.5, null, [], 0), [50], [120])).toMatchObject({ effS: 3600, latS: 3600 });
+    expect(tonightNeeded(sleepNeeded(7.5, null, 0), [50], [120])).toMatchObject({ effS: 3600, latS: 3600 });
   });
 });
 

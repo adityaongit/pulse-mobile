@@ -45,7 +45,7 @@ const SPEC: Record<WidgetKey, { unit: string; href: string; color: string; perce
   calories: { unit: "kcal", href: "pulse://metric/calories", color: LIGHT.warning },
   hrv: { unit: "ms", href: "pulse://metric/hrv", color: LIGHT["recovery-green"], decimal: true },
   rhr: { unit: "bpm", href: "pulse://metric/rhr", color: LIGHT["recovery-blue"] },
-  heart_rate: { unit: "bpm", href: "pulse://health/heart-rate", color: LIGHT["recovery-red"] },
+  heart_rate: { unit: "bpm", href: "pulse://health/monitor", color: LIGHT["recovery-red"] },
   stress: { unit: "", href: "pulse://health/stress", color: LIGHT.warning },
 };
 

@@ -1,39 +1,38 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { cloneElement, Fragment, isValidElement, useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { STRESS_WORD } from "@/lib/bands";
-import { cardInfo } from "@/ui/shells/cardInfo";
-import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Plus, Sun, TriangleAlert } from "lucide-react-native";
+import { CalendarRange, Check, ChevronRight, CircleAlert, Info, Lightbulb, Maximize2, Moon, Pencil, Sun, TriangleAlert } from "lucide-react-native";
 import { isDashboardKey } from "@/lib/dashboard";
 import { dashboardChoice } from "@/actions/dashboard";
+import { homeLayout } from "@/actions/homeLayout";
+import type { HomeLayout, HomeModule } from "@/lib/homeLayout";
 import type { QueryCtx } from "@/queries/ctx";
 import { addDays } from "@/lib/time";
-import { clock, DAY, formatDay, formatValue, MISSING, rangeLabel } from "@/lib/format";
-import { reasonCopy } from "@/lib/reasons";
-import { activityHref, dayHref, napHref } from "@/lib/url";
+import { clock, DAY, formatDay, formatValue, rangeLabel } from "@/lib/format";
+import { activityHref, dayHref, napHref, stepDay } from "@/lib/url";
 import { getHome } from "@/queries/home";
 import { dashboardKeys, getHomeDashboard, type HomeDashboard } from "@/queries/homeExtras";
 import type { HomeVM, KeyStat, StressLevel } from "@/queries/types";
 import { Wordmark } from "@/ui/brand";
-import { EnergyBankChart } from "@/ui/charts/EnergyBankChart";
+import { ShareButton } from "@/ui/share/ShareButton";
+import { EnergySummary } from "@/screens/health/EnergySummary";
 import { StrainRecoveryChart } from "@/ui/charts/StrainRecoveryChart";
 import { StressChart } from "@/ui/charts/StressChart";
 import { cn } from "@/ui/cn";
-import { CARD_BUTTON, CARD_CLASS, CardFill, SECONDARY_ROW, useCardStyle } from "@/ui/Card";
+import { CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
 import { Icon } from "@/ui/Icon";
 import { ActivityCard } from "@/ui/metrics/ActivityCard";
 import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
-import { CAPTION, LABEL } from "@/ui/metrics/primitives";
+import { LABEL } from "@/ui/metrics/primitives";
 import { ReasonPlaceholder } from "@/ui/metrics/ReasonPlaceholder";
 import { ScoreDial } from "@/ui/metrics/ScoreDial";
 import { SleepCard } from "@/ui/metrics/SleepCard";
-import { TickScale } from "@/ui/metrics/TickScale";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { InfoCardTrigger } from "@/ui/shells/InfoButton";
 import { InfoDialog } from "@/ui/shells/InfoDialog";
-import { MetricState } from "@/ui/shells/MetricState";
 import { HeaderSentinel, PageShell } from "@/ui/shells/PageShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { useSelectedDay } from "@/ui/shells/DateSwitcher";
@@ -41,12 +40,10 @@ import { useShellCalendar, useShellSync } from "@/ui/shells/ShellStatus";
 import { Text } from "@/ui/Text";
 import { ring } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
-import { ADD_ACTIVITY_INFO, ENERGY_INFO, STRAIN_RECOVERY_INFO, TONIGHT_INFO } from "../_lib/info";
-import { energySeries, statProps, stressSeries } from "../_lib/view";
-import { getMore } from "@/queries/settings";
+import { ENERGY_INFO, STRAIN_RECOVERY_INFO, TONIGHT_INFO } from "../_lib/info";
+import { statProps, stressSeries } from "../_lib/view";
 import { HEALTH_KEY, healthQuery } from "../health/HealthScreen";
 import { journalKey, journalQuery } from "../journal/query";
-import { MORE_KEY } from "../more/MoreScreen";
 import { recoveryKey, recoveryQuery } from "../recovery/RecoveryScreen";
 import { sleepKey, sleepQuery } from "../sleep/SleepScreen";
 import { strainKey, strainQuery } from "../strain/StrainScreen";
@@ -57,8 +54,8 @@ import { DetectedRow } from "../activity/ActivityCost";
 import { HeartRateTile } from "./HeartRateTile";
 import { HomeInsight } from "./HomeInsight";
 import { HomeSkeleton } from "./HomeSkeleton";
-import { CardButtonContent, CardButtonLink, GradientBanner, IconLink } from "./parts";
-import { RecordedActivityCard, StartActivityButton, useRecordedRows } from "./RecordedActivities";
+import { CardButtonLink, GradientBanner, IconLink } from "./parts";
+import { RecordedActivityCard, StartActivityButton, useRecordedRows, type RecordedRow } from "./RecordedActivities";
 import { PlusKey } from "./PlusMenu";
 import { TonightPlan } from "./TonightPlan";
 import { push } from "@/ui/navigate";
@@ -84,13 +81,15 @@ const noBandInfo = () => ({
 });
 
 const go = (href: string) => push(href);
+/** Modules that open with their own heading (or the week's banner): 32 px above them, 12 px above the cards between. */
+const SPACED: ReadonlySet<HomeModule> = new Set(["myDay", "dashboard", "weekReview"]);
 
 /** halo's Home with My Dashboard from Pulse's catalogue (src/queries/homeExtras.ts) and the stress tile's line. */
-type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"] };
+type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"]; layout: HomeLayout };
 const homeQuery = (d: string) => async (ctx: QueryCtx): Promise<HomePageVM> => {
-  const chosen = await dashboardChoice();
+  const [chosen, layout] = await Promise.all([dashboardChoice(), homeLayout()]);
   const [vm, dash] = await Promise.all([getHome(d, ctx), getHomeDashboard(d, ctx, chosen)]);
-  return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart };
+  return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart, layout };
 };
 const homeKey = (d: string) => ["home", d] as const;
 
@@ -120,7 +119,6 @@ export function HomeScreen() {
         { query: strainQuery(), key: strainKey() },
         { query: healthQuery, key: HEALTH_KEY },
         { query: journalQuery(), key: journalKey() },
-        { query: getMore, key: MORE_KEY },
         ...steps,
       ]);
     }, [day, today, ready]),
@@ -135,14 +133,77 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   const { dials } = vm;
   const { c } = useTheme();
   const { t } = useTranslation("home");
+  const { firstDay } = useShellCalendar();
+  const [, setDay] = useSelectedDay();
+  // Swiping steps the day as the date pill's chevrons do, stopping at the first day and today.
+  const onSwipe = (dir: -1 | 1) => {
+    const next = stepDay(d, dir, today, firstDay);
+    if (next !== d) setDay(next);
+  };
   const dashboardKeysShown = useMemo(() => vm.keyStats.map((s) => s.key).filter(isDashboardKey), [vm.keyStats]);
   const imported = useMemo(() => vm.activities.items.flatMap((it) => (it.kind === "activity" ? [{ id: it.id, start: it.start, end: it.end }] : [])), [vm.activities.items]);
   const recorded = useRecordedRows(d, timeZone, imported);
+
+  // Home's blocks under the dials, keyed as Edit Home stores them; null where the day has nothing to show.
+  const modules: Record<HomeModule, ReactNode> = {
+    alert: vm.monitorAlert && <MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} />,
+    heartRate: vm.isToday && <HeartRateTile phoneOnly={!!vm.phone} />,
+    monitor: vm.phone ? (
+      <PhoneActivity stats={vm.phone} link={{ d, today }} />
+    ) : (
+      <View className="flex-row gap-3">
+        <View className="min-w-0 flex-1 flex-row"><MonitorCard vm={vm} href={at("/health/monitor")} /></View>
+        <View className="min-w-0 flex-1 flex-row"><StressCard vm={vm} href={at("/health/stress")} timeZone={timeZone} /></View>
+      </View>
+    ),
+    insights: vm.insights.length > 0 && <HomeInsight day={d} items={vm.insights.map((it) => ({ ...it, href: at(it.href) }))} />,
+    myDay: (
+      <SectionShell variant="section" title={t("section.myDay")} action={<PlusKey label={vm.isToday ? t("add.today") : t("add.day", { day: formatDay(d, DAY.short) })} />}>
+        <View className="gap-3">
+          {vm.outlook && <DayBanner outlook={vm.outlook} />}
+          <ActivitiesCard vm={vm} recorded={recorded} at={at} timeZone={timeZone} />
+        </View>
+      </SectionShell>
+    ),
+    // Tonight's sleep and Energy Bank stay off Home until they have a value: a card that only holds a reason is noise.
+    tonight: vm.isToday && vm.tonight.value && (
+      <SectionShell variant="card" title={t("section.tonight")} info={TONIGHT_INFO} fill action={<IconLink href={at("/sleep?section=planner")} label={t("tonight.openPlanner")} icon={ChevronRight} />}>
+        <TonightPlan plan={vm.tonight.value} timeZone={timeZone} />
+      </SectionShell>
+    ),
+    journal: <JournalWeek vm={vm} at={at} />,
+    energy: vm.energyBank.value && <EnergyCard eb={vm.energyBank.value} timeZone={timeZone} href={at("/health/energy")} />,
+    dashboard: (
+      <SectionShell variant="section" title={t("section.myDashboard")} action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}>
+        <View accessibilityRole="list" className="gap-2">
+          {vm.keyStats.map((s) =>
+            s.key === "stress" ? <StressTile key={s.key} vm={vm} href={at("/health/stress")} timeZone={timeZone} /> : <KeyStatRow key={s.key} variant="card" {...statProps(s, { d, today })} />,
+          )}
+        </View>
+      </SectionShell>
+    ),
+    // One point cannot show a trend.
+    strainRecovery: vm.strainRecovery.filter((p) => p.strain !== null || p.recovery !== null).length >= 2 && (
+      <SectionShell variant="card" title={t("section.strainRecovery")} info={STRAIN_RECOVERY_INFO} fill>
+        <StrainRecoveryChart points={vm.strainRecovery} today={d} />
+      </SectionShell>
+    ),
+    weekReview: vm.weeklyTeaser && (
+      <GradientBanner from={c["banner-from"]} to={c["banner-to"]} role="link" onPress={() => go(`/reports/${vm.weeklyTeaser!.period}`)}>
+        <Icon icon={CalendarRange} size={22} tone="foreground" strokeWidth={1.5} />
+        <Text className="min-w-0 flex-1 text-base font-semibold leading-[22px]">{t("section.weekReview")}</Text>
+        <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}</Text>
+        <Icon icon={ChevronRight} size={20} tone="foreground-secondary" strokeWidth={1.75} />
+      </GradientBanner>
+    ),
+  };
+  const placed = vm.layout.order.filter((k) => !vm.layout.hidden.includes(k) && modules[k]).map((key) => ({ key, node: modules[key] }));
 
   return (
     <PageShell
       title={t("title")}
       layout="home"
+      onSwipe={onSwipe}
       rings={{
         sleep: { value: dials.sleep.value, href: at("/sleep") },
         recovery: { value: dials.recovery.value, href: at("/recovery") },
@@ -152,8 +213,22 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         top: (
           <View className="-mt-2">
             <View className="gap-3">
-              <View accessibilityElementsHidden className="items-center">
-                <Wordmark height={17} tone="foreground-secondary" />
+              {/* The wordmark centred, the share icon at the row's right end (the reference app's Home). */}
+              <View className="items-center justify-center">
+                <View accessibilityElementsHidden>
+                  <Wordmark height={17} tone="foreground-secondary" />
+                </View>
+                {(dials.sleep.value ?? dials.recovery.value ?? dials.strain.value) !== null && (
+                  <View className="absolute -right-3" style={{ top: (17 - 44) / 2 }}>
+                    <ShareButton variant="inline" title={t("share.title")} heading={t("share.title")} date={formatDay(d, DAY.short)}>
+                      <View className="w-full flex-row items-start justify-around">
+                        <View className="flex-1 items-center"><ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} /></View>
+                        <View className="flex-1 items-center"><ScoreDial variant="recovery" size="md" value={dials.recovery.value} reason={dials.recovery.reason} nightsLeft={dials.recovery.nightsLeft} /></View>
+                        <View className="flex-1 items-center"><ScoreDial variant="strain" size="md" value={dials.strain.value} reason={dials.strain.reason} target={dials.strainTarget} /></View>
+                      </View>
+                    </ShareButton>
+                  </View>
+                )}
               </View>
               <FirstSync />
               {/* No provisional or other tags under the dials, as WHOOP's Home (owner, 2026-10-13); the dials' own pages show them. */}
@@ -189,101 +264,52 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
           </View>
         ),
         main: (
-          <View className="gap-8">
-            <View className="-mt-2 gap-6">
-              {vm.isToday && <HeartRateTile phoneOnly={!!vm.phone} />}
-              {vm.phone ? (
-                <PhoneActivity stats={vm.phone} link={{ d, today }} />
+          <View>
+            {placed.map(({ key, node }, i) => {
+              // A module with its own heading (My Day, My Dashboard) or the week banner sits 32 px from the one above;
+              // the cards that follow it read as part of it, 12 px apart, as when Home's order was fixed.
+              // The vitals alert stands apart: 24 px below it, as when it sat above the modules.
+              const space = i === 0 ? undefined : SPACED.has(key) || (key === "monitor" && vm.phone) ? "mt-8" : placed[i - 1].key === "alert" ? "mt-6" : "mt-3";
+              // The insights stack can dismiss itself to nothing: it takes the spacing, so no empty margin stays behind.
+              return key === "insights" && isValidElement<{ className?: string }>(node) ? (
+                <Fragment key={key}>{cloneElement(node, { className: space })}</Fragment>
               ) : (
-                <View className="flex-row gap-3">
-                  <View className="min-w-0 flex-1 flex-row"><MonitorCard vm={vm} href={at("/health/monitor")} /></View>
-                  <View className="min-w-0 flex-1 flex-row"><StressCard vm={vm} href={at("/health/stress")} timeZone={timeZone} /></View>
-                </View>
-              )}
-              {vm.insights.length > 0 && <HomeInsight day={d} items={vm.insights} />}
-              {vm.monitorAlert && <MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} />}
-            </View>
-            <SectionShell variant="section" title={t("section.myDay")} action={<PlusKey label={vm.isToday ? t("add.today") : t("add.day", { day: formatDay(d, DAY.short) })} />}>
-              <View className="gap-3">
-                {vm.outlook && <DayBanner outlook={vm.outlook} />}
-                <SectionShell variant="card" title={vm.activities.title} info={vm.isToday ? false : cardInfo("Activities")} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
-                  {vm.activities.items.length || vm.activities.detected.length || recorded.length ? (
-                    <View className="gap-1.5">
-                      {/* Imported and recorded activities in one list, newest first, as the import orders its own. */}
-                      {[
-                        ...vm.activities.items.map((it) => ({ start: it.start, key: it.id, node:
-                          it.kind === "activity" ? (
-                            <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
-                          ) : (
-                            <SleepCard key={it.id} kind={it.kind} minutes={it.minutes} start={it.start} end={it.end} href={it.kind === "nap" ? napHref(it.id) : at("/sleep")} timeZone={timeZone} />
-                          ) })),
-                        ...recorded.map((row) => ({ start: row.start, key: row.session.id, node: <RecordedActivityCard key={row.session.id} row={row} timeZone={timeZone} /> })),
-                      ].sort((a, b) => b.start - a.start).map((row) => row.node)}
-                      {vm.activities.detected.map((it) => <DetectedRow key={`detected-${it.start}`} item={it} timeZone={timeZone} />)}
-                    </View>
-                  ) : (
-                    <EmptyState body={vm.isToday ? t("activities.emptyToday") : t("activities.emptyDay")} />
-                  )}
-                  {/* Add explains importing from Google; Start records one live on the phone (WHOOP's pair of buttons). */}
-                  <View className="mt-3 flex-row gap-3">
-                    <View className="min-w-0 flex-1">
-                      <InfoCardTrigger info={ADD_ACTIVITY_INFO} activeScale={0.96} className={vm.isToday ? `${CARD_BUTTON} px-3` : CARD_BUTTON}>
-                        <CardButtonContent icon={Plus} label={t("activities.add")} compact={vm.isToday} />
-                      </InfoCardTrigger>
-                    </View>
-                    {vm.isToday && <StartActivityButton />}
-                  </View>
-                </SectionShell>
-                {vm.isToday && (
-                  <SectionShell variant="card" title={t("section.tonight")} info={TONIGHT_INFO} fill action={<IconLink href={at("/sleep?section=planner")} label={t("tonight.openPlanner")} icon={ChevronRight} />}>
-                    <MetricState
-                      metric={vm.tonight}
-                      skeleton={null}
-                      renderReason={(r, meta) => (
-                        <View className="my-auto">
-                          <ReasonPlaceholder reason={r} nightsLeft={meta.nightsLeft} size="md" copy={r === "calibrating" ? t("noBand.plannerNeeds") : undefined} />
-                        </View>
-                      )}
-                    >
-                      {(plan) => <TonightPlan plan={plan} timeZone={timeZone} />}
-                    </MetricState>
-                  </SectionShell>
-                )}
-                <JournalWeek vm={vm} at={at} />
-                <EnergyCard vm={vm} timeZone={timeZone} />
-              </View>
-            </SectionShell>
+                <View key={key} className={space}>{node}</View>
+              );
+            })}
           </View>
         ),
-        aside: (
-          <SectionShell
-            variant="section"
-            title={t("section.myDashboard")}
-            action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}
-          >
-            <View accessibilityRole="list" className="gap-2">
-              {vm.keyStats.map((s) =>
-                s.key === "stress" ? <StressTile key={s.key} vm={vm} href={at("/health/stress")} timeZone={timeZone} /> : <KeyStatRow key={s.key} variant="card" {...statProps(s, { d, today })} />,
-              )}
-            </View>
-            {/* One point cannot show a trend. */}
-            {vm.strainRecovery.filter((p) => p.strain !== null || p.recovery !== null).length >= 2 && (
-              <SectionShell variant="card" title={t("section.strainRecovery")} info={STRAIN_RECOVERY_INFO} fill className="mt-3">
-                <StrainRecoveryChart points={vm.strainRecovery} today={d} />
-              </SectionShell>
-            )}
-          </SectionShell>
-        ),
-        bottom: vm.weeklyTeaser && (
-          <GradientBanner from={c["banner-from"]} to={c["banner-to"]} role="link" onPress={() => go(`/reports/${vm.weeklyTeaser!.period}`)}>
-            <Icon icon={CalendarRange} size={22} tone="foreground" strokeWidth={1.5} />
-            <Text className="min-w-0 flex-1 text-base font-semibold leading-[22px]">{t("section.weekReview")}</Text>
-            <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}</Text>
-            <Icon icon={ChevronRight} size={20} tone="foreground-secondary" strokeWidth={1.75} />
-          </GradientBanner>
-        ),
+        bottom: <CardButtonLink href="/edit-home" icon={Pencil} label={t("layout.edit")} />,
       }}
     />
+  );
+}
+
+/** My Day's activities: imported and recorded ones in one list, newest first, then Start. */
+function ActivitiesCard({ vm, recorded, at, timeZone }: { vm: HomePageVM; recorded: RecordedRow[]; at: (href: string) => string; timeZone: string }) {
+  const { t } = useTranslation("home");
+  return (
+    <SectionShell variant="card" title={vm.activities.title} info={false} action={<IconLink href="/activities" label={t("activities.all")} icon={Maximize2} />}>
+      {vm.activities.items.length || vm.activities.detected.length || recorded.length ? (
+        <View className="gap-1.5">
+          {/* Imported and recorded activities in one list, newest first, as the import orders its own. */}
+          {[
+            ...vm.activities.items.map((it) => ({ start: it.start, key: it.id, node:
+              it.kind === "activity" ? (
+                <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
+              ) : (
+                <SleepCard key={it.id} kind={it.kind} minutes={it.minutes} start={it.start} end={it.end} href={it.kind === "nap" ? napHref(it.id) : at("/sleep")} timeZone={timeZone} />
+              ) })),
+            ...recorded.map((row) => ({ start: row.start, key: row.session.id, node: <RecordedActivityCard key={row.session.id} row={row} timeZone={timeZone} /> })),
+          ].sort((a, b) => b.start - a.start).map((row) => row.node)}
+          {vm.activities.detected.map((it) => <DetectedRow key={`detected-${it.start}`} item={it} timeZone={timeZone} />)}
+        </View>
+      ) : (
+        <EmptyState body={vm.isToday ? t("activities.emptyToday") : t("activities.emptyDay")} />
+      )}
+      {/* Start records one live on the phone; imported workouts arrive with the sync. */}
+      {vm.isToday && <StartActivityButton className="mt-3" />}
+    </SectionShell>
   );
 }
 
@@ -373,7 +399,7 @@ function PhoneActivity({ stats, link }: { stats: KeyStat[]; link: { d: string; t
   const rows: KeyStat[][] = [];
   for (let i = 0; i < rest.length; i += 2) rows.push(rest.slice(i, i + 2));
   return (
-    <SectionShell variant="section" title={t("section.fromPhone")} aside={t("section.vsAverage")}>
+    <SectionShell variant="section" title={t("section.fromPhone")}>
       <View accessibilityRole="list" className="gap-3">
         {wide && <KeyStatRow variant="tile" {...statProps(stats[0], link)} wide />}
         {rows.map((row) => (
@@ -401,7 +427,10 @@ function MonitorLine({ chip, chipClass, top, topClass, bottom }: { chip: ReactNo
   );
 }
 
-const NO_READING_CHIP = <Text className="font-numeric text-base font-bold text-muted-foreground">{MISSING}</Text>;
+/** A card with nothing to judge: one short line, no "--" chip. */
+function EmptyLine({ text }: { text: string }) {
+  return <Text className="my-auto text-[13px] font-medium leading-5 text-muted-foreground">{text}</Text>;
+}
 
 function MonitorCard({ vm, href }: { vm: HomePageVM; href: string }) {
   const { t } = useTranslation("home");
@@ -410,7 +439,7 @@ function MonitorCard({ vm, href }: { vm: HomePageVM; href: string }) {
     <SectionShell variant="card" title={t("monitor.title")} info={false} href={href} fill>
       {m.value === null || m.value.inRange + m.value.flagged === 0 ? (
         // No vital judged yet (no readings, or every baseline still calibrating): never "Within range".
-        <MonitorLine chip={NO_READING_CHIP} chipClass="bg-secondary" top={t("monitor.noReadings")} topClass="text-foreground-secondary" bottom={reasonCopy(m.value === null ? m.reason : "calibrating").short} />
+        <EmptyLine text={t("monitor.noReadings")} />
       ) : m.value.flagged === 0 ? (
         <MonitorLine chip={<Icon icon={Check} size={16} tone="optimal-text" strokeWidth={2.5} />} chipClass="bg-optimal/15" top={t("monitor.withinRange")} topClass="text-optimal-text" bottom={t("monitor.ofMetrics", { n: m.value.inRange, total: m.value.total })} />
       ) : (
@@ -428,7 +457,7 @@ function StressCard({ vm, href, timeZone }: { vm: HomePageVM; href: string; time
   if (s.value === null)
     return (
       <SectionShell variant="card" title={t("stress.title")} info={false} href={href} fill>
-        <MonitorLine chip={NO_READING_CHIP} chipClass="bg-secondary" top={s.reason === "band_not_worn" ? t("stress.notWorn") : t("stress.noneScored")} topClass="text-foreground-secondary" bottom={vm.isToday ? t("stress.today") : t("stress.thisDay")} />
+        <EmptyLine text={s.reason === "band_not_worn" ? t("stress.notWorn") : t("stress.noneScored")} />
       </SectionShell>
     );
   const tone = STRESS_TONE[s.value.level];
@@ -472,64 +501,13 @@ function StressTile({ vm, href, timeZone }: { vm: HomePageVM; href: string; time
   );
 }
 
-function EnergyCard({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
+function EnergyCard({ eb, timeZone, href }: { eb: NonNullable<HomeVM["energyBank"]["value"]>; timeZone: string; href: string }) {
   const { t } = useTranslation("home");
-  const e = vm.energyBank;
+  // The whole card opens Energy Bank's page (the drains, what charged it); the card is the summary.
   return (
-    <SectionShell variant="card" title={t("section.energyBank")} info={ENERGY_INFO} fill>
-      <MetricState
-        metric={e}
-        skeleton={null}
-        renderReason={(r, meta) => (
-          // Centred when the card is stretched beside Tonight's sleep, never pinned to the top of an empty card.
-          <View className="my-auto">
-            <ReasonPlaceholder reason={r} nightsLeft={meta.nightsLeft} size="md" />
-          </View>
-        )}
-      >
-        {(eb) => <EnergyBody eb={eb} timeZone={timeZone} />}
-      </MetricState>
+    <SectionShell variant="card" title={t("section.energyBank")} info={ENERGY_INFO} fill href={href}>
+      <EnergySummary eb={eb} timeZone={timeZone} chart fill />
     </SectionShell>
-  );
-}
-
-function EnergyBody({ eb, timeZone }: { eb: NonNullable<HomeVM["energyBank"]["value"]>; timeZone: string }) {
-  const { t } = useTranslation("home");
-  const metric = useMemo(() => ({ value: energySeries(eb), reason: null, provisional: false }), [eb]);
-  const drains = useMemo(() => [...(metric.value.drains ?? [])].sort((a, b) => b.amount - a.amount).slice(0, 3).sort((a, b) => a.t - b.t), [metric]);
-  return (
-    <View className="flex-1 gap-4">
-      <View className="gap-1.5">
-        <TickScale variant="meter" label={t("energy.label")} metric={{ value: eb.current, reason: null, provisional: false }} min={0} max={100} format="int" unit="%" />
-        <Text className={CAPTION}>
-          <Trans t={t} i18nKey="energy.wokeAt" values={{ time: clock(eb.startAt, timeZone), level: formatValue("int", eb.startLevel) }} components={{ t: NUM }} />
-        </Text>
-      </View>
-      <EnergyBankChart data={metric} />
-      <View className="mt-auto flex-row gap-3">
-        <MiniStat label={t("energy.charged")} value={formatValue("signedInt", eb.charged)} className="text-optimal-text" />
-        <MiniStat label={t("energy.drained")} value={formatValue("signedInt", eb.drained)} className="text-warning-text" />
-      </View>
-      {/* The chart's dots, in time order. */}
-      {drains.length > 0 && (
-        <View accessibilityRole="list" className="gap-1">
-          {drains.map((dr) => (
-            <Text key={dr.t} className="text-xs font-medium leading-4 text-foreground-secondary">
-              <Trans t={t} i18nKey="energy.drainAt" values={{ label: dr.label, time: clock(dr.t, timeZone), amount: formatValue("signedInt", -Math.abs(dr.amount)) }} components={{ t: NUM }} />
-            </Text>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
-
-function MiniStat({ label, value, className }: { label: string; value: string; className: string }) {
-  return (
-    <View className={cn(SECONDARY_ROW, "flex-1 p-3")}>
-      <Text className={cn(LABEL, "text-muted-foreground")}>{label}</Text>
-      <Text className={cn("mt-1 font-numeric text-xl font-bold leading-6 tabular-nums", className)}>{value}</Text>
-    </View>
   );
 }
 

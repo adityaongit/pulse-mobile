@@ -47,7 +47,7 @@ describe("stored heart rate", () => {
   it("keeps the sample time separate from sync time, and leaves missing minutes as gaps", () => {
     const latest = { ts: now - 8 * 60, bpm: 84 };
     const metric = heartRateMetric({ latest, samples: [{ ts: latest.ts - 29 * 60, bpm: 70 }, latest] }, now);
-    expect(metric).toMatchObject({ value: 84, display: "84", unit: "bpm", observedAt: latest.ts, href: "pulse://health/heart-rate" });
+    expect(metric).toMatchObject({ value: 84, display: "84", unit: "bpm", observedAt: latest.ts, href: "pulse://health/monitor" });
     expect(metric.trend).toHaveLength(30);
     expect(metric.trend?.at(-1)).toBe(84);
     expect(metric.trend?.[10]).toBeNull();

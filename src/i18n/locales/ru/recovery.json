@@ -1,9 +1,9 @@
 {
   "title": "Recovery",
   "loadError": "Не удалось загрузить экран.",
-  "legendPeriod": "последние 30 дней",
-  "legendSkeleton": "Сегодня и последние 30 дней",
-  "exploreInsights": "Изучи выводы о Recovery",
+  "legendPeriod": "среднее за 30 дней",
+  "legendSkeleton": "Сегодня и среднее за 30 дней",
+  "exploreInsights": "Посмотреть тренд",
   "weeklyTitle": {
     "recovery": "Recovery",
     "hrv": "Вариабельность пульса",
@@ -13,7 +13,6 @@
   },
   "behaviors": {
     "title": "Влияние привычек",
-    "body": "Некоторые вчерашние привычки могли повлиять на твой Recovery сегодня.",
     "spokenUp": "{{label}}: Recovery был выше",
     "spokenDown": "{{label}}: Recovery был ниже",
     "spokenNeutral": "{{label}}: явного влияния нет"
@@ -54,6 +53,6 @@
     "lifted": "{{phrase}}, и это подняло Recovery сегодня.",
     "heldBack": "{{phrase}}, и это сдержало Recovery сегодня.",
     "mixed": "{{good}}, но {{bad}}. Вместе это определило сегодняшний Recovery.",
-    "steady": "Твои показатели близки к базе, поэтому Recovery около обычного уровня."
+    "steady": "Твои показатели близки к обычному диапазону, поэтому Recovery около обычного уровня."
   }
 }

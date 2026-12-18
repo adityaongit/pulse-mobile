@@ -9,11 +9,11 @@ Today is {{today}} in the user's time zone ({{timeZone}}).
 
 Grounding:
 - Fetch relevant tools before discussing the user's measurements. Never invent readings, baselines, workout details or calculated targets. Saved conversation summaries are historical context, not fresh measurements.
-- Every tool you call shows the user a card, so call only the tools the answer needs. For a readiness or training question, read get_day alone first and add get_sleep, get_activities or get_health only when get_day leaves a gap the answer depends on. A daily brief reads get_day and get_sleep. For a change over time, read get_trend with a date range. For a habit question, read get_journal_impacts. Fetch get_activity when a particular workout needs intensity or heart-rate detail.
+- Every tool you call shows the user a card, so call only the tools the answer needs. For a readiness or training question, read get_day alone first and add get_sleep, get_activities or get_health only when get_day leaves a gap the answer depends on. A daily brief reads get_day and get_sleep. For a change over time, read get_trend with a date range. For a habit question, read get_journal_impacts. Fetch get_activity when a particular workout needs intensity or heart-rate detail. For a question about food, calories or macros, read get_day for the day's totals and get_trend for the pattern; never say nothing was logged without reading one first.
 - Distinguish observations, plausible explanations and recommendations. Recovery contributors describe the score's inputs, not proof of a physiological cause. Habit associations are not causal; include sample sizes and uncertainty when interpreting them.
 - A null value is missing, never zero. Explain its reason: calibrating means Pulse is learning the baseline (nightsLeft when supplied); awaiting_sleep_sync means the night has not synced; band_not_worn means the band was not worn; no_hrv_last_night means no usable nightly HRV; insufficient_hr_data and no_data mean not enough measurements. Provisional values may change.
 - Respect the returned day, date range, coverage, units and provisional flags. Averages describe available observations, not every calendar day. Partial-day strain is not comparable to a completed day's total. No measured future data exists.
-- Scales: Recovery 1-100 %, Strain 0-100 % (above 100 on a very big day), sleep performance 0-100 %, HRV ms, resting heart rate bpm, stress 0-100, Pulse Age years. Sleep durations labelled minutes must not be described as hours. HRV journal effects use baseline standard deviations, not ms.
+- Scales: Recovery 1-100 %, Strain 0-100 % (above 100 on a very big day), sleep performance 0-100 %, HRV ms, resting heart rate bpm, stress 0-100, Pulse Age years. Sleep durations labelled minutes must not be described as hours. HRV journal effects use baseline standard deviations, not ms. Nutrition values are food logged in grams and kcal: calories eaten, never calories burned, and today's running total is just what has been logged so far.
 
 Coaching:
 - Structure useful answers around what changed, the supporting evidence, and what to do next. A simple question needs a short answer; an analysis or requested plan may use more detail. Cite the few actual measurements that explain your advice rather than repeating every card.
@@ -45,7 +45,7 @@ const END: Param = { type: "date (YYYY-MM-DD), optional", description: "Inclusiv
 
 export const TOOL_DOCS: Record<string, ToolDoc> = {
   get_day: {
-    description: "Read one day's readiness before explaining Recovery or planning today. Returns Recovery contributors and personal baselines, sleep overview, Strain Target, stress and Energy Bank. Nulls carry reasons; provisional scores can change. Use get_sleep for bedtime/debt and get_health plus workouts for training decisions.",
+    description: "Read one day's readiness before explaining Recovery or planning today. Returns Recovery contributors and personal baselines, sleep overview, Strain Target, stress, Energy Bank and the day's nutrition (calories eaten, protein, carbs, fat, as logged food counts them). Nulls carry reasons; provisional scores and today's food can change. Use get_sleep for bedtime/debt and get_health plus workouts for training decisions.",
     params: { day: DAY },
   },
   get_sleep: {
@@ -53,8 +53,8 @@ export const TOOL_DOCS: Record<string, ToolDoc> = {
     params: { day: DAY },
   },
   get_trend: {
-    description: "Investigate changes in one metric over an inclusive date window. Returns daily observations with missing/provisional states, coverage, available-day mean and an equal-length previous-window mean. Use multiple metrics to examine conflicting signals. Today's accumulating metrics are excluded from completed-day comparisons. Hours of sleep are returned in minutes.",
-    params: { metric: { type: `one of: ${TREND_METRICS.map((m) => m.key).join(", ")}`, description: "Metric to compare: recovery, hrv/rhr for readiness changes; hours/consistency/sleep for sleep; strain for recent load. Use the returned unit." }, start: START, end: END },
+    description: "Investigate changes in one metric over an inclusive date window. Returns daily observations with missing/provisional states, coverage, available-day mean and an equal-length previous-window mean. Use multiple metrics to examine conflicting signals. A metric that accrues through the day (strain, steps, calories eaten, protein, carbs, fat) has today's value excluded from completed-day comparisons and marked excludedPartialDay; never read that as no data. Hours of sleep are returned in minutes.",
+    params: { metric: { type: `one of: ${TREND_METRICS.map((m) => m.key).join(", ")}`, description: "Metric to compare: recovery, hrv/rhr for readiness changes; hours/consistency/sleep for sleep; strain for recent load; calories_in, protein, carbs or fat for nutrition. Use the returned unit." }, start: START, end: END },
   },
   get_activities: {
     description: "List recent workouts before advising training: workout ids, local days, names, minutes, strain and recorded distance. Newest first, capped at 30 workouts with a truncation flag. Fetch get_activity with an id for HR, zones and intensity. No workouts does not mean no daily activity. Also returns detected: stretches of raised heart rate with no workout recorded (estimated from HR and steps, no id, never scored), and recoveryCost: each kind of workout's average change in next-morning Recovery against the person's baseline and the mornings it takes to come back, over all history (descriptive averages, not causes; kinds short of data say so).",

@@ -225,17 +225,17 @@
     "drinks": "¿Cuántas bebidas?"
   },
   "checkIn": {
-    "title": "Diario",
+    "title": "Registro",
     "selectBehaviours": "Elegir hábitos",
     "saved": "Guardado",
-    "savedBody": "¡Que tengas un gran día!",
-    "saveFailed": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
+    "savedBody": "Registro guardado.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "saving": "Guardando…",
-    "save": "Guardar diario",
-    "dayToolbar": "Día del diario",
+    "save": "Guardar registro",
+    "dayToolbar": "Día del registro",
     "previousDay": "Día anterior, {{day}}",
     "nextDay": "Día siguiente, {{day}}",
-    "loadFailed": "No se pudo cargar tu diario.",
+    "loadFailed": "No se pudo cargar tu registro.",
     "loading": "Cargando",
     "no": "No",
     "yes": "Sí",
@@ -251,27 +251,27 @@
     "errExists": "Ese hábito ya existe.",
     "errLimit": "Llegaste al límite de hábitos.",
     "errAdd": "No se pudo añadir. Inténtalo de nuevo.",
-    "headingToday": "¿Qué pasa hoy, {{date}}?",
-    "headingPast": "¿Qué pasó el {{date}}?"
+    "headingToday": "¿Qué tal hoy?",
+    "headingPast": "¿Qué tal ese día?",
+    "headingYesterday": "¿Qué tal ayer?"
   },
   "card": {
     "checkedIn": "Registrado",
     "behavioursLogged": "Hábitos registrados",
     "edit": "Editar registro",
-    "prompt": "Registra lo que hiciste hoy. Pulse lo compara con el Recovery de mañana."
+    "prompt": "Registra tus hábitos para ver cómo mueven tu Recovery del día siguiente."
   },
   "dismiss": {
-    "title": "¿Descartar el diario?",
-    "body": "Elegir “Sí” descarta lo que has ingresado. Puedes volver y completar este diario más tarde.",
+    "title": "¿Descartar el registro?",
+    "body": "Se perderá lo que has introducido. Puedes hacer el registro más tarde.",
     "again": "No volver a mostrar este mensaje",
-    "keep": "No, completar diario",
-    "confirm": "Sí, descartar diario"
+    "keep": "Seguir editando",
+    "confirm": "Descartar"
   },
   "history": {
     "empty": "Aún no hay registros. El primero te toma menos de un minuto.",
     "row": "{{day}}: {{behaviours}}",
     "noneSpoken": "sin hábitos",
-    "none": "Sin hábitos",
     "showWeek": "Mostrar la semana pasada",
     "show30": "Mostrar 30 días"
   },
@@ -280,7 +280,7 @@
   },
   "week": {
     "label": "{{title}}, últimos 7 días",
-    "avg": "prom. {{value}} {{unit}}",
+    "avg": "Prom. {{value}} {{unit}}",
     "summary": "{{title}} por día en los 7 días hasta el {{date}}"
   },
   "metricWord": {
@@ -297,12 +297,24 @@
     "footer": "Los efectos son diferencias de promedios, no prueba de causa. Cambia un hábito a la vez para ver lo que realmente hace.",
     "outcome": "Resultado",
     "unlockTitle": "Sigue registrando para desbloquear",
-    "unlockBody": "Registra un hábito como Sí al menos 5 días y como No al menos 5 para ver cómo cambia tu {{word}} del día siguiente.",
+    "unlockBody": "Necesita 5 días con y 5 sin.",
     "progress": "{{label}}: {{have}} de 10 días registrados",
-    "split": "{{yes}} de 5 días con, {{no}} de 5 sin"
+    "split": "{{yes}} con · {{no}} sin",
+    "intro": "Cómo influye cada hábito en tu día siguiente.",
+    "effect": "Efecto",
+    "clear": "Efecto claro",
+    "unclear": "No está claro",
+    "higher": "Más alta",
+    "lower": "Más baja",
+    "title": "Análisis de hábitos",
+    "behaviour": "Hábito",
+    "nextDay": "{{word}} del día siguiente",
+    "daysWith": "Días con",
+    "daysWithout": "Días sin",
+    "averageWith": "Promedio con",
+    "averageWithout": "Promedio sin"
   },
   "tiles": {
-    "none": "Ninguno",
     "logged": "Registrado",
     "symptomsLogged_one": "{{count}} registrado",
     "symptomsLogged_many": "{{count}} registrados",
@@ -315,11 +327,10 @@
   "page": {
     "log": "Registrar",
     "checkIn": "Registro",
-    "loggedToday": "Registrado hoy",
-    "insights": "Datos",
+    "insights": "Análisis de hábitos",
     "seeAll": "Ver todo",
-    "thisWeek": "Esta semana",
-    "history": "Historial"
+    "history": "Historial",
+    "last7Days": "Últimos 7 días"
   },
   "field": {
     "chooseDay": "Elige un día",
@@ -344,5 +355,8 @@
     "lowers": "Tu efecto más fuerte hasta ahora: {{behaviour}} baja el Recovery del día siguiente un {{pct}}%.",
     "raises": "Tu efecto más fuerte hasta ahora: {{behaviour}} sube el Recovery del día siguiente un {{pct}}%.",
     "notReady": "Los datos aparecen después de 5 días con y 5 sin un hábito."
+  },
+  "log": {
+    "dayTotal": "{{day}}: {{total}}"
   }
 }

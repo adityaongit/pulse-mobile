@@ -84,6 +84,7 @@
     "Vo2Max": "vo2max",
     "Weight": "poids",
     "BodyFat": "masse grasse",
+    "LeanBodyMass": "masse maigre",
     "FloorsClimbed": "étages montés",
     "ElevationGained": "dénivelé positif",
     "Hydration": "hydratation",

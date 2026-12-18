@@ -1,6 +1,6 @@
 {
   "title": "Ana ekran widget'ları",
-  "about": "Uygulamayı açmadan son senkronize edilen Pulse ölçümlerinizi görün. Widget'lar sağlık bilgilerini ana ekranınızda gösterir; yalnızca görünmesini rahat hissettiğiniz yerlere ekleyin.",
+  "about": "Ana ekranınızı gören herkes tarafından görülebilir.",
   "sizes": {
     "small": "Küçük · tek ölçüm",
     "medium": "Orta · üç ölçüm",
@@ -10,7 +10,6 @@
   "added": "Widget'ı ana ekranınızda onaylayın, ardından ölçümlerini seçin.",
   "manual": "Başlatıcınız uygulama içinden eklemeyi desteklemiyor. Ana ekranınıza uzun basın, Widget'lar'ı seçin, ardından Pulse'u bulun.",
   "rebuild": "Bu uygulama sürümünde widget'lar henüz bulunmuyor. Kullanmak için widget modülünü içeren bir sürüm yükleyin.",
-  "refresh": "Widget'lar, Pulse uygulamasında veya mevcut arka plan senkronizasyonuyla eşitleme yapıldığında güncellenir. Arka plan zamanlamasını Android kontrol eder; widget'lar canlı sensör verilerini göstermez.",
   "configure": "Ölçümleri seç",
   "choose": "En fazla %1$d ölçüm seçin. Desteklenen bir başlatıcıda widget'a uzun basarak daha sonra yeniden yapılandırabilirsiniz.",
   "save": "Widget'ı kaydet",
@@ -32,8 +31,8 @@
   "chooseLarge": "En fazla %1$d ölçüm seçin. Büyük widget'ta kalp atış hızı her zaman bulunur.",
   "labels": {
     "sleep": "Uyku",
-    "recovery": "Toparlanma",
-    "strain": "Günlük Yük",
+    "recovery": "Recovery",
+    "strain": "Strain",
     "steps": "Adım",
     "calories": "Kalori",
     "hrv": "HRV",

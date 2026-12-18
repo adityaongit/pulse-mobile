@@ -3,7 +3,7 @@
     "steps": "Adım",
     "distance": "Mesafe",
     "floors": "Kat",
-    "azm": "Aktif Bölge Dakikaları",
+    "azm": "Active Zone Minutes",
     "active_minutes": "Aktif dakika",
     "active_calories": "Aktif kalori",
     "water": "Su",
@@ -23,7 +23,7 @@
     "steps": "Adım hedefi",
     "distance": "Mesafe hedefi",
     "floors": "Kat hedefi",
-    "azm": "Aktif Bölge Dakikaları hedefi",
+    "azm": "Active Zone Minutes hedefi",
     "active_minutes": "Aktif dakika hedefi",
     "active_calories": "Aktif kalori hedefi",
     "water": "Su hedefi",
@@ -50,8 +50,8 @@
     "zone45": "4–5. bölgeler",
     "strength": "Kuvvet, ağırlık, HIIT veya vücut ağırlığı egzersizleri",
     "steps": "Günlük ortalama",
-    "consistency": "Son 7 gecen",
-    "sleepNeed": "Uyku ihtiyacını karşıladığın geceler"
+    "consistency": "Son 7 geceniz",
+    "sleepNeed": "Uyku ihtiyacınızı karşıladığınız geceler"
   },
   "planUnit": {
     "zone13": "dk.",
@@ -62,12 +62,12 @@
     "sleepNeed": "gece"
   },
   "planHint": {
-    "zone13": "WHO: Haftada 150–300 dakika. 1–3. bölgeler; maksimum kalp atış hızının %50'sinden itibaren, tempolu yürüyüş gibi aktiviteler.",
+    "zone13": "WHO: Haftada 150–300 dakika. 1–3. bölgeler; maksimum kalp atış hızınızın %50'sinden itibaren, tempolu bir yürüyüş gibi.",
     "zone45": "WHO: Haftada 75–150 dakika veya orta yoğunluklu dakikalarla birleştirilebilir.",
     "strength": "Kuvvet, ağırlık, HIIT veya vücut ağırlığı egzersizleri. WHO: Haftada en az 2 gün.",
-    "steps": "Haftalık günlük adım ortalaman. Fayda, günde yaklaşık 8.000–10.000 adım civarında dengelenir (Paluch 2022).",
-    "consistency": "Son 7 gecedeki uyku düzenliliğin. %80 ve üzeri ideal.",
-    "sleepNeed": "Pulse'ın o gece için belirlediği uyku ihtiyacını karşıladığın geceler."
+    "steps": "Haftalık günlük adım ortalamanız. Fayda, günde yaklaşık 8.000–10.000 adım civarında dengelenir (Paluch 2022).",
+    "consistency": "Son 7 gecedeki uyku düzenliliğiniz. %80 ve üzeri idealdir.",
+    "sleepNeed": "Pulse'un o gece için belirlediği uyku ihtiyacını karşıladığınız geceler."
   },
   "planStatus": {
     "done": "Tamamlandı",
@@ -126,7 +126,7 @@
     "spoken": "{{label}}: {{value}} {{target}}, {{status}}",
     "spokenLine": "{{label}}: {{value}} {{target}}. {{caption}}",
     "whyTitle": "Bu hedefler neden seçildi?",
-    "whyBody": "Bunlar Pulse Age'in puanladığı alışkanlıklardır. Varsayılan hedefler WHO'nun haftada 150 dakika orta yoğunluklu veya 75 dakika yüksek yoğunluklu aktivite ve 2 gün kuvvet antrenmanı önerilerini, günde yaklaşık 8.000 adımı ve düzenli bir uyku programını temel alır. Çubuktaki işaret, şu ana kadar eşit bir tempoda ilerleseydin ulaşman gereken noktayı gösterir.",
+    "whyBody": "Bunlar Pulse Age'in puanladığı alışkanlıklardır. Varsayılan hedefler WHO'nun haftada 150 dakika orta yoğunluklu veya 75 dakika yüksek yoğunluklu aktivite ve 2 gün kuvvet antrenmanı önerilerini, günde yaklaşık 8.000 adımı ve düzenli bir uyku programını temel alır. Çubuktaki işaret, eşit bir tempoyla ilerleseydiniz şu an ulaşmış olacağınız noktayı gösterir.",
     "editTargets": "Hedefleri düzenle",
     "pulseAge": "Pulse Age"
   },
@@ -144,9 +144,9 @@
   "week": {
     "caption": "Bu hafta, pazartesiden pazara",
     "of": "{{target}} dk. hedefinin",
-    "spoken": "Bu haftaki Aktif Bölge Dakikaları: {{total}} / {{target}} dakika",
-    "spokenReached": "Bu haftaki Aktif Bölge Dakikaları: {{total}} / {{target}} dakika, hedefe ulaşıldı",
-    "daysLabel": "Aktif Bölge Dakikaları, günlük hedefe ulaşılan günler: {{met}} / {{total}}"
+    "spoken": "Bu haftaki Active Zone Minutes: {{total}} / {{target}} dakika",
+    "spokenReached": "Bu haftaki Active Zone Minutes: {{total}} / {{target}} dakika, hedefe ulaşıldı",
+    "daysLabel": "Active Zone Minutes, günlük hedefe ulaşılan günler: {{met}} / {{total}}"
   },
   "line": {
     "reachedStreak_one": "Ulaşıldı · {{count}} günlük seri",
@@ -155,15 +155,12 @@
     "onTheLine_one": "{{count}} günlük seri tehlikede",
     "onTheLine_other": "{{count}} günlük seri tehlikede",
     "met": "Son 7 günün {{met}} gününde karşılandı",
-    "spoken": "{{label}}: {{value}} / {{target}}. {{caption}}",
     "spokenPct": "{{label}}: {{value}} / {{target}}, yüzde {{pct}}. {{caption}}",
     "daysLabel": "{{label}}, son 7 gün: 7 günün {{met}} gününde karşılandı"
   },
   "page": {
     "title": "Hedefler",
-    "edit": "Hedefleri düzenle",
-    "off": "Kapalı",
-    "offBody": "{{labels}}. Ayarlar › Hedefler bölümünden etkinleştir."
+    "edit": "Hedefleri düzenle"
   },
   "weekdayLetter": {
     "mon": "P",
@@ -180,37 +177,40 @@
     "sleepNeed": "Uyku ihtiyacı",
     "fixed": "gece başına {{duration}}",
     "sleepChoiceAria": "Uyku hedefi, {{choice}}",
-    "azmWeek": "Haftalık Aktif Bölge Dakikaları",
+    "azmWeek": "Haftalık Active Zone Minutes",
     "targetAria": "{{label}} hedefi",
-    "azmWeekHint": "Fitbit, orta yoğunluklu dakikaları bir kez; yüksek yoğunluklu veya zirve dakikalarını iki kez sayar.",
+    "azmWeekHint": "Pazartesiden pazara. Fitbit orta yoğunluklu dakikaları bir kez, yüksek yoğunluklu veya zirve dakikalarını iki kez sayar.",
     "dailyTitle": "Günlük hedefler",
-    "dailyBody": "Her hedef, Günlük Yük ekranında gün boyunca dolan bir satır olarak gösterilir. Bir hedefi kapatmak için değerini sil.",
+    "dailyBody": "Bir hedefi kapatmak için sayısını silin.",
     "weeklyTitle": "Haftalık hedef",
-    "weeklyBody": "Aktif Bölge Dakikaları pazartesiden pazara birikir. Günlük Aktif Bölge Dakikaları hedefi de etkin olur.",
     "resetGoals": "Fitbit varsayılanlarına sıfırla",
     "goalsReset": "Hedefler Fitbit varsayılanlarına sıfırlandı",
     "planTitle": "Haftalık plan",
-    "planBody": "Pulse Age'in puanladığı alışkanlıklar için pazartesiden pazara haftalık hedefler. Her tamamlanan hafta için seri tutulur. Bir hedefi kapatmak için değerini sil.",
+    "planBody": "Pulse Age'in puanladığı alışkanlıklar için haftalık hedefler.",
     "resetPlan": "Haftalık planı sıfırla",
-    "planReset": "Haftalık plan varsayılanlarına sıfırlandı"
+    "planReset": "Haftalık plan varsayılanlarına sıfırlandı",
+    "nutritionTitle": "Beslenme hedefleri",
+    "nutritionBody": "Pulse'un gri renkte gösterilen önerisini kullanmak için kutuyu boş bırakın.",
+    "resetNutrition": "Pulse'un önerilerini kullan",
+    "nutritionReset": "Beslenme hedefleri Pulse'un önerilerini izliyor"
   },
   "sleepGoal": {
     "title": "Uyku hedefi",
     "automatic": "Otomatik",
     "manual": "Manuel",
     "toast": "Uyku hedefi: {{duration}}",
-    "errorFormat": "Tam saat ve 0 ile 59 arasında dakika gir",
+    "errorFormat": "Tam saat ve 0 ile 59 arasında dakika girin",
     "errorRange": "4 ile 12 saat arasında",
     "hoursAria": "Uyku hedefi saat",
     "minutesAria": "Uyku hedefi dakika",
     "saveAria": "Uyku hedefini kaydet",
-    "body": "Uyku Performansı, Uyku İhtiyacı, Uyku Borcu ve Enerji Deposu'nun hedeflediği süre. Değiştirmek geçmiş verilerini yeniden puanlar.",
+    "body": "Sleep Performance, Sleep Need, Sleep Debt ve Energy Bank'ın hedeflediği süre. Değiştirmek geçmişinizi yeniden puanlar.",
     "goal": "Hedef",
     "method": "Hedef nasıl belirleniyor?",
-    "estimate": "Son {{nights}} gecedeki en iyi {{best}} Toparlanma sabahından önceki ortalama uyku süren: {{duration}}.",
-    "estimateEarly": "Son {{nights}} gecedeki en iyi {{best}} Toparlanma sabahından önceki ortalama uyku süren: {{duration}}. Bu erken bir tahmin; 90 gece, bunların 15'inde Toparlanma puanının 67 veya üzerinde olmasıyla (şu ana kadar {{high}}) daha kesin hale gelir.",
+    "estimate": "Son {{nights}} gecedeki en iyi {{best}} Recovery sabahınızdan önceki ortalama uyku süreniz: {{duration}}.",
+    "estimateEarly": "Erken tahmin: en iyi Recovery sabahlarınızdan önceki gecelere göre {{duration}}.",
     "use": "{{duration}} değerini kullan",
     "useAria": "{{duration}} değerini uyku hedefi olarak kullan",
-    "notEnough": "Henüz yeterli gece yok: tahmin için Toparlanma puanı olan geceler ve bunlardan en az birinin 67 veya üzeri olması gerekiyor. O zamana kadar mevcut hedef değişmez."
+    "notEnough": "Henüz yeterli gece yok. O zamana kadar hedef olduğu gibi kalır."
   }
 }

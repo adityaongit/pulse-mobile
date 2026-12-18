@@ -3,7 +3,7 @@
 import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Info, Plus, Target } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, Info, Target } from "lucide-react-native";
 import { push } from "@/ui/navigate";
 import { chartDef } from "@/queries/chart";
 import { chartHref } from "@/screens/chart/href";
@@ -16,14 +16,12 @@ import { Segmented } from "@/ui/Segmented";
 import { getTrendView, isTrendViewKey, priorLabel, type TrendViewKey, type TrendViewVM } from "@/queries/trendView";
 import { useScreen } from "@/screens/useScreen";
 import { STAT_ICON } from "@/screens/_lib/view";
-import { ADD_ACTIVITY_INFO } from "@/screens/_lib/info";
 import { BreakdownBar } from "@/ui/metrics/BreakdownBar";
 import { LABEL, StatusChip, ValueUnit } from "@/ui/metrics/primitives";
 import { TrendLegend } from "@/ui/metrics/TrendLegend";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
-import { InfoCardTrigger } from "@/ui/shells/InfoButton";
-import { ActionLink, SectionShell } from "@/ui/shells/SectionShell";
+import { ActionLink } from "@/ui/shells/SectionShell";
 import { useSelectedDay } from "@/ui/shells/DateSwitcher";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
@@ -55,6 +53,13 @@ export default function TrendViewScreen() {
   return (
     <DetailShell
       title={t("trendViewTitle")}
+      // What the metric is, behind the header's (i) (spec §6, info button).
+      info={{
+        title: vm.label,
+        body: vm.about.body.map((para) => (
+          <Text key={para} className="text-[15px] leading-[22px] text-foreground-body">{para}</Text>
+        )),
+      }}
       primary={
         <View className="gap-6">
           <TrendMetricMenu
@@ -64,7 +69,8 @@ export default function TrendViewScreen() {
             onSelect={(k) => router.setParams({ key: k, p: "" })}
           />
           <Headline vm={vm} />
-          <Text className="text-[17px] font-medium leading-6">{vm.verdict}</Text>
+          {/* The verdict only where it adds to the headline and its chip: no data, or where the week sits in your usual range. */}
+          {(vm.value === null || (!!vm.typical && vm.range === "w")) && <Text className="text-[17px] font-medium leading-6">{vm.verdict}</Text>}
           <View className="min-w-0">
             <TrendLegend chart={vm.chart} series={vm.series} typical={!!vm.typical} />
             <TrendViewChart
@@ -95,32 +101,16 @@ export default function TrendViewScreen() {
               </View>
             )}
           </View>
-          {/* Pulse imports workouts, so Add activity explains where they come from (§11 R2). The goal button opens
-              Settings › Goals, where the daily goals and the Weekly plan's targets are set. */}
+          {/* The goal button opens Settings › Goals, where the daily goals and the Weekly plan's targets are set. */}
           {!!vm.actions.goal && (
             <Press accessibilityRole="link" activeScale={0.96} onPress={() => (haptic.tap(), push("/settings?s=goals"))} className={CARD_BUTTON}>
               <Icon icon={Target} size={20} tone="foreground" strokeWidth={2} />
               <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{vm.actions.goal}</Text>
             </Press>
           )}
-          {vm.actions.addActivity && (
-            <InfoCardTrigger info={ADD_ACTIVITY_INFO} activeScale={0.96} className={CARD_BUTTON}>
-              <Icon icon={Plus} size={20} tone="foreground" strokeWidth={2} />
-              <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{t("addActivity")}</Text>
-            </InfoCardTrigger>
-          )}
         </View>
       }
-      secondary={[
-        vm.breakdown && <BreakdownBar key="breakdown" {...vm.breakdown} />,
-        <SectionShell key="about" variant="card" title={vm.about.title}>
-          <View className="gap-3">
-            {vm.about.body.map((para) => (
-              <Text key={para} className="text-[15px] leading-[22px] text-foreground-secondary">{para}</Text>
-            ))}
-          </View>
-        </SectionShell>,
-      ].filter(Boolean)}
+      secondary={vm.breakdown ? [<BreakdownBar key="breakdown" {...vm.breakdown} />] : []}
     />
   );
 }

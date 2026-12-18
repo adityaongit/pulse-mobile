@@ -20,7 +20,7 @@
   },
   "bandNotWorn": {
     "short": "Sin usar",
-    "long": "Sin datos: no llevaste la pulsera"
+    "long": "No llevaste la pulsera"
   },
   "noData": {
     "short": "--",
@@ -29,7 +29,7 @@
   "tag": {
     "provisionalLabel": "Preliminar",
     "provisionalExplain": "Se basa en un historial corto mientras se completan tus valores de referencia. Se afina a medida que llegan más días.",
-    "staleBaselineLabel": "Referencia desactualizada",
+    "staleBaselineLabel": "Pocas noches recientes",
     "staleBaselineExplain": "A tu referencia le faltan 14 noches o más. Las puntuaciones se afinan a medida que llegan nuevas noches.",
     "updatedLabel": "Actualizado",
     "updatedExplain": "Actualizado después de que una sincronización tardía añadiera datos."

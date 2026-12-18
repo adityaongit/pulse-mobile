@@ -39,7 +39,7 @@
     "lessSleep_many": "Il tuo sonno è stato {{band}}. Hai dormito {{count}} di minuti in meno del necessario; una notte più anticipata aiuta.",
     "lessSleep_other": "Il tuo sonno è stato {{band}}. Hai dormito {{count}} minuti in meno del necessario; una notte più anticipata aiuta.",
     "onTrack": "Il tuo sonno è stato {{band}}. Hai rispettato il tuo solito orario e hai dormito vicino al necessario.",
-    "explore": "Esplora i tuoi approfondimenti sul sonno"
+    "explore": "Vedi andamento"
   },
   "cards": {
     "lastNight": "Il sonno di stanotte",
@@ -57,7 +57,7 @@
     "recentStrain": "Strain recente",
     "sleepDebt": "Sleep Debt",
     "naps": "Pisolini",
-    "priorAverage": "Media delle 30 notti precedenti {{value}}%"
+    "priorAverage": "Media 30 giorni {{value}}%"
   },
   "consistency": {
     "optimal": "Orario ottimale per dormire e svegliarsi",
@@ -84,17 +84,8 @@
   },
   "weekly": {
     "sleep": "Sleep Performance",
-    "hours": "Ore vs. necessarie (ore)",
     "hoursNeed": "Ore vs. necessarie (%)",
-    "restorative": "Sonno rigenerante",
-    "consistency": "Sleep Consistency",
-    "timeInBed": "Tempo a letto",
-    "efficiency": "Efficienza del sonno"
-  },
-  "skeleton": {
-    "healthyMinimum": "Minimo salutare",
-    "recentStrain": "Strain recente",
-    "sleepDebt": "Sleep Debt"
+    "consistency": "Sleep Consistency"
   },
   "nap": {
     "title": "Pisolino",
@@ -109,5 +100,6 @@
     "maxHr": "FC max",
     "calories": "Calorie",
     "hrr": "Recupero della frequenza cardiaca"
-  }
+  },
+  "seeAllTrends": "Vedi tutti gli andamenti"
 }

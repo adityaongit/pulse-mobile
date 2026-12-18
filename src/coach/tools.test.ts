@@ -4,11 +4,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import { seedDemo } from "@/data/seed";
-import type { ScoreRow } from "@/data/store";
+import type { LoggedEntryRow, ScoreRow } from "@/data/store";
 import type { Metrics, Profile } from "@/data/types";
 import { runPipeline } from "@/pipeline";
 import type { QueryCtx } from "@/queries/ctx";
+import { coachInstructions } from "./instructions";
 import { coachSuggestions } from "./suggestions";
+import { defaultTexts } from "./texts";
 import { coachTools, sleepDigest, trendDigest } from "./tools";
 
 const TZ = "Asia/Kolkata";
@@ -159,5 +161,81 @@ describe("coach tools", () => {
     expect(s.map((x) => x.key)).toContain("hrv");
     expect(s[0]).toEqual({ key: "brief", text: "Today's brief" });
     expect(s.length).toBeLessThanOrEqual(4);
+  });
+});
+
+/** Food logged in Pulse: the coach's tools must read it, the way the Nutrition screen counts it. */
+describe("coach nutrition", () => {
+  const at = (day: string, hhmm: string) => Date.parse(`${day}T${hhmm}:00+05:30`) / 1000;
+  const food = (id: string, day: string, hhmm: string, kcal: number, protein: number | null, carbs: number | null, fat: number | null): LoggedEntryRow => ({
+    id,
+    type: "nutrition-log",
+    ts: at(day, hhmm),
+    day,
+    data: { name: id, meal: "BREAKFAST", kcal, protein, carbs, fat },
+    createdAt: at(day, hhmm),
+    source: "pulse",
+  });
+
+  /** Today's food typed into Pulse, with no Health Connect roll-up behind it. */
+  const foodOnly = async () => {
+    const s = new MemoryStore();
+    await s.addLoggedEntries([food("oats", TODAY, "08:00", 500, 20, 70, 12), food("eggs", TODAY, "12:30", 300, 24, 2, 20)]);
+    return ctxFor(s);
+  };
+
+  it("get_day carries the day's calories and macros, so a question about food has numbers", async () => {
+    const day = await call(coachTools(await foodOnly()).get_day, {});
+    expect(day.day).toBe(TODAY);
+    expect(day.nutrition).toMatchObject({
+      kcal: { value: 800, reason: null, provisional: true },
+      protein: { value: 44, reason: null, provisional: true },
+      carbs: { value: 72, reason: null },
+      fat: { value: 32, reason: null },
+    });
+  });
+
+  it("get_day reads the day asked for, not today's food", async () => {
+    const s = new MemoryStore();
+    await s.addLoggedEntries([food("oats", TODAY, "08:00", 500, 20, 70, 12), food("rice", "2026-09-30", "13:00", 700, 30, 90, 15)]);
+    const day = await call(coachTools(await ctxFor(s)).get_day, { day: "2026-09-30" });
+    expect(day.nutrition).toMatchObject({ kcal: { value: 700, provisional: false }, protein: { value: 30 } });
+  });
+
+  it("get_day says no_data when nothing is logged, never zero", async () => {
+    const empty = await call((await blank()).get_day, {});
+    expect(empty.nutrition).toMatchObject({ kcal: { value: null, reason: "no_data" }, protein: { value: null, reason: "no_data" } });
+  });
+
+  it("counts a meal logged in both apps once, as the Nutrition screen does", async () => {
+    const s = new MemoryStore();
+    await s.addLoggedEntries([food("eggs", TODAY, "08:00", 300, 24, 2, 20)]);
+    await s.upsertDailyValues([
+      { day: TODAY, key: "calories_in", value: 300 },
+      { day: TODAY, key: "protein", value: 24 },
+    ]);
+    await s.replaceExternalEntries({ from: TODAY, to: TODAY }, [{ ...food("fitbit-eggs", TODAY, "08:05", 300, 24, 2, 20), source: "health_connect" }]);
+    const day = await call(coachTools(await ctxFor(s)).get_day, {});
+    expect(day.nutrition).toMatchObject({ kcal: { value: 300 }, protein: { value: 24 } });
+  });
+
+  it("get_trend compares food across completed days and leaves today's running total out of the average", async () => {
+    const s = new MemoryStore();
+    await s.addLoggedEntries([food("oats", TODAY, "08:00", 500, 20, 70, 12), food("rice", "2026-10-01", "13:00", 700, 30, 90, 15)]);
+    const r = await trendDigest(await ctxFor(s), "protein", "2026-10-01", TODAY);
+    expect(r.points.map((p) => p.value)).toEqual([30, null]);
+    expect(r.points.at(-1)).toMatchObject({ day: TODAY, excludedPartialDay: true });
+    expect(r.average.value).toBe(30);
+  });
+
+  it("food is bound to the person's own store", async () => {
+    expect(await call((await blank()).get_trend, { metric: "protein", start: TODAY, end: TODAY })).toMatchObject({ points: [{ value: null }], observedDays: 0 });
+  });
+
+  it("the instructions and tool descriptions name nutrition, so the model knows where to look", () => {
+    expect(defaultTexts("instructions")).toMatch(/nutrition|food|calorie/i);
+    expect(defaultTexts("tool.get_day")).toMatch(/nutrition|food|calorie/i);
+    expect(defaultTexts("tool.get_trend.metric")).toMatch(/protein|calories_in/);
+    expect(coachInstructions(ctx)).toMatch(/nutrition|food|calorie/i);
   });
 });

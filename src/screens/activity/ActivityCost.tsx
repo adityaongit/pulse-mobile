@@ -5,7 +5,8 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Activity } from "lucide-react-native";
 import type { DeltaDir, Tone } from "@/lib/bands";
-import { clock, formatValue, MISSING } from "@/lib/format";
+import { i18n } from "@/i18n/config";
+import { clock, formatValue } from "@/lib/format";
 import { baselineText, bounceText, costCaption, costSentence, costTone, costValue } from "@/queries/activityCost";
 import type { ActivityCostEntry, ActivityCostVM, ActivityVM, DetectedItem } from "@/queries/types";
 import { Card, SECONDARY_ROW } from "@/ui/Card";
@@ -14,19 +15,20 @@ import { Divided } from "@/ui/Divided";
 import { Icon } from "@/ui/Icon";
 import { ACTIVITY_ICON } from "@/ui/icons";
 import { CAPTION, DeltaMark, LABEL } from "@/ui/metrics/primitives";
+import { InfoCardTrigger, type InfoContent } from "@/ui/shells/InfoButton";
 import { Text } from "@/ui/Text";
-import { HERO, LINE, StatRow } from "@/screens/strain/TrainingCards";
+import { HERO, StatRow } from "@/screens/strain/TrainingCards";
 
 /** The change's direction as KeyStatRow marks it: a dip is down and bad, a lift up and good, barely any a dot. */
 const MARK: Record<ReturnType<typeof costTone>, { dir: DeltaDir; tone: Tone }> = { cost: { dir: "down", tone: "bad" }, lift: { dir: "up", tone: "good" }, flat: { dir: "flat", tone: "neutral" } };
 
 /** The change in the foreground colour with its direction mark beside it. */
-function CostValue({ e, value, className }: { e: ActivityCostEntry; value: string | null; className: string }) {
+function CostValue({ e, value, className }: { e: ActivityCostEntry; value: string; className: string }) {
   const mark = MARK[costTone(e)];
   return (
     <View className="shrink-0 flex-row items-center gap-2">
-      <Text className={cn(className, "tabular-nums", !value && "text-muted-foreground")}>{value ?? MISSING}</Text>
-      {!!value && <DeltaMark dir={mark.dir} tone={mark.tone} />}
+      <Text className={cn(className, "tabular-nums")}>{value}</Text>
+      <DeltaMark dir={mark.dir} tone={mark.tone} />
     </View>
   );
 }
@@ -34,9 +36,10 @@ function CostValue({ e, value, className }: { e: ActivityCostEntry; value: strin
 function CostRow({ e, minSessions }: { e: ActivityCostEntry; minSessions: number }) {
   const { t } = useTranslation("strain");
   const value = costValue(e);
+  if (value === null) return null;
   const caption = costCaption(e, minSessions);
   return (
-    <View accessible accessibilityLabel={value ? t("cost.spoken", { name: e.name, value, caption }) : t("cost.spokenNone", { name: e.name, caption })} className="min-h-14 flex-row items-center gap-3 py-2">
+    <View accessible accessibilityLabel={t("cost.spoken", { name: e.name, value, caption })} className="min-h-14 flex-row items-center gap-3 py-2">
       <Icon icon={ACTIVITY_ICON[e.kind]} size={20} tone="muted-foreground" strokeWidth={1.75} />
       <View className="min-w-0 flex-1">
         <Text className={LABEL}>{e.name}</Text>
@@ -47,65 +50,72 @@ function CostRow({ e, minSessions }: { e: ActivityCostEntry; minSessions: number
   );
 }
 
-/** Activities' "Recovery cost": a row per kind (`items`, all by default), then what they are measured against. */
-export function ActivityCostList({ vm, items = vm.items }: { vm: ActivityCostVM; items?: ActivityCostEntry[] }) {
-  const { t } = useTranslation("strain");
+/** A kind with enough workouts to measure; one without is left out rather than drawn as "--". */
+export const measured = (e: ActivityCostEntry) => costValue(e) !== null;
+
+/** What the costs are measured against and the caveat, for the Recovery cost (i). */
+export function costInfo(title: string, vm: Pick<ActivityCostVM, "baseline" | "baselineKind">, sentence?: string): InfoContent {
   const base = baselineText(vm);
+  const lines = [sentence, base && `${base}.`, i18n.t("strain:cost.caveat")].filter((l): l is string => !!l);
+  return { title, body: lines.join("\n\n") };
+}
+
+/** Activities' "Recovery cost": a row per measured kind (`items`, all by default). */
+export function ActivityCostList({ vm, items = vm.items }: { vm: ActivityCostVM; items?: ActivityCostEntry[] }) {
   return (
     <Card className="gap-0 px-4 py-1">
       <Divided>
-        {items.map((e) => (
+        {items.filter(measured).map((e) => (
           <CostRow key={e.kind} e={e} minSessions={vm.minSessions} />
         ))}
       </Divided>
-      <Text className={cn(CAPTION, "pb-3 pt-1")}>{base ? t("cost.footer", { baseline: base }) : t("cost.caveat")}</Text>
     </Card>
   );
 }
 
-/** The Activity screen's card: this kind's cost, the morning after this workout, and the baseline. */
+/** The Activity screen's card: this kind's cost, the morning after this workout, and the baseline. Shown only once the kind is measured. */
 export function ActivityCostCard({ cost }: { cost: NonNullable<ActivityVM["cost"]> }) {
   const { t } = useTranslation("strain");
   const e = cost.item;
   const value = costValue(e);
+  if (value === null) return null;
   // [label, value, a word rather than a number]
   const rows: [string, string, boolean][] = [];
   if (cost.nextMorning !== null) rows.push([t("cost.afterThis"), `${formatValue("int", cost.nextMorning)}%`, false]);
-  // Only a dip has a bounce-back; the sentence says what a lift or no change means.
+  // Only a dip has a bounce-back.
   if (costTone(e) === "cost") rows.push([t("cost.bounceBack"), bounceText(e), true]);
-  rows.push([cost.baselineKind === "rest" ? t("cost.restDay") : t("cost.average"), cost.baseline === null ? MISSING : `${formatValue("int", cost.baseline)}%`, false]);
+  if (cost.baseline !== null) rows.push([cost.baselineKind === "rest" ? t("cost.restDay") : t("cost.average"), `${formatValue("int", cost.baseline)}%`, false]);
   return (
     <Card className="gap-3 px-4 py-4">
-      {value !== null && (
-        <View accessible accessibilityLabel={t("cost.spokenValue", { value })} className="gap-1">
-          <View className="flex-row items-center">
-            <CostValue e={e} value={value} className={HERO} />
-          </View>
-          <Text className={LABEL}>{t("cost.nextMorning")}</Text>
+      <View accessible accessibilityLabel={t("cost.spokenValue", { value })} className="gap-1">
+        <View className="flex-row items-center">
+          <CostValue e={e} value={value} className={HERO} />
         </View>
-      )}
-      <Text className={LINE}>{costSentence(e, cost)}</Text>
+        <Text className={LABEL}>{t("cost.nextMorning")}</Text>
+      </View>
       <Divided>
         {rows.map(([k, v, word]) => (
           <StatRow key={k} label={k} value={v} word={word} spoken={`${k}: ${v}`} />
         ))}
       </Divided>
-      <Text className={CAPTION}>{t("cost.caveat")}</Text>
     </Card>
   );
 }
 
+/** The Activity screen's Recovery cost (i): this kind's sentence, then the baseline and caveat. */
+export const activityCostInfo = (title: string, cost: NonNullable<ActivityVM["cost"]>) => costInfo(title, cost, costSentence(cost.item, cost));
+
 /**
  * A detected activity among the day's rows: the timeline row's shape (spec §5.12) with a dashed, unfilled chip and a
- * muted name, and no detail screen to open. Shown for reference only.
+ * muted name, and no detail screen to open: a tap explains what it is. Shown for reference only.
  */
 export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?: string }) {
   const { t } = useTranslation("strain");
   const s = clock(item.start, timeZone);
   const e = clock(item.end, timeZone);
   return (
-    <View
-      accessible
+    <InfoCardTrigger
+      info={{ title: t("detected.title"), body: t("detected.note") }}
       accessibilityLabel={t("detected.spoken", { label: item.label.toLowerCase(), hr: item.avgHr, start: s, end: e })}
       className={cn(SECONDARY_ROW, "h-14 flex-row items-center gap-3 pl-1.5 pr-3")}
     >
@@ -121,11 +131,6 @@ export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?:
         <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{s}</Text>
         <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{e}</Text>
       </View>
-    </View>
+    </InfoCardTrigger>
   );
-}
-
-export function DetectedNote({ className }: { className?: string }) {
-  const { t } = useTranslation("strain");
-  return <Text className={cn(CAPTION, className)}>{t("detected.note")}</Text>;
 }

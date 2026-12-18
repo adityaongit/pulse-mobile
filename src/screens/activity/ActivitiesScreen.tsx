@@ -19,7 +19,8 @@ import { CAPTION } from "@/screens/_lib/view"
 import { ScreenError } from "@/screens/recovery/shared"
 import { useScreen } from "@/screens/useScreen"
 import { Press } from "@/ui/Press";
-import { ActivityCostList, DetectedNote, DetectedRow } from "./ActivityCost"
+import { InfoButton } from "@/ui/shells/InfoButton"
+import { ActivityCostList, costInfo, DetectedRow, measured } from "./ActivityCost"
 
 type Kind = ActivityKind | "sleep" | "nap"
 const itemKind = (a: Group["items"][number]): Kind => a.kind === "activity" ? a.activityKind : a.kind
@@ -49,7 +50,7 @@ export function ActivitiesScreen() {
   const days = pages * ACTIVITY_PAGE_DAYS
   const { data, error, reload } = useScreen(async (ctx) => ({ timeZone: ctx.timeZone, vm: await getActivities(days, ctx) }), ["activities", days])
 
-  if (!data) return error ? <ScreenError retry={reload} /> : <ActivitiesSkeleton />
+  if (!data) return error ? <ScreenError title={t("activities.title")} retry={reload} /> : <ActivitiesSkeleton />
   const { vm, timeZone } = data
   const kinds = [...new Set(vm.groups.flatMap((g) => g.items.map(itemKind)))]
   const kind = kinds.find((k) => k === sp.kind) ?? null
@@ -58,7 +59,7 @@ export function ActivitiesScreen() {
     .map((g) => (kind ? { ...g, items: g.items.filter((a) => itemKind(a) === kind), detected: [] } : g))
     .filter((g) => g.items.length || (!kind && (g.detected.length || g.day === vm.today)))
   const items = groups.flatMap((g) => g.items)
-  const costs = vm.cost?.items.filter((x) => !kind || x.kind === kind) ?? []
+  const costs = vm.cost?.items.filter((x) => (!kind || x.kind === kind) && measured(x)) ?? []
 
   return (
     <DetailShell
@@ -86,14 +87,16 @@ export function ActivitiesScreen() {
           )}
           {vm.cost && costs.length > 0 && (
             <View className="gap-2">
-              <Text accessibilityRole="header" className={GROUP_LABEL}>{t("activities.recoveryCost")}</Text>
+              <View className="flex-row items-center justify-between gap-3 pr-2">
+                <Text accessibilityRole="header" className={GROUP_LABEL}>{t("activities.recoveryCost")}</Text>
+                <InfoButton info={costInfo(t("activities.recoveryCost"), vm.cost)} label={t("activities.recoveryCost")} variant="card" />
+              </View>
               <ActivityCostList vm={vm.cost} items={costs} />
             </View>
           )}
           {groups.map((g) => (
             <Day key={g.day} g={g} today={vm.today} timeZone={timeZone} />
           ))}
-          {groups.some((g) => g.detected.length > 0) && <DetectedNote className="px-1" />}
           {!items.length && groups.length <= 1 && !vm.older && <EmptyState body={t("activities.empty")} />}
           {vm.older ? (
             <Press activeBg="bg-fill-faint" accessibilityRole="link" onPress={() => setQuery({ days: days + ACTIVITY_PAGE_DAYS, kind })} className="h-11 items-center justify-center self-center rounded-full px-5">
@@ -128,7 +131,7 @@ function Summary({ items, days }: { items: Group["items"]; days: number }) {
       <Card className="flex-row gap-3 px-4">
         {stat(items.length, t("activities.statActivity", { count: items.length }))}
         {stat(hmm(minutes), t("activities.statTime"))}
-        {stat(<Text className={avg === null ? "text-muted-foreground" : "text-strain-text"}>{formatValue("pct", avg)}</Text>, t("activities.statAvgStrain"))}
+        {avg !== null && stat(<Text className="text-strain-text">{formatValue("pct", avg)}</Text>, t("activities.statAvgStrain"))}
       </Card>
     </View>
   )

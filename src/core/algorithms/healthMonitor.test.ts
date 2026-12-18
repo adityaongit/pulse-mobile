@@ -30,6 +30,9 @@ describe("healthMonitor", () => {
   it("flags a vital outside mean ± 2σ, high or low", () => {
     expect(status(history({ rhr: 64 }))).toMatchObject({ restingHr: "high", hrv: "in_range" });
     expect(status(history({ hrv: 35 }))).toMatchObject({ hrv: "low" });
+    // HRV is one-sided: above the range is good recovery, not a flag.
+    expect(status(history({ hrv: 90 }))).toMatchObject({ hrv: "in_range" });
+    expect(healthMonitor(history({ hrv: 90 }), {}, { hrv: { low: 50, high: 70 } }).vitals.find((v) => v.key === "hrv")?.status).toBe("in_range");
     expect(status(history({ resp: 16.5 }))).toMatchObject({ resp: "high" });
     expect(status(history({ skinTempDev: -1.2 }))).toMatchObject({ skinTempDev: "low" });
     const r = healthMonitor(history({ rhr: 64 }));

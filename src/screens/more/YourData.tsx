@@ -1,6 +1,7 @@
 // Your data `/more/data` (U21): your daily scores and journal answers as CSV or JSON. Ported from pulse
 // (app)/more/data/page.tsx and loading.tsx. A download becomes the system share sheet (src/actions/export.ts): Save to
 // Files, AirDrop, Drive, mail. The web's Backup card was never in the page; there is nothing else to export or restore here.
+// Delete everything sits at the foot, after the exports.
 import { useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,7 @@ import { DetailShell } from "@/ui/shells/DetailShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { BODY } from "../settings/controls";
+import { DeleteEverything } from "../settings/DeleteEverything";
 import { toast } from "@/ui/Toast";
 import { useScreen } from "../useScreen";
 
@@ -124,6 +126,8 @@ export function YourDataScreen() {
                 ? t("data.storageNone")
                 : t("data.storage", { mb: FORMATS.decimal1(vm.storageBytes / BYTES_PER_MB) })}
             </Text>
+            {/* Under the exports, so "export first" is right above it. */}
+            <DeleteEverything />
           </View>
         }
       />
