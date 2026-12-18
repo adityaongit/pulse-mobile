@@ -48,7 +48,7 @@ function shape(vm: MetricDetailVM) {
   const deltas = Object.fromEntries(
     RANGES.map((r) => [r, vm.ranges[r].average === null || vm.ranges[r].prior === null ? null : Math.round((vm.ranges[r].average! - vm.ranges[r].prior!) * k) / k]),
   ) as Record<TrendRange, number | null>;
-  return { data: mapMetric(vm.history, (ps) => ps.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional, parts: p.parts }))), deltas };
+  return { data: mapMetric(vm.history, (ps) => ps.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional, partial: p.partial, parts: p.parts }))), deltas };
 }
 
 export default function MetricScreen() {
