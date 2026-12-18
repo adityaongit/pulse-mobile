@@ -14,6 +14,7 @@ import { markUiRuntime, onTaskRun, registerAppStore, runSync, type Source } from
 import { startBackground } from "@/background/startup";
 import { deleteAllPhotos, deletePhoto } from "@/actions/photo";
 import { openStore } from "@/data/db";
+import { isBusy, retryWhileBusy } from "@/data/deadConnection";
 import { memoStore } from "@/data/memo";
 import { seedDemo } from "@/data/seed";
 import type { Store } from "@/data/store";
@@ -25,7 +26,7 @@ import { setLocale } from "@/lib/locale";
 import { seedDemoFood } from "@/data/seedFood";
 import { forgetChanges } from "@/health/sync";
 import { localDay } from "@/lib/time";
-import { report, resetTelemetryId } from "@/lib/telemetry";
+import { report, reportError, resetTelemetryId } from "@/lib/telemetry";
 import type { DisplayPrefs } from "@/lib/units";
 import { refreshAirBattery } from "@/health/airBattery";
 import type { QueryCtx } from "@/queries/ctx";
@@ -196,14 +197,32 @@ function run(scoreOnly = false): Promise<void> {
 
 // ── Boot ────────────────────────────────────────────────────────────────────
 
-let booted = false;
-/** Opens the store, reads what's saved and decides the first screen; then refreshes in the background. Once. */
+/**
+ * Waits between tries to open the database while another runtime holds its writer (#139): a background sync's write, or
+ * its storage upkeep's VACUUM, on the first launch after an update that has to migrate. Each try itself waits out
+ * busy_timeout (5 s), so boot gives up after about half a minute and shows the error with a retry.
+ */
+const OPEN_RETRY_MS = [1000, 2000, 4000];
+let booting = false;
+/** The Store a failed boot already opened, so a retried boot does not open a second connection. */
+let opened: Store | null = null;
+/**
+ * Opens the store, reads what's saved and decides the first screen; then refreshes in the background. Never two at once,
+ * and not again once the store is up; a boot that failed before that runs again from the error screen's retry.
+ */
 export async function boot(applyTheme: (theme: string) => void): Promise<void> {
-  if (booted) return;
-  booted = true;
+  if (booting || state.store) return;
+  booting = true;
+  // A retry keeps the error on screen, its button disabled, until the store is up (app/_layout.tsx).
+  if (state.error) patch({ status: "booting" });
   try {
     await applyLanguage(await readChoice());
-    const st = await openStore();
+    let tries = 0;
+    const st = (opened ??= await retryWhileBusy(() => {
+      tries++;
+      return openStore();
+    }, OPEN_RETRY_MS));
+    if (tries > 1) void report("db.open_busy", { tries });
     // Finish a requested full reset before importing any surviving native journal.
     if (workoutNativeAvailable && await workoutNative.resetPending()) {
       await st.workouts.clear();
@@ -226,7 +245,7 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
     ]);
     if (theme) applyTheme(theme);
     patch({ theme: theme === "light" || theme === "dark" || theme === "black" ? theme : "system" });
-    patch({ store: st, profile, source, sync, availability: avail });
+    patch({ store: st, profile, source, sync, availability: avail, error: null });
     watchForeground();
     void checkForUpdate();
     if (!profile) { await clearWidgets(); return patch({ status: "needs_profile" }); }
@@ -245,7 +264,10 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
     patch({ status: onboarded ? "ready" : "syncing", onboarded });
     void run();
   } catch (e) {
+    if (!state.store) void reportError("boot.failed", e, { opened: !!opened, busy: isBusy(e) });
     patch({ status: "error", error: e instanceof Error ? e.message : String(e) });
+  } finally {
+    booting = false;
   }
 }
 

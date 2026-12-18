@@ -75,3 +75,32 @@ it("opens the current schema and reads committed data during a background write"
   writer.exec("commit");
   expect((await foreground.getSyncState()).lastSyncTs).toBe(200);
 });
+
+it("a write waits out another connection's transaction instead of failing or reopening (#139)", async ({ onTestFinished }) => {
+  const dir = mkdtempSync(join(tmpdir(), "pulse-busy-"));
+  const file = join(dir, "store.db");
+  onTestFinished(() => {
+    for (const db of handles) db.close();
+    handles.clear();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const store = await openStore(file);
+  const [own] = handles;
+  own.exec("pragma busy_timeout = 0");
+  const background = new DatabaseSync(file);
+  handles.add(background);
+  background.exec("begin immediate; insert into intraday_dirty (day) values ('2026-12-01')");
+  // The first `begin immediate` finds the writer taken; the background run commits before the second.
+  const exec = own.exec.bind(own);
+  let tries = 0;
+  own.exec = (sql: string) => {
+    if (sql === "begin immediate" && ++tries === 2) background.exec("commit");
+    return exec(sql);
+  };
+  await store.setSyncState({ lastError: "x" });
+  expect(tries).toBe(2);
+  expect(await store.getSyncState()).toEqual({ lastSyncTs: null, firstDay: null, lastError: "x" });
+  expect(own.prepare("select day from intraday_dirty").all()).toEqual([{ day: "2026-12-01" }]);
+  expect(handles.size).toBe(2);
+});
