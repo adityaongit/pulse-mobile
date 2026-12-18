@@ -593,4 +593,45 @@ describe("reported bugs", () => {
     expect(day.filter((s) => s.isMain)).toHaveLength(1);
     expect(asleep(day)).toBe(8 * 60);
   });
+
+  // #73: two runs close together, the second paused for a 3-minute walk. Google Health wrote the second run's heart rate
+  // to Health Connect late: the first sync saw 33 seconds of it, so its zones and strain came from those. The next sync
+  // must bring the rest in and score the run again.
+  it("#73: a run's heart rate written late reaches its zones and strain on the next sync", async () => {
+    const { runPipeline } = await import("@/pipeline");
+    const profile = { birthDate: "1999-06-01", sex: "male" as const, maxHr: null, heightCm: 173, timeZone: TZ };
+    const run = (id: string, startTime: string, endTime: string) => ({ metadata: meta(id, GOOGLE_HEALTH), startTime, endTime, exerciseType: 56 });
+    // 1 Hz heart rate as Fitbit writes it during a workout: one record per stretch of samples.
+    const hr = (id: string, from: string, to: string, bpm: (s: number) => number) => {
+      const samples = [];
+      for (let t = sec(from); t < sec(to); t++) samples.push({ time: iso(t), beatsPerMinute: bpm(t) });
+      return { metadata: meta(id, FITBIT, 6), startTime: from, endTime: to, samples };
+    };
+    const runBpm = () => 160;
+    const pausedBpm = (t: number) => (t >= sec("2026-10-08T08:30:00Z") && t < sec("2026-10-08T08:33:00Z") ? 110 : 160);
+    const data: Record<string, object[]> = {
+      ExerciseSession: [run("run-1", "2026-10-08T07:58:00Z", "2026-10-08T08:15:00Z"), run("run-2", "2026-10-08T08:21:00Z", "2026-10-08T08:39:00Z")],
+      HeartRate: [hr("hr-1", "2026-10-08T07:58:00Z", "2026-10-08T08:15:00Z", runBpm), hr("hr-2a", "2026-10-08T08:21:00Z", "2026-10-08T08:21:33Z", pausedBpm)],
+    };
+    const store = await synced(data);
+    await store.setProfile(profile);
+    await runPipeline(store, profile, { today: "2026-10-08" });
+    const run2 = async () => (await store.getScores("2026-10-08"))!.activities!.find((a) => a.id === "run-2")!;
+    expect((await run2()).hrCount).toBe(33);
+
+    // The rest arrives in Health Connect after the first sync; the change feed reports it.
+    data.HeartRate.push(hr("hr-2b", "2026-10-08T08:21:33Z", "2026-10-08T08:39:00Z", pausedBpm));
+    hc.readAll.mockImplementation(startTimeRead(data as never));
+    const { getChanges } = await import("react-native-health-connect");
+    vi.mocked(getChanges).mockResolvedValue({ nextChangesToken: "tok2", upsertionChanges: [{ record: { startTime: "2026-10-08T08:21:33Z" } }], deletionChanges: [], hasMore: false, changesTokenExpired: false } as never);
+    await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T12:30:00Z"), historyDays: 7 });
+    await runPipeline(store, profile, { today: "2026-10-08" });
+
+    const a = await run2();
+    expect(a.hrCount).toBe(18 * 60);
+    expect(a.maxHr).toBe(160);
+    // The 15 minutes run in zones; the 3-minute walk in the pause sits below zone 1.
+    expect(a.zoneSeconds.reduce((x, y) => x + y, 0)).toBe(15 * 60);
+    expect(a.engine?.strain).toBeGreaterThan(0);
+  });
 });
