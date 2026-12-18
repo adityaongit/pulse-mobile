@@ -63,7 +63,7 @@ async function fetchLatest(): Promise<Release | null> {
   try {
     const res = await fetch(RELEASES_URL, { headers: { Accept: "application/vnd.github+json" }, signal: ctl.signal });
     // Offline is no finding; GitHub refusing (rate limit, a moved repository) is.
-    if (!res.ok) void report("update.check_failed", { status: res.status });
+    if (!res.ok) void report("update.check_failed", { status: res.status }, { perVersion: true });
     return res.ok ? parseRelease(await res.json()) : null;
   } catch {
     return null;

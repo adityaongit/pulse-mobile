@@ -26,6 +26,7 @@ import { ShellData } from "@/screens/ShellData";
 import { ShakeToReport } from "@/screens/report/ShakeToReport";
 import { initTelemetry, registerNavigation } from "@/lib/telemetry";
 import { boot, useApp } from "@/state/app";
+import { Button } from "@/ui/Button";
 import { AppProviders } from "@/ui/providers";
 import { applyTheme, useTheme } from "@/ui/theme";
 
@@ -70,8 +71,10 @@ function RootLayout() {
   return (
     <>
       {bootError && !opened ? (
-        <View className="flex-1 items-center justify-center bg-background p-6">
+        <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
           <Text className="text-destructive">{i18n.t("ui:app.bootDatabase", { error: bootError })}</Text>
+          {/* A lock another runtime held through boot's retries is usually gone by now (#139). */}
+          <Button disabled={status === "booting"} onPress={() => void boot(applyTheme)}>{i18n.t("common:actions.tryAgain")}</Button>
         </View>
       ) : (
         ready && (

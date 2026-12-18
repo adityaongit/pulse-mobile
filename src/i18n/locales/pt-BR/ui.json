@@ -181,9 +181,10 @@
   "tabs": {
     "home": "Início",
     "health": "Saúde",
-    "journal": "Journal",
+    "journal": "Diário",
     "more": "Mais",
-    "primary": "Principal"
+    "primary": "Principal",
+    "backAgain": "Toque em voltar de novo para sair do Pulse"
   },
   "rings": {
     "noScore": "{{label}}: sem pontuação. Abrir {{label}}",

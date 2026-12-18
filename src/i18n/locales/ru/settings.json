@@ -149,6 +149,7 @@
     "lastCharged": "Последняя зарядка",
     "chargingNow": "Заряжается",
     "notSeenCharging": "Пока не замечена",
+    "chargedBetween": "{{from}} – {{to}}",
     "updateBody": "Обнови Health Connect в Play Маркете.",
     "notAvailable": "Недоступно",
     "unavailableBody": "Health Connect недоступен на этом телефоне.",

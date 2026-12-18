@@ -1,5 +1,5 @@
 // The data-gap checks over the demo seed on the in-memory store, scored by the pipeline: Health Connect's records
-// (mocked, built from what the seed stored) against Pulse's rows, the empty-type probe, and stuck headline scores.
+// (mocked, built from what the seed stored) against Pulse's rows, and stuck headline scores.
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import { seedDemo } from "@/data/seed";
@@ -10,13 +10,12 @@ import { runPipeline } from "@/pipeline";
 import { summarize, type RawRecord } from "./dataCheckSummary";
 import { importMismatches, runDataGapChecks, stuckScores } from "./dataGaps";
 
-const hc = vi.hoisted(() => ({ raw: {} as Record<string, unknown[]>, empty: new Set<string>() }));
+const hc = vi.hoisted(() => ({ raw: {} as Record<string, unknown[]> }));
 const telemetry = vi.hoisted(() => ({ once: vi.fn(async () => true), report: vi.fn(async () => {}) }));
 vi.mock("@/lib/telemetry", () => telemetry);
 vi.mock("./connect", () => ({
   permissionState: async () => ({ granted: ["Steps", "RestingHeartRate", "HeartRateVariabilityRmssd", "Distance", "SleepSession", "BloodGlucose"], missing: [], history: true, background: true }),
   readAll: async (type: string) => hc.raw[type] ?? [],
-  hasRecords: async (type: string) => !hc.empty.has(type),
 }));
 
 const TZ = "Asia/Kolkata";
@@ -98,17 +97,14 @@ describe("runDataGapChecks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     hc.raw = rawFromStore();
-    hc.empty = new Set();
   });
 
-  it("reports mismatches and empty core types by name and count only", async () => {
+  it("reports mismatches by name only, and no empty-type probe", async () => {
     hc.raw.Distance = DAYS.slice(-3).map((d) => ({ metadata: fitbit, startTime: at(d, "09:00:00"), endTime: at(d, "10:00:00"), distance: { inMeters: 123_456 } }));
-    hc.empty = new Set(["Distance", "BloodGlucose", "HeartRate"]);
     await runDataGapChecks(store, TZ, NOW);
     const calls = telemetry.report.mock.calls as unknown as [string, Record<string, unknown>?][];
-    expect(calls).toContainEqual(["import.mismatch.distance", { days: 3 }]);
-    // Distance is granted and empty; glucose is an optional extra and heart rate is not granted.
-    expect(calls.filter(([code]) => code.startsWith("import.empty."))).toEqual([["import.empty.Distance"]]);
+    expect(calls).toContainEqual(["import.mismatch.distance", {}, { perVersion: true }]);
+    expect(calls.filter(([code]) => code.startsWith("import.empty."))).toEqual([]);
     expect(JSON.stringify(calls)).not.toMatch(/123|456/);
   });
 

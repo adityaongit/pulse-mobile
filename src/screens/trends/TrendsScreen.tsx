@@ -22,7 +22,7 @@ function shape(vm: TrendsVM, m: TrendMetric) {
   // Rounded as the chip shows it, so 0.04 km reads "+0.04", not "0.00".
   const k = m.format === "decimal2" ? 100 : 10;
   const deltas = Object.fromEntries(vm.periods.map((p) => [p.range, p.average.value === null || p.prior === null ? null : Math.round((p.average.value - p.prior) * k) / k])) as Record<TrendRange, number | null>;
-  return { data: mapMetric(vm.points, (ps) => ps.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional }))), deltas };
+  return { data: mapMetric(vm.points, (ps) => ps.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional, partial: p.partial }))), deltas };
 }
 
 export default function TrendsScreen() {

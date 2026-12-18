@@ -181,7 +181,8 @@
     "health": "Health",
     "journal": "Journal",
     "more": "More",
-    "primary": "Primary"
+    "primary": "Primary",
+    "backAgain": "Press back again to leave Pulse"
   },
   "rings": {
     "noScore": "{{label}}: no score. Open {{label}}",

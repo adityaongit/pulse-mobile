@@ -11,7 +11,7 @@ import { Check, ChevronDown, ChevronRight, Minus, RefreshCw, TriangleAlert } fro
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
 import { runDataCheck } from "@/health/dataCheck";
 import { i18n } from "@/i18n/config";
-import { LOW_PERCENT, OPEN_EVERY_MS, refreshAirBattery, useAirBattery, useAirLastCharged } from "@/health/airBattery";
+import { type Charge, LOW_PERCENT, OPEN_EVERY_MS, refreshAirBattery, useAirBattery, useAirLastCharged } from "@/health/airBattery";
 import { ago, clock, dayLabel, FORMATS } from "@/lib/format";
 import { localDay } from "@/lib/time";
 import { appState, appStore, exploreSample, refresh, reimport, stepLabel, useApp } from "@/state/app";
@@ -325,6 +325,9 @@ export function DataSource({ now }: { now: number }) {
   );
 }
 
+/** A charge found from a rise between readings further apart than this shows as a span, not a moment. */
+const CHARGE_SPAN_MS = 60 * 60_000;
+
 /** The Fitbit Air's last battery reading and last charge (src/health/airBattery.ts), once Pulse has read it at all. */
 function AirBattery({ now }: { now: number }) {
   const { t } = useTranslation("settings");
@@ -333,9 +336,12 @@ function AirBattery({ now }: { now: number }) {
   useEffect(() => void refreshAirBattery(OPEN_EVERY_MS), []);
   if (!battery) return null;
   const when = (ms: number) => ago(ms, Math.max(now, ms));
-  // The charge as a moment ("Today, 4:12 PM"), on the phone's clock: when Pulse last saw the band charging.
+  // The charge as a moment ("Today, 4:12 PM"), on the phone's clock: when Pulse last saw the band charging. A charge
+  // found only from a rise between two readings over an hour apart shows as the span between them.
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const moment = (ms: number) => `${dayLabel(localDay(ms / 1000, zone), localDay(Math.max(now, ms) / 1000, zone))}, ${clock(ms)}`;
+  const chargedLabel = (c: Charge) =>
+    c.after !== null && c.at - c.after > CHARGE_SPAN_MS ? t("source.chargedBetween", { from: moment(c.after), to: moment(c.at) }) : moment(c.at);
   const percent = FORMATS.pct(battery.percent);
   const low = !battery.charging && battery.percent <= LOW_PERCENT;
   return (
@@ -349,7 +355,7 @@ function AirBattery({ now }: { now: number }) {
       </View>
       <View className={cn(ROW, ROW_RULE)}>
         <Text className={ROW_LABEL}>{t("source.lastCharged")}</Text>
-        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? moment(charged) : t("source.notSeenCharging")}</Text>
+        <Text className={ROW_VALUE}>{battery.charging ? t("source.chargingNow") : charged ? chargedLabel(charged) : t("source.notSeenCharging")}</Text>
       </View>
     </View>
   );

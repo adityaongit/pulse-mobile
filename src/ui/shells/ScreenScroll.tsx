@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useFocusEffect, useLocalSearchParams, usePathname } from "expo-router";
@@ -79,7 +79,10 @@ export function ScreenScroll({ header, top, onScroll, bottomPad, healthspan, flo
   const checkIn = floatingAction && showsCheckIn(pathname);
   // Clipping is for pushed detail screens (the perf note below). A tab root is never pushed, and on Android its detached
   // sections keep their old place when a card above them goes (a dismissed Home card): a blank hole at the bottom.
-  const clip = !TAB_ROOTS.includes(pathname);
+  // Fixed at mount: the pathname is global, so a tab root still mounted under a pushed page would turn clipping on and
+  // off as pages come and go, and Fabric then inserts views at indexes the clipped parent no longer has (a crash,
+  // "addViewAt: failed to insert view", Sentry PULSE-MOBILE-3H).
+  const [clip] = useState(() => !TAB_ROOTS.includes(pathname));
   const { section } = useLocalSearchParams<{ section?: string }>();
   const scroll = useAnimatedRef<Animated.ScrollView>();
   const offset = useScrollViewOffset(scroll);
