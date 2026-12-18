@@ -75,6 +75,7 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 |---|---|---|
 | `sync.failed` | `owner`, `kind` | A Health Connect sync threw |
 | `sync.type_skipped` | `type` | A record type could not be read this sync |
+| `sync.background_refused` | | Health Connect refused the background task's read for want of permission (background reads not in effect); the run is skipped, not failed |
 | `sync.permission_lost` | `read` | Health Connect read permissions are gone at boot |
 | `db.open_busy` | `tries` | Boot opened the database only after waiting out another runtime's lock (a background sync's write), on try `tries` |
 | `boot.failed` | `opened`, `busy`, `kind` | Boot failed before the store was up, after its retries: the error screen with its retry shows; `opened` says whether the database opened, `busy` whether the last error was a lock (#139) |

@@ -5,7 +5,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getChanges, type RecordResult } from "react-native-health-connect";
 import { readAhead } from "@/lib/ahead";
-import { READ_TYPES, ensureInitialized, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
+import { READ_TYPES, ensureInitialized, isReadRefused, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
 import { deriveDayExtras, restingHrOn, type Interval } from "@/health/derive";
 import {
   createBloodPressureDiagnostics,
@@ -104,8 +104,16 @@ export type SyncOptions = {
   historyDays?: number;
   /** Re-read the whole history window, whatever changed. */
   full?: boolean;
+  /**
+   * A run with nothing on screen (the background task). A read Health Connect refuses there throws BACKGROUND_REFUSED
+   * and is not stored as the sync's error: the app's next sync, on screen, reads it.
+   */
+  background?: boolean;
   onProgress?: (step: string, done: number, total: number) => void;
 };
+
+/** What a background sync throws when Health Connect refused its read (SyncOptions.background). */
+export const BACKGROUND_REFUSED = "background_read_refused";
 
 export type SyncResult = {
   /** First and last local day of the window, "YYYY-MM-DD". */
@@ -544,6 +552,8 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     progress("done", done, total);
     return { from: fromDay, to: today, counts, warnings };
   } catch (e) {
+    // Not a failed sync: nothing was read, and the stored error would greet every morning as "Last sync failed" (#124).
+    if (opts.background && isReadRefused(e)) throw new Error(BACKGROUND_REFUSED);
     const message = e instanceof Error ? e.message : String(e);
     await store.setSyncState({ lastError: message }).catch(() => {});
     throw e;

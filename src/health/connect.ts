@@ -169,6 +169,14 @@ const MALFORMED_RECORD = "ARGUMENT_VALIDATION_ERROR";
 
 const errorCode = (e: unknown) => (typeof e === "object" && e !== null && "code" in e ? (e as { code: unknown }).code : undefined);
 
+/**
+ * Health Connect refused a read for want of permission (a SecurityException). From a process in the background it is the
+ * answer when background reads are not in effect: "Caller does not have permission to read data for the following
+ * (recordType: …) from other applications" (#124).
+ */
+export const isReadRefused = (e: unknown) =>
+  errorCode(e) === "PERMISSION_ERROR" || /SecurityException/.test(e instanceof Error ? e.message : String(e));
+
 /** The sync warning for a type with records readAll left out: `skipped_records:<Type>`. */
 export const skippedWarning = (type: ReadType) => `skipped_records:${type}`;
 /** The types a sync's warnings say had records left out. */

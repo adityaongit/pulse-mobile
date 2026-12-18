@@ -24,7 +24,7 @@ vi.mock("@/health/connect", async (actual) => ({
 const { MemoryStore } = await import("@/data/memory");
 const { emptyMetrics } = await import("@/data/types");
 const { permissionState, readAll } = await import("@/health/connect");
-const { IMPORT_VERSION, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
+const { BACKGROUND_REFUSED, IMPORT_VERSION, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
 const { IMPORT_STATE_KEY } = await import("./importState");
 
 const TZ = "UTC";
@@ -544,6 +544,22 @@ describe("reported bugs", () => {
     const r = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T07:00:00Z") });
     expect(r.counts.full).toBe(1);
     expect((await store.getSyncState()).lastError).toBeNull();
+  });
+
+  // #124 (the Reddit report's screenshot): overnight, the background task's read was refused, "SecurityException: Caller
+  // does not have permission to read data for the following (recordType: SleepSessionRecord) from other applications",
+  // and that was stored as the sync's error, so every morning opened on "Last sync failed".
+  it("#124: a read Health Connect refuses in the background is not stored as a failed sync", async () => {
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    const refused = Object.assign(new Error("android.health.connect.HealthConnectException: java.lang.SecurityException: Caller does not have permission to read data for the following (recordType: class android.health.connect.datatypes.SleepSessionRecord) from other applications."), { code: "PERMISSION_ERROR" });
+    hc.readAll.mockRejectedValue(refused);
+    const night = new Date("2026-10-08T03:00:00Z");
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: night, background: true })).rejects.toThrow(BACKGROUND_REFUSED);
+    expect((await store.getSyncState()).lastError).toBeNull();
+    // On screen the same refusal is a real failure, and is shown.
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: night })).rejects.toBe(refused);
+    expect((await store.getSyncState()).lastError).toContain("SecurityException");
   });
 
   // #121, synced in two goes: the band's night is stored, then the watch's longer copy arrives; the night the new mapping
