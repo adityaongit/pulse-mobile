@@ -106,12 +106,12 @@ describe("volume", () => {
   it("sends a perVersion code once per app version, across days", async () => {
     const t = await load();
     await t.initTelemetry();
-    await t.report("import.empty.OxygenSaturation", {}, { perVersion: true });
+    await t.report("state.stuck.recovery", {}, { perVersion: true });
     vi.setSystemTime(new Date("2026-11-10T10:00:00"));
-    await t.report("import.empty.OxygenSaturation", {}, { perVersion: true });
+    await t.report("state.stuck.recovery", {}, { perVersion: true });
     expect(sentry.captureMessage).toHaveBeenCalledTimes(1);
     // A daily code is unaffected by it.
-    await t.report("import.empty.OxygenSaturation");
+    await t.report("state.stuck.recovery");
     expect(sentry.captureMessage).toHaveBeenCalledTimes(2);
   });
 

@@ -2,8 +2,8 @@
 // crashes, where Pulse runs fine but shows less than Health Connect holds. At most once a day after a successful sync:
 // - mismatches: the data check (dataCheck.ts) over the last days, per metric, the days Health Connect has records and
 //   Pulse stored nothing or a different value;
-// - empty types: a granted core type with no record at all in the last 30 days (once per app version: a type the band
-//   never writes stays empty, and a daily report of it used most of the error quota);
+// (An empty-type probe, import.empty.<type>, is gone: a band that never writes SpO2 or respiratory rate left it about
+// 9,000 reports a month that said the same thing, and they used up Sentry's error quota.)
 // - stuck states: Recovery, Sleep Performance or Strain held on one reason for 3 or more days running while the band
 //   was worn (heart rate or a sleep).
 // Only the metric, type, score and reason names and day counts are sent; never a value.
@@ -13,7 +13,6 @@ import { once, report } from "@/lib/telemetry";
 import { addDays, localDay } from "@/lib/time";
 import { slice } from "@/lib/yield";
 import { dayStrainOf, hrReason } from "@/queries/common";
-import { hasRecords, permissionState, type ReadType } from "./connect";
 import { runDataCheck } from "./dataCheck";
 import { CHECK_METRICS, type DayCheck } from "./dataCheckSummary";
 
@@ -23,8 +22,6 @@ const CHECK_DAYS = 7;
 const MIN_DAYS = 2;
 /** How far a value may stray from a source's and still agree: sums are near-exact, a day's readings vary more. */
 const TOLERANCE = { sum: 0.1, mean: 0.25, latest: 0.25, list: 0.25 } as const;
-/** The types the scores stand on; the optional extras (glucose, the cycle, food) are often empty by choice. */
-export const CORE_TYPES: readonly ReadType[] = ["SleepSession", "HeartRate", "RestingHeartRate", "HeartRateVariabilityRmssd", "OxygenSaturation", "RespiratoryRate", "Steps", "Distance", "TotalCaloriesBurned", "ActiveCaloriesBurned"];
 export const STUCK_DAYS = 3;
 /** Days looked back for a stuck run. */
 const STUCK_WINDOW = 14;
@@ -75,7 +72,7 @@ export async function stuckScores(rows: ScoreRow[], lastDay: string): Promise<{ 
   return out;
 }
 
-/** Runs the three checks and reports what they find, at most once a day and only while telemetry is on. Never throws. */
+/** Runs the two checks and reports what they find, at most once a day and only while telemetry is on. Never throws. */
 export async function runDataGapChecks(store: Store, timeZone: string, now = new Date()): Promise<void> {
   try {
     if (!(await once("checks"))) return;
@@ -83,12 +80,6 @@ export async function runDataGapChecks(store: Store, timeZone: string, now = new
     const { days } = await runDataCheck(store, { timeZone, days: CHECK_DAYS, now });
     for (const m of await importMismatches(days, today)) void report(`import.mismatch.${m.metric}`, {}, { perVersion: true });
 
-    const granted = new Set((await permissionState()).granted);
-    const range = { start: new Date(now.getTime() - 30 * 86_400_000), end: now };
-    for (const type of CORE_TYPES) {
-      if (!granted.has(type)) continue;
-      if (!(await hasRecords(type, range).catch(() => true))) void report(`import.empty.${type}`, {}, { perVersion: true });
-    }
 
     const yesterday = addDays(today, -1);
     const rows = await store.scoresIn({ from: addDays(yesterday, 1 - STUCK_WINDOW), to: yesterday });
