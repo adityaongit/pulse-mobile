@@ -335,7 +335,11 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
       });
       HeartRate.push({ metadata: band(`hr-${h}`), startTime: iso(h), endTime: iso(h + 3600), samples });
     }
-    return { SleepSession, HeartRateVariabilityRmssd, RespiratoryRate, SkinTemperature, HeartRate } as never;
+    const OxygenSaturation = [
+      { metadata: meta("oxygen-evening", "test.oximeter"), time: "2026-10-04T23:15:00Z", percentage: 96 },
+      { metadata: meta("oxygen-wake", "test.oximeter"), time: "2026-10-05T07:00:00Z", percentage: 98 },
+    ];
+    return { SleepSession, HeartRateVariabilityRmssd, RespiratoryRate, OxygenSaturation, SkinTemperature, HeartRate } as never;
   }
 
   async function profiled() {
@@ -349,16 +353,16 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
     const m = (await store.allMetrics()).find((x) => x.day === day);
     const sessions = (await store.allSessions()).filter((s) => s.day === day).map((s) => `${s.id}:${s.isMain ? "main" : "nap"}`).sort();
     const values = Object.fromEntries((await store.dailyValues({ from: day, to: day })).map((v) => [v.key, v.value]));
-    return { hrvMs: m?.hrvMs, respBpm: m?.respBpm, nightlyTempC: m?.nightlyTempC, tempBaselineC: m?.tempBaselineC, sessions, sedentary: values.sedentary_minutes };
+    return { hrvMs: m?.hrvMs, spo2Pct: m?.spo2Pct, respBpm: m?.respBpm, nightlyTempC: m?.nightlyTempC, tempBaselineC: m?.tempBaselineC, sessions, sedentary: values.sedentary_minutes };
   }
 
   it("an incremental sync keeps the night begun before its window: its first day reads as the full import left it", async () => {
     hc.readAll.mockImplementation(startTimeRead(nights()));
-    granted(["SleepSession", "HeartRate", "HeartRateVariabilityRmssd", "RespiratoryRate", "SkinTemperature"]);
+    granted(["SleepSession", "HeartRate", "HeartRateVariabilityRmssd", "RespiratoryRate", "OxygenSaturation", "SkinTemperature"]);
     const store = await profiled();
     await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T12:00:00Z"), historyDays: 7 });
     const full = await dayOf(store, D);
-    expect(full).toMatchObject({ hrvMs: 55, respBpm: 14, nightlyTempC: 34.5, tempBaselineC: 34, sessions: ["nap:nap", "nightA:main"] });
+    expect(full).toMatchObject({ hrvMs: 55, spo2Pct: 97, respBpm: 14, nightlyTempC: 34.5, tempBaselineC: 34, sessions: ["nap:nap", "nightA:main"] });
     // Three days after the last sync: D is the window's first day.
     vi.mocked((await import("react-native-health-connect")).getChanges).mockResolvedValue(WRITTEN("2026-10-08") as never);
     const r = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T18:00:00Z"), historyDays: 7 });
