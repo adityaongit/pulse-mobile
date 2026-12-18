@@ -375,6 +375,12 @@ const inside = (t: number, w: Interval) => t >= w.startTs && t < w.endTs;
 const NIGHT_GRACE_S = 120;
 /** Whether `t` counts for the sleep `w`: from its start through NIGHT_GRACE_S past its end, both ends included. */
 const inNightWindow = (t: number, w: Interval) => t >= w.startTs && t <= w.endTs + NIGHT_GRACE_S;
+/**
+ * How long after wake a watch may write the night's one HRV value (#123): some write it minutes after the sleep's end,
+ * which after noon fell outside both the night's window and the morning fallback.
+ * ponytail: a fixed 3 h, short of an evening spot check; widen it if phones show later writes.
+ */
+const HRV_AFTER_WAKE_S = 3 * 3600;
 
 // The loops that grow with the records read (a day's heart-rate samples, a window of per-minute calorie records) are
 // generators that pause at a `yield` every PAUSE_EVERY items, so the sync can give the JS thread back between pauses
@@ -932,8 +938,8 @@ export type MetricsInput = Pick<
 
 /**
  * One Metrics row per civil day that has anything. Nightly readings (HRV, respiration, SpO2) are taken inside the day's
- * main sleep through `NIGHT_GRACE_S` past its end; without one, HRV falls back to 00:00–12:00 local and the others to
- * the whole day. Skin temperature pools the records overlapping the main sleep, else that morning window. `stepsByDay`
+ * main sleep through `NIGHT_GRACE_S` past its end; without one, HRV falls back to 00:00–12:00 local, then the first
+ * reading within `HRV_AFTER_WAKE_S` after the wake, and the others to the whole day. Skin temperature pools the records overlapping the main sleep, else that morning window. `stepsByDay`
  * comes from `stepsPerDay`.
  */
 export function mapMetrics(input: MetricsInput, sessions: Session[], stepsByDay: Map<string, number>, tz: string): Metrics[] {
@@ -978,7 +984,10 @@ export function* mapMetricsSteps(input: MetricsInput, sessions: Session[], steps
       if (inNight.length) return inNight.map((x) => x.r);
       return xs.filter((x) => (fallback === "morning" ? inside(x.t, morning) : x.day === day)).map((x) => x.r);
     };
-    const hrvMs = mean(nightly(hrv, "morning").map((r) => r.heartRateVariabilityMillis));
+    // HRV, last: the first reading in the hours after wake on the wake day (#123).
+    let nightHrv = nightly(hrv, "morning");
+    if (!nightHrv.length && night) nightHrv = hrv.filter((x) => x.day === day && x.t > night.endTs && x.t <= night.endTs + HRV_AFTER_WAKE_S).slice(0, 1).map((x) => x.r);
+    const hrvMs = mean(nightHrv.map((r) => r.heartRateVariabilityMillis));
     const respBpm = mean(nightly(resp, "day").map((r) => r.rate));
     const spo2Pct = mean(nightly(spo2, "day").map((r) => r.percentage));
     const latestRhr = rhr.filter((x) => x.day === day).at(-1);
