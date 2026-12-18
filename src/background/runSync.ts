@@ -158,8 +158,9 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
       void reportError("maintenance.failed", e);
     });
     // At most once a day, without holding up the run: what Health Connect has that Pulse did not store, and scores
-    // stuck on one reason (src/health/dataGaps.ts). Only codes and counts are sent.
-    if (source === "health_connect") void runDataGapChecks(store, opts.timeZone);
+    // stuck on one reason (src/health/dataGaps.ts). Only codes and counts are sent. From the app only: its week of reads
+    // would spend the background task's smaller Health Connect quota.
+    if (source === "health_connect" && opts.owner === "app") void runDataGapChecks(store, opts.timeZone);
     const now = Math.floor(Date.now() / 1000);
     // The app's own runs publish through dataChanged(); only a background run publishes here.
     if (epoch !== null && opts.owner !== "app") await store.getSyncState().then((sync) => refreshWidgets({ store, profile, timeZone: opts.timeZone, today: localDay(now, opts.timeZone), now, sync }, source, { epoch })).catch(() => {});

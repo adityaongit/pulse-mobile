@@ -24,7 +24,7 @@ vi.mock("@/health/connect", async (actual) => ({
 const { MemoryStore } = await import("@/data/memory");
 const { emptyMetrics } = await import("@/data/types");
 const { permissionState, readAll } = await import("@/health/connect");
-const { BACKGROUND_REFUSED, IMPORT_VERSION, RATE_LIMITED, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
+const { BACKGROUND_REFUSED, FULL_READ_WAITS, IMPORT_VERSION, RATE_LIMITED, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
 const { IMPORT_STATE_KEY } = await import("./importState");
 
 const TZ = "UTC";
@@ -571,6 +571,38 @@ describe("reported bugs", () => {
     await expect(syncHealthConnect(store, { timeZone: TZ, now: later })).rejects.toThrow(RATE_LIMITED);
     await expect(syncHealthConnect(store, { timeZone: TZ, now: later, background: true })).rejects.toThrow(RATE_LIMITED);
     expect((await store.getSyncState()).lastError).toBeNull();
+  });
+
+  // Background sync that never caught up (Reddit 1yevxg3: "never syncs in the background", heart rate "179 days ago"):
+  // the task ran the whole-window re-import itself, ran out of Health Connect's background quota or WorkManager's
+  // 10 minutes after clearing the window, and started over every 15 minutes.
+  it("a background run leaves a whole-window read to the app, and touches nothing", async () => {
+    const store = await staleStore();
+    const before = await store.getSyncState();
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: NOW, background: true });
+    expect(r.warnings).toContain(FULL_READ_WAITS);
+    expect(r.counts["why:importer_version"]).toBe(1);
+    expect(hc.readAll).not.toHaveBeenCalled();
+    expect(await store.getSyncState()).toEqual(before);
+    expect(JSON.parse(storage.get(IMPORT_STATE_KEY)!).version).toBe(1);
+    expect(storage.get("pulse.hc.changesToken")).toBe("old");
+    expect((await store.allMetrics()).find((m) => m.day === "2026-10-04")?.steps).toBe(1150);
+    // On screen the app re-imports.
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: NOW })).counts.reimport).toBe(1);
+  });
+
+  it("a background run reads the recent days though no night has reached Health Connect", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    hc.permissionState.mockResolvedValue({ granted: ["Steps", "TotalCaloriesBurned"], missing: [], history: true, background: true });
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 7 });
+    vi.mocked(getChanges).mockResolvedValue(WRITTEN("2026-10-08") as never);
+    const next = new Date("2026-10-08T07:00:00Z");
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7, background: true });
+    expect(r.warnings).not.toContain(FULL_READ_WAITS);
+    expect(r.from).toBe("2026-10-07");
+    // On screen, with no night stored, the whole window is read as before.
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7 })).counts["why:no_nights"]).toBe(1);
   });
 
   // #54: every run with a change re-read from three days before the last sync (four days and the lead), though the

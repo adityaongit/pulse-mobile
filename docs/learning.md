@@ -909,6 +909,23 @@ flowchart TD
   P --> K[save the next resume point]
 ```
 
+## The background task never reads the whole history
+
+The task ran for most installs (Sentry logs: about as many `sync.start` from the task as from the app), but a few never
+caught up: "never syncs in the background", with Home showing heart rate from 179 days ago. A background run that had
+to read the whole 180-day window (a re-import after an `IMPORT_VERSION` bump, a first sync, newly granted types, a lost
+changes token) makes hundreds of Health Connect calls. In the background Health Connect allows fewer calls, and
+WorkManager stops a job at 10 minutes. The run failed part-way (`sync.error` from the task is almost all
+`SERVICE_UNAVAILABLE`, the library's code for Health Connect's "API call quota exceeded"), after the re-import had
+cleared the window, so only the oldest days were back. The import state wasn't saved, so 15 minutes later the task
+started the same read again and spent the quota the next small reads needed.
+
+Now `syncHealthConnect` with `background: true` reads nothing when the whole window is due. It returns the warning
+`full_read_waits_for_app` (shown in Settings › Last runs) and the app's next sync, on screen, reads the window. A
+background run also doesn't wait for a first night (`no_nights`): the change feed already widens its window to what a
+health app backfills, and someone whose nights never reach Health Connect would otherwise never sync in the background.
+The daily data-gap checks (`dataGaps.ts`, a week of reads) run only from the app.
+
 ## Languages: i18next, bundled, one choice in AsyncStorage
 
 Pulse uses `i18next` + `react-i18next` with every language bundled and `initAsync: false`, so the first screen never waits. The language choice is in AsyncStorage (`pulse.language`), not the profile, because onboarding and the headless background task need it before a profile exists. `expo-localization`'s config plugin lists `supportedLocales`, which puts Pulse in Android's per-app language setting; `getLocales()` then returns that language and "Phone's language" follows it. Formatters read `src/lib/locale.ts` and rebuild their cached `Intl` objects when it changes.

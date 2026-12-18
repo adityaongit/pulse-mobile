@@ -69,7 +69,7 @@ app version and local day**; the sent set lives in AsyncStorage (`pulse.telemetr
 Codes about a state of the person's data that a new day does not change (`import.empty.<type>`, `sync.type_skipped`)
 are sent **once per install and app version**: sent daily, a band that never writes SpO2 used most of the quota
 (December 2026, every event dropped after the 11th).
-The data-gap checks run at most once a day, after a successful sync. Traces are sampled (`TRACES_SAMPLE_RATE`, 0.2),
+The data-gap checks run at most once a day, after a successful sync in the app (never from the background task, whose Health Connect quota is smaller). Traces are sampled (`TRACES_SAMPLE_RATE`, 0.2),
 well inside the free tier's 5M spans; logs are a handful per sync, well inside its 5 GB.
 
 ## Codes

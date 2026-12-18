@@ -106,7 +106,8 @@ export type SyncOptions = {
   full?: boolean;
   /**
    * A run with nothing on screen (the background task). A read Health Connect refuses there throws BACKGROUND_REFUSED
-   * and is not stored as the sync's error: the app's next sync, on screen, reads it.
+   * and is not stored as the sync's error: the app's next sync, on screen, reads it. A read of the whole history window
+   * waits for the app too (FULL_READ_WAITS).
    */
   background?: boolean;
   onProgress?: (step: string, done: number, total: number) => void;
@@ -116,6 +117,14 @@ export type SyncOptions = {
 export const BACKGROUND_REFUSED = "background_read_refused";
 /** What a sync throws when Health Connect's rate limit stopped its reads (isQuotaExceeded). */
 export const RATE_LIMITED = "health_connect_rate_limited";
+/**
+ * The warning of a background sync that read nothing because the whole history window was due (a re-import, a first
+ * sync, newly granted types, a lost changes token). That read is hundreds of Health Connect calls: in the background
+ * it ran into Health Connect's lower quota or WorkManager's 10 minutes, after the re-import had cleared the window, so
+ * Pulse showed one old day of heart rate until the app was opened, and every 15 minutes the task started over and spent
+ * the quota the next reads needed. The app's next sync, on screen, reads the window.
+ */
+export const FULL_READ_WAITS = "full_read_waits_for_app";
 
 export type SyncResult = {
   /** First and last local day of the window, "YYYY-MM-DD". */
@@ -267,16 +276,22 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
     // Types with a record Health Connect could not read (malformed by the app that wrote it), left out and reported.
     const skipped = new Set<ReadType>();
     const readOptions = (type: ReadType): ReadOptions => ({ onSkipped: () => skipped.add(type) });
-    const plan = windowPlan({
+    // A background run doesn't wait for a first night: the change feed already widens its window to what a health app
+    // backfills, and a person whose nights never reach Health Connect would otherwise never sync in the background.
+    const planInput = {
       requested: !!opts.full,
       lastSyncTs: state.lastSyncTs,
-      hasNights,
+      hasNights: hasNights || !!opts.background,
       hasToken: !!token,
       newlyGranted: newlyGranted.length,
       imported: await readImportState(),
-    });
-    const why = fullReason({ requested: !!opts.full, lastSyncTs: state.lastSyncTs, hasNights, hasToken: !!token, newlyGranted: newlyGranted.length, imported: await readImportState() });
+    };
+    const plan = windowPlan(planInput);
+    const why = fullReason(planInput);
     if (why) counts[`why:${why}`] = 1;
+    // Nothing read or written: the app reads the whole window on screen (FULL_READ_WAITS).
+    const waitForApp = () => ({ from: today, to: today, counts: { ...counts, deferred: 1 }, warnings: [...warnings, FULL_READ_WAITS] });
+    if (opts.background && plan.full) return waitForApp();
     if (plan.reimport) {
       await forgetChanges();
       counts.reimport = 1;
@@ -305,9 +320,10 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
       }
       fromDay = localDay(state.lastSyncTs, tz);
       if (changed === "expired") {
+        counts["why:change_feed_expired_or_failed"] = 1;
+        if (opts.background) return waitForApp();
         fromDay = historyFrom;
         counts.full = 1;
-        counts["why:change_feed_expired_or_failed"] = 1;
       } else if (changed.earliest !== null) {
         const backfill = localDay(changed.earliest, tz);
         if (backfill < fromDay) fromDay = backfill;
