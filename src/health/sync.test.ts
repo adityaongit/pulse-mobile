@@ -11,8 +11,6 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     multiRemove: async (ks: string[]) => ks.forEach((k) => storage.delete(k)),
   },
 }));
-// connect.ts asks Android for the history permission; vitest can't load react-native itself.
-vi.mock("react-native", () => ({ Platform: { OS: "android" }, PermissionsAndroid: { check: vi.fn(async () => false) } }));
 vi.mock("react-native-health-connect", () => ({
   getChanges: vi.fn(async () => ({ nextChangesToken: "tok", upsertionChanges: [], deletionChanges: [], hasMore: false, changesTokenExpired: false })),
 }));
@@ -26,7 +24,7 @@ vi.mock("@/health/connect", async (actual) => ({
 const { MemoryStore } = await import("@/data/memory");
 const { emptyMetrics } = await import("@/data/types");
 const { permissionState, readAll } = await import("@/health/connect");
-const { IMPORT_VERSION, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
+const { BACKGROUND_REFUSED, FULL_READ_WAITS, IMPORT_VERSION, RATE_LIMITED, dayOfStoredRecords, fullReason, syncHealthConnect, windowPlan } = await import("./sync");
 const { IMPORT_STATE_KEY } = await import("./importState");
 
 const TZ = "UTC";
@@ -245,9 +243,9 @@ describe("syncHealthConnect re-import", () => {
     const { getChanges } = await import("react-native-health-connect");
     const store = await staleStore();
     await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
-    // Something an earlier sync brought in that Health Connect no longer has, inside the sync window (the last 3 days).
-    await store.upsertDailyValues([{ day: "2026-10-06", key: "calories_in", value: 642 }]);
-    await store.upsertExercises([{ id: "gone", day: "2026-10-06", startTs: sec("2026-10-06T08:00:00Z"), endTs: sec("2026-10-06T08:30:00Z"), type: "RUNNING", name: null, calories: null, distanceM: null }]);
+    // Something an earlier sync brought in that Health Connect no longer has, inside the sync window (the last sync's day).
+    await store.upsertDailyValues([{ day: "2026-10-07", key: "calories_in", value: 642 }]);
+    await store.upsertExercises([{ id: "gone", day: "2026-10-07", startTs: sec("2026-10-07T08:00:00Z"), endTs: sec("2026-10-07T08:30:00Z"), type: "RUNNING", name: null, calories: null, distanceM: null }]);
     const later = new Date(NOW.getTime() + 15 * 60_000);
     vi.mocked(getChanges).mockResolvedValue({ nextChangesToken: "tok2", upsertionChanges: [], deletionChanges: [{ recordId: "x" }], hasMore: false, changesTokenExpired: false } as never);
     const r = await syncHealthConnect(store, { timeZone: TZ, now: later, historyDays: 5 });
@@ -335,7 +333,11 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
       });
       HeartRate.push({ metadata: band(`hr-${h}`), startTime: iso(h), endTime: iso(h + 3600), samples });
     }
-    return { SleepSession, HeartRateVariabilityRmssd, RespiratoryRate, SkinTemperature, HeartRate } as never;
+    const OxygenSaturation = [
+      { metadata: meta("oxygen-evening", "test.oximeter"), time: "2026-10-04T23:15:00Z", percentage: 96 },
+      { metadata: meta("oxygen-wake", "test.oximeter"), time: "2026-10-05T07:00:00Z", percentage: 98 },
+    ];
+    return { SleepSession, HeartRateVariabilityRmssd, RespiratoryRate, OxygenSaturation, SkinTemperature, HeartRate } as never;
   }
 
   async function profiled() {
@@ -349,18 +351,18 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
     const m = (await store.allMetrics()).find((x) => x.day === day);
     const sessions = (await store.allSessions()).filter((s) => s.day === day).map((s) => `${s.id}:${s.isMain ? "main" : "nap"}`).sort();
     const values = Object.fromEntries((await store.dailyValues({ from: day, to: day })).map((v) => [v.key, v.value]));
-    return { hrvMs: m?.hrvMs, respBpm: m?.respBpm, nightlyTempC: m?.nightlyTempC, tempBaselineC: m?.tempBaselineC, sessions, sedentary: values.sedentary_minutes };
+    return { hrvMs: m?.hrvMs, spo2Pct: m?.spo2Pct, respBpm: m?.respBpm, nightlyTempC: m?.nightlyTempC, tempBaselineC: m?.tempBaselineC, sessions, sedentary: values.sedentary_minutes };
   }
 
   it("an incremental sync keeps the night begun before its window: its first day reads as the full import left it", async () => {
     hc.readAll.mockImplementation(startTimeRead(nights()));
-    granted(["SleepSession", "HeartRate", "HeartRateVariabilityRmssd", "RespiratoryRate", "SkinTemperature"]);
+    granted(["SleepSession", "HeartRate", "HeartRateVariabilityRmssd", "RespiratoryRate", "OxygenSaturation", "SkinTemperature"]);
     const store = await profiled();
     await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T12:00:00Z"), historyDays: 7 });
     const full = await dayOf(store, D);
-    expect(full).toMatchObject({ hrvMs: 55, respBpm: 14, nightlyTempC: 34.5, tempBaselineC: 34, sessions: ["nap:nap", "nightA:main"] });
-    // Three days after the last sync: D is the window's first day.
-    vi.mocked((await import("react-native-health-connect")).getChanges).mockResolvedValue(WRITTEN("2026-10-08") as never);
+    expect(full).toMatchObject({ hrvMs: 55, spo2Pct: 97, respBpm: 14, nightlyTempC: 34.5, tempBaselineC: 34, sessions: ["nap:nap", "nightA:main"] });
+    // A record written for D since the last sync: D is the window's first day.
+    vi.mocked((await import("react-native-health-connect")).getChanges).mockResolvedValue(WRITTEN(D) as never);
     const r = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T18:00:00Z"), historyDays: 7 });
     expect(r.from).toBe(D);
     expect(r.counts.full).toBeUndefined();
@@ -409,8 +411,8 @@ describe("syncHealthConnect under Health Connect's start-time reads", () => {
     await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T12:00:00Z"), historyDays: 10 });
     const once = await periods();
     expect(once).toHaveLength(1);
-    // The incremental sync's window starts on Oct 5, inside the period: its flow days are still the period's.
-    vi.mocked((await import("react-native-health-connect")).getChanges).mockResolvedValue(WRITTEN("2026-10-08") as never);
+    // The incremental sync's window starts on Oct 5 (a record written for it), inside the period: its flow days are still the period's.
+    vi.mocked((await import("react-native-health-connect")).getChanges).mockResolvedValue(WRITTEN(D) as never);
     const r = await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T18:00:00Z"), historyDays: 10 });
     expect(r.from).toBe(D);
     expect(await periods()).toEqual(once);
@@ -462,6 +464,25 @@ describe("reported bugs", () => {
   }
   const sessionsOn = async (store: InstanceType<typeof MemoryStore>, day: string) => (await store.allSessions()).filter((s) => s.day === day);
   const asleep = (xs: { asleepMin: number | null }[]) => xs.reduce((a, s) => a + (s.asleepMin ?? 0), 0);
+
+  // Past data allowed after the first import: it stayed at 30 days, because nothing made a later sync read further back.
+  it("past data allowed after a 30-day import: the next sync reads the whole window once", async () => {
+    hc.permissionState.mockResolvedValue({ granted: ["Steps", "TotalCaloriesBurned", "SleepSession"], missing: [], history: false, background: true });
+    const store = new MemoryStore();
+    await store.setProfile({ birthDate: "1999-06-01", sex: "male", maxHr: null, heightCm: 173, timeZone: TZ });
+    const capped = await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    expect(capped.from).toBe("2026-09-08");
+    expect(capped.warnings).toContain("history_permission_missing");
+
+    hc.permissionState.mockResolvedValue({ granted: ["Steps", "TotalCaloriesBurned", "SleepSession"], missing: [], history: true, background: true });
+    const later = new Date(NOW.getTime() + 3_600_000);
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: later });
+    expect(r.counts).toMatchObject({ full: 1, "why:newly_granted_types": 1 });
+    expect(r.counts.reimport).toBeUndefined();
+    expect(r.from).toBe("2026-04-11");
+    // Once: the sync after it reads nothing new.
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: new Date(later.getTime() + 3_600_000) })).unchanged).toBe(true);
+  });
 
   // #6, #13: one record Health Connect refuses ("startTime must be before endTime") failed the whole import.
   it("#6 #13: a type with an unreadable record is reported and keeps what is stored; the sync still succeeds", async () => {
@@ -525,6 +546,84 @@ describe("reported bugs", () => {
     expect((await store.getSyncState()).lastError).toBeNull();
   });
 
+  // #124 (the Reddit report's screenshot): overnight, the background task's read was refused, "SecurityException: Caller
+  // does not have permission to read data for the following (recordType: SleepSessionRecord) from other applications",
+  // and that was stored as the sync's error, so every morning opened on "Last sync failed".
+  it("#124: a read Health Connect refuses in the background is not stored as a failed sync", async () => {
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    const refused = Object.assign(new Error("android.health.connect.HealthConnectException: java.lang.SecurityException: Caller does not have permission to read data for the following (recordType: class android.health.connect.datatypes.SleepSessionRecord) from other applications."), { code: "PERMISSION_ERROR" });
+    hc.readAll.mockRejectedValue(refused);
+    const night = new Date("2026-10-08T03:00:00Z");
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: night, background: true })).rejects.toThrow(BACKGROUND_REFUSED);
+    expect((await store.getSyncState()).lastError).toBeNull();
+    // On screen the same refusal is a real failure, and is shown.
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: night })).rejects.toBe(refused);
+    expect((await store.getSyncState()).lastError).toContain("SecurityException");
+  });
+
+  // Sentry PULSE-MOBILE-4: Health Connect's rate limit failed syncs from the app and the task alike, stored as the error.
+  it("Health Connect's rate limit is not stored as a failed sync, on screen or off", async () => {
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    hc.readAll.mockRejectedValue(new Error("java.lang.IllegalStateException: android.health.connect.HealthConnectException: API call quota exceeded, availableQuota: 0.5 requested: 1"));
+    const later = new Date("2026-10-08T03:00:00Z");
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: later })).rejects.toThrow(RATE_LIMITED);
+    await expect(syncHealthConnect(store, { timeZone: TZ, now: later, background: true })).rejects.toThrow(RATE_LIMITED);
+    expect((await store.getSyncState()).lastError).toBeNull();
+  });
+
+  // Background sync that never caught up (Reddit 1yevxg3: "never syncs in the background", heart rate "179 days ago"):
+  // the task ran the whole-window re-import itself, ran out of Health Connect's background quota or WorkManager's
+  // 10 minutes after clearing the window, and started over every 15 minutes.
+  it("a background run leaves a whole-window read to the app, and touches nothing", async () => {
+    const store = await staleStore();
+    const before = await store.getSyncState();
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: NOW, background: true });
+    expect(r.warnings).toContain(FULL_READ_WAITS);
+    expect(r.counts["why:importer_version"]).toBe(1);
+    expect(hc.readAll).not.toHaveBeenCalled();
+    expect(await store.getSyncState()).toEqual(before);
+    expect(JSON.parse(storage.get(IMPORT_STATE_KEY)!).version).toBe(1);
+    expect(storage.get("pulse.hc.changesToken")).toBe("old");
+    expect((await store.allMetrics()).find((m) => m.day === "2026-10-04")?.steps).toBe(1150);
+    // On screen the app re-imports.
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: NOW })).counts.reimport).toBe(1);
+  });
+
+  it("a background run reads the recent days though no night has reached Health Connect", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    hc.permissionState.mockResolvedValue({ granted: ["Steps", "TotalCaloriesBurned"], missing: [], history: true, background: true });
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 7 });
+    vi.mocked(getChanges).mockResolvedValue(WRITTEN("2026-10-08") as never);
+    const next = new Date("2026-10-08T07:00:00Z");
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7, background: true });
+    expect(r.warnings).not.toContain(FULL_READ_WAITS);
+    expect(r.from).toBe("2026-10-07");
+    // On screen, with no night stored, the whole window is read as before.
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7 })).counts["why:no_nights"]).toBe(1);
+  });
+
+  // #54: every run with a change re-read from three days before the last sync (four days and the lead), though the
+  // change feed already names what was written since.
+  it("#54: an incremental sync reads from the last sync's day, back to the days of the records that changed", async () => {
+    const { getChanges } = await import("react-native-health-connect");
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 7 });
+    const next = new Date("2026-10-08T07:00:00Z");
+    vi.mocked(getChanges).mockResolvedValue(WRITTEN("2026-10-08") as never);
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7 })).from).toBe("2026-10-07");
+    // A record written late for an older day reaches back to it.
+    vi.mocked(getChanges).mockResolvedValue(WRITTEN("2026-10-04") as never);
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7 })).from).toBe("2026-10-04");
+    // A stored workout moved to today: the feed gives only its new time, so its old day is read again too.
+    await store.upsertExercises([{ id: "moved", day: "2026-10-05", startTs: sec("2026-10-05T08:00:00Z"), endTs: sec("2026-10-05T08:30:00Z"), type: "RUNNING", name: null, calories: null, distanceM: null }]);
+    vi.mocked(getChanges).mockResolvedValue({ ...WRITTEN("2026-10-08"), upsertionChanges: [{ record: { startTime: "2026-10-08T06:00:00Z", metadata: { id: "moved" } } }] } as never);
+    const moved = await syncHealthConnect(store, { timeZone: TZ, now: next, historyDays: 7 });
+    expect(moved.from).toBe("2026-10-05");
+  });
+
   // #121, synced in two goes: the band's night is stored, then the watch's longer copy arrives; the night the new mapping
   // dropped must leave the store, not stay beside the copy that replaced it.
   it("#121: a night stored earlier goes when a longer copy from another app replaces it", async () => {
@@ -571,5 +670,46 @@ describe("reported bugs", () => {
     const day = await sessionsOn(store, "2026-10-05");
     expect(day.filter((s) => s.isMain)).toHaveLength(1);
     expect(asleep(day)).toBe(8 * 60);
+  });
+
+  // #73: two runs close together, the second paused for a 3-minute walk. Google Health wrote the second run's heart rate
+  // to Health Connect late: the first sync saw 33 seconds of it, so its zones and strain came from those. The next sync
+  // must bring the rest in and score the run again.
+  it("#73: a run's heart rate written late reaches its zones and strain on the next sync", async () => {
+    const { runPipeline } = await import("@/pipeline");
+    const profile = { birthDate: "1999-06-01", sex: "male" as const, maxHr: null, heightCm: 173, timeZone: TZ };
+    const run = (id: string, startTime: string, endTime: string) => ({ metadata: meta(id, GOOGLE_HEALTH), startTime, endTime, exerciseType: 56 });
+    // 1 Hz heart rate as Fitbit writes it during a workout: one record per stretch of samples.
+    const hr = (id: string, from: string, to: string, bpm: (s: number) => number) => {
+      const samples = [];
+      for (let t = sec(from); t < sec(to); t++) samples.push({ time: iso(t), beatsPerMinute: bpm(t) });
+      return { metadata: meta(id, FITBIT, 6), startTime: from, endTime: to, samples };
+    };
+    const runBpm = () => 160;
+    const pausedBpm = (t: number) => (t >= sec("2026-10-08T08:30:00Z") && t < sec("2026-10-08T08:33:00Z") ? 110 : 160);
+    const data: Record<string, object[]> = {
+      ExerciseSession: [run("run-1", "2026-10-08T07:58:00Z", "2026-10-08T08:15:00Z"), run("run-2", "2026-10-08T08:21:00Z", "2026-10-08T08:39:00Z")],
+      HeartRate: [hr("hr-1", "2026-10-08T07:58:00Z", "2026-10-08T08:15:00Z", runBpm), hr("hr-2a", "2026-10-08T08:21:00Z", "2026-10-08T08:21:33Z", pausedBpm)],
+    };
+    const store = await synced(data);
+    await store.setProfile(profile);
+    await runPipeline(store, profile, { today: "2026-10-08" });
+    const run2 = async () => (await store.getScores("2026-10-08"))!.activities!.find((a) => a.id === "run-2")!;
+    expect((await run2()).hrCount).toBe(33);
+
+    // The rest arrives in Health Connect after the first sync; the change feed reports it.
+    data.HeartRate.push(hr("hr-2b", "2026-10-08T08:21:33Z", "2026-10-08T08:39:00Z", pausedBpm));
+    hc.readAll.mockImplementation(startTimeRead(data as never));
+    const { getChanges } = await import("react-native-health-connect");
+    vi.mocked(getChanges).mockResolvedValue({ nextChangesToken: "tok2", upsertionChanges: [{ record: { startTime: "2026-10-08T08:21:33Z" } }], deletionChanges: [], hasMore: false, changesTokenExpired: false } as never);
+    await syncHealthConnect(store, { timeZone: TZ, now: new Date("2026-10-08T12:30:00Z"), historyDays: 7 });
+    await runPipeline(store, profile, { today: "2026-10-08" });
+
+    const a = await run2();
+    expect(a.hrCount).toBe(18 * 60);
+    expect(a.maxHr).toBe(160);
+    // The 15 minutes run in zones; the 3-minute walk in the pause sits below zone 1.
+    expect(a.zoneSeconds.reduce((x, y) => x + y, 0)).toBe(15 * 60);
+    expect(a.engine?.strain).toBeGreaterThan(0);
   });
 });

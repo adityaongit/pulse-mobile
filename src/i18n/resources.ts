@@ -156,6 +156,30 @@ import esCoachTools from "./locales/es/coachTools.json";
 import ptBRCoachTools from "./locales/pt-BR/coachTools.json";
 import ruCoachTools from "./locales/ru/coachTools.json";
 import plCoachTools from "./locales/pl/coachTools.json";
+import trCommon from "./locales/tr/common.json";
+import trReasons from "./locales/tr/reasons.json";
+import trMetrics from "./locales/tr/metrics.json";
+import trHome from "./locales/tr/home.json";
+import trSleep from "./locales/tr/sleep.json";
+import trRecovery from "./locales/tr/recovery.json";
+import trStrain from "./locales/tr/strain.json";
+import trHealth from "./locales/tr/health.json";
+import trJournal from "./locales/tr/journal.json";
+import trTrends from "./locales/tr/trends.json";
+import trNutrition from "./locales/tr/nutrition.json";
+import trGoals from "./locales/tr/goals.json";
+import trReports from "./locales/tr/reports.json";
+import trCoach from "./locales/tr/coach.json";
+import trSettings from "./locales/tr/settings.json";
+import trOnboarding from "./locales/tr/onboarding.json";
+import trMore from "./locales/tr/more.json";
+import trHowItWorks from "./locales/tr/howItWorks.json";
+import trNotifications from "./locales/tr/notifications.json";
+import trErrors from "./locales/tr/errors.json";
+import trUi from "./locales/tr/ui.json";
+import trCoachTools from "./locales/tr/coachTools.json";
+import trWidgets from "./locales/tr/widgets.json";
+import trWorkouts from "./locales/tr/workouts.json";
 import itCommon from "./locales/it/common.json";
 import itReasons from "./locales/it/reasons.json";
 import itMetrics from "./locales/it/metrics.json";
@@ -187,6 +211,7 @@ import ptBRSearch from "./locales/pt-BR/search.json";
 import ruSearch from "./locales/ru/search.json";
 import plSearch from "./locales/pl/search.json";
 import itSearch from "./locales/it/search.json";
+import trSearch from "./locales/tr/search.json";
 
 export const resources = {
   "en": { search: enSearch, widgets: enWidgets, workouts: enWorkouts, common: enCommon, reasons: enReasons, metrics: enMetrics, home: enHome, sleep: enSleep, recovery: enRecovery, strain: enStrain, health: enHealth, journal: enJournal, trends: enTrends, nutrition: enNutrition, goals: enGoals, reports: enReports, coach: enCoach, settings: enSettings, onboarding: enOnboarding, more: enMore, howItWorks: enHowItWorks, notifications: enNotifications, errors: enErrors, ui: enUi, coachTools: enCoachTools },
@@ -197,4 +222,5 @@ export const resources = {
   "ru": { search: ruSearch, common: ruCommon, reasons: ruReasons, metrics: ruMetrics, home: ruHome, sleep: ruSleep, recovery: ruRecovery, strain: ruStrain, health: ruHealth, journal: ruJournal, trends: ruTrends, nutrition: ruNutrition, goals: ruGoals, reports: ruReports, coach: ruCoach, settings: ruSettings, onboarding: ruOnboarding, more: ruMore, howItWorks: ruHowItWorks, notifications: ruNotifications, errors: ruErrors, ui: ruUi, coachTools: ruCoachTools },
   "pl": { search: plSearch, common: plCommon, reasons: plReasons, metrics: plMetrics, home: plHome, sleep: plSleep, recovery: plRecovery, strain: plStrain, health: plHealth, journal: plJournal, trends: plTrends, nutrition: plNutrition, goals: plGoals, reports: plReports, coach: plCoach, settings: plSettings, onboarding: plOnboarding, more: plMore, howItWorks: plHowItWorks, notifications: plNotifications, errors: plErrors, ui: plUi, coachTools: plCoachTools },
   "it": { search: itSearch, common: itCommon, reasons: itReasons, metrics: itMetrics, home: itHome, sleep: itSleep, recovery: itRecovery, strain: itStrain, health: itHealth, journal: itJournal, trends: itTrends, nutrition: itNutrition, goals: itGoals, reports: itReports, coach: itCoach, settings: itSettings, onboarding: itOnboarding, more: itMore, howItWorks: itHowItWorks, notifications: itNotifications, errors: itErrors, ui: itUi, coachTools: itCoachTools },
+  "tr": { search: trSearch, widgets: trWidgets, workouts: trWorkouts, common: trCommon, reasons: trReasons, metrics: trMetrics, home: trHome, sleep: trSleep, recovery: trRecovery, strain: trStrain, health: trHealth, journal: trJournal, trends: trTrends, nutrition: trNutrition, goals: trGoals, reports: trReports, coach: trCoach, settings: trSettings, onboarding: trOnboarding, more: trMore, howItWorks: trHowItWorks, notifications: trNotifications, errors: trErrors, ui: trUi, coachTools: trCoachTools },
 };

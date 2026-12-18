@@ -183,7 +183,8 @@
     "health": "Salute",
     "journal": "Diario",
     "more": "Altro",
-    "primary": "Principale"
+    "primary": "Principale",
+    "backAgain": "Premi di nuovo Indietro per uscire da Pulse"
   },
   "rings": {
     "noScore": "{{label}}: nessun punteggio. Apri {{label}}",

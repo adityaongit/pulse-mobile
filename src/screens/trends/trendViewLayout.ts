@@ -4,8 +4,8 @@
 import { i18n } from "@/i18n/config";
 import type { GoodDirection } from "@/lib/bands";
 import type { FormatKey } from "@/lib/format";
-import { byMonth, type MonthSegment, type TrendViewBar } from "@/lib/trend";
-import type { TrendRange } from "@/lib/url";
+import { byMonth, mean, monthSegments, type MonthSegment, type TrendViewBar, wholeMonths } from "@/lib/trend";
+import { RANGE_DAYS, type TrendRange } from "@/lib/url";
 
 export type ChartKind = "bars" | "line" | "stack" | "range" | "pair";
 export type ColorBy = "band" | "strain" | "sleep" | "single" | "stress";
@@ -35,6 +35,19 @@ export type TrendViewChartProps = {
   /** Weekly Trends cards: shorter, no y axis. */
   compact?: boolean;
 };
+
+/** A day on the History chart (Trends, Metric detail). `provisional` draws it faded (Recovery while it calibrates);
+ * `partial` is today's running total, also kept out of the averages. */
+export type HistoryPoint = { date: string; value: number | null; provisional?: boolean; partial?: boolean; parts?: Record<string, number> | null };
+
+/** History's bars for a range, their average and (6M, 1Y) month segments. A provisional value counts: leaving it out
+ * emptied the chart of every metric whose whole range was provisional, such as Recovery for its first 60 days. */
+export function historyFrame(points: readonly HistoryPoint[], range: TrendRange, byMonths: boolean) {
+  const days = points.slice(-RANGE_DAYS[range]);
+  const settled = days.map((d) => ({ day: d.date, value: d.partial ? null : d.value }));
+  const bars: TrendViewBar[] = days.map((d) => ({ from: d.date, to: d.date, value: d.value, ...(d.provisional && { provisional: true }), ...(d.parts !== undefined && { parts: d.parts }) }));
+  return { days, bars, average: mean(settled.map((d) => d.value)), segments: byMonths ? wholeMonths(monthSegments(settled)) : null };
+}
 
 /** "21:00" from minutes after midnight (negative before it). */
 export const clockOf = (m: number) => {

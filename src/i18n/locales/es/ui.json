@@ -183,7 +183,8 @@
     "health": "Salud",
     "journal": "Diario",
     "more": "Más",
-    "primary": "Principal"
+    "primary": "Principal",
+    "backAgain": "Pulsa atrás otra vez para salir de Pulse"
   },
   "rings": {
     "noScore": "{{label}}: sin puntuación. Abrir {{label}}",

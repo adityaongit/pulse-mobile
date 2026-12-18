@@ -137,7 +137,7 @@ function defOf(key: DetailKey) {
   return { key, label: t.label, unit: t.unit, format: t.format, direction: t.direction, pick: t.pick, partialToday: !!t.partialToday, note, ...CONFIG[key], about: i18n.t(`trends:metricAbout.${key}`) };
 }
 
-export type Point = { day: string; value: number | null; provisional?: boolean; parts?: Record<string, number> | null };
+export type Point = { day: string; value: number | null; provisional?: boolean; partial?: boolean; parts?: Record<string, number> | null };
 export type Extreme = { day: string; value: number } | null;
 export type RangeStats = { average: number | null; prior: number | null; high: Extreme; low: Extreme; total: number | null; withData: number; days: number };
 export type Hour = { t: number; label: string; value: number | null };
@@ -235,7 +235,7 @@ export async function getMetricDetail(key: DetailKey, day: string, ctx: QueryCtx
     return {
       day: d,
       value: v,
-      ...(soFar && { provisional: true }),
+      ...(soFar && { provisional: true, partial: true }),
       ...(m.stack && { parts: partsOf(m.stack, rows.get(d), v, exs) }),
       ...(m.pair && { parts: v === null || dia === null ? null : { diastolic: dia, systolic: v } }),
     };

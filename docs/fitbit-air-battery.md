@@ -6,7 +6,10 @@ less (not charging) turns the number to the warning colour. The dot keeps showin
 
 Tapping the band opens Settings › Data source, which lists the last reading with its age ("37%, read 20 minutes ago",
 shown at any age) and **Last charged**. Pulse can't ask the band when it last charged, so it notes the time of the
-last reading that saw it charging, or whose percent had risen 3 points or more since the reading before.
+last reading that saw it charging. A reading whose percent rose 3 points or more since a reading that did not see it
+charging means a charge Pulse missed somewhere between the two: over an hour apart, Last charged shows that span
+("Yesterday, 7:55 PM – Today, 5:01 AM"), not the time Pulse noticed. A rise after a charging reading is the same
+charge running on, so it keeps the charging reading's time.
 
 ## Where the number comes from
 

@@ -4,13 +4,15 @@ import { SqliteWorkoutStore } from "./workoutDb";
 // UTC day like Pulse's hr_days / steps_days (parallel JSON arrays of second-of-day offsets and values), since a
 // row per 1 Hz sample is far too slow over months. Every batch write runs in one exclusive transaction.
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import { isDeadConnection } from "./deadConnection";
+import { isBusy, isDeadConnection } from "./deadConnection";
 import type { CoachChatRow, CoachMemoryRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
 import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
 import { minuteHr } from "@/core/engine/context";
 import { slice } from "@/lib/yield";
 
+// Bump when SCHEMA or MIGRATIONS changes so existing installs apply the update.
+const SCHEMA_VERSION = 1;
 const SCHEMA = `
 create table if not exists profile (
   id integer primary key check (id = 1), birth_date text not null, sex text not null, max_hr real, height_cm real, time_zone text not null,
@@ -272,14 +274,15 @@ class SqliteStore implements Store {
   readonly workouts = new SqliteWorkoutStore();
   constructor(private db: SQLiteDatabase) {}
 
-  /** Swaps in a freshly opened connection (see `healing` below); the write queue carries on. */
+  /**
+   * Swaps in a freshly opened connection (see `healing` below); the write queue carries on. The old one is left to the
+   * garbage collector, not closed here: reads still running on it (they are not queued) would step statements of a
+   * freed connection, a native crash (Sentry PULSE-MOBILE-K, "exsqlite3_column_type"; -18, "pthread_mutex_lock").
+   * Its connection is its own (openDb uses useNewConnection), so collecting it can't close the new one.
+   */
   replaceDb(db: SQLiteDatabase): void {
-    const old = this.db;
     this.db = db;
     this.queue = Promise.resolve();
-    // Close the dead connection now rather than leave it to the garbage collector (its connection is its own:
-    // openDb uses useNewConnection, so this can't close the new one).
-    if (old !== db) void old.closeAsync().catch(() => {});
   }
 
   /** Tail of the write queue: every write runs after the previous one settles. */
@@ -292,7 +295,12 @@ class SqliteStore implements Store {
    */
   private tx<T>(task: (db: SQLiteDatabase) => Promise<T>): Promise<T> {
     return this.queued(async () => {
-      await this.db.execAsync("begin immediate");
+      // In WAL only taking the writer waits on another connection. When the other runtime's run holds it past
+      // busy_timeout, wait once more here, in the write's place in the queue, rather than fail the write.
+      await this.db.execAsync("begin immediate").catch((e: unknown) => {
+        if (!isBusy(e)) throw e;
+        return this.db.execAsync("begin immediate");
+      });
       try {
         const out = await task(this.db);
         await this.db.execAsync("commit");
@@ -904,16 +912,35 @@ const TABLES = [
  */
 async function openDb(name: string): Promise<SQLiteDatabase> {
   const db = await openDatabaseAsync(name, { useNewConnection: true });
-  // A JS reload mid-write (dev reloads, a crash) can leave the shared native connection inside our transaction.
-  if (db.isInTransactionSync()) await db.execAsync("rollback");
-  // busy_timeout: with a connection per handle, a write that meets another connection's lock waits instead of failing.
-  // auto_vacuum first: it takes effect only before the file is first written (setting WAL writes it), so only on a new
-  // database; an older one switches in reclaimSpace.
-  await db.execAsync("pragma auto_vacuum = incremental");
-  await db.execAsync("pragma journal_mode = wal; pragma synchronous = normal; pragma foreign_keys = on; pragma busy_timeout = 5000;");
-  await db.execAsync(SCHEMA);
-  for (const sql of MIGRATIONS) await db.execAsync(sql).catch(() => {});
-  return db;
+  try {
+    await db.execAsync("pragma busy_timeout = 5000");
+    if (db.isInTransactionSync()) await db.execAsync("rollback");
+    const version = async () => (await db.getFirstAsync<{ user_version: number }>("pragma user_version"))!.user_version;
+    if (await version() < SCHEMA_VERSION) {
+      // Set auto_vacuum before enabling WAL writes the header of a new file.
+      await db.execAsync("pragma auto_vacuum = incremental; pragma journal_mode = wal");
+      await db.execAsync("begin immediate");
+      // Another runtime may have completed the upgrade while we waited for the writer.
+      if (await version() < SCHEMA_VERSION) {
+        await db.execAsync(SCHEMA);
+        for (const sql of MIGRATIONS) {
+          try {
+            await db.execAsync(sql);
+          } catch (error) {
+            if (!/duplicate column name/i.test(String(error))) throw error;
+          }
+        }
+        await db.execAsync(`pragma user_version = ${SCHEMA_VERSION}`);
+      }
+      await db.execAsync("commit");
+    }
+    await db.execAsync("pragma synchronous = normal; pragma foreign_keys = on");
+    return db;
+  } catch (error) {
+    // Closing the private connection also rolls back an unfinished migration.
+    await db.closeAsync().catch(() => {});
+    throw error;
+  }
 }
 
 /** The database file. A new name: the drizzle-era `pulse.db` is never read (its rows came from the Google Health API). */

@@ -681,8 +681,9 @@ const MONITOR_FIELD = { restingHr: "rhr", hrv: "hrv", resp: "resp", spo2: "spo2"
 export function engineMonitor(f: Fold, row: HealthMonitorRow): HealthMonitorRow {
   if (row.reason !== null) return row;
   const nights = f.monitorRows.slice(-MONITOR_WINDOW);
-  // No SpO2: Fitbit does not write it to Health Connect, so it is left out rather than shown empty.
-  const vitals = row.vitals.filter((v) => v.key !== "spo2").map((v) => {
+  const vitals = row.vitals.filter((v) => v.key !== "spo2" || v.value != null).map((v) => {
+    // Keep the oxygen-specific, one-sided range already computed by healthMonitor.
+    if (v.key === "spo2") return v;
     const xs = nights.map((n) => n[MONITOR_FIELD[v.key]]).filter((x): x is number => x != null && Number.isFinite(x));
     const s = popStats(xs);
     const range = s && { low: roundHalfAway(s.mean - s.sd, 2), high: roundHalfAway(s.mean + s.sd, 2) };

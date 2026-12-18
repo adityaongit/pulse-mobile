@@ -181,7 +181,8 @@
     "health": "Gesundheit",
     "journal": "Journal",
     "more": "Mehr",
-    "primary": "Haupt"
+    "primary": "Haupt",
+    "backAgain": "Zum Verlassen von Pulse erneut „Zurück“ drücken"
   },
   "rings": {
     "noScore": "{{label}}: kein Score. {{label}} öffnen",

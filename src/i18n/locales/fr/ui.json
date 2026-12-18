@@ -183,7 +183,8 @@
     "health": "Santé",
     "journal": "Journal",
     "more": "Plus",
-    "primary": "Principal"
+    "primary": "Principal",
+    "backAgain": "Appuyez de nouveau sur Retour pour quitter Pulse"
   },
   "rings": {
     "noScore": "{{label}} : pas de score. Ouvrir {{label}}",

@@ -185,7 +185,8 @@
     "health": "Zdrowie",
     "journal": "Dziennik",
     "more": "Więcej",
-    "primary": "Główne"
+    "primary": "Główne",
+    "backAgain": "Naciśnij Wstecz ponownie, aby wyjść z Pulse"
   },
   "rings": {
     "noScore": "{{label}}: brak wyniku. Otwórz: {{label}}",

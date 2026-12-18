@@ -462,6 +462,32 @@ describe("metrics", () => {
     expect(one("12:30:07", 106)).toMatchObject({ day: "2026-10-02", hrvMs: 106 }); // a moment after waking
   });
 
+  it("#123: counts the night's HRV written minutes after an afternoon wake, but not an evening reading or the next day's", () => {
+    // The watch writes the night's one value some minutes after wake (past the two-minute grace) and after noon, so
+    // neither the night's window nor the 00:00–12:00 fallback held it: hrvMs stayed null and Recovery said "No HRV".
+    const lateNight = {
+      metadata: meta("late"),
+      startTime: at("2026-10-01", "23:00:00"),
+      endTime: at("2026-10-02", "12:30:00"),
+      stages: [{ startTime: at("2026-10-01", "23:00:00"), endTime: at("2026-10-02", "12:30:00"), stage: SLEEPING }],
+    };
+    const hrvOn = (...xs: [string, string, number][]) =>
+      mapRecords(
+        {
+          SleepSession: [lateNight],
+          HeartRateVariabilityRmssd: xs.map(([day, time, ms], i) => ({ metadata: meta(`v${i}`), time: at(day, time), heartRateVariabilityMillis: ms })),
+        },
+        TZ,
+      ).metrics.find((m) => m.day === "2026-10-02")?.hrvMs ?? null;
+    expect(hrvOn(["2026-10-02", "12:47:00", 64])).toBe(64);
+    // The first reading after wake is the night's; a later spot check that day doesn't move it.
+    expect(hrvOn(["2026-10-02", "12:47:00", 64], ["2026-10-02", "14:00:00", 30])).toBe(64);
+    // An evening reading hours after wake is not the night's (a daytime spot check, or the next night's value).
+    expect(hrvOn(["2026-10-02", "21:00:00", 40])).toBeNull();
+    // Causality: the next day's reading never fills this night.
+    expect(hrvOn(["2026-10-03", "12:47:00", 70])).toBeNull();
+  });
+
   it("builds skin temperature from baseline + mean delta, or deviation-only with a zero baseline", () => {
     const skin = (id: string, baseline: number | undefined, deltas: number[]) => ({
       metadata: meta(id),
@@ -593,6 +619,19 @@ describe("exercises and daily values", () => {
       { day: "2026-10-02", key: "distance", value: 5.2 },
     ]);
     expect(exercises[0]).toMatchObject({ calories: 300, distanceM: 5200 });
+  });
+
+  it("#149: a workout's calories are what Health Connect holds over its window, not a coarse active record's share", () => {
+    const run = { startTime: at("2026-10-02", "07:00:00"), endTime: at("2026-10-02", "07:30:00") };
+    const input = {
+      ExerciseSession: [{ metadata: meta("run", "com.google.android.apps.fitness"), ...run, exerciseType: ExerciseType.RUNNING }],
+      // The run's app writes its calories as a total over the session; the band's active calories come in six-hour
+      // records (this one begun before the run), whose even share of the run's half hour reads 70.
+      TotalCaloriesBurned: [{ metadata: meta("t-run", "com.google.android.apps.fitness"), ...run, energy: energy(250) }],
+      ActiveCaloriesBurned: [{ metadata: meta("a-band", "com.fitbit.FitbitMobile"), startTime: at("2026-10-02", "06:00:00"), endTime: at("2026-10-02", "12:00:00"), energy: energy(840) }],
+    };
+    expect(mapRecords(input, TZ).exercises[0]).toMatchObject({ id: "run", calories: 250 });
+    expect(mapRecords({ ...input, TotalCaloriesBurned: [] }, TZ).exercises[0]).toMatchObject({ id: "run", calories: 70 });
   });
 
   it("reverse-maps exercise codes to the library's names", () => {
