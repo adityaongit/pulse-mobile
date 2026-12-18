@@ -61,9 +61,11 @@ export { forgetChanges };
  * equivalent sport codes and every strength code; a workout recorded in Pulse, then the longest copy, is the one kept.
  * 12: overlapping sleep from two apps is kept once, the longest copy (#121); a night written as parts with awake gaps of
  * up to three hours between 22:00 and 06:00 is one night (#122); lean body mass and weight give body fat when no
- * body-fat reading came (#120).
+ * body-fat reading came (#120). 13: a night with no HRV in its window takes the first reading within three hours
+ * after a wake past noon (#123); a workout's calories are the larger of its active and its total calories over the
+ * session (#149).
  */
-export const IMPORT_VERSION = 12;
+export const IMPORT_VERSION = 13;
 
 /**
  * How far before the window's first local midnight the reads start. Health Connect returns a record only to a read whose
