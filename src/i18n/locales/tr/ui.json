@@ -1,0 +1,475 @@
+{
+  "driver": {
+    "sizePts": "{{value}} puan",
+    "sizePercent": "{{value}} yüzde",
+    "sizeSd": "{{value}} standart sapma",
+    "noClearEffect": "{{name}}: belirgin bir etkisi yok",
+    "raisedRecovery": "{{name}}, Recovery'yi {{size}} artırdı",
+    "loweredRecovery": "{{name}}, Recovery'yi {{size}} düşürdü",
+    "fromDays": ", olduğu {{yes}} gün ve olmadığı {{no}} güne göre",
+    "noEffectNext": "{{name}}, ertesi günkü {{outcome}} üzerinde belirgin bir etki göstermedi{{ci}}{{from}}",
+    "raisedNext": "{{name}}, ertesi günkü {{outcome}} değerini {{size}} artırdı{{ci}}{{from}}",
+    "loweredNext": "{{name}}, ertesi günkü {{outcome}} değerini {{size}} düşürdü{{ci}}{{from}}",
+    "lowered": "Düşürdü",
+    "points": "Puan",
+    "raised": "Artırdı",
+    "hurts": "Olumsuz etkiliyor",
+    "helps": "Olumlu etkiliyor",
+    "evidence": "Olduğu {{yes}} gün, olmadığı {{no}} gün.",
+    "emptyRecovery": "Henüz etken yok: Recovery için önce ikinci bir gece gerekiyor.",
+    "emptyImpact": "Davranış içgörüleri için davranışın olduğu 5 gün ve olmadığı 5 gün gerekir.",
+    "impact": "Etki",
+    "clearEffect": "Net etki",
+    "unclear": "Belirsiz",
+    "evidenceVerdict": "Olduğu {{yes}} gün, olmadığı {{no}} gün · {{verdict}}"
+  },
+  "contributor": {
+    "notMeasured": "Ölçülmedi: bugünkü puana dahil edilmedi",
+    "reasonSentence": "{{label}}: {{reason}}",
+    "recoverySentence": "{{label}} {{value}}, {{low}}–{{high}} normal aralığınızın {{position}}{{points}}",
+    "above": "üstünde",
+    "below": "altında",
+    "within": "içinde",
+    "noChange": ", değişiklik yok",
+    "added_one": ", {{count}} puan eklendi",
+    "added_other": ", {{count}} puan eklendi",
+    "tookOff_one": ", {{count}} puan çıkarıldı",
+    "tookOff_other": ", {{count}} puan çıkarıldı",
+    "pts": " puan",
+    "baseline": "Olağan {{low}} - {{high}}{{unit}}",
+    "healthspanSentence": "{{label}}: 6 aylık ortalama {{value}}{{recent}}{{years}}",
+    "recentAverage": ", 30 günlük ortalama {{value}}",
+    "noChangeYears": ", yaşa etkisi yok",
+    "yearsYounger": ", {{years}} yıl daha genç",
+    "yearsOlder": ", {{years}} yıl daha yaşlı",
+    "avg6m": "6 aylık ort.",
+    "avg30d": "30 günlük ort.",
+    "years": "yıl"
+  },
+  "dial": {
+    "recovery": "Recovery",
+    "strain": "Strain",
+    "sleepPerformance": "Sleep Performance",
+    "sleep": "Uyku",
+    "stress": "Stres",
+    "statusPoor": "Düşük",
+    "statusSufficient": "Yeterli",
+    "statusOptimal": "Optimal",
+    "openDetails": "{{aria}}. {{label}} ayrıntılarını aç"
+  },
+  "sleepStages": {
+    "hoursOfSleep": "Uyku süresi",
+    "restorative": "Dinlendirici uyku",
+    "awake": "Uyanık",
+    "light": "Hafif",
+    "deep": "Derin",
+    "rem": "REM",
+    "breakdown": "Dağılım",
+    "timeline": "Zaman çizelgesi",
+    "stagesView": "Uyku evreleri görünümü",
+    "typicalRange": "Tipik aralık",
+    "stages": "Evreler",
+    "duration": "Süre",
+    "highlightStage": "Bir uyku evresini vurgula",
+    "rowAria": "{{stage}}, yüzde {{pct}}, {{duration}}. Tipik aralık yüzde {{low}} ile {{high}} arasında",
+    "empty": "Bu uyku için evre verisi yok. Fitbit, yaklaşık 3 saatten uzun uykuları evrelere ayırır."
+  },
+  "dayStrip": {
+    "chooseDay": "Bir gün seç",
+    "noRecovery": "{{date}}, Recovery yok",
+    "recovery": "{{date}}, Recovery yüzde {{pct}}, {{band}}",
+    "checkedIn": "{{date}}, günlük kayıt yapıldı",
+    "notCheckedIn": "{{date}}, günlük kayıt yapılmadı"
+  },
+  "tickScale": {
+    "noData": "{{label}}: veri yok",
+    "value": "{{label}} {{value}}",
+    "valueDescribed": "{{label}} {{value}}: {{describe}}"
+  },
+  "timeline": {
+    "nap": "Şekerleme",
+    "sleep": "Uyku",
+    "sleepAria": "{{name}}, {{duration}}, {{start}} ile {{end}} arası",
+    "distanceNoStrain": "{{distance}} · Strain yok",
+    "noStrainReason": "Strain yok: yeterli kalp atış hızı verisi yok",
+    "spokenDistance": ", {{distance}}",
+    "spokenDistancePace": ", {{distance}}, tempo {{pace}}",
+    "activityAria": "{{name}}{{distance}}, Strain {{strain}}, {{start}} ile {{end}} arası",
+    "activityAriaNoStrain": "{{name}}{{distance}}, Strain yok, {{start}} ile {{end}} arası"
+  },
+  "keyStat": {
+    "vsAvg": "Ortalamaya göre {{diff}}",
+    "yourRange": "Aralığınız",
+    "avg30": "30 günlük ort."
+  },
+  "live": {
+    "reconnectingAria": "Banda yeniden bağlanılıyor",
+    "liveFrom": "{{name}} üzerinden canlı",
+    "liveFromBand": "Bant üzerinden canlı",
+    "reconnecting": "Yeniden bağlanılıyor…",
+    "pill": "Canlı · {{name}}",
+    "band": "Bant",
+    "traceAria": "Son 2 dakikadaki canlı kalp atış hızı",
+    "traceCaption": "Son 2 dk",
+    "connecting": "Bağlanılıyor…",
+    "searching": "Aranıyor…",
+    "goLive": "Canlı başlat",
+    "buttonAria": "{{label}}: Bluetooth üzerinden canlı kalp atış hızı",
+    "stopAria": "Canlı kalp atış hızını durdur",
+    "stop": "Canlıyı durdur"
+  },
+  "sample": {
+    "title": "Örnek veriler",
+    "body": "Bu değerler uygulamayı keşfetmeniz için oluşturulmuştur. Sağlık verileriniz değildir.",
+    "connect": "Verilerinizi bağlayın"
+  },
+  "update": {
+    "failed": "Güncelleme indirilemedi. Tekrar deneyin veya GitHub üzerinden indirin.",
+    "available": "Güncelleme mevcut",
+    "body": "Pulse {{version}} yayınlandı. Güncelleme verilerinizi korur.",
+    "downloading": "İndiriliyor… %{{percent}}",
+    "toVersion": "Pulse {{version}} sürümüne güncelle",
+    "update": "Güncelle",
+    "whatsNew": "Yenilikler",
+    "later": "Daha sonra"
+  },
+  "sync": {
+    "failed": "Senkronizasyon başarısız",
+    "syncing": "Senkronize ediliyor…",
+    "lastSync": "Son senkronizasyon {{ago}}",
+    "behind": "Senkronizasyon gecikiyor",
+    "syncedAgo": "{{ago}} senkronize edildi",
+    "synced": "Senkronize edildi",
+    "battery": "Fitbit Air pili %{{percent}}",
+    "batteryCharging": "Fitbit Air pili %{{percent}}, şarj oluyor"
+  },
+  "calendar": {
+    "close": "Takvimi kapat",
+    "backToToday": "Bugüne dön",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "recoveryValue": "Recovery %{{value}}",
+    "strainValue": "Strain {{value}}",
+    "sleepValue": "Uyku %{{value}}",
+    "dayAriaToday": "Bugün, {{date}}{{value}}",
+    "dayAria": "{{date}}{{value}}",
+    "dayValue": ", {{value}}",
+    "legendStrain": "Day Strain {{value}}+",
+    "legendSleep": "Uyku %{{value}}+"
+  },
+  "dateSwitcher": {
+    "previousWeek": "Önceki hafta",
+    "nextWeek": "Sonraki hafta",
+    "previousDay": "Önceki gün",
+    "nextDay": "Sonraki gün",
+    "openCalendar": "{{label}}. Takvimi aç"
+  },
+  "info": {
+    "about": "{{label}} hakkında"
+  },
+  "menu": {
+    "close": "Menüyü kapat"
+  },
+  "linkList": {
+    "external": "Uygulama dışında açılır"
+  },
+  "checkIn": {
+    "forDay": "{{day}} için günlük kayıt"
+  },
+  "tabs": {
+    "home": "Ana Sayfa",
+    "health": "Sağlık",
+    "journal": "Günlük",
+    "more": "Diğer",
+    "primary": "Ana"
+  },
+  "rings": {
+    "noScore": "{{label}}: puan yok. {{label}} bölümünü aç",
+    "recovery": "Recovery yüzde {{value}}, {{band}}. Recovery'yi aç",
+    "sleep": "Sleep Performance yüzde {{value}}. Uyku bölümünü aç",
+    "strain": "Strain yüzde {{value}}. Strain'i aç",
+    "sleepLabel": "Uyku",
+    "recoveryLabel": "Recovery",
+    "strainLabel": "Strain"
+  },
+  "home": {
+    "settings": "Ayarlar",
+    "streak_one": "{{count}} günlük seri",
+    "streak_other": "{{count}} günlük seri"
+  },
+  "loadingTitle": "{{title}} yükleniyor…",
+  "trend": {
+    "ariaW": "1 hafta",
+    "ariaM": "1 ay",
+    "ariaSixM": "6 ay",
+    "ariaOneY": "1 yıl",
+    "priorW": "önceki haftaya göre",
+    "priorM": "önceki aya göre",
+    "priorSixM": "önceki 6 aya göre",
+    "priorOneY": "önceki yıla göre",
+    "wordW": "hafta",
+    "wordM": "ay",
+    "wordSixM": "6 ay",
+    "wordOneY": "yıl",
+    "labelW": "H",
+    "labelM": "A",
+    "labelSixM": "6A",
+    "labelOneY": "1Y",
+    "avg": "Ort.",
+    "average": "Ortalama",
+    "summary": "Son {{range}} içindeki {{label}}: ortalama {{average}}, aralık {{low}} ile {{high}} arasında{{missing}}.{{split}}",
+    "missingDays_one": ", {{count}} gün eksik",
+    "missingDays_other": ", {{count}} gün eksik",
+    "split": " Ortalama dağılımı: {{parts}}.",
+    "noData": "Son {{range}} içinde {{label}} verisi yok.",
+    "soFar": "Şu ana kadar",
+    "vsPrior": "{{delta}} {{prior}}",
+    "range": "Aralık",
+    "empty": "Bu aralıkta henüz veri yok.",
+    "noBreakdown": "Bu gün için ayrıntılı dağılım yok"
+  },
+  "stress": {
+    "emptyFull": "Bugün henüz stres puanı hesaplanmadı. Stres, antrenmanlar dışında her 6 dakikada bir ölçülür.",
+    "emptySpark": "Henüz stres puanı hesaplanmadı"
+  },
+  "hrChart": {
+    "daySummary": "{{start}} ile {{end}} arasındaki kalp atış hızı: en düşük {{low}}, en yüksek {{high}} atım/dakika.",
+    "emptyDay": "Bu gün için kalp atış hızı verisi yok.",
+    "nightSummary": "{{start}} ile {{end}} arasında uyku sırasında kalp atış hızı: en düşük {{low}}, ortalama {{average}}, en yüksek {{high}} atım/dakika.",
+    "emptyNight": "Bu gece için kalp atış hızı verisi yok.",
+    "low": "En düşük {{value}}"
+  },
+  "hypnogram": {
+    "awake": "Uyanık",
+    "rem": "REM",
+    "light": "Hafif",
+    "deep": "Derin",
+    "summary_one": "{{start}} ile {{end}} arasında uyku evreleri, {{count}} bölüm: {{stages}}.",
+    "summary_other": "{{start}} ile {{end}} arasında uyku evreleri, {{count}} bölüm: {{stages}}.",
+    "stageSummary": "{{stage}} {{duration}}, yüzde {{pct}}",
+    "tooltip": "{{stage}}, {{minutes}} dk"
+  },
+  "energy": {
+    "summary": "{{start}} itibarıyla enerji: başlangıçta yüzde {{from}}, şimdi yüzde {{now}}.",
+    "empty": "Energy Bank, siz uyandığınızda başlar."
+  },
+  "zones": {
+    "underAll": "Kalp atış hızınız tüm süre boyunca {{label}} bölgesinin ({{min}} bpm) altında kaldı.",
+    "spokenUnder": "{{max}} bpm altında",
+    "spokenAbove": "{{min}} bpm ve üzeri",
+    "spokenBetween": "{{min}} ile {{max}} bpm arasında",
+    "zoneAria": "{{label}} bölgesi, {{range}}, {{duration}}, {{share}}",
+    "shareUnder1": "yüzde 1'in altında",
+    "sharePct": "yüzde {{value}}",
+    "segmentAria": "{{label}}: {{value}}",
+    "days_one": "{{count}} gün",
+    "days_other": "{{count}} gün",
+    "emptyRows": "Bugün için henüz kalp atış hızı bölgesi yok.",
+    "emptyStacked": "Bu dönemde Recovery olan gün yok.",
+    "zone": "{{n}}. bölge",
+    "noteTitle": "Kalp atış hızı bölgeleri"
+  },
+  "strainRecovery": {
+    "range": "yüzde {{low}} ile {{high}} arasında",
+    "notRecorded": "kaydedilmedi",
+    "summary_one": "Son {{count}} günün Strain ve Recovery değerleri: Strain {{strain}}, Recovery {{recovery}}.",
+    "summary_other": "Son {{count}} günün Strain ve Recovery değerleri: Strain {{strain}}, Recovery {{recovery}}."
+  },
+  "infoCards": {
+    "recoveryTitle": "Recovery nasıl çalışır?",
+    "recoveryIntro": "Recovery, vücudunuzun Strain'e ne kadar hazır olduğunu %1 ile %100 arasında gösterir. Pulse bunu her sabah önceki gecenin kalp atış hızı değişkenliği (%40), dinlenik kalp atış hızı (%30) ve Sleep Performance (%30) üzerinden hesaplar; ilk ikisi son 60 gününüzle karşılaştırılır. Normalden hızlı nefes almak veya vücut sıcaklığının yüksek olması puanı düşürür.",
+    "recoveryGreen": "Yeşil, %67–100: vücudunuz Strain'e hazır.",
+    "recoveryYellow": "Sarı, %34–66: formunuzu koruyorsunuz; orta düzeyde Strain uygundur.",
+    "recoveryRed": "Kırmızı, %1–33: vücudunuzun dinlenmeye ihtiyacı var.",
+    "recoveryNote": "Recovery ikinci gecenizden itibaren gösterilir ve verileriniz 60 günü kapsayana kadar geçicidir. HRV, kalp atış hızı veya işlenmiş uyku verisi olmayan bir gece, tahmin yerine puansız kalır.",
+    "strainTitle": "Strain nasıl çalışır?",
+    "strainIntro": "Strain, gününüzün yükünü yüzde olarak gösterir: çoğu gün 0 ile 100 arasında, çok yoğun bir günde 100'ün üzerinde. Daha yüksek kalp atış hızı bölgelerinde geçirdiğiniz süreden ve uyanıkken attığınız adımlardan oluşur; her puanı kazanmak bir öncekinden daha zordur.",
+    "strainLight": "Hafif: %40'a kadar",
+    "strainModerate": "Orta: %41–60",
+    "strainStrenuous": "Yoğun: %61–79",
+    "strainAllOut": "Çok yoğun: %80 ve üzeri",
+    "strainNote": "Strain Target, Recovery'nize ve yakın dönemdeki antrenman yükünüze göre belirlenen bugünlük bir aralıktır. Bugünkü Strain gece yarısına kadar birikmeye devam eder.",
+    "strainTargetTitle": "Strain Target",
+    "strainTargetBody": "Strain Target, Recovery'nize ve son 14 gündeki Strain'inize göre belirlenen bugünlük bir aralıktır. Bu aralıkta antrenman yapmak, toparlanmanızı zorlamadan kondisyonunuzu geliştirir.",
+    "sleepTitle": "Uyku nasıl çalışır?",
+    "sleepIntro": "Sleep Performance, geçen gecenizi ihtiyacınıza göre altı bölümden puanlar: uyku süresi, derin ve REM uyku, kalp atış hızınızın ne kadar düştüğü, verimlilik ve ne kadar seyrek uyandığınız. İhtiyacınız 7,5 saatlik bir hedef, artı günün Strain'i için 1,7 saate kadar ek süre, artı uyku borcunuzun yarısıdır (en fazla bir saat).",
+    "sleepDebt": "Uyku borcu, son 7 gündeki uykunuzun (şekerlemeler dahil) her gün 7,5 saatlik hedefle karşılaştırılmasıyla hesaplanır; yakın tarihli geceler daha fazla ağırlık taşır. Uyku düzenliliği, bu günlerde uyku saatlerinizin ne kadar tutarlı olduğunu gösterir.",
+    "tonightTitle": "Bu geceki uyku",
+    "tonightBody": "Yatma saatleri, alışılmış uyanma saatiniz ve uyku verimliliğinize göre hesaplanır. Peak, bu geceki uyku ihtiyacınızın %100'ünü; Perform, %85'ini; Get by ise %70'ini hedefler.",
+    "energyTitle": "Energy Bank",
+    "energyIntro": "Energy Bank, yedekte ne kadar enerjiniz olduğunu 1 ile 100 arasında tahmin eder. Uyku onu doldurur, sakin uyanık geçen zaman biraz doldurur; antrenman stresi dahil stres ise tüketir. Seviye bir günden diğerine aktarılır ve sekizinci gününüzden itibaren gösterilir. Bu bir ölçüm değil, tahmindir.",
+    "energyHigh": "67–100: Enerjiniz bol.",
+    "energyMid": "34–66: Enerjinizi dengeli kullanın.",
+    "energyLow": "1–33: Enerjiniz azalıyor.",
+    "strainRecoveryTitle": "Strain ve toparlanma",
+    "strainRecovery1": "Son 7 gününüz yan yana: sol eksende mavi renkle Day Strain (%0–100), sağ eksende Recovery (%0–100).",
+    "strainRecovery2": "Bir gündeki yüksek Strain, çoğu zaman ertesi sabah daha düşük Recovery olarak görünür. Puanı olmayan günler boşluk olarak bırakılır."
+  },
+  "legend": {
+    "todayVs": "<b>Bugün</b> ve {{period}} karşılaştırması"
+  },
+  "activityName": {
+    "run": "Koşu",
+    "ride": "Bisiklet",
+    "walk": "Yürüyüş",
+    "strength": "Kuvvet antrenmanı",
+    "workout": "Antrenman"
+  },
+  "spanLabel": {
+    "run": "Koşu",
+    "ride": "Bisiklet",
+    "walk": "Yürüyüş",
+    "strength": "Kuvvet",
+    "workout": "Antrenman",
+    "sleep": "Uyku",
+    "nap": "Şekerleme"
+  },
+  "drain": {
+    "stress": "Stres",
+    "activity": "Aktivite",
+    "workout": "Antrenman"
+  },
+  "breath": {
+    "phaseInhale": "Nefes al",
+    "phaseHold": "Tut",
+    "phaseExhale": "Nefes ver",
+    "topUp": "Tamamla",
+    "exhaleSlowly": "Yavaşça nefes ver",
+    "resonanceTitle": "Rezonans",
+    "resonanceSubtitle": "Dakikada 5,5 nefes · eşit al ve ver",
+    "resonanceEdu": "Dakikada yaklaşık 5,5 nefes olacak şekilde yavaş ve düzenli nefes almak, çoğu kişinin doğal rezonans hızına yakındır. Nefes alırken kalp hızlanır, nefes verirken yavaşlar; bu hızda değişim en belirgin seviyeye ulaşır. Sakinleşmek için düzenli bir yöntemdir.",
+    "boxTitle": "Kutu nefesi 4-4-4-4",
+    "boxSubtitle": "Dört aşamalı nefes · odaklanma",
+    "boxEdu": "Kutu nefesi: 4 saniye nefes al, 4 saniye tut, 4 saniye nefes ver, 4 saniye bekle. Odaklanmak ve stres altında sakinleşmek için kullanılan düzenli bir nefes ritmidir. Rahat oturun ve süreleri eşit tutun.",
+    "p478Title": "4-7-8",
+    "p478Subtitle": "4 saniye al · 7 saniye tut · 8 saniye ver",
+    "p478Edu": "Klasik 4-7-8 yöntemi: 4 saniye boyunca burundan sessizce nefes alın, 7 saniye tutun ve 8 saniye boyunca ağızdan uzun bir nefes verin. Gevşemek için kullanılır. Birkaç döngüyle başlayın; başınız dönerse bırakın.",
+    "p478Caution": "Başınız dönerse veya rahatsızlık hissederseniz durun ve normal nefes alın.",
+    "sighTitle": "Fizyolojik iç çekiş",
+    "sighSubtitle": "İki nefes al · uzun bir nefes ver",
+    "sighEdu": "Burundan nefes alın, akciğerlerinizi doldurmak için kısa bir ikinci nefes daha alın, ardından tüm nefesi ağızdan yavaşça verin. Stanford'da yapılan bir araştırmada (Balban ve arkadaşları, 2023), bu döngüsel iç çekişi günde beş dakika uygulamanın stresi ve dinlenme sırasındaki nefes hızını azalttığı gösterildi."
+  },
+  "guidance": {
+    "easeTitle": "Tempoyu düşürün",
+    "reachedBody": "Bugünkü {{range}} hedefinize ulaştınız. Bundan sonra yük, sağladığı faydadan daha hızlı artabilir: soğuma yapın ve durun.",
+    "waitingTitle": "Kalp atış hızı bekleniyor",
+    "waitingBody": "Birkaç saniyedir banttan kalp atışı verisi alınmıyor. Bileğinizde sıkıca durduğundan emin olun.",
+    "warmingTitle": "Isınıyorsunuz",
+    "warmingBody": "Antrenman yönlendirmesi ilk dakikadan sonra başlar. Bugünkü kalp atış hızı aralığınız {{floor}}–{{ceiling}} bpm.",
+    "inRangeEaseTitle": "Aralıktasınız: tempoyu düşürün",
+    "inRangeEaseBody": "Bugünkü {{range}} hedef aralığındasınız. Antrenmanı dengeli bitirmek için kalp atış hızınızı {{ceiling}} bpm altına düşürün.",
+    "inRangeTitle": "Hedef aralığınızda",
+    "inRangeBody": "Day Strain {{strain}}, bugünkü {{range}} aralığında. Burada durabilir veya hafif tempoda devam edebilirsiniz.",
+    "pushTitle": "Tempoyu artırın",
+    "pushBody": "Biraz hızlanın: {{floor}} bpm üzerine çıkın.",
+    "pushBodyGap": "Biraz hızlanın: {{floor}} bpm üzerine çıkın. Bugünkü hedefinizin {{gap}} kadar altındasınız.",
+    "aboveBody": "Bugünkü aralığın üzerindesiniz ({{ceiling}} bpm). Recovery'niz daha dengeli bir eforu öneriyor.",
+    "aboveBodyEta": "Bugünkü aralığın üzerindesiniz ({{ceiling}} bpm). Recovery'niz daha dengeli bir eforu öneriyor. {{eta}}",
+    "onTrackTitle": "Doğru yoldasınız",
+    "holdBody": "Bu eforu koruyun: {{floor}}–{{ceiling}} bpm.",
+    "holdBodyEta": "Bu eforu koruyun: {{floor}}–{{ceiling}} bpm. {{eta}}",
+    "eta_one": "Bu tempoda yaklaşık bir dakika, {{pct}} değerine ulaşmanızı sağlar.",
+    "eta_other": "Bu tempoda yaklaşık {{count}} dakika, {{pct}} değerine ulaşmanızı sağlar."
+  },
+  "verdict": {
+    "periodThis": {
+      "w": "bu hafta",
+      "m": "bu ay",
+      "6m": "bu dönemde"
+    },
+    "periodWeeks": {
+      "w": "bu hafta",
+      "m": "bu dört hafta boyunca",
+      "6m": "bu dönemde"
+    },
+    "priorAvg": {
+      "w": "önceki 7 günlük",
+      "m": "önceki 30 günlük",
+      "6m": "önceki 6 aylık"
+    },
+    "priorWeekly": {
+      "w": "önceki 7 günlük toplam",
+      "m": "önceki dört haftalık ortalama",
+      "6m": "önceki 6 aylık ortalama"
+    },
+    "cmp": {
+      "same": "ile aynı seviyede",
+      "above": "üstünde",
+      "below": "altında"
+    },
+    "where": {
+      "below": "altında",
+      "above": "üstünde",
+      "within": "içinde"
+    },
+    "noData": "{{period}} için {{label}} verisi yok.",
+    "typical": "Bu 7 günlük dönemde ortalama {{label}} değeriniz, olağan aralığınızın ({{lo}} - {{hi}}) {{where}} kaldı.",
+    "weeklyWeek": "Bu 7 günlük dönemde toplam {{label}} değeriniz ({{value}}), önceki 7 günlük toplamınız olan {{prior}} ile karşılaştırıldığında {{cmp}}.",
+    "weeklyWeekNoPrior": "Bu 7 günlük dönemde toplam {{label}} değeriniz: {{value}}.",
+    "weekly": "{{period}} haftalık ortalama {{label}} değeriniz ({{value}}), {{priorName}} olan {{prior}} ile karşılaştırıldığında {{cmp}}.",
+    "weeklyNoPrior": "{{period}} haftalık ortalama {{label}} değeriniz: {{value}}.",
+    "avg": "{{period}} ortalama {{label}} değeriniz ({{value}}), {{priorName}} ortalaması olan {{prior}} ile karşılaştırıldığında {{cmp}}.",
+    "avgNoPrior": "{{period}} ortalama {{label}} değeriniz: {{value}}."
+  },
+  "logForm": {
+    "title": {
+      "water": "Su kaydı",
+      "food": "Yemek kaydı",
+      "weight": "Kilo kaydı",
+      "spo2": "Kan oksijeni kaydı",
+      "mood": "Ruh hali kaydı",
+      "symptoms": "Belirti kaydı",
+      "period": "Adet dönemi kaydı",
+      "ovulation": "Ovülasyon testi kaydı"
+    },
+    "saving": "Kaydediliyor…",
+    "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
+    "saved": "{{kind}} kaydedildi",
+    "time": "Saat",
+    "when": "Ne zaman",
+    "add": "Ekle",
+    "otherAmount": "Diğer miktar",
+    "amount": "Miktar",
+    "amountExample": "Örn. {{value}}",
+    "meal": "Öğün",
+    "whatYouAte": "Yedikleriniz",
+    "name": "Ad",
+    "optionalHint": "(isteğe bağlı)",
+    "nameExample": "Örn. Mercimek ve pilav",
+    "calories": "Kalori",
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ",
+    "measurement": "Ölçüm",
+    "weight": "Kilo",
+    "bodyFat": "Vücut yağı",
+    "optionalPlaceholder": "İsteğe bağlı",
+    "reading": "Ölçüm değeri",
+    "bloodOxygen": "Kan oksijeni",
+    "bloodOxygenExample": "Örn. 95",
+    "bloodOxygenNote": "Fitbit uygulamasındaki sabah ölçümü.",
+    "overall": "Genel",
+    "feelings": "Hisler",
+    "symptoms": "Belirtiler",
+    "days": "Gün",
+    "firstDay": "İlk gün",
+    "lastDay": "Son gün",
+    "periodNote": "Adet devam ediyor mu? Son gün olarak bugünü seçin ve bittiğinde tekrar kaydedin.",
+    "flow": "Akış",
+    "result": "Sonuç"
+  },
+  "app": {
+    "profileSave": "Profili kaydet",
+    "profileDescription": "Değişiklik yapmak, her günün puanını yeniden hesaplar.",
+    "profileSaved": "Profil kaydedildi. Puanlar yeniden hesaplanıyor.",
+    "bootDatabase": "Veritabanı açılamadı: {{error}}",
+    "profileTitle": "Profil"
+  },
+  "trainingLoad": "Antrenman yükü",
+  "share": {
+    "open": "{{title}} öğesini paylaş",
+    "send": "Paylaş",
+    "close": "Kapat",
+    "failed": "Görsel oluşturulamadı"
+  }
+}
