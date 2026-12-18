@@ -41,10 +41,11 @@ describe("getMonitor", () => {
     const context = { ...ctx, store, sync: await store.getSyncState() };
     const monitor = await getMonitor(day, context);
     expect(monitor.vitals.find((v) => v.key === "spo2")).toMatchObject({ unit: "%", metric: { value: 97 }, range: null, status: "no_data" });
-    expect(monitor.count.value?.total).toBe(5);
+    // Shown while its baseline calibrates, but not counted until it has a range.
+    expect(monitor.count.value?.total).toBe(4);
     const hub = await getHealthHub(context);
     expect(hub.monitor.value?.vitals.some((v) => v.key === "spo2")).toBe(true);
-    expect(hub.monitor.value?.total).toBe(5);
+    expect(hub.monitor.value?.total).toBe(4);
     const previous = await getMonitor(yesterday, context);
     expect(previous.vitals.some((v) => v.key === "spo2")).toBe(false);
     expect(previous.count.value?.total).toBe(4);

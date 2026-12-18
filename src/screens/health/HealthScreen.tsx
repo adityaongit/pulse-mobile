@@ -110,7 +110,7 @@ function AgeBlock({ m }: { m: HealthHubVM["healthspan"] }) {
   );
 }
 
-/** The five vitals against last night's range; blood pressure only once a reading exists (MonitorScreen's rule). */
+/** Last night's vitals against their ranges (SpO2 only on a night with a reading); blood pressure only once a reading exists (MonitorScreen's rule). */
 function Monitor({ m, hasBp }: { m: HealthHubVM["monitor"]; hasBp: boolean }) {
   const { t } = useTranslation("health");
   return (

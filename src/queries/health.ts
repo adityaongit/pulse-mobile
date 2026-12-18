@@ -478,7 +478,10 @@ export async function getMonitor(day: string, ctx: QueryCtx, preloaded?: Map<str
   else if (hm.reason !== null) count = none(nightReason(hm.reason, isToday));
   else {
     const raised = illnessRaised(hm);
-    count = ok({ inRange: hm.inRange, total: vitals.length, outOfRange: hm.flagged, status: raised ? "illness" : hm.flagged ? "out" : "within" });
+    // SpO2 counts once it has a range to be judged against: a calibrating reading is shown, but "4 of 5 in range"
+    // would read as a problem when nothing is flagged.
+    const total = vitals.filter((v) => v.key !== "spo2" || v.status !== "no_data").length;
+    count = ok({ inRange: hm.inRange, total, outOfRange: hm.flagged, status: raised ? "illness" : hm.flagged ? "out" : "within" });
   }
   return {
     day,
