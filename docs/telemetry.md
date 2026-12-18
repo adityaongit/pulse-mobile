@@ -75,6 +75,7 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 |---|---|---|
 | `sync.failed` | `owner`, `kind` | A Health Connect sync threw |
 | `sync.type_skipped` | `type` | A record type could not be read this sync |
+| `sync.steps_aggregate_failed` | `kind` | Health Connect's daily step aggregate failed on a day with steps from several apps; the day keeps the largest source's total |
 | `sync.permission_lost` | `read` | Health Connect read permissions are gone at boot |
 | `pipeline.failed` | `owner`, `kind` | Scoring threw after a sync |
 | `maintenance.failed` | `kind` | Storage upkeep threw |

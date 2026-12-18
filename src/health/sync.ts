@@ -5,6 +5,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aggregateRecord, getChanges, type RecordResult } from "react-native-health-connect";
 import { readAhead } from "@/lib/ahead";
+import { reportError } from "@/lib/telemetry";
 import { READ_TYPES, ensureInitialized, permissionState, readAll, skippedWarning, type ReadOptions, type ReadType } from "@/health/connect";
 import { deriveDayExtras, restingHrOn, type Interval } from "@/health/derive";
 import {
@@ -63,6 +64,24 @@ export { forgetChanges };
  * body-fat reading came (#120). 13: days with steps from multiple apps use Health Connect's aggregate (#140).
  */
 export const IMPORT_VERSION = 13;
+
+/**
+ * Health Connect's step total for [startTs, endTs), which counts a walk two apps both wrote once (#140). A failed
+ * aggregate (a rate limit, a background restriction) must not fail the sync: a failed sync re-imports the whole window
+ * next time. The day keeps the largest source's total instead, as before version 13.
+ */
+async function aggregateSteps(startTs: number, endTs: number, fallback: number): Promise<number> {
+  try {
+    const { COUNT_TOTAL } = await aggregateRecord({
+      recordType: "Steps",
+      timeRangeFilter: { operator: "between", startTime: new Date(startTs * 1000).toISOString(), endTime: new Date(endTs * 1000).toISOString() },
+    });
+    return Number.isFinite(COUNT_TOTAL) ? COUNT_TOTAL : fallback;
+  } catch (e) {
+    void reportError("sync.steps_aggregate_failed", e);
+    return fallback;
+  }
+}
 
 /**
  * How far before the window's first local midnight the reads start. Health Connect returns a record only to a read whose
@@ -440,14 +459,9 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
           deriveSteps = largestSourceSteps(records, clip);
           // Health Connect combines separate walks and uses the owner's app priority for overlapping records.
           // Within one app, keep the existing device deduplication (e.g. Fitbit's band and phone).
+          const largestTotal = deriveSteps.reduce((sum, m) => sum + m.v, 0);
           const multipleApps = records.some((r) => r.metadata?.dataOrigin !== records[0].metadata?.dataOrigin);
-          const totalSteps = multipleApps
-            ? (await aggregateRecord({
-                recordType: "Steps",
-                timeRangeFilter: { operator: "between", startTime: new Date(dayStart * 1000).toISOString(), endTime: new Date(dayEnd * 1000).toISOString() },
-              })).COUNT_TOTAL
-            : deriveSteps.reduce((sum, m) => sum + m.v, 0);
-          stepsByDay.set(day, totalSteps);
+          stepsByDay.set(day, multipleApps ? await aggregateSteps(dayStart, dayEnd, largestTotal) : largestTotal);
         }
       }
       if (maxHr !== null && touched) {

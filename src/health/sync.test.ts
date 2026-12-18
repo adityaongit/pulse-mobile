@@ -231,6 +231,21 @@ describe("syncHealthConnect re-import", () => {
     expect(await dailySteps()).toBe(1250);
   });
 
+  it("keeps the largest source's total when Health Connect's step aggregate fails", async () => {
+    const { aggregateRecord } = await import("react-native-health-connect");
+    const day = "2026-10-07";
+    const data = fixture();
+    const walk = (id: string, origin: string, hour: string, count: number) => ({
+      metadata: meta(id, origin), startTime: `${day}T${hour}:00:00Z`, endTime: `${day}T${hour}:10:00Z`, count,
+    });
+    data.Steps = [walk("morning", "com.zepp", "06", 1000), walk("later", "com.healthsync", "10", 250)];
+    hc.readAll.mockImplementation(startTimeRead(data));
+    vi.mocked(aggregateRecord).mockRejectedValueOnce(new Error("rate limited"));
+    const store = await staleStore();
+    await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
+    expect((await store.allMetrics()).find((m) => m.day === day)?.steps).toBe(1000);
+  });
+
   it("re-imports once: the next sync is incremental again", async () => {
     const store = await staleStore();
     await syncHealthConnect(store, { timeZone: TZ, now: NOW, historyDays: 5 });
