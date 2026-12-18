@@ -147,6 +147,7 @@
     "lastCharged": "Son şarj",
     "chargingNow": "Şu anda şarj oluyor",
     "notSeenCharging": "Henüz görülmedi",
+    "chargedBetween": "{{from}} – {{to}}",
     "updateBody": "Health Connect'i Play Store'dan güncelleyin.",
     "notAvailable": "Kullanılamıyor",
     "unavailableBody": "Health Connect bu telefonda kullanılamıyor.",

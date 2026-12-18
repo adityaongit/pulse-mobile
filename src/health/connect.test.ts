@@ -1,10 +1,10 @@
 // readAll over a mocked Health Connect: paging, and a malformed record left out without failing the read. The one write
 // (a recorded workout's session) and its delete, gated on the write permission.
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteRecordsByUuids, getGrantedPermissions, insertRecords, readRecords, requestPermission } from "react-native-health-connect";
-import { askPermissions, deleteExercise, READ_TYPES, readAll, saveExercise, skippedTypes, skippedWarning } from "./connect";
+import { askPermissions, deleteExercise, permissionState, READ_TYPES, readAll, saveExercise, skippedTypes, skippedWarning } from "./connect";
 
-vi.mock("react-native", () => ({ Platform: { OS: "android" }, PermissionsAndroid: { check: vi.fn() } }));
 vi.mock("react-native-health-connect", () => ({ initialize: vi.fn(async () => true), readRecords: vi.fn(), getGrantedPermissions: vi.fn(async () => []), requestPermission: vi.fn(async () => []), insertRecords: vi.fn(async () => ["hc-1"]), deleteRecordsByUuids: vi.fn(async () => {}) }));
 
 type Opts = { timeRangeFilter: { startTime: string; endTime: string }; pageToken?: string };
@@ -96,4 +96,23 @@ it("requests read access to oxygen saturation and recognizes a grant for that ty
   vi.mocked(getGrantedPermissions).mockResolvedValueOnce([oxygen]);
   expect((await askPermissions()).granted).toEqual(["OxygenSaturation"]);
   expect(requestPermission).toHaveBeenLastCalledWith(expect.arrayContaining([oxygen]));
+});
+
+// "Past data" read "Not allowed" after the person allowed it, and the import stayed at 30 days: the library's granted
+// list never carried READ_HEALTH_DATA_HISTORY. The fix is a native patch, so a dependency update could drop it unseen.
+describe("the history permission (past data)", () => {
+  it("asks for it and reads it back from the granted list", async () => {
+    vi.mocked(getGrantedPermissions).mockResolvedValueOnce([]);
+    expect((await askPermissions()).history).toBe(false);
+    expect(requestPermission).toHaveBeenLastCalledWith(expect.arrayContaining([{ accessType: "read", recordType: "ReadHealthDataHistory" }]));
+    vi.mocked(getGrantedPermissions).mockResolvedValueOnce([{ accessType: "read", recordType: "ReadHealthDataHistory" }] as never);
+    expect((await permissionState()).history).toBe(true);
+  });
+
+  it("still patches react-native-health-connect 4.1.3 to report it granted", () => {
+    const patch = "patches/react-native-health-connect@4.1.3.patch";
+    expect(readFileSync("pnpm-workspace.yaml", "utf8")).toContain(`react-native-health-connect@4.1.3: ${patch}`);
+    expect(readFileSync(patch, "utf8")).toContain('+          pushMap(ReactPermission(AccessType.READ, "ReadHealthDataHistory").toReadableMap())');
+    expect(JSON.parse(readFileSync("package.json", "utf8")).dependencies["react-native-health-connect"]).toBe("^4.1.3");
+  });
 });

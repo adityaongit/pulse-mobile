@@ -375,6 +375,12 @@ const inside = (t: number, w: Interval) => t >= w.startTs && t < w.endTs;
 const NIGHT_GRACE_S = 120;
 /** Whether `t` counts for the sleep `w`: from its start through NIGHT_GRACE_S past its end, both ends included. */
 const inNightWindow = (t: number, w: Interval) => t >= w.startTs && t <= w.endTs + NIGHT_GRACE_S;
+/**
+ * How long after wake a watch may write the night's one HRV value (#123): some write it minutes after the sleep's end,
+ * which after noon fell outside both the night's window and the morning fallback.
+ * ponytail: a fixed 3 h, short of an evening spot check; widen it if phones show later writes.
+ */
+const HRV_AFTER_WAKE_S = 3 * 3600;
 
 // The loops that grow with the records read (a day's heart-rate samples, a window of per-minute calorie records) are
 // generators that pause at a `yield` every PAUSE_EVERY items, so the sync can give the JS thread back between pauses
@@ -663,34 +669,62 @@ export function mapExercises(
   activeCalories: ActiveCaloriesRecord[] = [],
   distance: DistanceRecord[] = [],
   tz: string,
+  totalCalories: TotalCaloriesRecord[] = [],
 ): Exercise[] {
-  return finish(mapExercisesSteps(sessions, activeCalories, distance, tz));
+  return finish(mapExercisesSteps(sessions, activeCalories, distance, tz, totalCalories));
 }
 
-/** mapExercises, pausing as it goes: every workout reads every calorie and distance record. */
+/** mapExercises, pausing as it goes: every workout reads the calorie and distance records that can touch it. */
 export function* mapExercisesSteps(
   sessions: ExerciseSessionRecord[],
   activeCalories: ActiveCaloriesRecord[] = [],
   distance: DistanceRecord[] = [],
   tz: string,
+  totalCalories: TotalCaloriesRecord[] = [],
 ): Steps<Exercise[]> {
   const out: Exercise[] = [];
   let n = 0;
+  // Each record set by start, so a workout reads only the records that can touch it (per-minute calories run to
+  // hundreds of thousands over the window): those starting from the set's longest record before it until its end.
+  const byStart = function* <T extends { startTime: string; endTime: string } & Sourced>(records: T[]) {
+    const xs: { r: T; w: Interval }[] = [];
+    for (const r of records) {
+      if (++n % PAUSE_EVERY === 0) yield;
+      xs.push({ r, w: interval(r) });
+    }
+    xs.sort((a, b) => a.w.startTs - b.w.startTs);
+    return { xs, maxLen: xs.reduce((m, x) => Math.max(m, x.w.endTs - x.w.startTs), 0) };
+  };
+  const active = yield* byStart(activeCalories);
+  const total = yield* byStart(totalCalories);
+  const dist = yield* byStart(distance);
   for (const r of yield* uniqueExercises(sessions)) {
     const w = interval(r);
     if (w.endTs - w.startTs < MIN_EXERCISE_SEC) continue;
     // The workout's share of each record, summed within a source; the largest source wins (band and phone both measure).
-    const largest = function* <T extends { startTime: string; endTime: string } & Sourced>(records: T[], value: (r: T) => number): Steps<number | null> {
+    const largest = function* <T extends Sourced>(set: { xs: { r: T; w: Interval }[]; maxLen: number }, value: (r: T) => number): Steps<number | null> {
       const bySource = new Map<string, number>();
-      for (const r of records) {
+      let i = 0;
+      for (let hi = set.xs.length; i < hi; ) {
+        const m = (i + hi) >> 1;
+        if (set.xs[m].w.startTs < w.startTs - set.maxLen) i = m + 1;
+        else hi = m;
+      }
+      for (; i < set.xs.length && set.xs[i].w.startTs < w.endTs; i++) {
         if (++n % PAUSE_EVERY === 0) yield;
-        const share = overlapShare(interval(r), w);
+        const { r, w: rw } = set.xs[i];
+        const share = overlapShare(rw, w);
         if (share > 0) bySource.set(sourceOf(r), (bySource.get(sourceOf(r)) ?? 0) + value(r) * share);
       }
       return bySource.size ? Math.max(...bySource.values()) : null;
     };
-    const kcal = yield* largest(activeCalories, (c) => c.energy.inKilocalories);
-    const metres = yield* largest(distance, (d) => d.distance.inMeters);
+    // Calories (#149): the larger of the active and the total calories over the workout, as Google Health and Health
+    // Connect show a workout's total. A source writing coarse active records shares only a sliver of each with the
+    // workout, while the app that recorded it writes the total over the session itself.
+    const activeKcal = yield* largest(active, (c) => c.energy.inKilocalories);
+    const totalKcal = yield* largest(total, (c) => c.energy.inKilocalories);
+    const kcal = activeKcal === null && totalKcal === null ? null : Math.max(activeKcal ?? 0, totalKcal ?? 0);
+    const metres = yield* largest(dist, (d) => d.distance.inMeters);
     out.push({
       id: r.metadata?.id ?? `hc-exercise-${w.startTs}-${w.endTs}`,
       day: localDay(w.startTs, tz),
@@ -932,8 +966,8 @@ export type MetricsInput = Pick<
 
 /**
  * One Metrics row per civil day that has anything. Nightly readings (HRV, respiration, SpO2) are taken inside the day's
- * main sleep through `NIGHT_GRACE_S` past its end; without one, HRV falls back to 00:00–12:00 local and the others to
- * the whole day. Skin temperature pools the records overlapping the main sleep, else that morning window. `stepsByDay`
+ * main sleep through `NIGHT_GRACE_S` past its end; without one, HRV falls back to 00:00–12:00 local, then the first
+ * reading within `HRV_AFTER_WAKE_S` after the wake, and the others to the whole day. Skin temperature pools the records overlapping the main sleep, else that morning window. `stepsByDay`
  * comes from `stepsPerDay`.
  */
 export function mapMetrics(input: MetricsInput, sessions: Session[], stepsByDay: Map<string, number>, tz: string): Metrics[] {
@@ -978,7 +1012,10 @@ export function* mapMetricsSteps(input: MetricsInput, sessions: Session[], steps
       if (inNight.length) return inNight.map((x) => x.r);
       return xs.filter((x) => (fallback === "morning" ? inside(x.t, morning) : x.day === day)).map((x) => x.r);
     };
-    const hrvMs = mean(nightly(hrv, "morning").map((r) => r.heartRateVariabilityMillis));
+    // HRV, last: the first reading in the hours after wake on the wake day (#123).
+    let nightHrv = nightly(hrv, "morning");
+    if (!nightHrv.length && night) nightHrv = hrv.filter((x) => x.day === day && x.t > night.endTs && x.t <= night.endTs + HRV_AFTER_WAKE_S).slice(0, 1).map((x) => x.r);
+    const hrvMs = mean(nightHrv.map((r) => r.heartRateVariabilityMillis));
     const respBpm = mean(nightly(resp, "day").map((r) => r.rate));
     const spo2Pct = mean(nightly(spo2, "day").map((r) => r.percentage));
     const latestRhr = rhr.filter((x) => x.day === day).at(-1);
@@ -1042,7 +1079,7 @@ export function mapRecords(input: HealthInput, tz: string): MappedRecords {
   const hrv = mapHrv(input.HeartRateVariabilityRmssd ?? []);
   const steps = mapSteps(input.Steps ?? []);
   const stepsByDay = stepsPerDay(input.Steps ?? [], tz);
-  const exercises = mapExercises(input.ExerciseSession ?? [], input.ActiveCaloriesBurned, input.Distance, tz);
+  const exercises = mapExercises(input.ExerciseSession ?? [], input.ActiveCaloriesBurned, input.Distance, tz, input.TotalCaloriesBurned);
   const dailyValues = mapDailyValues(input, tz);
   const metrics = mapMetrics(input, sessions, stepsByDay, tz);
   const externalEntries = mapExternalEntries(input, tz);

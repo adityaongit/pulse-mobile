@@ -58,7 +58,7 @@ describe("refreshAirBattery", () => {
     const m = await fresh();
     const charged = () => JSON.parse(store.get(m.KEY)!).chargedAt;
     await m.refreshAirBattery(); // 37%, not charging, nothing before it
-    expect(charged()).toBeNull();
+    expect(charged()).toBeUndefined();
 
     vi.setSystemTime(Date.now() + HOUR);
     air.readBattery.mockResolvedValueOnce({ percent: 60, charging: true });
@@ -76,8 +76,32 @@ describe("refreshAirBattery", () => {
     const { chargeSeen } = await fresh();
     const prev = { percent: 40, charging: false, at: 0 };
     expect(chargeSeen(prev, { percent: 42, charging: null, at: 1 })).toBeNull();
-    expect(chargeSeen(prev, { percent: 43, charging: null, at: 1 })).toBe(1);
+    expect(chargeSeen(prev, { percent: 43, charging: null, at: 1 })).toEqual({ at: 1, after: 0 });
     expect(chargeSeen(null, { percent: 90, charging: false, at: 1 })).toBeNull();
+    expect(chargeSeen(prev, { percent: 41, charging: true, at: 1 })).toEqual({ at: 1, after: null });
+  });
+
+  it("keeps an evening charge's time when the next morning's reading is higher than the last charging one", async () => {
+    const m = await fresh();
+    const saved = () => JSON.parse(store.get(m.KEY)!);
+    air.readBattery.mockResolvedValueOnce({ percent: 70, charging: true });
+    await m.refreshAirBattery(); // 8 PM, on the charger
+    const evening = Date.now();
+
+    vi.setSystemTime(Date.now() + 9 * HOUR); // 5 AM: off the charger since about 8:30, fuller than at 8 PM
+    air.readBattery.mockResolvedValueOnce({ percent: 95, charging: false });
+    await m.refreshAirBattery();
+    expect(saved()).toMatchObject({ chargedAt: evening, chargedAfter: null });
+  });
+
+  it("dates a charge Pulse never saw to the gap between the two readings", async () => {
+    const m = await fresh();
+    await m.refreshAirBattery(); // 37%, not charging
+    const before = Date.now();
+    vi.setSystemTime(Date.now() + 9 * HOUR);
+    air.readBattery.mockResolvedValueOnce({ percent: 95, charging: false });
+    await m.refreshAirBattery();
+    expect(JSON.parse(store.get(m.KEY)!)).toMatchObject({ chargedAt: Date.now(), chargedAfter: before });
   });
 
   it("shows a reading for 12 hours", async () => {

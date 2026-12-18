@@ -10,8 +10,8 @@ import { CircleAlert } from "lucide-react-native";
 import { deltaTone, type GoodDirection } from "@/lib/bands";
 import { formatValue, type FormatKey, unitLabel } from "@/lib/format";
 import type { Metric } from "@/lib/reasons";
-import { byMonth, mean, monthSegments, wholeMonths, type TrendViewBar } from "@/lib/trend";
-import { RANGE_DAYS, RANGES, type TrendRange } from "@/lib/url";
+import { byMonth, mean } from "@/lib/trend";
+import { RANGES, type TrendRange } from "@/lib/url";
 import { CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
 import { cn } from "@/ui/cn";
 import { Segmented } from "@/ui/Segmented";
@@ -23,7 +23,7 @@ import { TrendLegend } from "@/ui/metrics/TrendLegend";
 import { Skeleton, SkeletonText } from "@/ui/Skeleton";
 import { Text } from "@/ui/Text";
 import { TrendViewChart } from "./TrendViewChart";
-import type { ColorBy } from "./trendViewLayout";
+import { historyFrame, type ColorBy, type HistoryPoint } from "./trendViewLayout";
 import { Divided } from "@/ui/Divided";
 import { Press } from "@/ui/Press";
 import { DURATION } from "@/ui/motion";
@@ -47,8 +47,6 @@ export const infoAs = (id: string, title: string) => {
 
 /** Sets the route's `?r=` (the web's toggle writes it too, so the range survives a metric change). */
 export const setRange = (r: TrendRange) => router.setParams({ r });
-
-export type HistoryPoint = { date: string; value: number | null; provisional?: boolean; parts?: Record<string, number> | null };
 
 export type HistoryChartProps = {
   range: TrendRange;
@@ -122,12 +120,10 @@ function History({ points, ...p }: HistoryChartProps & { points: HistoryPoint[] 
   const { t } = useTranslation("trends");
   const { range } = p;
   const frame = useMemo(() => {
-    const days = points.slice(-RANGE_DAYS[range]);
     // Today's running total is drawn, not averaged (the Trend View's rule).
-    const settled = days.map((d) => ({ day: d.date, value: d.provisional ? null : d.value }));
-    const bars: TrendViewBar[] = days.map((d) => ({ from: d.date, to: d.date, value: d.value, ...(d.provisional && { provisional: true }), ...(d.parts !== undefined && { parts: d.parts }) }));
-    const pairText = p.pair && p.series ? [...p.series].reverse().map((s) => formatValue(p.format, mean(days.map((d) => (d.provisional ? null : (d.parts?.[s.key] ?? null)))))).join("/") : null;
-    return { bars, average: mean(settled.map((d) => d.value)), pairText, segments: byMonth(range) && !p.pair ? wholeMonths(monthSegments(settled)) : null };
+    const { days, ...frame } = historyFrame(points, range, byMonth(range) && !p.pair);
+    const pairText = p.pair && p.series ? [...p.series].reverse().map((s) => formatValue(p.format, mean(days.map((d) => (d.partial ? null : (d.parts?.[s.key] ?? null)))))).join("/") : null;
+    return { ...frame, pairText };
   }, [points, range, p.pair, p.series, p.format]);
   // A pair's change would be one line's only.
   const delta = p.pair ? null : (p.deltas[range] ?? null);

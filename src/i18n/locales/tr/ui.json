@@ -181,7 +181,8 @@
     "health": "Sağlık",
     "journal": "Günlük",
     "more": "Diğer",
-    "primary": "Ana"
+    "primary": "Ana",
+    "backAgain": "Pulse'tan çıkmak için tekrar geri tuşuna basın"
   },
   "rings": {
     "noScore": "{{label}}: puan yok. {{label}} bölümünü aç",

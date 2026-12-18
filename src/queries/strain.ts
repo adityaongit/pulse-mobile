@@ -114,7 +114,7 @@ export async function getStrain(day: string, ctx: QueryCtx): Promise<StrainVM> {
 /**
  * The day's total calories split three ways (Onvy's breakdown): resting (the body's base burn), everyday movement, and
  * workouts. Active is `active_calories`, capped at the total so resting never goes below 0; the source has no daily
- * basal roll-up, so resting is the remainder. Workouts are the active calories inside the day's recorded sessions
+ * basal roll-up, so resting is the remainder. Workouts are the calories of the day's recorded sessions
  * (`workoutKcal`), capped at active; everyday is the rest of active. A day with a total but no active value keeps its
  * total and `parts: null` (no breakdown), never a guessed split.
  */

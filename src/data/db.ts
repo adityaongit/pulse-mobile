@@ -4,7 +4,7 @@ import { SqliteWorkoutStore } from "./workoutDb";
 // UTC day like Pulse's hr_days / steps_days (parallel JSON arrays of second-of-day offsets and values), since a
 // row per 1 Hz sample is far too slow over months. Every batch write runs in one exclusive transaction.
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import { isDeadConnection } from "./deadConnection";
+import { isBusy, isDeadConnection } from "./deadConnection";
 import type { CoachChatRow, CoachMemoryRow, DayRange, EntrySource, JournalTagChange, JournalTagEdit, JournalTagRow, LoggedEntryRow, ReportRow, ScoreRow, SeriesKind, Store } from "./store";
 import type { BloodPressureQuality, BloodPressureReading, DailyValue, Exercise, HealthRecord, HrSample, HrvSample, JournalEntry, Metrics, Profile, Segment, Session, StepsMinute, SyncState } from "./types";
 import type { ActivityCostResult } from "@/core/algorithms/activityCost";
@@ -274,14 +274,15 @@ class SqliteStore implements Store {
   readonly workouts = new SqliteWorkoutStore();
   constructor(private db: SQLiteDatabase) {}
 
-  /** Swaps in a freshly opened connection (see `healing` below); the write queue carries on. */
+  /**
+   * Swaps in a freshly opened connection (see `healing` below); the write queue carries on. The old one is left to the
+   * garbage collector, not closed here: reads still running on it (they are not queued) would step statements of a
+   * freed connection, a native crash (Sentry PULSE-MOBILE-K, "exsqlite3_column_type"; -18, "pthread_mutex_lock").
+   * Its connection is its own (openDb uses useNewConnection), so collecting it can't close the new one.
+   */
   replaceDb(db: SQLiteDatabase): void {
-    const old = this.db;
     this.db = db;
     this.queue = Promise.resolve();
-    // Close the dead connection now rather than leave it to the garbage collector (its connection is its own:
-    // openDb uses useNewConnection, so this can't close the new one).
-    if (old !== db) void old.closeAsync().catch(() => {});
   }
 
   /** Tail of the write queue: every write runs after the previous one settles. */
@@ -294,7 +295,12 @@ class SqliteStore implements Store {
    */
   private tx<T>(task: (db: SQLiteDatabase) => Promise<T>): Promise<T> {
     return this.queued(async () => {
-      await this.db.execAsync("begin immediate");
+      // In WAL only taking the writer waits on another connection. When the other runtime's run holds it past
+      // busy_timeout, wait once more here, in the write's place in the queue, rather than fail the write.
+      await this.db.execAsync("begin immediate").catch((e: unknown) => {
+        if (!isBusy(e)) throw e;
+        return this.db.execAsync("begin immediate");
+      });
       try {
         const out = await task(this.db);
         await this.db.execAsync("commit");

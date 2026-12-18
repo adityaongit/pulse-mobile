@@ -5,8 +5,9 @@
 // hourly from the background task. The band has no broadcast to listen to instead: bonded to Google Health it does not
 // advertise. Pulse reads only when a Fitbit Air is paired and Nearby devices is already granted (it never asks from here).
 // The last reading is kept in AsyncStorage and shown for 12 hours; it is device status, not health data, and never goes
-// to SQLite or telemetry. "Last charged" is the last reading that saw the band charging, or whose percent had risen
-// since the reading before.
+// to SQLite or telemetry. "Last charged" is the last reading that saw the band charging. A percent that rose since a
+// reading that did not see it charging dates the charge to the gap between the two (`chargedAfter` to `chargedAt`); a
+// rise after a charging reading is that same charge running on, so it keeps that reading's time.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
 import { AppState, PermissionsAndroid, Platform } from "react-native";
@@ -14,7 +15,9 @@ import { report } from "@/lib/telemetry";
 import { hasAir, readBattery } from "../../modules/pulse-air";
 
 export type AirBattery = { percent: number; charging: boolean | null; at: number };
-type Saved = { reading: AirBattery | null; triedAt: number; chargedAt?: number | null };
+type Saved = { reading: AirBattery | null; triedAt: number; chargedAt?: number | null; chargedAfter?: number | null };
+/** A charge Pulse saw: at `at`, or (from a rise between readings) some time after `after` and before `at`. */
+export type Charge = { at: number; after: number | null };
 
 export const KEY = "pulse.air.battery";
 /** Between attempts, successful or not: from the background task and after a sync. */
@@ -30,14 +33,21 @@ export const SHOW_FOR_MS = 12 * 60 * 60_000;
 export const LOW_PERCENT = 20;
 /** A rise this large between two readings means the band was charged in between (smaller ones may be noise). */
 const CHARGE_RISE = 3;
-/** Failures that say nothing is wrong with Pulse: not reported. */
-const EXPECTED = new Set(["AIR_NOT_FOUND", "BLUETOOTH_OFF", "BUSY", "UNAVAILABLE"]);
+/**
+ * Failures that say nothing is wrong with Pulse: not reported. The Bluetooth link's own (a band out of range, a
+ * handshake Google Health's sync got in the way of) were most of air.battery.failed and used the error quota.
+ */
+const EXPECTED = new Set(["AIR_NOT_FOUND", "BLUETOOTH_OFF", "BUSY", "UNAVAILABLE", "GATT_CONNECT", "GATT_DISCONNECTED", "HANDSHAKE_TIMEOUT", "TIMEOUT", "SUBSCRIBE", "TX"]);
 
 export const dueForRead = (s: Saved | null, now: number, every = READ_EVERY_MS) => !s || now - s.triedAt >= every;
 /** The reading to show, or null when there is none or it is too old to trust. */
 export const shownBattery = (r: AirBattery | null, now: number) => (r && now - r.at < SHOW_FOR_MS ? r : null);
-/** When this reading shows a charge (charging now, or up since `prev`): its time, else null. */
-export const chargeSeen = (prev: AirBattery | null, r: AirBattery) => (r.charging || (prev && r.percent - prev.percent >= CHARGE_RISE) ? r.at : null);
+/** The charge this reading shows, else null: charging now, or up since a `prev` that was not charging. */
+export function chargeSeen(prev: AirBattery | null, r: AirBattery): Charge | null {
+  if (r.charging) return { at: r.at, after: null };
+  if (!prev || prev.charging || r.percent - prev.percent < CHARGE_RISE) return null;
+  return { at: r.at, after: prev.at };
+}
 
 let saved: Saved | null = null;
 let loaded: Promise<void> | null = null;
@@ -72,9 +82,11 @@ export function useAirBattery(): AirBattery | null {
   return useSyncExternalStore(subscribe, () => saved?.reading ?? null);
 }
 
-/** When the band was last seen charging (see chargeSeen), or null. */
-export function useAirLastCharged(): number | null {
-  return useSyncExternalStore(subscribe, () => saved?.chargedAt ?? null);
+/** The band's last charge (see chargeSeen), or null. */
+export function useAirLastCharged(): Charge | null {
+  const at = useSyncExternalStore(subscribe, () => saved?.chargedAt ?? null);
+  const after = useSyncExternalStore(subscribe, () => saved?.chargedAfter ?? null);
+  return at === null ? null : { at, after };
 }
 
 let inflight: Promise<void> | null = null;
@@ -90,15 +102,16 @@ export function refreshAirBattery(every = READ_EVERY_MS): Promise<void> {
       // Below Android 12 Bluetooth is an install-time permission.
       const granted = (Platform.Version as number) < 31 || (await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT));
       if (!granted || !hasAir()) return;
-      await save({ reading: saved?.reading ?? null, triedAt: now, chargedAt: saved?.chargedAt ?? null });
+      await save({ ...saved, reading: saved?.reading ?? null, triedAt: now });
       try {
         const r = await readBattery();
         const reading = { percent: r.percent, charging: r.charging ?? null, at: Date.now() };
-        await save({ reading, triedAt: now, chargedAt: chargeSeen(saved?.reading ?? null, reading) ?? saved?.chargedAt ?? null });
+        const charge = chargeSeen(saved?.reading ?? null, reading);
+        await save({ ...saved, reading, triedAt: now, ...(charge && { chargedAt: charge.at, chargedAfter: charge.after }) });
       } catch (e) {
         const code = (e as { code?: unknown })?.code;
         const reason = typeof code === "string" ? code : "unknown";
-        if (!EXPECTED.has(reason)) void report("air.battery.failed", { reason });
+        if (!EXPECTED.has(reason)) void report("air.battery.failed", { reason }, { perVersion: true });
       }
     } catch {
       // Device status only: a failure leaves the header on the sync age.

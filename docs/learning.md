@@ -185,6 +185,10 @@ Android resizes the window for the keyboard itself, so a `KeyboardAvoidingView` 
 
 It is off. With it on, the app opts into Android's newer back callbacks (`enableOnBackInvokedCallback`). On some Android 13 to 15 phones (a Nothing Phone 1 on Android 15, a OnePlus Nord CE on OxygenOS 13, with the gesture and with buttons) Back then never reached the native stack, so Android ran its default and closed the app from any depth (#57). Pixel, Samsung and Xiaomi phones were fine. Turn it back on only after checking Back on a pushed screen on one of those phones.
 
+## Back on Home asks twice
+
+Back on a tab other than Home returns to Home: Expo Router's `<Tabs>` default `backBehavior` is `firstRoute`. On Home, Back would hand the press to Android, which sends the app to the background, and people pressed it by mistake (#111). `app/(tabs)/index.tsx` adds a `BackHandler` listener inside `useFocusEffect`, so it only runs while Home is on top: the first press shows a `ToastAndroid` and is consumed, a second within two seconds returns `false` and Android goes on as before. A pushed screen takes focus from Home, which removes the listener; a sheet opened on Home adds its own listener later, and the latest listener runs first.
+
 ## Headers stay custom, on the native stack
 
 The headers are the shells' own views (centred title, date switcher, collapsing hero) laid over a `Stack` whose native header is off. The native stack still gives the iOS edge swipe-back and the Android back gesture on every pushed route, because those belong to the screen, not the header.
@@ -419,7 +423,7 @@ Docs: [Config plugins](https://docs.expo.dev/config-plugins/introduction/), [Rea
 
 ## Health Connect source
 
-Pulse reads Fitbit data from Health Connect (`react-native-health-connect`, halo's `src/health`). The Google Health app writes the band's data there; Pulse only reads. Onboarding asks for every read type, older data (`READ_HEALTH_DATA_HISTORY`) and background reads in one system sheet. The first import reads the last 180 days (30 without the history permission). Later syncs take a changes token, re-read from 3 days before the last sync and widen back to the oldest record that arrived since. There is no source setting in Pulse: it takes every app's records and the person picks sources in Health Connect's own settings; for measured totals (steps, distance, calories) the importer takes the largest source per day instead of adding sources up. A changed importer version re-imports the whole window. Health Connect carries no ECG, irregular rhythm notifications or personal ranges, so those cards hide. The config plugin adds the permission rationale activity; `app.json` lists the permissions and sets minSdk 26 and SDK 36.
+Pulse reads Fitbit data from Health Connect (`react-native-health-connect`, halo's `src/health`). The Google Health app writes the band's data there; Pulse only reads. Onboarding asks for every read type, older data (`READ_HEALTH_DATA_HISTORY`) and background reads in one system sheet. The first import reads the last 180 days (30 without the history permission); allowing past data later counts as a newly granted type, so the next sync reads the whole window once. react-native-health-connect 4.1.3 left the history permission out of its granted list, so `patches/react-native-health-connect@4.1.3.patch` adds it (6.0.0 has the same fix); drop the patch when upgrading. Later syncs take a changes token, re-read from the last sync's day and widen back to the oldest record that arrived since (and to the stored day of a record written again or deleted). There is no source setting in Pulse: it takes every app's records and the person picks sources in Health Connect's own settings; for measured totals (steps, distance, calories) the importer takes the largest source per day instead of adding sources up. A changed importer version re-imports the whole window. Health Connect carries no ECG, irregular rhythm notifications or personal ranges, so those cards hide. The config plugin adds the permission rationale activity; `app.json` lists the permissions and sets minSdk 26 and SDK 36.
 
 ```mermaid
 flowchart TB
@@ -904,6 +908,23 @@ flowchart TD
   S1 --> P[stage 2 from the saved resume point]
   P --> K[save the next resume point]
 ```
+
+## The background task never reads the whole history
+
+The task ran for most installs (Sentry logs: about as many `sync.start` from the task as from the app), but a few never
+caught up: "never syncs in the background", with Home showing heart rate from 179 days ago. A background run that had
+to read the whole 180-day window (a re-import after an `IMPORT_VERSION` bump, a first sync, newly granted types, a lost
+changes token) makes hundreds of Health Connect calls. In the background Health Connect allows fewer calls, and
+WorkManager stops a job at 10 minutes. The run failed part-way (`sync.error` from the task is almost all
+`SERVICE_UNAVAILABLE`, the library's code for Health Connect's "API call quota exceeded"), after the re-import had
+cleared the window, so only the oldest days were back. The import state wasn't saved, so 15 minutes later the task
+started the same read again and spent the quota the next small reads needed.
+
+Now `syncHealthConnect` with `background: true` reads nothing when the whole window is due. It returns the warning
+`full_read_waits_for_app` (shown in Settings › Last runs) and the app's next sync, on screen, reads the window. A
+background run also doesn't wait for a first night (`no_nights`): the change feed already widens its window to what a
+health app backfills, and someone whose nights never reach Health Connect would otherwise never sync in the background.
+The daily data-gap checks (`dataGaps.ts`, a week of reads) run only from the app.
 
 ## Languages: i18next, bundled, one choice in AsyncStorage
 
