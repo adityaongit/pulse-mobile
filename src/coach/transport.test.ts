@@ -7,7 +7,7 @@ import { MemoryStore } from "@/data/memory";
 import type { Profile } from "@/data/types";
 import type { QueryCtx } from "@/queries/ctx";
 import { fingerprint } from "./history";
-import { coachTurn, rateGuard, streamProblem, type CoachDeps } from "./transport";
+import { coachTurn, notPulses, rateGuard, streamProblem, type CoachDeps } from "./transport";
 
 const TZ = "Asia/Kolkata";
 const PROFILE: Profile = { birthDate: "1990-01-01", sex: "male", maxHr: 183, heightCm: 178, timeZone: TZ };
@@ -189,5 +189,16 @@ describe("coach turn", () => {
     for (let i = 0; i < 10; i++) expect(allow(1000 + i)).toBe(true);
     expect(allow(2000)).toBe(false);
     expect(allow(61_001)).toBe(true);
+  });
+});
+
+describe("coach telemetry", () => {
+  it("leaves out failures that are the person's key, the provider or the network", async () => {
+    const { APICallError } = await import("ai");
+    const http = (statusCode: number) => new APICallError({ message: "x", url: "u", requestBodyValues: {}, statusCode });
+    for (const s of [401, 402, 403, 429, 503]) expect(notPulses("key_test_failed", http(s))).toBe(true);
+    expect(notPulses("key_test_failed", new TypeError("Network request failed"))).toBe(true);
+    expect(notPulses("refused", http(400))).toBe(false);
+    expect(notPulses("bad_request")).toBe(false);
   });
 });

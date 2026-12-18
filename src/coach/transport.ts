@@ -65,9 +65,20 @@ export function streamProblem(e: unknown): StreamProblem {
 /** The provider's kind for telemetry: never its URL, key or model id. */
 const PROVIDER_KIND: Record<string, string> = { google: "gemini", openai: "openai", anthropic: "anthropic", gateway: "openai-compatible", openrouter: "openai-compatible", custom: "custom" };
 
+/**
+ * Answers that say nothing about Pulse: the person's key or plan (401, 402, 403), the provider's rate limit (429) or
+ * its outage (5xx), and no network. They were most of the coach's reports and used the error quota.
+ */
+export const notPulses = (problem: string, e?: unknown) => {
+  const { code, status } = providerFailure(e);
+  return problem === "network" || (e !== undefined && code === "network") || [401, 402, 403, 429].includes(status ?? 0) || (status ?? 0) >= 500;
+};
+
 /** Reports a coach failure as `coach.<problem>` with the provider's kind and the HTTP status (0 without one). */
 export function reportCoach(problem: string, provider: string | null | undefined, e?: unknown): void {
-  void report(`coach.${problem}`, { provider: PROVIDER_KIND[provider ?? ""] ?? "unknown", status: providerFailure(e).status ?? 0 });
+  if (notPulses(problem, e)) return;
+  const status = providerFailure(e).status ?? 0;
+  void report(`coach.${problem}`, { provider: PROVIDER_KIND[provider ?? ""] ?? "unknown", status });
 }
 
 /** The saved first message's metadata (the summary checkpoint) on the first of `messages`, when it is the same message. */

@@ -81,7 +81,7 @@ export async function runDataGapChecks(store: Store, timeZone: string, now = new
     if (!(await once("checks"))) return;
     const today = localDay(now.getTime() / 1000, timeZone);
     const { days } = await runDataCheck(store, { timeZone, days: CHECK_DAYS, now });
-    for (const m of await importMismatches(days, today)) void report(`import.mismatch.${m.metric}`, { days: m.days });
+    for (const m of await importMismatches(days, today)) void report(`import.mismatch.${m.metric}`, {}, { perVersion: true });
 
     const granted = new Set((await permissionState()).granted);
     const range = { start: new Date(now.getTime() - 30 * 86_400_000), end: now };
@@ -92,7 +92,7 @@ export async function runDataGapChecks(store: Store, timeZone: string, now = new
 
     const yesterday = addDays(today, -1);
     const rows = await store.scoresIn({ from: addDays(yesterday, 1 - STUCK_WINDOW), to: yesterday });
-    for (const s of await stuckScores(rows, yesterday)) void report(`state.stuck.${s.score}`, { reason: s.reason, days: s.days });
+    for (const s of await stuckScores(rows, yesterday)) void report(`state.stuck.${s.score}`, { reason: s.reason }, { perVersion: true });
   } catch {
     // A check that cannot read is no finding; tomorrow's run tries again.
   }

@@ -33,8 +33,11 @@ export const SHOW_FOR_MS = 12 * 60 * 60_000;
 export const LOW_PERCENT = 20;
 /** A rise this large between two readings means the band was charged in between (smaller ones may be noise). */
 const CHARGE_RISE = 3;
-/** Failures that say nothing is wrong with Pulse: not reported. */
-const EXPECTED = new Set(["AIR_NOT_FOUND", "BLUETOOTH_OFF", "BUSY", "UNAVAILABLE"]);
+/**
+ * Failures that say nothing is wrong with Pulse: not reported. The Bluetooth link's own (a band out of range, a
+ * handshake Google Health's sync got in the way of) were most of air.battery.failed and used the error quota.
+ */
+const EXPECTED = new Set(["AIR_NOT_FOUND", "BLUETOOTH_OFF", "BUSY", "UNAVAILABLE", "GATT_CONNECT", "GATT_DISCONNECTED", "HANDSHAKE_TIMEOUT", "TIMEOUT", "SUBSCRIBE", "TX"]);
 
 export const dueForRead = (s: Saved | null, now: number, every = READ_EVERY_MS) => !s || now - s.triedAt >= every;
 /** The reading to show, or null when there is none or it is too old to trust. */
@@ -108,7 +111,7 @@ export function refreshAirBattery(every = READ_EVERY_MS): Promise<void> {
       } catch (e) {
         const code = (e as { code?: unknown })?.code;
         const reason = typeof code === "string" ? code : "unknown";
-        if (!EXPECTED.has(reason)) void report("air.battery.failed", { reason });
+        if (!EXPECTED.has(reason)) void report("air.battery.failed", { reason }, { perVersion: true });
       }
     } catch {
       // Device status only: a failure leaves the header on the sync age.
