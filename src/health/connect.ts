@@ -18,7 +18,6 @@ import {
   type RecordResult,
   type RecordType,
 } from "react-native-health-connect";
-import { PermissionsAndroid, Platform } from "react-native";
 
 /** Record types Pulse reads, in the order the permission sheet lists them. */
 export const READ_TYPES = [
@@ -84,22 +83,6 @@ export type PermissionState = {
   background: boolean;
 };
 
-/**
- * react-native-health-connect 4.1.3's getGrantedPermissions never reports READ_HEALTH_DATA_HISTORY back (its
- * mapPermissionResult handles only the record types, exercise routes and background access), so a granted history
- * permission always read as missing and the first import was capped at 30 days. On Android 14+ health permissions
- * are platform permissions, so ask Android directly.
- */
-async function historyGranted(): Promise<boolean> {
-  if (Platform.OS !== "android") return false;
-  try {
-    return await PermissionsAndroid.check("android.permission.health.READ_HEALTH_DATA_HISTORY" as Permission_);
-  } catch {
-    return false;
-  }
-}
-type Permission_ = Parameters<typeof PermissionsAndroid.check>[0];
-
 export async function permissionState(): Promise<PermissionState> {
   await ensureInitialized();
   const granted = await getGrantedPermissions();
@@ -107,7 +90,9 @@ export async function permissionState(): Promise<PermissionState> {
   return {
     granted: READ_TYPES.filter(has),
     missing: READ_TYPES.filter((t) => !has(t)),
-    history: has("ReadHealthDataHistory") || (await historyGranted()),
+    // react-native-health-connect 4.1.3 dropped this one from the granted list, so it always read as missing and the
+    // import stayed at 30 days; patches/react-native-health-connect@4.1.3.patch reports it (as 6.0.0 does).
+    history: has("ReadHealthDataHistory"),
     background: has("BackgroundAccessPermission"),
   };
 }

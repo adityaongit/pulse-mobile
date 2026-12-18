@@ -243,8 +243,11 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
       AsyncStorage.getItem(TYPES_KEY).catch(() => null),
     ]);
     const grantedTypes = [...granted].sort();
+    // The history permission is remembered with the types: granted after an import capped at 30 days, it counts as a
+    // newly granted type, so the next sync reads the whole window once instead of keeping the 30 days forever.
+    const grants: string[] = perms.history ? [...grantedTypes, "ReadHealthDataHistory"] : grantedTypes;
     const knownTypes = new Set<string>(typesJson ? (JSON.parse(typesJson) as string[]) : []);
-    const newlyGranted = grantedTypes.filter((t) => !knownTypes.has(t));
+    const newlyGranted = grants.filter((t) => !knownTypes.has(t));
 
     // Types with a record Health Connect could not read (malformed by the app that wrote it), left out and reported.
     const skipped = new Set<ReadType>();
@@ -532,7 +535,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
 
     const firstDay = state.firstDay && state.firstDay < fromDay ? state.firstDay : fromDay;
     await store.setSyncState({ lastSyncTs: nowTs, firstDay, lastError: null });
-    if (nextToken) await AsyncStorage.multiSet([[TOKEN_KEY, nextToken], [TYPES_KEY, JSON.stringify(grantedTypes)]]).catch(() => {});
+    if (nextToken) await AsyncStorage.multiSet([[TOKEN_KEY, nextToken], [TYPES_KEY, JSON.stringify(grants)]]).catch(() => {});
     // No token this time (the feed would not give one): the old one stays, it only reports more. Forgetting it would turn
     // the next sync into a read of the whole window.
     else if (!token) await forgetChanges();

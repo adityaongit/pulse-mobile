@@ -11,8 +11,6 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     multiRemove: async (ks: string[]) => ks.forEach((k) => storage.delete(k)),
   },
 }));
-// connect.ts asks Android for the history permission; vitest can't load react-native itself.
-vi.mock("react-native", () => ({ Platform: { OS: "android" }, PermissionsAndroid: { check: vi.fn(async () => false) } }));
 vi.mock("react-native-health-connect", () => ({
   getChanges: vi.fn(async () => ({ nextChangesToken: "tok", upsertionChanges: [], deletionChanges: [], hasMore: false, changesTokenExpired: false })),
 }));
@@ -466,6 +464,25 @@ describe("reported bugs", () => {
   }
   const sessionsOn = async (store: InstanceType<typeof MemoryStore>, day: string) => (await store.allSessions()).filter((s) => s.day === day);
   const asleep = (xs: { asleepMin: number | null }[]) => xs.reduce((a, s) => a + (s.asleepMin ?? 0), 0);
+
+  // Past data allowed after the first import: it stayed at 30 days, because nothing made a later sync read further back.
+  it("past data allowed after a 30-day import: the next sync reads the whole window once", async () => {
+    hc.permissionState.mockResolvedValue({ granted: ["Steps", "TotalCaloriesBurned", "SleepSession"], missing: [], history: false, background: true });
+    const store = new MemoryStore();
+    await store.setProfile({ birthDate: "1999-06-01", sex: "male", maxHr: null, heightCm: 173, timeZone: TZ });
+    const capped = await syncHealthConnect(store, { timeZone: TZ, now: NOW });
+    expect(capped.from).toBe("2026-09-08");
+    expect(capped.warnings).toContain("history_permission_missing");
+
+    hc.permissionState.mockResolvedValue({ granted: ["Steps", "TotalCaloriesBurned", "SleepSession"], missing: [], history: true, background: true });
+    const later = new Date(NOW.getTime() + 3_600_000);
+    const r = await syncHealthConnect(store, { timeZone: TZ, now: later });
+    expect(r.counts).toMatchObject({ full: 1, "why:newly_granted_types": 1 });
+    expect(r.counts.reimport).toBeUndefined();
+    expect(r.from).toBe("2026-04-11");
+    // Once: the sync after it reads nothing new.
+    expect((await syncHealthConnect(store, { timeZone: TZ, now: new Date(later.getTime() + 3_600_000) })).unchanged).toBe(true);
+  });
 
   // #6, #13: one record Health Connect refuses ("startTime must be before endTime") failed the whole import.
   it("#6 #13: a type with an unreadable record is reported and keeps what is stored; the sync still succeeds", async () => {
