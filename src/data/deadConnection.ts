@@ -9,7 +9,9 @@ export const isDeadConnection = (e: unknown): boolean => {
   // expo-sqlite wraps a lock error the same way ("NativeDatabase.execAsync has been rejected → database is locked");
   // reopening for it would reset the write queue under writes still waiting in it.
   if (isBusy(m)) return false;
-  return /NativeDatabase|NativeStatement/.test(m) && /NullPointerException|closed|AccessClosedResource|has been rejected/i.test(m);
+  // Not "has been rejected" alone: expo-sqlite words every native error that way, a constraint or a syntax error too,
+  // and a reopen for one of those closed a live connection under reads still running on it (a native crash).
+  return /NativeDatabase|NativeStatement/.test(m) && /NullPointerException|closed|AccessClosedResource/i.test(m);
 };
 
 /**

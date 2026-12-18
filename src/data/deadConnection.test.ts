@@ -8,6 +8,8 @@ describe("isDeadConnection", () => {
     expect(isDeadConnection(new Error("UNIQUE constraint failed: daily_metrics.day"))).toBe(false);
     expect(isDeadConnection(new Error("Health Connect is not available"))).toBe(false);
     expect(isDeadConnection("NativeDatabase closed")).toBe(true);
+    // expo-sqlite wraps every SQL error as a rejected call: the connection is fine (Sentry PULSE-MOBILE-K, -18).
+    expect(isDeadConnection(new Error("Call to function 'NativeStatement.runAsync' has been rejected.\n→ Caused by: Error code : UNIQUE constraint failed: daily_metrics.day"))).toBe(false);
   });
 
   it("treats a lock held by another connection as busy, not dead (#139)", () => {
