@@ -148,6 +148,7 @@
     "lastCharged": "Dernière charge",
     "chargingNow": "En charge",
     "notSeenCharging": "Pas encore vue",
+    "chargedBetween": "{{from}} – {{to}}",
     "updateBody": "Mets à jour Health Connect depuis le Play Store.",
     "notAvailable": "Indisponible",
     "unavailableBody": "Health Connect n’est pas disponible sur ce téléphone.",
