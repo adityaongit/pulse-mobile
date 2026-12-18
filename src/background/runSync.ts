@@ -170,6 +170,9 @@ let ownStore: Promise<Store> | null = null;
 /** The app's Store when it is up in this runtime, else one opened once for the task (a headless launch has no app). */
 export function backgroundStore(): Promise<Store> {
   if (appStore) return Promise.resolve(appStore);
-  ownStore ??= openStore();
+  ownStore ??= openStore().catch((error) => {
+    ownStore = null;
+    throw error;
+  });
   return ownStore;
 }

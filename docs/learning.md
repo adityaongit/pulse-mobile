@@ -996,3 +996,7 @@ query and every name itself (NFD, strip combining marks, ł → l, ß → ss) an
 ## Coach memory captured after the turn
 
 The coach remembers facts by extracting them from the turn's newest user message once the answer is finished. That capture is fire-and-forget: `onEnd` in `CoachTransport` saves the chat and then calls `remember` as `void captureTurn(...).catch(() => {})` (`src/coach/session.ts`), so a slow or failing extraction never holds up the reply and never surfaces as an error. `rememberTurn` (`src/coach/remember.ts`) reports a failure to telemetry and returns, and the extraction is one request with `maxRetries: 0`, so a capture cannot outlive the turn either. It writes through the injected `Store` (`appStore()` on the phone, `MemoryStore` in tests), so the same code path is tested without a phone. Capture has its own rate budget: `rateGuard(6)` a minute, separate from the chat's `allowRequest` at 10, because a capture is a second provider call per turn — a busy chat would otherwise starve itself, and a cheap extraction failing should not use up the person's chat allowance. See `src/coach/remember.test.ts`.
+
+## Opening SQLite during a background sync
+
+The foreground and background stores each set `busy_timeout` before accessing the database. The store records its schema version in `PRAGMA user_version` in the same transaction as the migrations. Once that transaction commits, the next launch can read the current WAL database while a background writer is active. Bump `SCHEMA_VERSION` when changing the schema or migrations.
