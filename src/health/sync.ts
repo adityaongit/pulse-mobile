@@ -95,8 +95,6 @@ function uniqueRecords<T extends { metadata?: { id?: string } }>(records: T[]): 
 export const DEFAULT_HISTORY_DAYS = 180;
 /** Without ReadHealthDataHistory, Health Connect serves only the 30 days before the grant. */
 export const HISTORY_DAYS_WITHOUT_PERMISSION = 30;
-/** Later syncs re-read this many days before the last sync so late-arriving Fitbit writes are picked up. */
-export const RESYNC_DAYS = 3;
 
 export type SyncOptions = {
   timeZone: string;
@@ -171,12 +169,13 @@ const recordStart = (r: { time?: string; startTime?: string }): number | null =>
 };
 
 /**
- * The earliest day of a stored workout, night or log made from one of the deleted Health Connect records (their ids are
- * Health Connect's own; a log's carries a `hc-<kind>-` prefix), or null when Pulse holds none of them.
+ * The earliest day of a stored workout, night or log made from one of the given Health Connect records (deleted, or
+ * written again, maybe at another time; their ids are Health Connect's own, a log's carries a `hc-<kind>-` prefix), or
+ * null when Pulse holds none of them.
  */
-export async function dayOfStoredRecords(store: Store, deletedIds: readonly string[]): Promise<string | null> {
-  if (!deletedIds.length) return null;
-  const gone = new Set(deletedIds);
+export async function dayOfStoredRecords(store: Store, ids: readonly string[]): Promise<string | null> {
+  if (!ids.length) return null;
+  const gone = new Set(ids);
   let earliest: string | null = null;
   const take = (day: string) => {
     if (earliest === null || day < earliest) earliest = day;
@@ -188,25 +187,28 @@ export async function dayOfStoredRecords(store: Store, deletedIds: readonly stri
 }
 
 /**
- * What Health Connect changed since `token`: the earliest instant among records written (null when none), whether any
- * record was deleted, and the token after them; or "expired".
+ * What Health Connect changed since `token`: the earliest instant among records written (null when none) and their ids,
+ * whether any record was deleted, and the token after them; or "expired".
  */
-async function changesSince(token: string): Promise<{ earliest: number | null; deleted: boolean; deletedIds: string[]; token: string } | "expired"> {
+async function changesSince(token: string): Promise<{ earliest: number | null; writtenIds: string[]; deleted: boolean; deletedIds: string[]; token: string } | "expired"> {
   let tok = token;
   let earliest: number | null = null;
   let deleted = false;
+  const writtenIds: string[] = [];
   const deletedIds: string[] = [];
   for (let page = 0; page < MAX_CHANGE_PAGES; page++) {
     const res = await getChanges({ changesToken: tok });
     if (res.changesTokenExpired) return "expired";
     for (const c of res.upsertionChanges) {
-      const t = recordStart(c.record as { time?: string; startTime?: string });
+      const record = c.record as { time?: string; startTime?: string; metadata?: { id?: string } };
+      const t = recordStart(record);
       if (t !== null && (earliest === null || t < earliest)) earliest = t;
+      if (record.metadata?.id) writtenIds.push(record.metadata.id);
     }
     if (res.deletionChanges.length) deleted = true;
     for (const c of res.deletionChanges) deletedIds.push(c.recordId);
     tok = res.nextChangesToken;
-    if (!res.hasMore) return { earliest, deleted, deletedIds, token: tok };
+    if (!res.hasMore) return { earliest, writtenIds, deleted, deletedIds, token: tok };
   }
   return "expired";
 }
@@ -235,8 +237,9 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
 
     // Window. A full window (the last `historyDays` days, 30 without the history permission) on the first sync, until a
     // night has arrived, when Pulse was granted a type it couldn't read before, when the changes token is missing or
-    // expired, or on request. Otherwise from 3 days before the last sync, widened back to the oldest record Health
-    // Connect received since then (a health app backfilling history writes old dates).
+    // expired, or on request. Otherwise from the last sync's day (read only up to then), widened back to the oldest record
+    // Health Connect received since then (a health app backfilling history writes old dates) and to the stored day of a
+    // record written again or deleted (#54: it used to start 3 days before the last sync, re-reading days nothing changed).
     const state = await store.getSyncState();
     const today = localDay(nowTs, tz);
     let days = opts.historyDays ?? DEFAULT_HISTORY_DAYS;
@@ -296,7 +299,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
         progress("done", 1, 1);
         return { from: today, to: today, counts: { unchanged: 1 }, warnings, unchanged: true };
       }
-      fromDay = localDay(state.lastSyncTs - RESYNC_DAYS * 86_400, tz);
+      fromDay = localDay(state.lastSyncTs, tz);
       if (changed === "expired") {
         fromDay = historyFrom;
         counts.full = 1;
@@ -306,12 +309,15 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
         if (backfill < fromDay) fromDay = backfill;
         counts.backfillFrom = 1;
       }
-      // A deletion names no day, only a record id. The window the sync re-reads is replaced (what Health Connect no
-      // longer has goes), reaching back to the day of any workout, night or log Pulse holds under a deleted id.
-      if (changed !== "expired" && changed.deleted) {
-        replaceWindow = true;
-        counts.deleted = changed.deletedIds.length;
-        const day = await dayOfStoredRecords(store, changed.deletedIds);
+      // A deletion names no day, only a record id, and a record written again shows only its new time. The window reaches
+      // back to the day of any workout, night or log Pulse holds under such an id, so the day it left is read again.
+      // After a deletion the window is replaced (what Health Connect no longer has goes).
+      if (changed !== "expired") {
+        if (changed.deleted) {
+          replaceWindow = true;
+          counts.deleted = changed.deletedIds.length;
+        }
+        const day = await dayOfStoredRecords(store, [...changed.deletedIds, ...changed.writtenIds]);
         if (day !== null && day < fromDay) fromDay = day;
       }
       if (fromDay < historyFrom) fromDay = historyFrom;
@@ -425,7 +431,7 @@ export async function syncHealthConnect(store: Store, opts: SyncOptions): Promis
       }
       const clip = { startTs: dayStart, endTs: dayEnd };
       let touched = false;
-      // Samples that were new or changed: only then does stage 1 redo the day (a sync re-reads the last days each time).
+      // Samples that were new or changed: only then does stage 1 redo the day (a sync re-reads the last sync's day each time).
       let changed = false;
       let hr: HrSample[] = [];
       let minutes: StepsMinute[] = [];
