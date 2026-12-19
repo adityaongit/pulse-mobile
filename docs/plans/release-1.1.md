@@ -32,7 +32,8 @@ phone before the release.
 
 ## Added during the work
 
-12. **AMOLED launch screen**: the launch screen in the app's theme, black under AMOLED black.
+12. ~~**AMOLED launch screen**: the launch screen in the app's theme, black under AMOLED black.~~ Done: Android 13+ gets
+    the app's splash theme for the next start (`modules/pulse-splash`, `plugins/withSplashThemes.js`); needs a new build.
 
 ## Done also
 

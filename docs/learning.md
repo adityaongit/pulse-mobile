@@ -1021,3 +1021,14 @@ The coach remembers facts by extracting them from the turn's newest user message
 ## Opening SQLite during a background sync
 
 The foreground and background stores each set `busy_timeout` before accessing the database. The store records its schema version in `PRAGMA user_version` in the same transaction as the migrations. Once that transaction commits, the next launch can read the current WAL database while a background writer is active. Bump `SCHEMA_VERSION` when changing the schema or migrations.
+
+## The launch screen in the app's theme
+
+Android draws the launch screen from the activity's theme before any JavaScript runs, so expo-splash-screen's
+`backgroundColor` and `dark.backgroundColor` can only follow the system's light or dark. AMOLED black, and a fixed light or
+dark choice, opened on the system's colour. Android 13 lets an app pick its splash theme for the next start
+(`SplashScreen.setSplashScreenTheme`), and the system keeps the choice. `plugins/withSplashThemes.js` adds three
+styles with a fixed ground (light, dark, black) under expo-splash-screen's `Theme.App.SplashScreen`, plus a keep file so
+release resource shrinking does not drop them. `modules/pulse-splash` picks one whenever `applyTheme` runs.
+`src/screens/Opening.tsx` draws the same ground, so the hand-over shows no change. Below Android 13, the splash follows
+the system as before.
