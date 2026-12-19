@@ -295,7 +295,15 @@
     "statAvgStrain": "Ort. Strain",
     "steps": "{{value}} adım",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Bugün henüz aktivite yok."
+    "noneToday": "Bugün henüz aktivite yok.",
+    "totals": "Toplamlar",
+    "thisWeek": "Bu hafta",
+    "thisMonth": "Bu ay",
+    "lastWeek": "Geçen hafta",
+    "lastMonth": "Geçen ay",
+    "totalsLine_one": "{{time}} · {{count}} seans",
+    "totalsLine_other": "{{time}} · {{count}} seans",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Aktivite",
@@ -317,7 +325,13 @@
     "noHrBand": "Bileklik takılmadığı için bu aktivitede kalp atış hızı, bölge veya Strain verisi yok.",
     "noHrData": "Bu aktivitede kalp atış hızı, bölge veya Strain göstermek için yeterli kalp atış hızı verisi yok.",
     "hrrNote": "Durdurduktan sonraki ilk 60 saniyedeki düşüş. Formda yetişkinlerde 20'nin üzeri tipiktir.",
-    "avgChip": "ort. {{value}}"
+    "avgChip": "ort. {{value}}",
+    "bestLongest_one": "Son {{count}} seansının en uzunu",
+    "bestLongest_other": "Son {{count}} seansının en uzunu",
+    "bestFastest_one": "Son {{count}} seansındaki en hızlı tempon",
+    "bestFastest_other": "Son {{count}} seansındaki en hızlı tempon",
+    "bestBoth_one": "Son {{count}} seansının en uzunu ve en hızlısı",
+    "bestBoth_other": "Son {{count}} seansının en uzunu ve en hızlısı"
   },
   "zoneNoteOwn": "Ayarlar › Profil'de belirlediğin kendi bölgelerin."
 }

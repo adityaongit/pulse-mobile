@@ -111,6 +111,11 @@ export function ActivityScreen() {
         secondary={[
           tiles.length > 0 && (
             <SectionShell key="stats" variant="section" title={t("activity.keyStats")} aside={t("activity.vsAverage")}>
+              {vm.bests && (
+                <Text className="px-1 pb-2 text-[13px] font-semibold leading-5 text-strain-text">
+                  {t(vm.bests.longest && vm.bests.fastest ? "activity.bestBoth" : vm.bests.longest ? "activity.bestLongest" : "activity.bestFastest", { count: vm.bests.of })}
+                </Text>
+              )}
               <StatTiles tiles={tiles} />
             </SectionShell>
           ),

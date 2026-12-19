@@ -26,7 +26,9 @@ phone before the release.
    Done: pick a zone (or Off) on Start; the recording service vibrates after 10 s outside it, at most once a minute
    (long below, three short above), screen off included. Vibration only: the recording notification is already up.
    Needs a phone test with a strap.
-8. **Running totals** (#83): weekly and monthly distance and time, and a run against earlier runs.
+8. ~~**Running totals** (#83): weekly and monthly distance and time, and a run against earlier runs.~~ Done: picking
+   Runs, Walks or Rides on Activities shows this week and month against the ones before; a session's page names it
+   when it is the longest or fastest of the last 10.
 9. **Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.
 10. **Heart rate home widget** (#158): the latest reading on the widget's refresh, live while a Bluetooth session runs.
 

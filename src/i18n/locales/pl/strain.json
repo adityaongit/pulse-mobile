@@ -323,7 +323,17 @@
     "statAvgStrain": "Śr. Strain",
     "steps": "{{value}} kroków",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Dziś jeszcze brak aktywności."
+    "noneToday": "Dziś jeszcze brak aktywności.",
+    "totals": "Sumy",
+    "thisWeek": "Ten tydzień",
+    "thisMonth": "Ten miesiąc",
+    "lastWeek": "Poprzedni tydzień",
+    "lastMonth": "Poprzedni miesiąc",
+    "totalsLine_one": "{{time}} · {{count}} sesja",
+    "totalsLine_few": "{{time}} · {{count}} sesje",
+    "totalsLine_many": "{{time}} · {{count}} sesji",
+    "totalsLine_other": "{{time}} · {{count}} sesji",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Aktywność",
@@ -345,7 +355,19 @@
     "noHrBand": "Opaska nie była noszona, więc nie ma tętna, stref ani Strain dla tej aktywności.",
     "noHrData": "Za mało danych o tętnie, by pokazać tętno, strefy lub Strain dla tej aktywności.",
     "hrrNote": "Spadek w pierwszych 60 sekundach po zatrzymaniu się. Powyżej 20 jest typowe dla sprawnych dorosłych.",
-    "avgChip": "śr. {{value}}"
+    "avgChip": "śr. {{value}}",
+    "bestLongest_one": "Najdłuższa z ostatniej {{count}} sesji",
+    "bestLongest_few": "Najdłuższa z ostatnich {{count}} sesji",
+    "bestLongest_many": "Najdłuższa z ostatnich {{count}} sesji",
+    "bestLongest_other": "Najdłuższa z ostatnich {{count}} sesji",
+    "bestFastest_one": "Najszybsze tempo z ostatniej {{count}} sesji",
+    "bestFastest_few": "Najszybsze tempo z ostatnich {{count}} sesji",
+    "bestFastest_many": "Najszybsze tempo z ostatnich {{count}} sesji",
+    "bestFastest_other": "Najszybsze tempo z ostatnich {{count}} sesji",
+    "bestBoth_one": "Najdłuższa i najszybsza z ostatniej {{count}} sesji",
+    "bestBoth_few": "Najdłuższa i najszybsza z ostatnich {{count}} sesji",
+    "bestBoth_many": "Najdłuższa i najszybsza z ostatnich {{count}} sesji",
+    "bestBoth_other": "Najdłuższa i najszybsza z ostatnich {{count}} sesji"
   },
   "zoneNoteOwn": "Twoje własne strefy, ustawione w Ustawienia › Profil."
 }
