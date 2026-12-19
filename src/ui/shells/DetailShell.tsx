@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { InfoContent } from "./InfoButton";
 import { CollapsingHeader, type HeaderStats } from "./CollapsingHeader";
 import type { DateSwitcherProps } from "./DateSwitcher";
-import { DateSwitcher } from "./DateSwitcher";
+import { DateSwitcher, useDaySwipe } from "./DateSwitcher";
 import { DetailHeader, type DetailHeaderProps } from "./DetailHeader";
 import { HEADER_ROW } from "./Header";
 import { ScreenScroll, type ScreenScrollProps, useCollapse } from "./ScreenScroll";
@@ -78,10 +78,12 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
   if ((ready || !focused) && !below) setBelow(true);
   const body = useBodyShown();
   const shellSync = useShellSync();
+  // A day or week screen steps its date with a sideways swipe, as Home does.
+  const onSwipe = useDaySwipe(dateSwitcher?.mode);
   const header = compact ? <CollapsingHeader {...headerProps} compact={compact} stats={stats} progress={progress} onHeight={setHeaderHeight} /> : <DetailHeader {...headerProps} onHeight={setHeaderHeight} />;
 
   return (
-    <ScreenScroll header={header} top={headerHeight} onScroll={onScroll} healthspan={ground === "healthspan"} floatingAction={floatingAction} onRefresh={onRefresh ?? shellSync?.syncNow}>
+    <ScreenScroll header={header} top={headerHeight} onScroll={onScroll} healthspan={ground === "healthspan"} floatingAction={floatingAction} onRefresh={onRefresh ?? shellSync?.syncNow} onSwipe={onSwipe}>
       {body && <View removeClippedSubviews className="w-full px-4 pt-2" accessibilityState={{ busy: !!loading }}>
         {loading && <Text accessibilityLiveRegion="polite" className="absolute h-px w-px opacity-0">{title.trim() ? i18n.t("ui:loadingTitle", { title }) : i18n.t("common:loading")}</Text>}
         {dateSwitcher && !inHeader && (
