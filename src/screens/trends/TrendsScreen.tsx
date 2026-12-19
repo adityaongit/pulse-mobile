@@ -6,7 +6,9 @@ import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { parseRange, RANGES, type TrendRange } from "@/lib/url";
 import { isLevelMetric } from "@/queries/metric";
-import { getTrends, parseTrendMetric, type TrendMetric, type TrendsVM } from "@/queries/trends";
+import { getTrends, parseTrendMetric, type RecordDay, type TrendMetric, type TrendsVM } from "@/queries/trends";
+import { ok } from "@/queries/common";
+import { DAY, formatDay } from "@/lib/format";
 import { useScreen } from "@/screens/useScreen";
 import { mapMetric } from "@/screens/_lib/view";
 import { KeyStatRow, KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow";
@@ -56,6 +58,15 @@ export default function TrendsScreen() {
                 ))}
               </Divided>
             </SectionShell>
+            {(vm.records.high || vm.records.low) && (
+              <SectionShell variant="card" title={t("records")}>
+                <Divided>
+                  {([["high", vm.records.high], ["low", vm.records.low]] as const).map(([k, r]: readonly [string, RecordDay]) =>
+                    r && <KeyStatRow key={k} variant="row" label={t(k === "high" ? "recordHigh" : "recordLow")} caption={formatDay(r.day, DAY.full)} metric={ok(r.value)} unit={m.unit} format={m.format} direction="none" />,
+                  )}
+                </Divided>
+              </SectionShell>
+            )}
           </View>
         </View>
       }
