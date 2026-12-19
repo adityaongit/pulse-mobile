@@ -49,7 +49,9 @@
     "bpGuideline": "Kategorie ciśnienia krwi",
     "bpAha": "Amerykańska (2017)",
     "bpEsh": "Europejska (2023)",
-    "latestVersion": "Najnowsza wersja"
+    "latestVersion": "Najnowsza wersja",
+    "showJournal": "Pokazuj dziennik",
+    "showJournalHint": "Wyłączone ukrywa kartę Dziennik, jej kafelek na ekranie głównym i przycisk check-inu. Twoje wpisy zostają."
   },
   "form": {
     "optional": "Opcjonalnie"

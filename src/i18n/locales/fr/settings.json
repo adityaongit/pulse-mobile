@@ -49,7 +49,9 @@
     "bpGuideline": "Catégories de tension artérielle",
     "bpAha": "Américaine (2017)",
     "bpEsh": "Européenne (2023)",
-    "latestVersion": "Dernière version"
+    "latestVersion": "Dernière version",
+    "showJournal": "Afficher le journal",
+    "showJournalHint": "Désactivé, masque l’onglet Journal, sa carte sur l’accueil et le bouton de check-in. Tes entrées restent."
   },
   "form": {
     "optional": "Facultatif"

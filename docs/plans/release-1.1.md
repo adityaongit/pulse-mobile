@@ -7,8 +7,8 @@ phone before the release.
 ## Small
 
 1. ~~**Swipe steps the day on every dated screen** (#155).~~ Done: `useDaySwipe` in `DetailShell`.
-2. **Hide the Journal's buttons**, not only its Home card (r/Pulse 1ymdxxt): a switch in Settings that hides the Journal's
-   entry points.
+2. ~~**Hide the Journal's buttons**, not only its Home card (r/Pulse 1ymdxxt): a switch in Settings that hides the Journal's
+   entry points.~~ Done: Settings › App › Show Journal hides the tab, Home's card and the check-in button.
 3. **Personal records** (#24): highest and lowest HRV, most steps, best Recovery and the like, from the stored history.
 4. **Use the mood and period logs** (#151): the Coach reads them, and mood joins the behaviour insights.
 5. **Save a detected activity as a workout** (#98): writes the exercise session to Health Connect with `saveExercise`.

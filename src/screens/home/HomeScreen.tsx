@@ -36,6 +36,7 @@ import { InfoDialog } from "@/ui/shells/InfoDialog";
 import { HeaderSentinel, PageShell } from "@/ui/shells/PageShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { useDaySwipe, useSelectedDay } from "@/ui/shells/DateSwitcher";
+import { useJournalShown } from "@/state/journalShown";
 import { useShellCalendar, useShellSync } from "@/ui/shells/ShellStatus";
 import { Text } from "@/ui/Text";
 import { ring } from "@/ui/shadow";
@@ -134,6 +135,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   const { c } = useTheme();
   const { t } = useTranslation("home");
   const onSwipe = useDaySwipe("day");
+  const journalShown = useJournalShown();
   const dashboardKeysShown = useMemo(() => vm.keyStats.map((s) => s.key).filter(isDashboardKey), [vm.keyStats]);
   const imported = useMemo(() => vm.activities.items.flatMap((it) => (it.kind === "activity" ? [{ id: it.id, start: it.start, end: it.end }] : [])), [vm.activities.items]);
   const recorded = useRecordedRows(d, timeZone, imported);
@@ -165,7 +167,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         <TonightPlan plan={vm.tonight.value} timeZone={timeZone} />
       </SectionShell>
     ),
-    journal: <JournalWeek vm={vm} at={at} />,
+    journal: journalShown && <JournalWeek vm={vm} at={at} />,
     energy: vm.energyBank.value && <EnergyCard eb={vm.energyBank.value} timeZone={timeZone} href={at("/health/energy")} />,
     dashboard: (
       <SectionShell variant="section" title={t("section.myDashboard")} action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}>

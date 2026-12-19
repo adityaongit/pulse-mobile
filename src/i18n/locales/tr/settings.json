@@ -49,7 +49,9 @@
     "bpGuideline": "Kan basıncı kategorileri",
     "bpAha": "Amerikan (2017)",
     "bpEsh": "Avrupa (2023)",
-    "latestVersion": "En güncel sürüm"
+    "latestVersion": "En güncel sürüm",
+    "showJournal": "Günlüğü göster",
+    "showJournalHint": "Kapalıyken Günlük sekmesini, ana sayfadaki kartını ve günlük kayıt düğmesini gizler. Kayıtların kalır."
   },
   "form": {
     "optional": "İsteğe bağlı"
