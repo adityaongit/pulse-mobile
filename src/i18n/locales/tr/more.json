@@ -45,7 +45,15 @@
     "dailyBodySince": "{{date}} tarihinden bu yana her gün için tüm puanları ve hayati değerleri içeren bir satır.",
     "journalBody": "Gizli alışkanlıklar dahil her günlük kayıt yanıtı. JSON dosyası alışkanlıklarınızı da listeler.",
     "storageNone": "Dışa aktarımlar yalnızca Pulse'un bu telefonda sakladıklarını içerir.",
-    "storage": "Pulse bu telefonda {{mb}} MB veri saklıyor. Dışa aktarımlar yalnızca onun sakladıklarını içerir."
+    "storage": "Pulse bu telefonda {{mb}} MB veri saklıyor. Dışa aktarımlar yalnızca onun sakladıklarını içerir.",
+    "backup": "Yedek",
+    "backupBody": "Pulse’un tutup Health Connect’in tutmadığı her şeyi içeren tek dosya: profilin, günlüğün, kayıtların, kaydettiğin antrenmanlar, Coach sohbetleri, hedefler ve ayarlar. Drive’da ya da Dosyalar’da sakla, yeni telefonda Pulse’u kurduktan sonra geri yükle. Sağlık verilerin Health Connect’ten geri gelir.",
+    "backupButton": "Yedekle",
+    "restoreButton": "Geri yükle",
+    "restoreTitle": "Yedek geri yüklensin mi?",
+    "restoreDescription": "Pulse yedeği bu telefona ekler: profilin ve ayarların yedektekilerle değişir; günlüğü, kayıtları, antrenmanları ve sohbetleri eklenir. Ardından skorlar yeniden hesaplanır.",
+    "restoring": "Geri yükleniyor…",
+    "restored": "Yedek geri yüklendi"
   },
   "behaviours": {
     "title": "Alışkanlıklar",

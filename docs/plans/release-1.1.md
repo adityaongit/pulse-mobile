@@ -34,8 +34,11 @@ phone before the release.
 
 ## Large
 
-11. **Backup and restore** (#109): export everything Pulse holds that Health Connect does not (journal, logs, recorded
-    workouts, settings, goals, profile) to one file, and import it on a new phone.
+11. ~~**Backup and restore** (#109): export everything Pulse holds that Health Connect does not (journal, logs, recorded
+    workouts, settings, goals, profile) to one file, and import it on a new phone.~~ Done: More › Your data › Backup.
+    Back up shares one JSON file (profile without the photo, journal and tags, Pulse-made logs, finished recorded
+    workouts with heart rate, Coach chats and memories, the settings in `BACKUP_SETTINGS`); Restore picks one with the
+    system picker, asks first, writes it and reruns the scores. Never the Coach key or Health Connect tokens.
 
 ## Added during the work
 
