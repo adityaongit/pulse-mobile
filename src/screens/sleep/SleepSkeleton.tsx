@@ -93,18 +93,6 @@ const loadingSecondary = (t: TFunction<"sleep">) => [
   </SectionShell>,
 ];
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-function SleepBody() {
-  const { t } = useTranslation("sleep");
-  return (
-    <>
-      {loadingPrimary(t)}
-      <View className="gap-3">{loadingSecondary(t).slice(0, 2)}</View>
-    </>
-  );
-}
-export const SLEEP_BODY_SKELETON = <SleepBody />;
-
 export function SleepSkeleton() {
   const { t } = useTranslation("sleep");
   return (
@@ -116,7 +104,6 @@ export function SleepSkeleton() {
       hero={<ScoreDialSkeleton size="lg" variant="sleep" />}
       insight={<InsightCardSkeleton action={false} />}
       primary={loadingPrimary(t)}
-      bodySkeleton={SLEEP_BODY_SKELETON}
       secondary={loadingSecondary(t)}
       footer={<WeeklyTrendsSkeleton titles={(["sleep", "hoursNeed", "consistency"] as const).map((k) => t(`weekly.${k}`))} />}
     />

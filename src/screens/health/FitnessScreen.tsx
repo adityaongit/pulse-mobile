@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { DAY, formatDay, formatValue } from "@/lib/format";
+import type { QueryCtx } from "@/queries/ctx";
 import { getFitness } from "@/queries/health";
 import type { FitnessVM } from "@/queries/types";
 import { TrendChart, TrendChartSkeleton } from "@/ui/charts/TrendChart";
@@ -54,9 +55,13 @@ const loadInfo = (acwr: number | null): InfoContent => ({
   body: acwr === null ? i18n.t("health:fitness.loadInfo") : `${i18n.t("health:fitness.loadInfo")} ${i18n.t("health:fitness.loadRatio", { ratio: formatValue("decimal2", acwr) })}`,
 });
 
+/** The page's query and key; the tap that opens the page loads them (src/screens/routes.ts). */
+export const fitnessQuery = (ctx: QueryCtx) => getFitness(ctx);
+export const FITNESS_KEY = ["fitness"] as const;
+
 export function FitnessScreen() {
   const { t } = useTranslation("health");
-  const { data: vm, error, reload } = useScreen((ctx) => getFitness(ctx), ["fitness"]);
+  const { data: vm, error, reload } = useScreen(fitnessQuery, FITNESS_KEY);
   if (!vm) return error ? <ErrorView detail title={t("title.fitness")} retry={reload} /> : <FitnessLoading />;
   const v = vm.vo2.value;
   const tl = vm.trainingLoad.value;
@@ -66,7 +71,6 @@ export function FitnessScreen() {
   return (
     <DetailShell
       title={t("title.fitness")}
-      bodySkeleton={bodySkeleton()}
       info={FITNESS_INFO}
       hero={<Hero vo2={vm.vo2} />}
       summary={
@@ -170,14 +174,6 @@ const loadingSecondary = () => [
   </SectionShell>,
 ];
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-const bodySkeleton = () => (
-  <>
-    {loadingPrimary()}
-    <View className="gap-3">{loadingSecondary().slice(0, 2)}</View>
-  </>
-);
-
 /** Fitness loading (spec §7.10, §5.19): no date row; the VO2 max hero with Percentile, the VO2 max trend, then Training Load and the load trend. */
 function FitnessLoading() {
   const { t } = useTranslation("health");
@@ -211,7 +207,6 @@ function FitnessLoading() {
         </SectionShell>
       }
       primary={loadingPrimary()}
-      bodySkeleton={bodySkeleton()}
       secondary={loadingSecondary()}
     />
   );

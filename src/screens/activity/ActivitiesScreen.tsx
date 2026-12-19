@@ -17,6 +17,7 @@ import { EmptyState } from "@/ui/shells/EmptyState"
 import { GROUP_LABEL, MORE_COLUMN } from "@/ui/shells/LinkList"
 import { CAPTION } from "@/screens/_lib/view"
 import { ScreenError } from "@/screens/recovery/shared"
+import type { QueryCtx } from "@/queries/ctx"
 import { useScreen } from "@/screens/useScreen"
 import { Press } from "@/ui/Press";
 import { InfoButton } from "@/ui/shells/InfoButton"
@@ -43,12 +44,17 @@ type Group = ActivitiesVM["groups"][number]
 const setQuery = ({ days, kind }: { days: number; kind: Kind | null }) =>
   router.setParams({ days: days > ACTIVITY_PAGE_DAYS ? String(days) : "", kind: kind ?? "" })
 
+/** The days the list covers, from the route's `days`: whole pages, one at least. */
+export const activitiesDays = (raw: string | undefined) => Math.min(120, Math.max(1, Math.round(Number(raw) / ACTIVITY_PAGE_DAYS) || 1)) * ACTIVITY_PAGE_DAYS
+/** The page's query and key; the tap that opens the page loads them (src/screens/routes.ts). */
+export const activitiesQuery = (days: number) => async (ctx: QueryCtx) => ({ timeZone: ctx.timeZone, vm: await getActivities(days, ctx) })
+export const activitiesKey = (days: number) => ["activities", days] as const
+
 export function ActivitiesScreen() {
   const { t } = useTranslation("strain")
   const sp = useLocalSearchParams<{ days?: string; kind?: string }>()
-  const pages = Math.min(120, Math.max(1, Math.round(Number(sp.days) / ACTIVITY_PAGE_DAYS) || 1))
-  const days = pages * ACTIVITY_PAGE_DAYS
-  const { data, error, reload } = useScreen(async (ctx) => ({ timeZone: ctx.timeZone, vm: await getActivities(days, ctx) }), ["activities", days])
+  const days = activitiesDays(sp.days)
+  const { data, error, reload } = useScreen(activitiesQuery(days), activitiesKey(days))
 
   if (!data) return error ? <ScreenError title={t("activities.title")} retry={reload} /> : <ActivitiesSkeleton />
   const { vm, timeZone } = data
@@ -64,7 +70,6 @@ export function ActivitiesScreen() {
   return (
     <DetailShell
       title={t("activities.title")}
-      bodySkeleton={<LoadingPrimary />}
       backHref="/"
       primary={
         <View className={MORE_COLUMN}>
@@ -201,7 +206,6 @@ function ActivitiesSkeleton() {
       loading
       title={t("activities.title")}
       primary={<LoadingPrimary />}
-      bodySkeleton={<LoadingPrimary />}
     />
   )
 }

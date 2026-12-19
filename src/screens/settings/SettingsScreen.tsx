@@ -84,7 +84,7 @@ function SectionSkeleton({ section }: { section: SectionId }) {
 
 /** The profile reads the Store (the learned max heart rate), so it is the one section that waits for a query; it skips the opening-transition wait, as it is a small read. */
 function ProfileSection() {
-  const { data } = useScreen((ctx) => getSettings(ctx), ["settings"], { eager: true });
+  const { data } = useScreen((ctx) => getSettings(ctx), ["settings"]);
   return !data ? (
     <SectionSkeleton section="profile" />
   ) : (

@@ -10,6 +10,7 @@ import { DAY, formatDay, formatValue, unitLabel } from "@/lib/format";
 import { parseRange, RANGES, type TrendRange } from "@/lib/url";
 import { getMetricDetail, isDetailKey, isLevelMetric, type DetailKey, type MetricDetailVM } from "@/queries/metric";
 import { cardOf, Divided, HistoryChart, HistoryChartSkeleton, LoadError, period } from "@/screens/trends/parts";
+import type { QueryCtx } from "@/queries/ctx";
 import { useScreen } from "@/screens/useScreen";
 import { CAPTION, LABEL, mapMetric } from "@/screens/_lib/view";
 import { cn } from "@/ui/cn";
@@ -51,6 +52,10 @@ function shape(vm: MetricDetailVM) {
   return { data: mapMetric(vm.history, (ps) => ps.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional, partial: p.partial, parts: p.parts }))), deltas };
 }
 
+/** The page's query and key; the tap that opens the page loads them (src/screens/routes.ts). */
+export const metricQuery = (key: DetailKey, d: string) => (ctx: QueryCtx) => getMetricDetail(key, d, ctx);
+export const metricKey = (key: string, d: string) => ["metric", key, d] as const;
+
 export default function MetricScreen() {
   const { t } = useTranslation("trends");
   const { key, r } = useLocalSearchParams<{ key: string; r?: string }>();
@@ -58,7 +63,7 @@ export default function MetricScreen() {
   const range = parseRange(r);
   const timeZone = useOptionalShellCalendar()?.timeZone;
   const valid = isDetailKey(key);
-  const { data, error, reload } = useScreen((ctx) => getMetricDetail(key as DetailKey, d, ctx), ["metric", key, d]);
+  const { data, error, reload } = useScreen(metricQuery(key as DetailKey, d), metricKey(key, d));
   // A day change keeps the old view model on screen until the new one lands; another metric never shows the old one.
   const vm = data?.key === key ? data : undefined;
   const shaped = useMemo(() => (vm ? shape(vm) : undefined), [vm]);
@@ -84,7 +89,6 @@ export default function MetricScreen() {
           <Text key={para} className="text-[15px] leading-[22px] text-foreground-body">{para}</Text>
         )),
       }}
-      bodySkeleton={<LoadingPrimary />}
       dateSwitcher={{ mode: "day" }}
       hero={<Hero vm={vm} />}
       summary={lead && <MetricSection s={lead} vm={vm} timeZone={timeZone} />}
@@ -204,7 +208,6 @@ function Loading() {
         </View>
       }
       primary={<LoadingPrimary />}
-      bodySkeleton={<LoadingPrimary />}
     />
   );
 }

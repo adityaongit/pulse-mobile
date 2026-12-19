@@ -10,7 +10,7 @@ import { Press } from "@/ui/Press";
 
 export function CardButton({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Press activeScale={0.96} accessibilityRole="link" onPress={() => push(href)} className={CARD_BUTTON}>
+    <Press activeScale={0.96} accessibilityRole="link" href={href} className={CARD_BUTTON}>
       <Text className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em]">{children}</Text>
     </Press>
   );

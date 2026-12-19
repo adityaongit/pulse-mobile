@@ -8,6 +8,7 @@ import { todayIn } from "@/lib/url";
 import { LiveBleProvider } from "@/state/liveBle";
 import { LiveHrTicker } from "@/state/liveHr";
 import { ShellCalendarProvider } from "./shells/ShellStatus";
+import { TypeScaleProvider } from "./Text";
 import { usePureBlack } from "./theme";
 import { ToastHost } from "./Toast";
 
@@ -17,6 +18,7 @@ import { ToastHost } from "./Toast";
  * - SafeAreaProvider: the headers and the check-in button read the notch and home-indicator insets (each screen shell nests its own, see ScreenScroll).
  * - ShellCalendarProvider: today, the first day with data and the time zone, for the date switcher and the charts. The
  *   value here is the device's today with no first day; the data layer replaces it once the database is read.
+ * - TypeScaleProvider: the type scale for the window's width, read once for every <Text> (src/ui/Text.tsx).
  * - LiveBleProvider: live heart rate over Bluetooth (src/state/liveBle.tsx), display-only.
  * - LiveHrTicker: the minute-by-minute Health Connect heart-rate read (src/state/liveHr.tsx); renders nothing.
  */
@@ -32,11 +34,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <GestureHandlerRootView style={styles.root}>
       <View className={black ? "pure-black flex-1" : "flex-1"} style={ROOT_VARS}>
         <SafeAreaProvider>
-          <ShellCalendarProvider value={calendar}>
-            <LiveBleProvider>{children}</LiveBleProvider>
-            <ToastHost />
-            <LiveHrTicker />
-          </ShellCalendarProvider>
+          <TypeScaleProvider>
+            <ShellCalendarProvider value={calendar}>
+              <LiveBleProvider>{children}</LiveBleProvider>
+              <ToastHost />
+              <LiveHrTicker />
+            </ShellCalendarProvider>
+          </TypeScaleProvider>
         </SafeAreaProvider>
       </View>
     </GestureHandlerRootView>

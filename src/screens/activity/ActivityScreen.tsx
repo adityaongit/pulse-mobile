@@ -10,7 +10,7 @@ import { i18n } from "@/i18n/config"
 import { dayHref } from "@/lib/url"
 import { getActivity } from "@/queries/activity"
 import { getActivityExtras } from "@/queries/mobileExtras"
-import { todayOf } from "@/queries/common"
+import { todayOf, type QueryCtx } from "@/queries/common"
 import type { ActivityVM } from "@/queries/types"
 import { cn } from "@/ui/cn"
 import { Card } from "@/ui/Card"
@@ -52,14 +52,18 @@ const decode = (s: string) => {
   }
 }
 
+/** The page's query and key, from the route's (encoded) id; the tap that opens the page loads them (src/screens/routes.ts). */
+export const activityQuery = (raw: string) => async (ctx: QueryCtx) => {
+  const id = decode(raw)
+  const [vm, extras] = await Promise.all([getActivity(id, ctx), getActivityExtras(id, ctx)])
+  return { vm: vm && { ...vm, ...extras }, today: todayOf(ctx), timeZone: ctx.timeZone }
+}
+export const activityKey = (raw: string) => ["activity", decode(raw)] as const
+
 export function ActivityScreen() {
   const { t } = useTranslation("strain")
   const { id: raw } = useLocalSearchParams<{ id: string }>()
-  const id = decode(raw)
-  const { data, error, reload } = useScreen(async (ctx) => {
-    const [vm, extras] = await Promise.all([getActivity(id, ctx), getActivityExtras(id, ctx)])
-    return { vm: vm && { ...vm, ...extras }, today: todayOf(ctx), timeZone: ctx.timeZone }
-  }, ["activity", id])
+  const { data, error, reload } = useScreen(activityQuery(raw), activityKey(raw))
   // The coach is set up: a provider key saved (pulse's coachReady).
   const setup = useCoachSetup()
   const coach = coachReady(setup)
@@ -78,7 +82,6 @@ export function ActivityScreen() {
     <View className="flex-1">
       <DetailShell
         title={vm.name}
-        bodySkeleton={<BodySkeleton />}
         subtitle={t("activity.subtitle", { day: dayLabel(vm.day, today), start: clock(vm.start, timeZone), end: clock(vm.end, timeZone) })}
         align="start"
         titleIcon={<Icon icon={ACTIVITY_ICON[vm.kind]} size={24} tone="foreground" strokeWidth={1.75} />}
@@ -270,16 +273,6 @@ function LoadingRecovery() {
 
 const loadingSecondary = () => [<LoadingStats key="stats" />, <LoadingRecovery key="hrr" />]
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-function BodySkeleton() {
-  return (
-    <>
-      <LoadingPrimary />
-      <View className="gap-3">{loadingSecondary()}</View>
-    </>
-  )
-}
-
 /** The route's loading state (pulse's ActivitySkeleton). */
 export function ActivitySkeleton() {
   const { t } = useTranslation("strain")
@@ -302,7 +295,6 @@ export function ActivitySkeleton() {
         </View>
       }
       primary={<LoadingPrimary />}
-      bodySkeleton={<BodySkeleton />}
       secondary={loadingSecondary()}
       footer={<InsightCardSkeleton />}
     />

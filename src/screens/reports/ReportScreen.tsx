@@ -200,7 +200,6 @@ export default function ReportScreen() {
   return (
     <DetailShell
       title={title}
-      bodySkeleton={<BodySkeleton />}
       action={<ShareButton vm={vm} />}
       hero={
         <View className="w-full items-center gap-5">
@@ -339,17 +338,6 @@ function loadingSecondary(t: TFunction<"reports">) {
   ];
 }
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-function BodySkeleton() {
-  const { t } = useTranslation("reports");
-  return (
-    <>
-      <LoadingPrimary />
-      <View className="gap-3">{loadingSecondary(t).slice(0, 2)}</View>
-    </>
-  );
-}
-
 /**
  * Report loading (spec §7.13, §5.19): the period switcher, kind toggle and three dials, the insight, Recovery
  * breakdown, then Averages, Training balance, Top journal effects and Best and worst day. Loading UI gets no params, so
@@ -385,7 +373,6 @@ function Loading() {
       }
       insight={<InsightCardSkeleton />}
       primary={<LoadingPrimary />}
-      bodySkeleton={<BodySkeleton />}
       secondary={loadingSecondary(t)}
     />
   );

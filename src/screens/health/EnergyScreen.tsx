@@ -88,7 +88,6 @@ export function EnergyScreen() {
       title={title}
       dateSwitcher={{ mode: "day" }}
       info={INFO}
-      bodySkeleton={<ChartSkeleton />}
       summary={
         <Card className="px-4 py-4">
           <MetricState metric={vm.bank} skeleton={null} renderReason={reason}>
@@ -144,7 +143,6 @@ function EnergyLoading() {
         </Card>
       }
       primary={<ChartSkeleton />}
-      bodySkeleton={<ChartSkeleton />}
     />
   );
 }

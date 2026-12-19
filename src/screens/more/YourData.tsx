@@ -80,7 +80,6 @@ function Loading() {
       loading
       title={t("data.title")}
       primary={<LoadingPrimary />}
-      bodySkeleton={<LoadingPrimary />}
     />
   );
 }
@@ -100,7 +99,6 @@ export function YourDataScreen() {
     <View className="flex-1">
       <DetailShell
         title={t("data.title")}
-        bodySkeleton={<LoadingPrimary />}
         primary={
           <View className="w-full gap-3">
             <SectionShell variant="card" title={t("data.dailyScores")} info={false} aside={<Text className={`${CAPTION} tabular-nums`}>{t("data.days", { count: vm.days, formatted: FORMATS.grouped(vm.days) })}</Text>}>

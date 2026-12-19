@@ -73,7 +73,6 @@ export function StrainScreen() {
   return (
     <DetailShell
       title={tr("screen.title")}
-      bodySkeleton={<BodySkeleton />}
       info={STRAIN_INFO}
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
       notch
@@ -190,16 +189,6 @@ function LoadingActivities() {
 
 const loadingSecondary = () => [<LoadingZones key="zones" />, <LoadingActivities key="activities" />]
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-function BodySkeleton() {
-  return (
-    <>
-      <LoadingPrimary />
-      <View className="gap-3">{loadingSecondary()}</View>
-    </>
-  )
-}
-
 /** The route's loading state (pulse's StrainSkeleton). */
 function StrainSkeleton() {
   const { t } = useTranslation("strain")
@@ -210,7 +199,6 @@ function StrainSkeleton() {
       labels={[t("target.label"), t("stat.zones13"), t("stat.zones45"), t("stat.strength"), t("stat.steps")]}
       legend={t("screen.todayVsPrior")}
       primary={<LoadingPrimary />}
-      bodySkeleton={<BodySkeleton />}
       secondary={loadingSecondary()}
       footer={<WeeklyTrendsSkeleton titles={[t("weekly.strain"), t("weekly.zones13"), t("weekly.zones45"), t("weekly.steps"), t("weekly.calories"), t("weekly.strength")]} />}
     />
