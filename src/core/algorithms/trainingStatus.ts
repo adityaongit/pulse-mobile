@@ -8,6 +8,8 @@ export const trainingStatusConfig = {
   /** VO2max trend window, days, and the monthly change that counts as rising or falling (published ±1.5 a month). */
   vo2Days: 28,
   vo2MinPoints: 3,
+  /** Days between the oldest and newest reading: a few readings close together turn one dip into a big monthly change. */
+  vo2MinSpan: 14,
   vo2Change: 1.5,
   /** Detraining: acute load under this share of the 12-week median for 7 days or more (guess, report N-5). */
   detrainShare: 0.2,
@@ -49,6 +51,8 @@ export function vo2Trend(points: { daysAgo: number; value: number }[]): number |
   const c = trainingStatusConfig;
   const xs = points.filter((p) => p.daysAgo >= 0 && p.daysAgo < c.vo2Days);
   if (xs.length < c.vo2MinPoints) return null;
+  const ages = xs.map((p) => p.daysAgo);
+  if (Math.max(...ages) - Math.min(...ages) < c.vo2MinSpan) return null;
   const w = xs.map((p) => 1 - (0.5 * p.daysAgo) / c.vo2Days);
   const sw = w.reduce((a, b) => a + b, 0);
   const mx = xs.reduce((a, p, i) => a + w[i] * -p.daysAgo, 0) / sw;

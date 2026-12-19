@@ -22,6 +22,13 @@ describe("VO2max trend", () => {
     expect(vo2Trend(risingVo2())).toBeCloseTo(3, 8);
     expect(vo2Trend([{ daysAgo: 0, value: 45 }])).toBeNull();
   });
+
+  it("needs readings spread over 14 days, so a dip over two days is no trend", () => {
+    const close = [{ daysAgo: 0, value: 43.7 }, { daysAgo: 1, value: 44.4 }, { daysAgo: 2, value: 45 }];
+    expect(vo2Trend(close)).toBeNull();
+    expect(status({ vo2: close, hrv: [{ status: "unbalanced", direction: "high" }] })).toBe("maintaining");
+    expect(vo2Trend([...close, { daysAgo: 14, value: 45 }])).not.toBeNull();
+  });
 });
 
 describe("Training Status rules (Garmin-style), one scenario each", () => {

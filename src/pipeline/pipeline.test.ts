@@ -200,7 +200,9 @@ describe("parity with the web app", () => {
     // 35: Pulse Age's cardio is one Active Zone Minutes term, weighted once. Version 34's value was "d26a5f9b186528ab".
     // 36: Health Monitor's HRV is one-sided (issue #112). Version 35's value was "a9b1f080eecea71e".
     // 38: rescore stored Health Monitor rows with measured SpO2 (#126).
-    "daily_scores.scoring_version": "db3ece13631b6d6f",
+    // 39: the VO2 max trend needs readings spread over 14 days (the seed's are, so Training Status is unchanged).
+    // Version 38's value was "db3ece13631b6d6f".
+    "daily_scores.scoring_version": "a8f7af4505b2c6c5",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
