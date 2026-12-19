@@ -31,7 +31,10 @@ phone before the release.
    when it is the longest or fastest of the last 10.
 9. ~~**Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.~~ Done:
    all 25 namespaces, Magyar in the picker (Beta until a native speaker signs it off in `REVIEWED`).
-10. **Heart rate home widget** (#158): the latest reading on the widget's refresh, live while a Bluetooth session runs.
+10. ~~**Heart rate home widget** (#158): the latest reading on the widget's refresh, live while a Bluetooth session runs.~~
+    Done: the Heart rate widget metric already showed the latest Health Connect reading; now, while a Bluetooth link is
+    live with the app running, the strap's bpm and 30-minute trace are pushed to it once a minute. During a recorded
+    workout the native service owns the strap, so the widget shows the Health Connect reading then.
 
 ## Large
 

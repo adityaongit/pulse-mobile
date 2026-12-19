@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { todayIn } from "@/lib/url";
 import { LiveBleProvider } from "@/state/liveBle";
 import { LiveHrTicker } from "@/state/liveHr";
+import { startLiveWidget } from "@/widgets/live";
 import { ShellCalendarProvider } from "./shells/ShellStatus";
 import { usePureBlack } from "./theme";
 import { ToastHost } from "./Toast";
@@ -22,6 +23,8 @@ import { ToastHost } from "./Toast";
  */
 export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => workoutRecorder.mount(), []);
+  // The strap's bpm on the home-screen widget while a Bluetooth link is live (#158).
+  useEffect(() => startLiveWidget(), []);
   const [calendar] = useState(() => ({ today: todayIn() }));
   // AMOLED black: global.css's `.pure-black` sets the black tokens for every view below. ROOT_VARS gives this view a
   // variable from the first render, so NativeWind wraps it in its variable provider once and the class later only
