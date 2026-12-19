@@ -62,6 +62,8 @@ export async function stage2(store: Store, data: Data, opts: PipelineOptions, on
   const start = cp.start;
   const f = cp.fold ?? newFold();
   let kept: Fold | null = null;
+  // Whether this run stored anything the screens read: a run that changed nothing leaves their results standing.
+  let changed = false;
   const out = new Map<string, Omit<Stage2Row, "journal_impact">>();
   // Stress and Energy Bank series go out in batches during the fold rather than all at the end, so memory
   // doesn't grow with history. They are idempotent upserts.
@@ -70,9 +72,9 @@ export async function stage2(store: Store, data: Data, opts: PipelineOptions, on
     const batch = pending;
     pending = [];
     for (const p of batch) {
-      await putSeriesIfChanged(store, p.day, "stress", p.stress);
+      if (await putSeriesIfChanged(store, p.day, "stress", p.stress)) changed = true;
       // An empty series removes a stale Energy Bank curve (the web deleted the row).
-      await putSeriesIfChanged(store, p.day, "energy_bank", p.energy ?? []);
+      if (await putSeriesIfChanged(store, p.day, "energy_bank", p.energy ?? [])) changed = true;
     }
   };
 
@@ -153,7 +155,7 @@ export async function stage2(store: Store, data: Data, opts: PipelineOptions, on
     if (v != null) recovery.set(day, v);
   }
   for (const [day, row] of out) if (row.recovery.value != null) recovery.set(day, row.recovery.value);
-  await putActivityCost(store, data, recovery);
+  if (await putActivityCost(store, data, recovery)) changed = true;
 
   // ── Journal impact: as of each day, memoised on its inputs ────────────────
   onProgress?.("journal", 0, days.length);
@@ -184,7 +186,10 @@ export async function stage2(store: Store, data: Data, opts: PipelineOptions, on
     const prev = storedRows.get(day) ?? emptyScoreRow(day);
     const next: ScoreRow = { ...prev, day, scoringVersion: SCORING_VERSION };
     for (const k of STAGE2_COLUMNS) (next as Record<string, unknown>)[k] = row[k];
-    if (prev.scoringVersion !== SCORING_VERSION || STAGE2_COLUMNS.some((k) => !sameJson(prev[k], next[k]))) await store.putScores(next);
+    if (prev.scoringVersion !== SCORING_VERSION || STAGE2_COLUMNS.some((k) => !sameJson(prev[k], next[k]))) {
+      await store.putScores(next);
+      changed = true;
+    }
   }
   const periods = reportPeriods(f.reportRows);
   const reportRows: ReportRow[] = [];
@@ -194,16 +199,22 @@ export async function stage2(store: Store, data: Data, opts: PipelineOptions, on
     const asOf = end < data.last ? end : data.last;
     reportRows.push({ period, data: buildReport(period, f.reportRows, impactsAsOf.get(asOf) ?? storedImpact.get(asOf)?.impacts ?? []) });
   }
-  await store.putReports(reportRows);
+  // Rebuilt by every run, stored only when they differ: the table is replaced whole. The Store hands them back in
+  // period order, the run builds weeks then months.
+  if (!sameJson(byPeriod(await store.getReports()), byPeriod(reportRows))) {
+    await store.putReports(reportRows);
+    changed = true;
+  }
   if (kept) await cp.keep(kept);
-  return days[start];
+  return { from: days[start], changed };
 }
 
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const byPeriod = (rows: ReportRow[]) => [...rows].sort((a, b) => (a.period < b.period ? -1 : a.period > b.period ? 1 : 0));
 
 /**
  * Mobile: Activity Cost over all history (activityCost.ts), each kind of workout (the screens' run, ride, walk, strength,
- * workout) against the day's Recovery; written only when it changed.
+ * workout) against the day's Recovery; written only when it changed (true then).
  */
 async function putActivityCost(store: Store, data: Data, recovery: Map<string, number>) {
   const daysByKind = new Map<string, Set<string>>();
@@ -212,14 +223,17 @@ async function putActivityCost(store: Store, data: Data, recovery: Map<string, n
     daysByKind.set(kind, (daysByKind.get(kind) ?? new Set()).add(e.day));
   }
   const next = activityCost(daysByKind, recovery);
-  if (!sameJson(await store.getActivityCost(), next)) await store.putActivityCost(next);
+  if (sameJson(await store.getActivityCost(), next)) return false;
+  await store.putActivityCost(next);
+  return true;
 }
 
-/** Writes a per-minute series only when it differs from what is stored (an empty one when nothing should be). */
+/** Writes a per-minute series only when it differs from what is stored (an empty one when nothing should be); true when it wrote. */
 async function putSeriesIfChanged(store: Store, day: string, kind: SeriesKind, data: (number | null)[]) {
   const prev = await store.getSeries(day, kind);
-  if (data.length ? prev && sameJson(prev, data) : !prev) return;
+  if (data.length ? prev && sameJson(prev, data) : !prev) return false;
   await store.putSeries(day, kind, data);
+  return true;
 }
 
 /** Stage 1's cached rows, hypnograms, the journal and the stored journal impact. */

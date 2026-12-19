@@ -207,7 +207,6 @@ export function MonitorScreen() {
       info={MONITOR_INFO}
       hero={<HeartRateHero vm={hr.data.vm} now={now} />}
       summary={vm.illness && <IllnessAlert />}
-      bodySkeleton={readingsSkeleton()}
       primary={
         <View className="gap-8">
           <SectionShell variant="section" title={t("title.lastNight")}>
@@ -275,7 +274,6 @@ function MonitorLoading() {
           </SectionShell>
         </View>
       }
-      bodySkeleton={readingsSkeleton()}
       footer={
         <View className="gap-8">
           <SectionShell variant="section" title={t("title.measurements")}>

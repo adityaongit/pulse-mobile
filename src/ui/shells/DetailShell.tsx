@@ -1,11 +1,7 @@
 import { i18n } from "@/i18n/config";
 import { Children, cloneElement, isValidElement, useRef, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { useIsFocused } from "expo-router";
-import Animated, { FadeIn } from "react-native-reanimated";
-import { DURATION } from "../motion";
-import { Card } from "../Card";
-import { Skeleton, SkeletonText } from "../Skeleton";
 import { Text } from "../Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { InfoContent } from "./InfoButton";
@@ -13,9 +9,8 @@ import { CollapsingHeader, type HeaderStats } from "./CollapsingHeader";
 import type { DateSwitcherProps } from "./DateSwitcher";
 import { DateSwitcher, useDaySwipe } from "./DateSwitcher";
 import { DetailHeader, type DetailHeaderProps } from "./DetailHeader";
-import { HEADER_ROW } from "./Header";
+import { HEADER_FADE, HEADER_ROW } from "./Header";
 import { ScreenScroll, type ScreenScrollProps, useCollapse } from "./ScreenScroll";
-import { SectionShell, type SectionShellProps } from "./SectionShell";
 import { useShellSync } from "./ShellStatus";
 import { useBodyShown, useScreenReady } from "./useScreenReady";
 
@@ -49,16 +44,13 @@ export type DetailShellProps = {
   onRefresh?: ScreenScrollProps["onRefresh"];
   /** See ScreenScroll: false when the screen floats its own action at the foot. */
   floatingAction?: boolean;
-  /** What shows below the fold while a cold push slides in: the screen's own skeleton of its first sections (the same
-   *  one its loading state draws). Without it, a skeleton per section in that section's chrome. */
-  bodySkeleton?: ReactNode;
   /** A route's loading state: says "Loading…" to screen readers while skeletons show. */
   loading?: boolean;
-  /** A static page with nothing to read: its body draws in the first frame instead of waiting for the transition to end. */
+  /** A static page with nothing to read: all of it draws in the first frame, the part below the fold too. */
   instant?: boolean;
 };
 
-export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, share, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
+export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, share, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
   const insets = useSafeAreaInsets();
   const side = summary ?? (hero ? insight : null);
   const inHeader = dateSwitcher?.placement === "header";
@@ -68,14 +60,18 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
   const heroBox = useRef<View>(null);
   // The compact hero, drawn in the header's second row.
   const compact = collapse && isValidElement<{ compact?: boolean }>(hero) ? cloneElement(hero, { compact: true }) : null;
-  // The whole page renders at once when the screen is preloaded (Home preloads its dials' screens) or already settled.
-  // A cold push renders the top first, because the native slide starts only after that render: the page below the fold
-  // holds skeletons of its sections during the transition and fades in when it ends. Once rendered it stays.
+  // A push renders what the first screen shows (the hero, the summary, the insight and the primary section) in its first
+  // frame: the real content when the screen's result is in memory, which the tap that opened it has usually seen to
+  // (src/screens/routes.ts). The sections after it are below the fold. They mount when the transition ends, so the native
+  // move starts sooner and nothing is built that cannot be seen yet; no skeleton stands in for them, because nobody
+  // sees that part of the page. A page whose first part does not reach the foot of the screen mounts the rest at
+  // once (`fits`). Once mounted it stays.
   const ready = useScreenReady();
   const focused = useIsFocused();
-  const [below, setBelow] = useState(ready || !focused || !!instant);
-  const [fade] = useState(!below);
-  if ((ready || !focused) && !below) setBelow(true);
+  const [rest, setRest] = useState(ready || !focused || !!instant);
+  if ((ready || !focused) && !rest) setRest(true);
+  const windowHeight = useWindowDimensions().height;
+  const fits = (bottom: number) => headerHeight + HEADER_FADE + bottom < windowHeight;
   const body = useBodyShown();
   const shellSync = useShellSync();
   // A day or week screen steps its date with a sideways swipe, as Home does.
@@ -91,7 +87,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
             <DateSwitcher {...dateSwitcher} placement="header" />
           </View>
         )}
-        <View removeClippedSubviews className="gap-8">
+        <View removeClippedSubviews className="gap-8" onLayout={rest ? undefined : (e) => fits(e.nativeEvent.layout.y + e.nativeEvent.layout.height) && setRest(true)}>
           {!!(hero || side) && (
             <View className="gap-6">
               {!!hero && (
@@ -118,15 +114,9 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
             </View>
           )}
           {!!(summary || !hero) && insight}
-          {below ? (
-            <Animated.View removeClippedSubviews entering={fade ? FadeIn.duration(DURATION.base) : undefined} className="gap-8">
-              {primary}
-              {secondary && secondary.length > 0 && <View removeClippedSubviews className="gap-3">{Children.toArray(secondary)}</View>}
-              {footer}
-            </Animated.View>
-          ) : (
-            (primary || secondary?.length || footer) && (bodySkeleton ?? <BodySkeleton sections={[primary, ...(secondary ?? [])]} />)
-          )}
+          {primary}
+          {rest && secondary && secondary.length > 0 && <View removeClippedSubviews className="gap-3">{Children.toArray(secondary)}</View>}
+          {rest && footer}
         </View>
       </View>}
     </ScreenScroll>
@@ -138,36 +128,3 @@ function Notch() {
   return <View accessibilityElementsHidden className="absolute -top-2 left-1/2 -ml-2 size-4 rotate-45 rounded-tl-[3px] bg-card" />;
 }
 
-
-/**
- * The page below the fold while it waits for the transition to end: one skeleton per section, each in the section's own
- * chrome (a SectionShell with its real title), so the page's shape shows instead of one empty box. The first three are
- * enough to fill the screen.
- */
-function BodySkeleton({ sections }: { sections: ReactNode[] }) {
-  return (
-    <View className="gap-3">
-      {Children.toArray(sections)
-        .slice(0, 3)
-        .map((s, i) => {
-          const p = isValidElement<Partial<SectionShellProps>>(s) ? s.props : {};
-          const body = (
-            <View className="gap-3">
-              <Skeleton className="h-28 rounded-lg bg-skeleton" />
-              <SkeletonText className="w-3/4" />
-            </View>
-          );
-          return p.title ? (
-            <SectionShell key={i} variant={p.variant ?? "card"} title={p.title} info={false}>
-              {body}
-            </SectionShell>
-          ) : (
-            <Card key={i} className="gap-3 p-4">
-              <SkeletonText className="w-28" />
-              {body}
-            </Card>
-          );
-        })}
-    </View>
-  );
-}

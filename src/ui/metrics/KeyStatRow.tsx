@@ -15,7 +15,6 @@ import { ring } from "../shadow";
 import { useTheme } from "../theme";
 import { CAPTION, DeltaMark, LABEL, StatusChip, ValueUnit } from "./primitives";
 import { Sparkline } from "./Sparkline";
-import { push } from "../navigate";
 import { Press } from "../Press";
 import { BAR_CORNERS } from "@/ui/radius";
 
@@ -73,11 +72,9 @@ function compute(p: KeyStatRowProps, value: number | null, meta?: MetricMeta, re
 
 /** The row's outer element: a link, a button, or a plain view. It reads as one sentence to a screen reader and hides its parts. */
 function Frame({ p, className, children, sentence, style }: { p: KeyStatRowProps; className: string; children: ReactNode; sentence: string; style?: object }) {
-  const href = p.href;
-  const press = href ? () => push(href) : p.onSelect;
-  if (press)
+  if (p.href || p.onSelect)
     return (
-      <Press activeScale={0.96} accessibilityRole={p.href ? "link" : "button"} accessibilityLabel={sentence} onPress={press} className={className} style={style}>
+      <Press activeScale={0.96} accessibilityRole={p.href ? "link" : "button"} accessibilityLabel={sentence} href={p.href} onPress={p.href ? undefined : p.onSelect} className={className} style={style}>
         {children}
       </Press>
     );

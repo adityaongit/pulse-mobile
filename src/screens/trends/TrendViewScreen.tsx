@@ -14,6 +14,7 @@ import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { Segmented } from "@/ui/Segmented";
 import { getTrendView, isTrendViewKey, priorLabel, type TrendViewKey, type TrendViewVM } from "@/queries/trendView";
+import type { QueryCtx } from "@/queries/ctx";
 import { useScreen } from "@/screens/useScreen";
 import { STAT_ICON } from "@/screens/_lib/view";
 import { BreakdownBar } from "@/ui/metrics/BreakdownBar";
@@ -34,6 +35,10 @@ import { Press } from "@/ui/Press";
 /** The route's `?r=` and `?p=`, replaced in place, so Back leaves the screen. */
 const go = (o: { r?: TrendViewRange; p?: number }) => router.setParams({ ...(o.r !== undefined && { r: o.r }), ...(o.p !== undefined && { p: o.p ? String(o.p) : "" }) });
 
+/** The page's query and key; the tap that opens the page loads them (src/screens/routes.ts). */
+export const trendViewQuery = (key: TrendViewKey, d: string, range: TrendViewRange, offset: number) => (ctx: QueryCtx) => getTrendView(key, d, range, offset, ctx);
+export const trendViewKey = (key: string, d: string, range: TrendViewRange, offset: number) => ["trendView", key, d, range, offset] as const;
+
 export default function TrendViewScreen() {
   const { t } = useTranslation("trends");
   const { key, r, p } = useLocalSearchParams<{ key: string; r?: string; p?: string }>();
@@ -41,7 +46,7 @@ export default function TrendViewScreen() {
   const range = parseTrendRange(r);
   const offset = parseOffset(p);
   const valid = isTrendViewKey(key);
-  const { data, error, reload } = useScreen((ctx) => getTrendView(key as TrendViewKey, d, range, offset, ctx), ["trendView", key, d, range, offset]);
+  const { data, error, reload } = useScreen(trendViewQuery(key as TrendViewKey, d, range, offset), trendViewKey(key, d, range, offset));
   // A range, period or day change keeps the old view model on screen until the new one lands (the web keeps the page while
   // it navigates); another metric never draws the old one under its title.
   const vm = data?.key === key ? data : undefined;

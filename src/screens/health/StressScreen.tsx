@@ -84,7 +84,6 @@ export function StressScreen() {
   return (
     <DetailShell
       title={t("title.stressMonitor")}
-      bodySkeleton={bodySkeleton()}
       dateSwitcher={{ mode: "day" }}
       info={STRESS_INFO}
       hero={
@@ -158,14 +157,6 @@ const loadingSecondary = () => [
   </SectionShell>,
 ];
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-const bodySkeleton = () => (
-  <>
-    {loadingPrimary()}
-    <View className="gap-3">{loadingSecondary().slice(0, 2)}</View>
-  </>
-);
-
 /**
  * Stress Monitor loading (spec §7.9, §5.19): the date row, the gauge with the insight, the day's chart, then Time by level
  * and the 30-day trend.
@@ -179,7 +170,6 @@ function StressLoading() {
       hero={<ScoreDialSkeleton variant="gauge" size="lg" />}
       insight={<InsightCardSkeleton />}
       primary={loadingPrimary()}
-      bodySkeleton={bodySkeleton()}
       secondary={loadingSecondary()}
     />
   );

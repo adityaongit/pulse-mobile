@@ -5,6 +5,18 @@ import { router, type Href } from "expo-router";
 const IN_FLIGHT_MS = 500;
 let last = -Infinity;
 
+let warmer: ((href: string) => void) | null = null;
+/** The app's route table (src/screens/routes.ts), given once at the root: the kit does not import the screens. */
+export function setWarmer(fn: (href: string) => void) {
+  warmer = fn;
+}
+/**
+ * Starts loading what the screen at `href` reads. A link calls it when it is pressed down (<Press href>), about a
+ * tenth of a second before the release that navigates, and push() calls it again: the read then runs beside the
+ * screen's first render instead of after it, and the screen opens with its content.
+ */
+export const warm = (href: string) => warmer?.(href);
+
 /**
  * Every push in the app (cards, rows, links, sheets) goes through here. A second push while the first one's transition
  * runs is dropped: a double tap opens a screen once, and a tap on another card mid-animation does nothing, as UIKit
@@ -15,6 +27,7 @@ export function push(href: string) {
   if (now - last < IN_FLIGHT_MS) return;
   last = now;
   if (typeof __DEV__ !== "undefined" && __DEV__) console.info(`[screen] push at-ms=${Math.round(performance.now())}`);
+  warm(href);
   router.push(href as Href);
 }
 

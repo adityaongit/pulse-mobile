@@ -21,12 +21,14 @@ import { i18n } from "@/i18n/config";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useNotificationDeepLinks, useTabLinks } from "@/background/links";
 import { Opening } from "@/screens/Opening";
+import { warmHref } from "@/screens/routes";
 import { ScreenError } from "@/screens/ScreenError";
 import { ShellData } from "@/screens/ShellData";
 import { ShakeToReport } from "@/screens/report/ShakeToReport";
 import { initTelemetry, registerNavigation } from "@/lib/telemetry";
 import { boot, useApp } from "@/state/app";
 import { Button } from "@/ui/Button";
+import { setWarmer } from "@/ui/navigate";
 import { AppProviders } from "@/ui/providers";
 import { applyTheme, useTheme } from "@/ui/theme";
 
@@ -35,6 +37,9 @@ void initTelemetry();
 
 // Screens out of view (under a pushed screen, or an inactive tab) stop rendering until they are shown again.
 enableFreeze(true);
+
+// A link loads its destination's data when it is pressed down, before the screen exists (src/screens/routes.ts).
+setWarmer(warmHref);
 
 // Keep the splash screen up until the fonts and the database are ready, so no screen paints in the wrong font. It then
 // goes without a fade: the opening (src/screens/Opening.tsx) is the same picture underneath and does the motion.

@@ -72,7 +72,6 @@ function Behaviours({ vm }: { vm: BehavioursVM }) {
     <View className="flex-1">
       <DetailShell
         title={t("behaviours.title")}
-        bodySkeleton={<LoadingPrimary />}
         primary={
           <View className="w-full gap-6">
             <Text className="text-[15px] leading-[22px] text-foreground-secondary">{t("behaviours.intro")}</Text>
@@ -165,7 +164,6 @@ function BehavioursLoading() {
       title={t("behaviours.title")}
       loading
       primary={<LoadingPrimary />}
-      bodySkeleton={<LoadingPrimary />}
     />
   );
 }
