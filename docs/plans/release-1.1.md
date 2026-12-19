@@ -1,0 +1,32 @@
+# Release 1.1 plan
+
+The features that go in the next release, from the open GitHub issues and r/Pulse (2026-12-19). They are done one by one, as
+commits on `fix/vo2-trend-day-swipe` (PR #156, into `develop`), and crossed off here as each lands. Each needs a check on the
+phone before the release.
+
+## Small
+
+1. ~~**Swipe steps the day on every dated screen** (#155).~~ Done: `useDaySwipe` in `DetailShell`.
+2. **Hide the Journal's buttons**, not only its Home card (r/Pulse 1ymdxxt): a switch in Settings that hides the Journal's
+   entry points.
+3. **Personal records** (#24): highest and lowest HRV, most steps, best Recovery and the like, from the stored history.
+4. **Use the mood and period logs** (#151): the Coach reads them, and mood joins the behaviour insights.
+5. **Save a detected activity as a workout** (#98): writes the exercise session to Health Connect with `saveExercise`.
+
+## Medium
+
+6. **Weekly goals for runs and workouts** (#145): counts with a minimum length per session in the Weekly Plan, and progress in
+   Week in Review.
+7. **Heart rate alerts during a workout** (#108): a vibration and notification when live heart rate leaves the chosen zone.
+8. **Running totals** (#83): weekly and monthly distance and time, and a run against earlier runs.
+9. **Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.
+10. **Heart rate home widget** (#158): the latest reading on the widget's refresh, live while a Bluetooth session runs.
+
+## Large
+
+11. **Backup and restore** (#109): export everything Pulse holds that Health Connect does not (journal, logs, recorded
+    workouts, settings, goals, profile) to one file, and import it on a new phone.
+
+## Done also
+
+- VO2 max trend needs readings spread over 14 days (SCORING_VERSION 39).
