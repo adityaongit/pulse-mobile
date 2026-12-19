@@ -358,5 +358,6 @@
   },
   "log": {
     "dayTotal": "{{day}}: {{total}}"
-  }
+  },
+  "moodPleasant": "Estado de ánimo agradable"
 }

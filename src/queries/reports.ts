@@ -3,6 +3,7 @@
 // pipeline's stage 2 rewrites on every run), and the VM shapes are the web's, verbatim. A phone addition rides along:
 // the Performance Assessment (`performance`, after WHOOP's), computed here from the stored days of the period and the
 // one before it, so the stored reports are unchanged.
+import { MOOD_TAG } from "@/pipeline/mood";
 import { assessPeriod, periodBounds, previousPeriod, type AssessKey, type Assessment, type AssessmentDay, type FocusItem, type Report } from "@/core/algorithms/reports";
 import { PLAN_DEFAULTS, type PlanTargets } from "@/core/algorithms/weeklyPlan";
 import type { ReportRow } from "@/data/store";
@@ -259,7 +260,7 @@ function performanceOf(a: Assessment, t: PlanTargets, kind: "week" | "month"): P
  */
 async function tagLabels(ctx: QueryCtx): Promise<Map<string, string>> {
   const rows = await ctx.store.journalTags();
-  return new Map<string, string>([...DEFAULT_JOURNAL_TAGS.map((t) => [t.tag, t.label] as const), ...rows.map((r) => [r.tag, r.label] as const)]);
+  return new Map<string, string>([...DEFAULT_JOURNAL_TAGS.map((t) => [t.tag, t.label] as const), ...rows.map((r) => [r.tag, r.label] as const), [MOOD_TAG, i18n.t("journal:moodPleasant")]]);
 }
 
 function insightOf(r: Report, period: string, inTarget: number, withTarget: number): string | null {

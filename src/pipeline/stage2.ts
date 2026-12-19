@@ -1,6 +1,7 @@
 // Stage 2: folds every day, oldest first, over the daily rows and stage 1's cached results, then
 // writes only the rows and series whose JSON changed. Ported from Pulse's src/server/pipeline/stage2.ts;
 // the fold, the scorer order and the journal-impact memo are the web's, the reads and writes are Store calls.
+import { journalWithMood } from "./mood";
 import type { ReportRow, ScoreRow, SeriesKind, Store } from "@/data/store";
 import { addDays } from "@/lib/time";
 import { slice } from "@/lib/yield";
@@ -226,7 +227,7 @@ async function readInputs(store: Store, data: Data) {
   const [scored, segmentRows, entryRows] = await Promise.all([
     store.scoresIn({ from: data.first, to: data.last }),
     store.segmentsFor(data.sessions.map((s) => s.id)),
-    store.allJournal(),
+    journalWithMood(store),
   ]);
   const segments = segmentRows.slice().sort((a, b) => a.startTs - b.startTs);
   // Tags in byte order, as SQLite sorted them: their order is part of journal impact's memo key.

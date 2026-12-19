@@ -7,7 +7,8 @@ import { z } from "zod";
 import { i18n } from "@/i18n/config";
 import { trainingGuidance } from "@/core/algorithms/coaching";
 import type { Metric } from "@/lib/reasons";
-import { addDays, daysBetween } from "@/lib/time";
+import { addDays, daysBetween, localMidnight } from "@/lib/time";
+import type { LogData } from "@/queries/log";
 import { getActivities } from "@/queries/activities";
 import { costDigest } from "@/queries/activityCost";
 import { getActivity } from "@/queries/activity";
@@ -84,8 +85,32 @@ export async function trendDigest(ctx: QueryCtx, metric: TrendMetricKey, start?:
   return { metric: m.label, key: metric, unit: m.unit ?? (m.format === "duration" ? "min" : null), start: from, end: to, requestedStart: start ?? null, requestedEnd: end ?? null, calendarDays: count, ...stats(current), previous: { start: priorStart, end: priorEnd, ...stats(previous) }, points: current };
 }
 
+/**
+ * What the person logged in Pulse for the day (#151): moods with their valence, symptoms, and on a female profile the
+ * period (a logged or imported one covering the day) and ovulation tests. Enum codes, as the log sheets store them.
+ */
+export async function dayLogs(ctx: QueryCtx, day: string) {
+  const female = ctx.profile.sex === "female";
+  // Periods are stored on their first day, so look back far enough to find one still running on `day`.
+  const rows = await ctx.store.loggedEntries(localMidnight(addDays(day, -14), ctx.timeZone), 10_000);
+  const on = rows.filter((e) => e.day === day);
+  const of = <T extends keyof LogData>(type: T) => on.filter((e) => e.type === type).map((e) => e.data as LogData[T]);
+  const period = rows
+    .filter((e) => e.type === "menstrual-period")
+    .map((e) => e.data as LogData["menstrual-period"])
+    .find((p) => p.start <= day && day <= p.end);
+  return {
+    moods: of("moods").map((m) => ({ valence: m.valence, moods: m.moods })),
+    symptoms: of("symptoms").flatMap((s) => s.symptoms),
+    ...(female && {
+      period: period ? { flow: period.flow, start: period.start, end: period.end } : null,
+      ovulationTests: of("ovulation-test").map((o) => o.result),
+    }),
+  };
+}
+
 export async function dayDigest(ctx: QueryCtx, day: string) {
-  const [rec, sleep, strain, stress, rows] = await Promise.all([getRecovery(day, ctx), getSleep(day, ctx), getStrain(day, ctx), getStress(day, ctx), loadDays(ctx, day, day)]);
+  const [rec, sleep, strain, stress, rows, logs] = await Promise.all([getRecovery(day, ctx), getSleep(day, ctx), getStrain(day, ctx), getStress(day, ctx), loadDays(ctx, day, day), dayLogs(ctx, day)]);
   const row = rows.get(day);
   const bank = energyBankVM(ctx, row, day, rec.isToday, null);
   // The day's food as the Nutrition screen counts it: the day loader has already added Pulse's own entries to the
@@ -136,6 +161,7 @@ export async function dayDigest(ctx: QueryCtx, day: string) {
       carbs: { ...eaten(row?.extra.carbs), unit: "g" },
       fat: { ...eaten(row?.extra.fat), unit: "g" },
     },
+    logs,
   };
 }
 

@@ -11,7 +11,9 @@ phone before the release.
    entry points.~~ Done: Settings › App › Show Journal hides the tab, Home's card and the check-in button.
 3. ~~**Personal records** (#24): highest and lowest HRV, most steps, best Recovery and the like, from the stored history.~~
    Done: a Personal records card on Trends, the highest and lowest day of the chosen metric over two years.
-4. **Use the mood and period logs** (#151): the Coach reads them, and mood joins the behaviour insights.
+4. ~~**Use the mood and period logs** (#151): the Coach reads them, and mood joins the behaviour insights.~~ Done: the
+   Coach's `get_day` carries the day's moods, symptoms, period and ovulation tests; "Pleasant mood" is a behaviour in journal
+   impact and Insights (SCORING_VERSION 40).
 5. **Save a detected activity as a workout** (#98): writes the exercise session to Health Connect with `saveExercise`.
 
 ## Medium
@@ -27,6 +29,10 @@ phone before the release.
 
 11. **Backup and restore** (#109): export everything Pulse holds that Health Connect does not (journal, logs, recorded
     workouts, settings, goals, profile) to one file, and import it on a new phone.
+
+## Added during the work
+
+12. **AMOLED launch screen**: the launch screen in the app's theme, black under AMOLED black.
 
 ## Done also
 
