@@ -22,7 +22,10 @@ phone before the release.
 6. ~~**Weekly goals for runs and workouts** (#145): counts with a minimum length per session in the Weekly Plan, and progress in
    Week in Review.~~ Done: Runs and Workouts targets (off by default), a shortest-session setting (20 min), and both rows in
    Week in Review when on.
-7. **Heart rate alerts during a workout** (#108): a vibration and notification when live heart rate leaves the chosen zone.
+7. ~~**Heart rate alerts during a workout** (#108): a vibration and notification when live heart rate leaves the chosen zone.~~
+   Done: pick a zone (or Off) on Start; the recording service vibrates after 10 s outside it, at most once a minute
+   (long below, three short above), screen off included. Vibration only: the recording notification is already up.
+   Needs a phone test with a strap.
 8. **Running totals** (#83): weekly and monthly distance and time, and a run against earlier runs.
 9. **Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.
 10. **Heart rate home widget** (#158): the latest reading on the widget's refresh, live while a Bluetooth session runs.

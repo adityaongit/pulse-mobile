@@ -53,7 +53,12 @@
     "connecting": "Connecting to your band…",
     "strainTarget": "Strain Target",
     "start": "Start activity",
-    "starting": "Starting…"
+    "starting": "Starting…",
+    "hrAlert": "Heart-rate alert",
+    "hrAlertOff": "Off",
+    "hrAlertZone": "Z{{zone}}",
+    "hrAlertHint": "Pick a zone and the phone vibrates when you leave it.",
+    "hrAlertOn": "Vibrates after 10 seconds outside the zone: one long buzz below it, three short above. At most once a minute."
   },
   "live": {
     "tabStrain": "Activity strain",
