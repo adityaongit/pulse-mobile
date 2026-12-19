@@ -282,6 +282,8 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
     patch({ theme: theme === "light" || theme === "dark" || theme === "black" ? theme : "system" });
     patch({ store: st, profile, source, sync, availability: avail, error: null });
     watchForeground();
+    // Loaded here so the tests, in Node, never load expo-file-system.
+    void import("@/lib/cacheSweep").then((m) => m.sweepCache()).catch(() => {});
     void checkForUpdate();
     if (!profile) { await clearWidgets(); return patch({ status: "needs_profile" }); }
     if (!source) { await clearWidgets(); return patch({ status: "needs_permissions" }); }
