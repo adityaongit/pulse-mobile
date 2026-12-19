@@ -46,6 +46,17 @@ export function useSelectedDay() {
   return [d, setDay] as const;
 }
 
+/** A sideways swipe steps the day (a week in week mode) as the chevrons do, stopping at the first day and today. */
+export function useDaySwipe(mode: DateSwitcherProps["mode"] | undefined) {
+  const { today, firstDay } = useShellCalendar();
+  const [d, setDay] = useSelectedDay();
+  if (!mode) return undefined;
+  return (dir: -1 | 1) => {
+    const next = stepDay(d, dir * (mode === "week" ? 7 : 1), today, firstDay);
+    if (next !== d) setDay(next);
+  };
+}
+
 /** The reference app's date pill (spec §4.3). Reads `?d=` (useSelectedDay); changes it by replacing the param. */
 export function DateSwitcher({ mode, calendar, placement = "body", narrow: narrowProp = false, steppers = true }: DateSwitcherProps) {
   // The web's narrow sizes apply below a 400 px viewport only (max-[400px]: on NARROW_STEP and NARROW_LABEL).
