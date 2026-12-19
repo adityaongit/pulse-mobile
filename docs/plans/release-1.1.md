@@ -19,8 +19,9 @@ phone before the release.
 
 ## Medium
 
-6. **Weekly goals for runs and workouts** (#145): counts with a minimum length per session in the Weekly Plan, and progress in
-   Week in Review.
+6. ~~**Weekly goals for runs and workouts** (#145): counts with a minimum length per session in the Weekly Plan, and progress in
+   Week in Review.~~ Done: Runs and Workouts targets (off by default), a shortest-session setting (20 min), and both rows in
+   Week in Review when on.
 7. **Heart rate alerts during a workout** (#108): a vibration and notification when live heart rate leaves the chosen zone.
 8. **Running totals** (#83): weekly and monthly distance and time, and a run against earlier runs.
 9. **Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.

@@ -146,7 +146,7 @@ describe("getReport", () => {
     for (const c of [...p.improved, ...p.declined]) expect(c.text).toMatch(/^[+−]/);
     expect(p.improved.every((c) => c.better) && p.declined.every((c) => !c.better)).toBe(true);
     // The plan's targets name the gaps.
-    const strict = (await getReport("2026-W39", ctx, { zone13: 1500, zone45: 600, strength: 7, steps: 30_000, consistency: 100, sleepNeed: 7 }))!;
+    const strict = (await getReport("2026-W39", ctx, { zone13: 1500, zone45: 600, strength: 7, runs: 2, workouts: 3, steps: 30_000, consistency: 100, sleepNeed: 7 }))!;
     expect(strict.performance.activity[0].caption).toMatch(/target 1500$/);
     expect(strict.performance.focus.length).toBe(2);
   });

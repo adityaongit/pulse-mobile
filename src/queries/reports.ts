@@ -5,7 +5,7 @@
 // one before it, so the stored reports are unchanged.
 import { MOOD_TAG } from "@/pipeline/mood";
 import { assessPeriod, periodBounds, previousPeriod, type AssessKey, type Assessment, type AssessmentDay, type FocusItem, type Report } from "@/core/algorithms/reports";
-import { PLAN_DEFAULTS, type PlanTargets } from "@/core/algorithms/weeklyPlan";
+import { PLAN_DEFAULTS, type PlanSettings, type PlanTargets } from "@/core/algorithms/weeklyPlan";
 import type { ReportRow } from "@/data/store";
 import { DEFAULT_JOURNAL_TAGS } from "@/data/seed";
 import { i18n } from "@/i18n/config";
@@ -52,7 +52,7 @@ function focusText(f: FocusItem, kind: "week" | "month"): string {
   return i18n.t(`reports:focus.${f.code}` as "reports:focus.steadyWeek", params);
 }
 
-export async function getReport(period: string, ctx: QueryCtx, targets: PlanTargets = PLAN_DEFAULTS.targets): Promise<ReportPageVM | null> {
+export async function getReport(period: string, ctx: QueryCtx, targets: PlanTargets = PLAN_DEFAULTS.targets, plan: Pick<PlanSettings, "enabled" | "minSessionMin"> = PLAN_DEFAULTS): Promise<ReportPageVM | null> {
   const all = await allReports(ctx);
   const r = readReport(all, period);
   if (!r || r.days === 0) return null;
@@ -142,7 +142,11 @@ export async function getReport(period: string, ctx: QueryCtx, targets: PlanTarg
     ],
     trainingBalance: r.trainingBalance && tbStatus ? ok({ status: tbStatus, word: i18n.t(`reports:balance.${tbStatus}`), acwr: r.trainingBalance.acwr, line: i18n.t(`reports:balance.${r.trainingBalance.status as keyof typeof BALANCE}`) }) : none("no_data"),
     topImpacts: impacts,
-    performance: performanceOf(assessPeriod(...assessmentDays(both, exs, r.start, before.start), kind, targets), targets, kind),
+    performance: (() => {
+      const [cur, prevDays] = assessmentDays(both, exs, r.start, before.start, plan.minSessionMin);
+      const p = performanceOf(assessPeriod(cur, prevDays, kind, targets), targets, kind);
+      return { ...p, activity: [...p.activity, ...sessionRows(cur, prevDays, plan.enabled, targets, kind)] };
+    })(),
     bestWorst:
       r.best && r.worst && scored >= 2
         ? [
@@ -190,8 +194,8 @@ const CHANGE: Record<AssessKey, { label: () => string; text: (d: number) => stri
 };
 
 /** The stored days as assessment days: the period's (from `start`) and the period before's (`prevStart` up to `start`). */
-function assessmentDays(rows: Map<string, DayRow>, exs: Parameters<typeof planDays>[1], start: string, prevStart: string): [AssessmentDay[], AssessmentDay[]] {
-  const plan = new Map(planDays(rows, exs).map((d) => [d.day, d]));
+function assessmentDays(rows: Map<string, DayRow>, exs: Parameters<typeof planDays>[1], start: string, prevStart: string, minSessionMin?: number): [AssessmentDay[], AssessmentDay[]] {
+  const plan = new Map(planDays(rows, exs, minSessionMin).map((d) => [d.day, d]));
   const cur: AssessmentDay[] = [];
   const prev: AssessmentDay[] = [];
   for (const row of rows.values()) {
@@ -211,6 +215,25 @@ function assessmentDays(rows: Map<string, DayRow>, exs: Parameters<typeof planDa
 }
 
 const valueMetric = (v: number | null): Metric<number> => (finite(v) ? ok(v) : none("no_data"));
+
+/**
+ * Runs and workouts against the Weekly Plan (#145), for the targets switched on: the period's count against the period
+ * before's; a week's caption names the target.
+ */
+function sessionRows(cur: AssessmentDay[], prev: AssessmentDay[], enabled: PlanSettings["enabled"], t: PlanTargets, kind: "week" | "month"): KeyStat[] {
+  const keys = (["runs", "workouts"] as const).filter((k) => enabled[k]);
+  const field = { runs: "runSessions", workouts: "workoutSessions" } as const;
+  const count = (days: AssessmentDay[], k: (typeof keys)[number]) => (days.length ? days.reduce((a, d) => a + (d[field[k]] ?? 0), 0) : null);
+  return keys.map((k) => ({
+    key: k,
+    label: i18n.t(`goals:planLabel.${k}`),
+    metric: valueMetric(count(cur, k)),
+    average: count(prev, k),
+    direction: "up",
+    format: "int",
+    ...(kind === "week" && { caption: i18n.t("reports:perf.strengthWeek", { value: t[k] }) }),
+  }));
+}
 
 function performanceOf(a: Assessment, t: PlanTargets, kind: "week" | "month"): PerformanceVM {
   const s = a.stats;

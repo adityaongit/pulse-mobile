@@ -7,8 +7,8 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { Beef, ChevronDown, Droplets, Flame, Moon, Target, Wheat, type LucideIcon } from "lucide-react-native";
-import { isDefaultPlan, parsePlanTarget, withPlanEnabled, withPlanTarget } from "@/core/algorithms/weeklyPlan";
+import { Beef, ChevronDown, Droplets, Flame, Moon, Target, Timer, Wheat, type LucideIcon } from "lucide-react-native";
+import { isDefaultPlan, MIN_SESSION, parsePlanTarget, withPlanEnabled, withPlanTarget } from "@/core/algorithms/weeklyPlan";
 import { i18n } from "@/i18n/config";
 import { GOAL_KEYS, GOAL_META, type GoalKey } from "@/queries/goals";
 import { PLAN_KEYS, PLAN_META, type PlanKey } from "@/queries/weeklyPlan";
@@ -257,6 +257,10 @@ const planInfo = (): InfoContent => ({
           {i18n.t(`goals:planHint.${k}`)}
         </Text>
       ))}
+      <Text className={INFO_P}>
+        <Text className={cn(INFO_P, "font-semibold")}>{i18n.t("goals:plan.minSession")}. </Text>
+        {i18n.t("goals:plan.minSessionHint")}
+      </Text>
     </>
   ),
 });
@@ -265,7 +269,8 @@ const INFO_P = "text-[15px] leading-[22px] text-foreground-body";
 function WeeklyTargets() {
   const { t: tr } = useTranslation("goals");
   const { plan, update, reset } = useWeeklyPlan();
-  const d = useDrafts<PlanKey>();
+  const d = useDrafts<PlanKey | "minSession">();
+  const sessions = plan.enabled.runs || plan.enabled.workouts;
   const doReset = async () => {
     await reset();
     d.clear();
@@ -306,6 +311,32 @@ function WeeklyTargets() {
               }
             />
           ))}
+          {/* Runs and workouts count sessions of at least this length (#145). */}
+          {sessions && (
+            <TargetField
+              rule
+              icon={Timer}
+              label={tr("plan.minSession")}
+              on
+              error={d.errors.minSession}
+              field={
+                <NumberField
+                  value={d.drafts.minSession ?? String(plan.minSessionMin)}
+                  unit={tr("planUnit.zone13")}
+                  onChange={(t) => {
+                    const v = Number(t.trim());
+                    const bad = !Number.isInteger(v) || v < MIN_SESSION.min || v > MIN_SESSION.max;
+                    d.type("minSession", t, bad ? i18n.t("errors:goals.between", { low: String(MIN_SESSION.min), high: String(MIN_SESSION.max) }) : null);
+                    if (!bad) void update((p) => ({ ...p, minSessionMin: v }));
+                  }}
+                  onBlur={() => d.blur("minSession")}
+                  invalid={!!d.errors.minSession}
+                  label={tr("settings.targetAria", { label: tr("plan.minSession") })}
+                  decimals={0}
+                />
+              }
+            />
+          )}
         </View>
       </SectionShell>
       <Button variant="outline-pill" disabled={isDefaultPlan(plan)} onPress={() => void doReset()}>{tr("settings.resetPlan")}</Button>

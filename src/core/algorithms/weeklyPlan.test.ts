@@ -13,6 +13,9 @@ import {
   type PlanDay,
 } from "./weeklyPlan";
 
+/** The targets on by default: runs and workouts are off until switched on (#145). */
+const ON = PLAN_KEYS.filter((k) => PLAN_DEFAULTS.enabled[k]);
+
 const DAY_MS = 86_400_000;
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 
@@ -90,12 +93,12 @@ describe("weeklyPlan", () => {
     d("2026-10-07", { zone13Min: 10, zone45Min: 0, steps: 3000, consistency: 78, sleptMin: 480, needMin: 460 }),
   ];
   const rows = [...poorWeek("2026-09-14"), ...goodWeek("2026-09-21"), ...goodWeek("2026-09-28"), ...thisWeek];
-  const plan = weeklyPlan(rows, PLAN_DEFAULTS.targets, PLAN_KEYS, TODAY, true);
+  const plan = weeklyPlan(rows, PLAN_DEFAULTS.targets, ON, TODAY, true);
   const by = Object.fromEntries(plan.items.map((i) => [i.key, i]));
 
   it("frames the week and counts whole days behind an unfinished today", () => {
     expect(plan).toMatchObject({ monday: "2026-10-05", sunday: "2026-10-11", day: TODAY, elapsed: 2 });
-    expect(plan.items.map((i) => i.key)).toEqual(PLAN_KEYS);
+    expect(plan.items.map((i) => i.key)).toEqual(ON);
   });
 
   it("totals and paces moderate and vigorous minutes", () => {
@@ -130,10 +133,10 @@ describe("weeklyPlan", () => {
   });
 
   it("a finished week is done or missed", () => {
-    const good = weeklyPlan(rows, PLAN_DEFAULTS.targets, PLAN_KEYS, "2026-10-04", false);
+    const good = weeklyPlan(rows, PLAN_DEFAULTS.targets, ON, "2026-10-04", false);
     expect(good.items.every((i) => i.status === "done")).toBe(true);
     expect(good.items.find((i) => i.key === "strength")!.value).toBe(2);
-    const poor = weeklyPlan(rows, PLAN_DEFAULTS.targets, PLAN_KEYS, "2026-09-20", false);
+    const poor = weeklyPlan(rows, PLAN_DEFAULTS.targets, ON, "2026-09-20", false);
     expect(poor.items.every((i) => i.status === "missed")).toBe(true);
     expect(poor.planStreak.current).toBe(0);
   });
@@ -167,5 +170,13 @@ describe("weeklyPlan", () => {
       ["consistency", null, "no_data"],
     ]);
     expect(empty.planStreak).toEqual({ current: 0, longest: 0 });
+  });
+});
+
+describe("the shortest session that counts (#145)", () => {
+  it("is kept when valid and falls back to 20 minutes", () => {
+    expect(parsePlan(JSON.stringify({ minSessionMin: 30 })).minSessionMin).toBe(30);
+    expect(parsePlan(JSON.stringify({ minSessionMin: 2 })).minSessionMin).toBe(20);
+    expect(parsePlan(JSON.stringify({ minSessionMin: 12.5 })).minSessionMin).toBe(20);
   });
 });

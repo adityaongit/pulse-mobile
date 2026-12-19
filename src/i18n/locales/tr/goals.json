@@ -33,6 +33,8 @@
     "zone13": "Orta yoğunluklu aktivite",
     "zone45": "Yüksek yoğunluklu aktivite",
     "strength": "Kuvvet antrenmanları",
+    "runs": "Koşular",
+    "workouts": "Antrenmanlar",
     "steps": "Günlük adım",
     "consistency": "Uyku düzenliliği",
     "sleepNeed": "Uyku ihtiyacını karşılama"
@@ -41,6 +43,8 @@
     "zone13": "Orta yoğunluk",
     "zone45": "Yüksek yoğunluk",
     "strength": "Kuvvet",
+    "runs": "Koşular",
+    "workouts": "Antrenmanlar",
     "steps": "Adım",
     "consistency": "Düzenlilik",
     "sleepNeed": "Uyku ihtiyacı"
@@ -49,6 +53,8 @@
     "zone13": "1–3. bölgeler; tempolu yürüyüşten itibaren",
     "zone45": "4–5. bölgeler",
     "strength": "Kuvvet, ağırlık, HIIT veya vücut ağırlığı egzersizleri",
+    "runs": "Kaydedilen ya da içe aktarılan koşular",
+    "workouts": "Her türden, kaydedilen ya da içe aktarılan",
     "steps": "Günlük ortalama",
     "consistency": "Son 7 geceniz",
     "sleepNeed": "Uyku ihtiyacınızı karşıladığınız geceler"
@@ -57,6 +63,8 @@
     "zone13": "dk.",
     "zone45": "dk.",
     "strength": "seans",
+    "runs": "seans",
+    "workouts": "seans",
     "steps": "adım",
     "consistency": "%",
     "sleepNeed": "gece"
@@ -65,6 +73,8 @@
     "zone13": "WHO: Haftada 150–300 dakika. 1–3. bölgeler; maksimum kalp atış hızınızın %50'sinden itibaren, tempolu bir yürüyüş gibi.",
     "zone45": "WHO: Haftada 75–150 dakika veya orta yoğunluklu dakikalarla birleştirilebilir.",
     "strength": "Kuvvet, ağırlık, HIIT veya vücut ağırlığı egzersizleri. WHO: Haftada en az 2 gün.",
+    "runs": "Kaydettiğin ya da içe aktardığın koşular. Birkaç dakikalık otomatik algılananlar gibi daha kısalar sayılmaz.",
+    "workouts": "Kaydettiğin ya da içe aktardığın her türden antrenman. Daha kısalar sayılmaz.",
     "steps": "Haftalık günlük adım ortalamanız. Fayda, günde yaklaşık 8.000–10.000 adım civarında dengelenir (Paluch 2022).",
     "consistency": "Son 7 gecedeki uyku düzenliliğiniz. %80 ve üzeri idealdir.",
     "sleepNeed": "Pulse'un o gece için belirlediği uyku ihtiyacını karşıladığınız geceler."
@@ -128,7 +138,9 @@
     "whyTitle": "Bu hedefler neden seçildi?",
     "whyBody": "Bunlar Pulse Age'in puanladığı alışkanlıklardır. Varsayılan hedefler WHO'nun haftada 150 dakika orta yoğunluklu veya 75 dakika yüksek yoğunluklu aktivite ve 2 gün kuvvet antrenmanı önerilerini, günde yaklaşık 8.000 adımı ve düzenli bir uyku programını temel alır. Çubuktaki işaret, eşit bir tempoyla ilerleseydiniz şu an ulaşmış olacağınız noktayı gösterir.",
     "editTargets": "Hedefleri düzenle",
-    "pulseAge": "Pulse Age"
+    "pulseAge": "Pulse Age",
+    "minSession": "Sayılan en kısa seans",
+    "minSessionHint": "Koşular ve antrenmanlar için. Birkaç dakikalık otomatik algılananlar gibi daha kısası sayılmaz."
   },
   "card": {
     "titleToday": "Bugünün hedefleri",
