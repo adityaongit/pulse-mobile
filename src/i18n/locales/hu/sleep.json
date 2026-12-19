@@ -1,0 +1,102 @@
+{
+  "title": "Alvás",
+  "band": {
+    "optimal": "optimális",
+    "sufficient": "elégséges",
+    "poor": "gyenge"
+  },
+  "status": {
+    "poor": "Gyenge",
+    "sufficient": "Elégséges",
+    "optimal": "Optimális"
+  },
+  "stat": {
+    "hours": "Órák az igényhez képest",
+    "consistency": "Sleep Consistency",
+    "efficiency": "Alvási hatékonyság",
+    "restorative": "Pihentető alvás",
+    "sleepStress": "Alvás közbeni stressz",
+    "timeInBed": "Ágyban töltött idő",
+    "wakeEvents": "Ébredések",
+    "resp": "Légzésszám",
+    "debt": "Sleep Debt"
+  },
+  "stage": {
+    "awake": "Ébren",
+    "rem": "REM",
+    "light": "Könnyű",
+    "deep": "Mély"
+  },
+  "insight": {
+    "laterBedtime_one": "Az alvásod {{band}} volt. A rendszeresség a legkönnyebb nyereség: {{count}} perccel később feküdtél le a szokásosnál.",
+    "laterBedtime_other": "Az alvásod {{band}} volt. A rendszeresség a legkönnyebb nyereség: {{count}} perccel később feküdtél le a szokásosnál.",
+    "earlierBedtime_one": "Az alvásod {{band}} volt. A rendszeresség a legkönnyebb nyereség: {{count}} perccel korábban feküdtél le a szokásosnál.",
+    "earlierBedtime_other": "Az alvásod {{band}} volt. A rendszeresség a legkönnyebb nyereség: {{count}} perccel korábban feküdtél le a szokásosnál.",
+    "steadier": "Az alvásod {{band}} volt. Egyenletesebb lefekvési és ébredési idővel javulna a rendszerességed.",
+    "lessSleep_one": "Az alvásod {{band}} volt. {{count}} perccel kevesebbet aludtál, mint amennyire szükséged volt; egy korábbi lefekvés segít.",
+    "lessSleep_other": "Az alvásod {{band}} volt. {{count}} perccel kevesebbet aludtál, mint amennyire szükséged volt; egy korábbi lefekvés segít.",
+    "onTrack": "Az alvásod {{band}} volt. Tartottad a szokásos menetrended, és közel annyit aludtál, amennyi kell.",
+    "explore": "Trend megtekintése"
+  },
+  "cards": {
+    "lastNight": "Az éjszakai alvásod",
+    "vsPrior30": "az előző 30 naphoz képest",
+    "hoursVsNeeded": "Órák az igényhez képest",
+    "consistency": "Sleep Consistency",
+    "efficiency": "Alvási hatékonyság",
+    "tonight": "Ma éjjeli alvás"
+  },
+  "need": {
+    "hoursOfSleep": "Alvás órákban",
+    "sleepNeeded": "Szükséges alvás",
+    "calibrating": "Az alvásigényed 7 éjszaka után áll be. Addig {{need}} értékkel számolunk.",
+    "healthyMinimum": "Egészséges minimum",
+    "recentStrain": "Friss Strain",
+    "sleepDebt": "Sleep Debt",
+    "naps": "Szundik",
+    "priorAverage": "30 napos átlag: {{value}}%"
+  },
+  "consistency": {
+    "optimal": "Optimális lefekvési/ébredési idő",
+    "aria": "Lefekvési és ébredési idők az utolsó öt éjszakán",
+    "ariaLast": "Lefekvési és ébredési idők az utolsó öt éjszakán, tegnap éjjel {{bed}} és {{wake}} között"
+  },
+  "efficiency": {
+    "asleep": "Alvás",
+    "awake": "Ébren",
+    "wakeEvents": "Ébredések"
+  },
+  "planner": {
+    "calibrating": "A Sleep Plannernek 7 éjszaka kell, hogy megtanulja az ébredési idődet.",
+    "shareOfNeed": "Az igény {{pct}}%-a",
+    "typicalWake": "Szokásos ébredés",
+    "weekdayWake": "Ébredés hétköznap",
+    "weekendWake": "Ébredés hétvégén",
+    "needTonight": "Igény ma éjjel: <n>{{value}}</n>",
+    "plan": {
+      "peak": "Csúcs",
+      "perform": "Teljesítés",
+      "getBy": "Elég"
+    }
+  },
+  "weekly": {
+    "sleep": "Sleep Performance",
+    "hoursNeed": "Órák az igényhez képest (%)",
+    "consistency": "Sleep Consistency"
+  },
+  "nap": {
+    "title": "Szundi",
+    "notFound": "Ez az oldal nem található.",
+    "when": "{{day}} {{start}}–{{end}}",
+    "activity": "Tevékenység",
+    "activityStrain": "Tevékenység Strain",
+    "duration": "Időtartam",
+    "keyStats": "Fő adatok",
+    "vs30": "a 30 napos átlaghoz képest",
+    "avgHr": "Átlagpulzus",
+    "maxHr": "Max. pulzus",
+    "calories": "Kalória",
+    "hrr": "Pulzus-visszaállás"
+  },
+  "seeAllTrends": "Összes trend"
+}

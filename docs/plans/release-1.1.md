@@ -29,7 +29,8 @@ phone before the release.
 8. ~~**Running totals** (#83): weekly and monthly distance and time, and a run against earlier runs.~~ Done: picking
    Runs, Walks or Rides on Activities shows this week and month against the ones before; a session's page names it
    when it is the longest or fastest of the last 10.
-9. **Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.
+9. ~~**Hungarian** (#52): `hu` in every namespace. Machine-translated, so it needs a native speaker's review.~~ Done:
+   all 25 namespaces, Magyar in the picker (Beta until a native speaker signs it off in `REVIEWED`).
 10. **Heart rate home widget** (#158): the latest reading on the widget's refresh, live while a Bluetooth session runs.
 
 ## Large

@@ -120,7 +120,7 @@
           "microphonePermission": false
         }
       ],
-      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it", "tr"] } }]
+      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it", "tr", "hu"] } }]
     ],
     "experiments": {
       "typedRoutes": true,

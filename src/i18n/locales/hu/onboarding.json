@@ -1,0 +1,96 @@
+{
+  "welcome": {
+    "title": "A Fitbit-ed, minden reggel kiértékelve",
+    "subtitle": "Alvás, Recovery és Strain a Health Connect-ből, ezen a telefonon kiszámolva.",
+    "exploreSample": "Kipróbálás mintaadatokkal",
+    "private": "Az adataid ezen a telefonon maradnak. Nincs fiók.",
+    "sampleFailed": "Nem sikerült elkészíteni a mintaadatokat. Próbáld újra."
+  },
+  "progress": {
+    "buildingSample": "Mintaadatok készítése",
+    "importing": "Importálás a Health Connect-ből"
+  },
+  "profile": {
+    "title": "Rólad",
+    "intro": "A zónákhoz, az alvásigényhez és a Pulse Age-hez használjuk.",
+    "saveContinue": "Mentés és tovább",
+    "saving": "Mentés…"
+  },
+  "form": {
+    "name": "Név",
+    "nameHint": "A Főoldalon és a Beállításokban látszik. Ezen a telefonon marad.",
+    "namePlaceholder": "A neved",
+    "birthDate": "Születési dátum",
+    "birthDateHint": "A pulzuszónákhoz, az alvásigényhez és a Pulse Age-hez.",
+    "rangesLabel": "Referenciatartományok",
+    "male": "Férfi",
+    "female": "Nő",
+    "chooseOne": "Válassz egyet",
+    "rangesHint": "A Strain, az alvási célok, a VO2 max és a Pulse Age férfi és női referenciatáblázatokat használ. Azt válaszd, amelyik ma közelebb áll a testedhez; hosszú távú hormonterápia esetén ez általában az, amelyik a hormonjaidnak megfelel.",
+    "timeZone": "Időzóna",
+    "timeZoneHint": "Ahol élsz. A napjaid itt éjfélkor kezdődnek.",
+    "change": "Módosítás",
+    "changeTimeZone": "Időzóna módosítása",
+    "height": "Magasság",
+    "heightHint": "A zsírmentes testtömeget hozzáadja a Pulse Age-hez.",
+    "heightFeet": "Magasság, láb",
+    "heightInches": "Magasság, hüvelyk",
+    "heightCm": "Magasság cm-ben",
+    "maxHr": "Maximális pulzus",
+    "maxHrHint": "Hagyd üresen, hogy az életkorodból becsüljük.",
+    "maxHrBpm": "Maximális pulzus bpm-ben"
+  },
+  "birth": {
+    "notChosen": "Nincs kiválasztva",
+    "choose": "Válaszd ki a születési dátumod",
+    "month": "Hónap",
+    "day": "Nap",
+    "year": "Év",
+    "scrollHint": "Görgess vagy koppints a választáshoz",
+    "done": "Kész"
+  },
+  "zone": {
+    "search": "Város vagy GMT-eltolás keresése",
+    "close": "Időzónák bezárása",
+    "show": "Időzónák megjelenítése",
+    "list": "Időzónák",
+    "noMatch": "Egyik időzóna sem egyezik: „{{query}}”."
+  },
+  "connect": {
+    "button": "Health Connect csatlakoztatása",
+    "open": "Health Connect megnyitása",
+    "notNow": "Most nem",
+    "unavailable": "A Health Connect nem érhető el ezen a telefonon.",
+    "updateRequired": "A Health Connect frissítésre szorul. Nyisd meg, frissítsd, majd gyere vissza.",
+    "openFailed": "Nem sikerült megnyitni a Health Connect-et. Próbáld újra.",
+    "waitingTitle": "Várakozás a Health Connect-re",
+    "waitingBody": "A Health Connect ablakában válaszd ki, mit olvashat a Pulse. Ha kész vagy, visszakerülsz ide.",
+    "refusedTitle": "Health Connect engedélyezése",
+    "refusedBody": "A Pulse-nak legalább a pulzusra és az alvásra szüksége van. Engedélyezz minden jogosultságot, a régebbi adatokhoz való hozzáférést is.",
+    "title": "Amit a Pulse olvas",
+    "intro": "A Health Connect-ből, ezen a telefonon tárolva. Az első importálás az elmúlt 180 napot olvassa be.",
+    "introSample": "A Health Connect-ből, ezen a telefonon tárolva. Az első importálás az elmúlt 180 napot olvassa be. A mintaadataid törlődnek, amint csatlakozol.",
+    "readSteps": "Lépések, távolság és edzések",
+    "readHeart": "Pulzus és HRV",
+    "readSleep": "Alvás és alvásfázisok",
+    "readBreathing": "Légzés, oxigén és hőmérséklet",
+    "readFood": "A Fitbit-ben rögzített étel és víz",
+    "readBody": "Testsúly, testzsír és VO2 max"
+  },
+  "importing": {
+    "stopped": "Az importálás leállt",
+    "titleSample": "A mintaadataid készítése",
+    "title": "Az adataid importálása",
+    "bodySample": "Egy bemutató személy fél évnyi napja, ezen a telefonon pontozva.",
+    "body": "Legfeljebb 180 nap a Health Connect-ből, ezen a telefonon pontozva. Az első importálás néhány percig tart."
+  },
+  "background": {
+    "titleOn": "A háttérbeli szinkronizálás be van kapcsolva",
+    "title": "Tartsd naprakészen a Pulse-t",
+    "bodyOn": "A Pulse bezárt állapotban is szinkronizál. Ezt itt módosíthatod: Beállítások › Értesítések és háttér.",
+    "bodyBattery": "Még egy lépés: az Akkumulátor alatt válaszd a Háttértevékenység engedélyezése vagy a Korlátlan lehetőséget. Különben sok telefon szünetelteti a Pulse-t a háttérben.",
+    "body": "Szinkronizálás, amikor a Pulse be van zárva. Sok telefonon a Pulse-nak a háttérben futást is engedélyezni kell; a gomb megnyitja ezt a beállítást.",
+    "openBattery": "Akkumulátor-beállítások megnyitása",
+    "turnOn": "Háttérbeli szinkronizálás bekapcsolása"
+  }
+}

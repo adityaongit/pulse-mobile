@@ -1,0 +1,58 @@
+{
+  "title": "Recovery",
+  "loadError": "Nem sikerült betölteni ezt a képernyőt.",
+  "legendPeriod": "30 napos átlag",
+  "legendSkeleton": "Ma vs. 30 napos átlag",
+  "exploreInsights": "Trend megtekintése",
+  "weeklyTitle": {
+    "recovery": "Recovery",
+    "hrv": "Szívritmus-variabilitás",
+    "rhr": "Nyugalmi pulzus",
+    "resp": "Légzésszám",
+    "sleep": "Sleep Performance"
+  },
+  "behaviors": {
+    "title": "Szokáselemzések",
+    "spokenUp": "{{label}}: magasabb Recovery-vel járt",
+    "spokenDown": "{{label}}: alacsonyabb Recovery-vel járt",
+    "spokenNeutral": "{{label}}: nincs egyértelmű hatás"
+  },
+  "subject": {
+    "hrv": "HRV",
+    "rhr": "Nyugalmi pulzus",
+    "resp": "Légzésszám",
+    "sleep": "Alvás",
+    "skin": "Bőrhőmérséklet"
+  },
+  "driver": {
+    "strongSleep": "Erős éjszakai alvás",
+    "weakSleep": "Egy jó éjszakánál gyengébb alvás",
+    "typicalSleep": "Átlagos éjszakai alvás",
+    "skinWarmer": "A bőrhőmérséklet a szokásosnál magasabb",
+    "skinCooler": "A bőrhőmérséklet a szokásosnál alacsonyabb",
+    "hrvBelow": "HRV az alapérték alatt",
+    "atBaseline": "{{subject}} az alapértéken",
+    "slightlyAbove": "{{subject}} kicsivel az alapérték felett",
+    "slightlyBelow": "{{subject}} kicsivel az alapérték alatt",
+    "above": "{{subject}} az alapérték felett",
+    "below": "{{subject}} az alapérték alatt"
+  },
+  "phrase": {
+    "hrvGood": "a HRV-d az alapértéked felett van",
+    "hrvBad": "a HRV-d az alapértéked alatt van",
+    "rhrGood": "a nyugalmi pulzusod a szokásosnál alacsonyabb",
+    "rhrBad": "a nyugalmi pulzusod a szokásosnál magasabb",
+    "respGood": "a légzésszámod egyenletes",
+    "respBad": "a légzésszámod megemelkedett",
+    "sleepGood": "jól aludtál",
+    "sleepBad": "az alvásod elmaradt az igénytől",
+    "skinGood": "a bőrhőmérsékleted normális",
+    "skinBad": "a bőrhőmérsékleted eltér a megszokottól"
+  },
+  "insight": {
+    "lifted": "{{phrase}}, ez ma emelte a Recovery értékedet.",
+    "heldBack": "{{phrase}}, ez ma visszafogta a Recovery értékedet.",
+    "mixed": "{{good}}, de {{bad}}. Együtt alakították a mai Recovery értékedet.",
+    "steady": "A jelzéseid közel vannak a szokásos tartományodhoz, így a Recovery is a szokásos szintje körül van."
+  }
+}
