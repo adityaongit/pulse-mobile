@@ -14,7 +14,8 @@ phone before the release.
 4. ~~**Use the mood and period logs** (#151): the Coach reads them, and mood joins the behaviour insights.~~ Done: the
    Coach's `get_day` carries the day's moods, symptoms, period and ovulation tests; "Pleasant mood" is a behaviour in journal
    impact and Insights (SCORING_VERSION 40).
-5. **Save a detected activity as a workout** (#98): writes the exercise session to Health Connect with `saveExercise`.
+5. ~~**Save a detected activity as a workout** (#98): writes the exercise session to Health Connect with `saveExercise`.~~
+   Done: the detected row's card has Save as workout (`src/actions/detected.ts`).
 
 ## Medium
 

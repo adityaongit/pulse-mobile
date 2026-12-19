@@ -196,7 +196,11 @@
     "title": "Erkannt",
     "line": "{{label}} · {{hr}} bpm Ø",
     "lineSteps": "{{label}} · {{hr}} bpm Ø · {{steps}} Schritte",
-    "note": "Erkannte Aktivität: 12 Minuten oder mehr erhöhte Herzfrequenz ohne aufgezeichnetes Workout, anhand deiner Schritte benannt. Sie dient nur zur Orientierung und fließt nicht in deine Werte ein."
+    "note": "Erkannte Aktivität: 12 Minuten oder mehr erhöhte Herzfrequenz ohne aufgezeichnetes Workout, anhand deiner Schritte benannt. Sie dient nur zur Orientierung und fließt nicht in deine Werte ein.",
+    "save": "Als Training speichern",
+    "saved": "Als Training gespeichert. Es erscheint nach dem Sync mit Health Connect.",
+    "denied": "Pulse braucht die Erlaubnis, Trainings in Health Connect zu schreiben.",
+    "failed": "Training konnte nicht gespeichert werden. Versuch es noch einmal."
   },
   "menu": {
     "more": "Mehr zu dieser Aktivität",

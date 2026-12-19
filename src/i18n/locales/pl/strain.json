@@ -212,7 +212,11 @@
     "title": "Wykryta",
     "line": "{{label}} · śr. {{hr}} bpm",
     "lineSteps": "{{label}} · śr. {{hr}} bpm · {{steps}} kroków",
-    "note": "Wykryta aktywność: 12 minut lub więcej podwyższonego tętna bez zapisanego treningu, nazwana na podstawie Twoich kroków. Pokazana dla orientacji i nic nie dodaje do Twoich wyników."
+    "note": "Wykryta aktywność: 12 minut lub więcej podwyższonego tętna bez zapisanego treningu, nazwana na podstawie Twoich kroków. Pokazana dla orientacji i nic nie dodaje do Twoich wyników.",
+    "save": "Zapisz jako trening",
+    "saved": "Zapisano jako trening. Pojawi się po synchronizacji z Health Connect.",
+    "denied": "Pulse potrzebuje zgody na zapis ćwiczeń w Health Connect.",
+    "failed": "Nie udało się zapisać treningu. Spróbuj ponownie."
   },
   "menu": {
     "more": "Więcej o tej aktywności",

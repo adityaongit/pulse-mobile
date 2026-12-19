@@ -204,7 +204,11 @@
     "title": "Detectada",
     "line": "{{label}} · {{hr}} bpm méd.",
     "lineSteps": "{{label}} · {{hr}} bpm méd. · {{steps}} passos",
-    "note": "Atividade detectada: 12 minutos ou mais de frequência cardíaca elevada sem treino registrado, classificada pelos seus passos. Aparece só como referência e não soma nada aos seus scores."
+    "note": "Atividade detectada: 12 minutos ou mais de frequência cardíaca elevada sem treino registrado, classificada pelos seus passos. Aparece só como referência e não soma nada aos seus scores.",
+    "save": "Salvar como treino",
+    "saved": "Salvo como treino. Ele aparece quando o Health Connect sincronizar.",
+    "denied": "O Pulse precisa de permissão para gravar exercícios no Health Connect.",
+    "failed": "Não foi possível salvar o treino. Tente de novo."
   },
   "menu": {
     "more": "Mais sobre esta atividade",

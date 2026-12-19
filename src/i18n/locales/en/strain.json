@@ -196,7 +196,11 @@
     "title": "Detected",
     "line": "{{label}} · {{hr}} bpm avg",
     "lineSteps": "{{label}} · {{hr}} bpm avg · {{steps}} steps",
-    "note": "Detected activity: 12 minutes or more of raised heart rate with no workout recorded, labelled from your steps. It is shown for reference and adds nothing to your scores."
+    "note": "Detected activity: 12 minutes or more of raised heart rate with no workout recorded, labelled from your steps. It is shown for reference and adds nothing to your scores.",
+    "save": "Save as workout",
+    "saved": "Saved as a workout. It shows once Health Connect syncs.",
+    "denied": "Pulse needs permission to write exercise to Health Connect.",
+    "failed": "Could not save the workout. Try again."
   },
   "menu": {
     "more": "More for this activity",

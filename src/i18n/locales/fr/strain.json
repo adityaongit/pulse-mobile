@@ -204,7 +204,11 @@
     "title": "Détectée",
     "line": "{{label}} · {{hr}} bpm moy.",
     "lineSteps": "{{label}} · {{hr}} bpm moy. · {{steps}} pas",
-    "note": "Activité détectée : 12 minutes ou plus de fréquence cardiaque élevée sans séance enregistrée, nommée d’après tes pas. Elle est affichée à titre indicatif et n’ajoute rien à tes scores."
+    "note": "Activité détectée : 12 minutes ou plus de fréquence cardiaque élevée sans séance enregistrée, nommée d’après tes pas. Elle est affichée à titre indicatif et n’ajoute rien à tes scores.",
+    "save": "Enregistrer comme séance",
+    "saved": "Enregistré comme séance. Elle apparaît après la synchro avec Health Connect.",
+    "denied": "Pulse a besoin de l’autorisation d’écrire des exercices dans Health Connect.",
+    "failed": "Impossible d’enregistrer la séance. Réessaie."
   },
   "menu": {
     "more": "Plus sur cette activité",
