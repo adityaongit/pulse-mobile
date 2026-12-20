@@ -308,9 +308,10 @@ flowchart LR
 ```
 
 - **Native libraries.** `expo.useLegacyPackaging` packs the `.so` files compressed (33 MB to 12 MB here). Android then
-  extracts them at install, so the installed app takes about 12 MB more on disk. Only the `preview` profile sets it,
-  through `ORG_GRADLE_PROJECT_expo.useLegacyPackaging`: Play compresses downloads itself, and uncompressed libraries
-  install smaller and update with smaller patches, which is why AGP packs them uncompressed by default.
+  extracts them at install, so the installed app takes about 12 MB more on disk. The `preview` profile set it until
+  1.1 (`ORG_GRADLE_PROJECT_expo.useLegacyPackaging`), for a smaller download. It no longer does: people judge the app
+  by what it takes on the phone, so the GitHub APK now packs the libraries uncompressed as AGP and Play do (about
+  60 MB to download, about 13 MB less installed).
 - **Not done.** `enableBundleCompression` would compress the Hermes bundle, but Hermes then reads it into memory
   instead of mapping it, which slows startup. Expo's experimental tree shaking (`EXPO_UNSTABLE_TREE_SHAKING`) made the
   bundle smaller than before the lucide plugin but larger than after it. Leaving x86 out of the store AAB changes
