@@ -236,6 +236,7 @@
     "spokenText": "Coach: {{text}} Bu aktivite hakkında soru sor.",
     "spokenAnalyzing": "Coach bu aktiviteyi analiz ediyor. Sohbeti açmak için dokunun.",
     "expand": "Bu aktivite analizini genişlet.",
+    "collapse": "Bu aktivite analizini daralt.",
     "napQuestion": "{{day}} tarihinde {{time}} saatinde başlayan şekerlememi analiz et."
   }
 }
