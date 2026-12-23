@@ -121,7 +121,7 @@ Every "i" opens the web's centred card over a strong dim (`InfoDialog`), a React
 
 ## Gestures: scrubbing a chart
 
-The web shows a tooltip on hover. A phone has no hover, so `ScrubLayer` puts a gesture-handler pan (horizontal drag only, so a vertical swipe still scrolls the page) and a tap over the plot; the touched x becomes a cursor and a tooltip card. Tapping the pinned point again clears it.
+The web shows a tooltip on hover. A phone has no hover, so `ScrubLayer` puts a gesture-handler pan (horizontal drag only, so a vertical swipe still scrolls the page) and a tap over the plot; the touched x becomes a cursor and a tooltip card. Tapping the pinned point again clears it. The intraday heart-rate chart is the exception: a horizontal drag there selects a time range and zooms into it on release, so scrubbing moves to hold-then-drag (`activateAfterLongPress`, as in `ExplorerChart`); tap still pins, double-tap or the range chip resets the zoom.
 
 ## No `tailwind-merge`, no `class-variance-authority`
 

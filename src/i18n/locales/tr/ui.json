@@ -238,7 +238,8 @@
     "emptyDay": "Bu gün için kalp atış hızı verisi yok.",
     "nightSummary": "{{start}} ile {{end}} arasında uyku sırasında kalp atış hızı: en düşük {{low}}, ortalama {{average}}, en yüksek {{high}} atım/dakika.",
     "emptyNight": "Bu gece için kalp atış hızı verisi yok.",
-    "low": "En düşük {{value}}"
+    "low": "En düşük {{value}}",
+    "resetZoom": "Yakınlaştırmayı sıfırla"
   },
   "hypnogram": {
     "awake": "Uyanık",

@@ -238,7 +238,8 @@
     "emptyDay": "No heart-rate data for this day.",
     "nightSummary": "Heart rate during sleep from {{start}} to {{end}}: low {{low}}, average {{average}}, high {{high}} beats per minute.",
     "emptyNight": "No heart-rate data for this night.",
-    "low": "Low {{value}}"
+    "low": "Low {{value}}",
+    "resetZoom": "Reset zoom"
   },
   "hypnogram": {
     "awake": "Awake",

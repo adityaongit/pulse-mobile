@@ -219,7 +219,7 @@
     "noneDay": "No readings on this day",
     "dayAverage": "Day average",
     "chartInfoTitle": "Daily heart rate",
-    "chartInfoBody": "Heartbeats per minute across the selected day. Gaps mean no heart rate reading was available.",
+    "chartInfoBody": "Heartbeats per minute across the selected day. Gaps mean no heart rate reading was available. Drag across the chart to zoom into a time range; hold and drag to scrub; double-tap to reset.",
     "zonesEmptyToday": "No heart-rate zones yet today.",
     "zonesEmptyDay": "No heart-rate zones on this day.",
     "rangeSpoken": "{{low}} to {{high}}",

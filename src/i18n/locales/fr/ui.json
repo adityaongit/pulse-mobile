@@ -242,7 +242,8 @@
     "emptyDay": "Aucune donnée de fréquence cardiaque pour ce jour.",
     "nightSummary": "Fréquence cardiaque pendant le sommeil de {{start}} à {{end}} : min. {{low}}, moyenne {{average}}, max. {{high}} battements par minute.",
     "emptyNight": "Aucune donnée de fréquence cardiaque pour cette nuit.",
-    "low": "Min. {{value}}"
+    "low": "Min. {{value}}",
+    "resetZoom": "Réinitialiser le zoom"
   },
   "hypnogram": {
     "awake": "Éveil",
