@@ -48,7 +48,6 @@ export function RecoveryScreen() {
   return (
     <DetailShell
       title={t("title")}
-      bodySkeleton={<WeeklySkeleton />}
       info={RECOVERY_INFO}
       dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
       notch
@@ -87,7 +86,6 @@ function RecoverySkeleton() {
       labels={(["hrv", "rhr", "resp", "sleep"] as const).map((k) => i18n.t(`metrics:label.${k}`))}
       legend={t("legendSkeleton")}
       footer={<WeeklySkeleton />}
-      bodySkeleton={<WeeklySkeleton />}
     />
   )
 }

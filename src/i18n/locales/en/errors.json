@@ -134,5 +134,11 @@
     "signalStrong": "Strong",
     "signalGood": "Good",
     "signalWeak": "Weak"
+  },
+  "backup": {
+    "exportFailed": "Could not make the backup. Try again.",
+    "readFailed": "Could not read that file.",
+    "notBackup": "That file is not a Pulse backup.",
+    "restoreFailed": "The restore stopped partway. Try again with the same file."
   }
 }

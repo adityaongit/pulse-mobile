@@ -99,6 +99,15 @@ On the web `body` sets `text-foreground` and everything inherits it. In React Na
 
 `src/ui/providers.tsx` wraps the app once. `GestureHandlerRootView` is required for any gesture (chart scrubbing); `SafeAreaProvider` gives headers the notch and home-indicator insets; `ShellCalendarProvider` carries today's date. Sheets need no provider any more: they are pages (see "Task sheets are pages", below), and `@gorhom/bottom-sheet` is no longer used.
 
+## `Text` reads its classes once
+
+A screen renders 100 to 300 `Text`s, and every one read its font classes on every render (a split and a regular
+expression per class), subscribed to the window's size for the type scale, flattened its style and wrapped its children
+in two context providers. `src/ui/Text.tsx` now keeps what a class string asks for in a map keyed by the string and the
+inherited face, takes the type scale from one provider at the root (`TypeScaleProvider`), passes the style through
+untouched when there is nothing to scale (a window 402 dp or wider), and adds a provider only around children that
+can hold a nested `Text`.
+
 ## The tab bar: Pulse's own glass bar
 
 `app/(tabs)/_layout.tsx` uses Expo Router's `<Tabs>` with a custom `tabBar`: Pulse's floating glass bar from the web (`src/ui/shells/TabBar.tsx`), with the round check-in action beside it, identical on iOS and Android. Native tabs (the system bar: Liquid Glass on iOS 26, Material 3 on Android) were tried and dropped on 2026-10-11: the owner wants every screen to look as the Pulse PWA does. `<Tabs>` still gives the native behaviour that matters: each tab's screen stays alive, and the parentheses make `(tabs)` a route group (no URL segment, so Home stays `/`). Detail screens live outside the group, in the root `Stack`, so they cover the bar.
@@ -299,9 +308,10 @@ flowchart LR
 ```
 
 - **Native libraries.** `expo.useLegacyPackaging` packs the `.so` files compressed (33 MB to 12 MB here). Android then
-  extracts them at install, so the installed app takes about 12 MB more on disk. Only the `preview` profile sets it,
-  through `ORG_GRADLE_PROJECT_expo.useLegacyPackaging`: Play compresses downloads itself, and uncompressed libraries
-  install smaller and update with smaller patches, which is why AGP packs them uncompressed by default.
+  extracts them at install, so the installed app takes about 12 MB more on disk. The `preview` profile set it until
+  1.1 (`ORG_GRADLE_PROJECT_expo.useLegacyPackaging`), for a smaller download. It no longer does: people judge the app
+  by what it takes on the phone, so the GitHub APK now packs the libraries uncompressed as AGP and Play do (about
+  60 MB to download, about 13 MB less installed).
 - **Not done.** `enableBundleCompression` would compress the Hermes bundle, but Hermes then reads it into memory
   instead of mapping it, which slows startup. Expo's experimental tree shaking (`EXPO_UNSTABLE_TREE_SHAKING`) made the
   bundle smaller than before the lucide plugin but larger than after it. Leaving x86 out of the store AAB changes
@@ -323,9 +333,10 @@ opaque token background.
 The tabs fade through instead of cross-fading (`sceneStyleInterpolator` in `app/(tabs)/_layout.tsx`, native driver):
 opacity is 0 for any progress past ±0.5, so the old tab is gone by half way and the new one fades in over the second
 half. The interpolator sees only the progress, not which tab is leaving, so the split is symmetric; the decelerating
-ease makes the fade-out short and the fade-in long.
-Screen queries wait for the native opening `transitionEnd` event, instead of a guessed timeout, and hidden screens
-wait until focused to reload. Sync progress has its own signal, so its 4-second poll updates status instead of
+ease makes the fade-out short and the fade-in long. It takes 120 ms. At 300 ms the new tab was still fading in long
+after the tap, which read as a slow app however smooth the frames were; an instant swap read as abrupt.
+A screen's query no longer waits for the opening transition to end: its result shows the moment the read lands
+("Screens open from memory"). Hidden screens wait until focused to reload. Sync progress has its own signal, so its 4-second poll updates status instead of
 rerunning every screen query. Development logs measure transition duration, JS callback gaps and query load time;
 `dumpsys gfxinfo` measures native frame deadlines. JS callback gaps alone do not measure native animation frames.
 
@@ -355,12 +366,27 @@ its last result in the first frame, with no skeleton, and refreshes it in the ba
 the result is a minute old. TanStack Query is the library version of this cache, if the app ever needs retries,
 mutations or persistence.
 
-Home preloads the data of what is one tap away once it is in view and its transition has ended (`preloadWhenIdle`):
-the dials' screens, the other tabs and the date pill's neighbouring days. One item per `requestIdleCallback`, so a tap
-or a scroll never queues behind it. Stepping through days loads only Home's neighbours, not the dials' pages.
+A screen opened for the first time has no result in memory, so its read starts before the screen exists. A link
+loads its destination's data when the finger goes down (`Press` with `href` calls `warm`, and `push` calls it again for
+links that are not a `Press`), a tap's length before the screen is pushed. A read takes 2 to 22 ms in Node on the demo seed and measured 70 to
+220 ms on the owner's phone on a new data version, so the head start covers the short ones and shortens the rest; the
+screens Home and Health preload (below) are in memory whatever the read costs.
+`src/screens/routes.ts` is the table from a path to the reads behind it; each screen exports its query and key, so the
+table and the screen cannot drift apart. The skeleton is what shows only when a read is slow (a first import, a
+rescore), and the result replaces it as soon as it lands, during the transition if it lands then.
 
-Pages are not prerendered. Home used to render the dials' pages hidden (`router.prefetch`), so a push only slid in a
-page that was already built. Back pops that page, though, and Home built it again a moment later: two main-thread
+While a screen sits idle it loads what is one tap away (`whenIdle`: one task per `requestIdleCallback`, the next only
+after the last has finished, so a tap or a scroll never queues behind it). Home loads the dials' screens, the other tabs
+and the date pill's neighbouring days; stepping through days loads only Home's neighbours. The Health tab loads its
+cards' screens (`useWarmLinks`).
+
+The other tabs are also built while Home is idle, once per app session, each after its data is in memory
+(`router.prefetch`). The first tap on a tab then shows a screen that exists instead of building it under the finger. A
+preloaded tab renders its header and leaves the body to a React transition (`useBodyShown` in the shells), which
+renders in slices with taps in between, and the tab navigator keeps it out of the freeze until it is first shown.
+
+Stack pages are not prerendered. Home used to render the dials' pages hidden (`router.prefetch`), so a push only slid
+in a page that was already built. Back pops that page, though, and Home built it again a moment later: two main-thread
 frames of 60 to 90 ms (Fabric creating and measuring the page's views) after every Back from Strain or Sleep. A trace of
 12 pushes on the phone, with and without prerendering:
 
@@ -369,24 +395,27 @@ frames of 60 to 90 ms (Fabric creating and measuring the page's views) after eve
 | Prerendered pages | 13 | 93 ms | 73 ms (first round), then under 16 ms |
 | Data only | 2 | 21 ms | under 16 ms |
 
-Without prerendering, the page's body mounts after the transition ends (`useScreen` waits for the transition), in frames of
-17 to 50 ms while nothing moves.
+A tab is never popped, so building it ahead costs once.
 
-A screen that mounts out of view renders its header and leaves the body to a React transition (`useBodyShown`
-in the shells), which renders in slices with taps in between.
-
-A cold push renders the top of the page first, because the native transition starts only after that render: `DetailShell`
-shows a card-shaped skeleton below the fold during the transition and fades the page in after.
+A push renders what the first screen shows in its first frame, because the native transition starts only after that
+render: `DetailShell` draws the hero, the summary, the insight and the primary section, all real. The sections after
+them are below the fold and mount when the transition ends, with no skeleton in their place and no fade: nobody sees
+that part of the page during the move. A page whose first part does not reach the foot of the screen mounts the rest at
+once. Before, the shell drew a skeleton of the body on every push and faded the real one in after, so the app looked
+as if it were loading although the data was in memory.
 
 ```mermaid
 flowchart LR
-  Settled[Home settled] --> Idle[Idle moment]
-  Idle --> Data[Load one screen's data]
-  Data --> Idle
-  Tap --> Push[push: render the top of the page]
-  Push --> Slide[Native fade and rise]
-  Slide --> Body[Body from the cached data]
-  Sync[Sync or log] --> Changed[dataChanged]
+  Idle[Screen idle] --> Near[Load what is one tap away]
+  Near --> Tabs[Build the other tabs, once]
+  Down[Finger down on a link] --> Warm[warm: start the destination's reads]
+  Warm --> Mem[(Results in memory)]
+  Near --> Mem
+  Up[Tap ends] --> Push[push: render the first screenful from memory]
+  Mem --> Push
+  Push --> Move[Native fade and rise]
+  Move --> Rest[Mount the sections below the fold]
+  Write[Sync or log wrote something] --> Changed[dataChanged]
   Changed --> Refresh[Refresh in background, keep showing the last result]
 ```
 
@@ -394,12 +423,25 @@ flowchart LR
 
 halo's rule (`src/state/app.ts`): boot shows the last scores at once and starts a run in the background, and coming back to the foreground after a minute away runs again, because Health Connect gets new data while the app sleeps (it was 10 minutes, which left Pulse and its widget a sync behind until a pull, #74). A run is serialised: a second call joins the one in flight. Pulling any tab root or detail page down runs Sync now through `ShellSync.syncNow`. The background task (WorkManager) shares the run body, `src/background/runSync.ts`, guarded by its lock. When the task runs in the app's runtime, `onTaskRun` lets the app read the new sync time and bump the data version, so the screens' memoised reads (`src/data/memo.ts`) do not outlive it.
 
+A run that stored nothing does not reload the screens. Most foreground returns are like that: Health Connect has no
+changes, and the pipeline finds no day to rescore. `runSync` reports it (`quiet`: no rows imported, and `runPipeline`
+wrote no score, series, activity cost or report), and the app then keeps the data version, so every screen keeps its
+result and the whole-table reads stay memoised. Time has still passed, so the run moves a second signal, the app
+clock (`useAppClock`): a screen in view reads again only if its result is over a minute old, from the memoised tables.
+Before, each return rebuilt Home and whatever was open, which was
+most of the "the app is busy when I open it" feeling. The widgets still republish (they show the last sync time), and
+the first run of a new local day always reloads, because "today" moved. So does a run that follows the background
+task's in another runtime: that run already took the changes, so this one finds nothing, yet the screens have not seen
+its rows (`seenSyncTs`: the store's last sync time is not the one the app last read).
+
 ```mermaid
 flowchart LR
   Boot[App opens] --> Run[runSync: import, then score]
-  Front[Back in front after 10 min] --> Run
+  Front[Back in front after a minute] --> Run
   Pull[Pull down on a page] --> Run
-  Run --> Bump[dataChanged: screens reload]
+  Run --> Wrote{Stored anything, or a new day?}
+  Wrote -->|yes| Bump[dataChanged: screens reload]
+  Wrote -->|no| Keep[Screens keep their results]
 ```
 ## Android refresh rate
 
@@ -1021,3 +1063,14 @@ The coach remembers facts by extracting them from the turn's newest user message
 ## Opening SQLite during a background sync
 
 The foreground and background stores each set `busy_timeout` before accessing the database. The store records its schema version in `PRAGMA user_version` in the same transaction as the migrations. Once that transaction commits, the next launch can read the current WAL database while a background writer is active. Bump `SCHEMA_VERSION` when changing the schema or migrations.
+
+## The launch screen in the app's theme
+
+Android draws the launch screen from the activity's theme before any JavaScript runs, so expo-splash-screen's
+`backgroundColor` and `dark.backgroundColor` can only follow the system's light or dark. AMOLED black, and a fixed light or
+dark choice, opened on the system's colour. Android 13 lets an app pick its splash theme for the next start
+(`SplashScreen.setSplashScreenTheme`), and the system keeps the choice. `plugins/withSplashThemes.js` adds three
+styles with a fixed ground (light, dark, black) under expo-splash-screen's `Theme.App.SplashScreen`, plus a keep file so
+release resource shrinking does not drop them. `modules/pulse-splash` picks one whenever `applyTheme` runs.
+`src/screens/Opening.tsx` draws the same ground, so the hand-over shows no change. Below Android 13, the splash follows
+the system as before.

@@ -1,0 +1,14 @@
+{
+  "costUnit": "Recovery-százalékpont",
+  "costBaselineRest": "átlagos Recovery azokon a napokon, amikor sem aznap, sem az előtte lévő 7 napban nem volt edzés",
+  "costBaselineAll": "átlagos Recovery az összes napon (túl kevés pihenőnap)",
+  "strainScale": "százalék, 0-100 (nagyon nagy napon 100 felett)",
+  "facts": {
+    "unknown": "ismeretlen",
+    "activity": "Tevékenység: {{name}}, {{minutes}} perc.",
+    "strain": "Strain: {{value}} ({{name}} esetén szokásos: {{usual}}).",
+    "stat": "{{label}}: {{value}} (szokásos: {{usual}}).",
+    "steps": "Lépések: {{value}} (szokásos: {{usual}}).",
+    "zone": "{{label}}: {{minutes}} perc."
+  }
+}

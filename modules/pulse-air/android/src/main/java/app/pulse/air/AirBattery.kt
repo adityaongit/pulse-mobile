@@ -29,6 +29,7 @@ import com.fitbit.goldengate.bindings.node.NodeKey
 import com.fitbit.goldengate.bindings.stack.DtlsSocketNetifGattlink
 import com.fitbit.goldengate.bindings.stack.Stack
 import com.fitbit.goldengate.bindings.stack.StackEvent
+import io.reactivex.Single
 import io.reactivex.disposables.CompositeDisposable
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -38,7 +39,7 @@ class AirError(val code: String, message: String) : Exception(message)
 
 /**
  * Reads the Fitbit Air's battery: connect to the bonded Air, subscribe to its tracker channel, wait for Google
- * Health's traffic to go quiet, open a Golden Gate DTLS session with the band's public bootstrap key, GET `/md/606`,
+ * Health's traffic to go quiet, open a Golden Gate DTLS session with the band's public bootstrap key, GET its battery,
  * then hand the channel back to Google Health and disconnect. One read at a time; everything runs on the main looper.
  *
  * Any secure session leaves Google Health's Alarms and band settings unable to sync for about a minute (AirBuzz 0.9.11),
@@ -234,9 +235,21 @@ internal class AirBattery(private val context: Context) {
     startSession(g)
   }
 
+  /**
+   * The band's firmware 67.20001.254.14 (December 2026) answers 4.01 to `/md/606` and gives the same fields at
+   * `/device/info`. A band that refuses the new path is asked at the old one, in the same session.
+   */
   private fun requestBattery(coap: CoapEndpoint) {
-    val request = OutgoingRequestBuilder("/md/606", Method.GET).expectSuccess(false).forceNonBlockwise(true).maxResendCount(0).build()
-    disposables.add(coap.responseFor(request).timeout(5, TimeUnit.SECONDS).flatMap { response ->
+    val battery = batteryAt(coap, "/device/info")
+      .onErrorResumeNext { e: Throwable -> if (e is AirError) batteryAt(coap, "/md/606") else Single.error(e) }
+    disposables.add(battery.subscribe({ value -> handler.post { if (endpoint === coap) finish(Result.success(value)) } }, { e ->
+      handler.post { if (endpoint === coap) fail((e as? AirError)?.code ?: "BATTERY_READ_FAILED", "Could not read the battery.") }
+    }))
+  }
+
+  private fun batteryAt(coap: CoapEndpoint, path: String): Single<Map<String, Any>> {
+    val request = OutgoingRequestBuilder(path, Method.GET).expectSuccess(false).forceNonBlockwise(true).maxResendCount(0).build()
+    return coap.responseFor(request).timeout(5, TimeUnit.SECONDS).flatMap { response ->
       response.body.asData().map { bytes ->
         if (response.responseCode.responseClass.toInt() != 2) throw AirError("BATTERY_REJECTED", "The Fitbit Air refused the battery read.")
         val fields = AirBatteryDecoder.decode(bytes)
@@ -248,9 +261,7 @@ internal class AirBattery(private val context: Context) {
           fields["rawVoltage"]?.let { put("millivolts", it) }
         }
       }
-    }.subscribe({ value -> handler.post { if (endpoint === coap) finish(Result.success(value)) } }, { e ->
-      handler.post { if (endpoint === coap) fail((e as? AirError)?.code ?: "BATTERY_READ_FAILED", "Could not read the battery.") }
-    }))
+    }
   }
 
   @Suppress("DEPRECATION")

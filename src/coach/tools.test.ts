@@ -11,7 +11,7 @@ import type { QueryCtx } from "@/queries/ctx";
 import { coachInstructions } from "./instructions";
 import { coachSuggestions } from "./suggestions";
 import { defaultTexts } from "./texts";
-import { coachTools, sleepDigest, trendDigest } from "./tools";
+import { coachTools, dayLogs, sleepDigest, trendDigest } from "./tools";
 
 const TZ = "Asia/Kolkata";
 const TODAY = "2026-10-02";
@@ -237,5 +237,23 @@ describe("coach nutrition", () => {
     expect(defaultTexts("tool.get_day")).toMatch(/nutrition|food|calorie/i);
     expect(defaultTexts("tool.get_trend.metric")).toMatch(/protein|calories_in/);
     expect(coachInstructions(ctx)).toMatch(/nutrition|food|calorie/i);
+  });
+});
+
+describe("the day's logs (#151)", () => {
+  it("gives moods and symptoms, and the period covering the day only on a female profile", async () => {
+    const store = new MemoryStore();
+    const row = (id: string, type: string, day: string, data: unknown): LoggedEntryRow => ({ id, type, ts: Date.parse(`${day}T09:00:00+05:30`) / 1000, day, data, createdAt: 0, source: "pulse" });
+    await store.addLoggedEntries([
+      row("m", "moods", TODAY, { moods: ["CALM", "FATIGUED"], valence: "PLEASANT" }),
+      row("s", "symptoms", TODAY, { symptoms: ["HEADACHE"] }),
+      row("p", "menstrual-period", "2026-09-29", { start: "2026-09-29", end: "2026-10-03", flow: "MEDIUM" }),
+      row("old", "moods", "2026-10-01", { moods: ["SAD"], valence: "UNPLEASANT" }),
+    ]);
+    const male = await dayLogs(await ctxFor(store), TODAY);
+    expect(male).toEqual({ moods: [{ valence: "PLEASANT", moods: ["CALM", "FATIGUED"] }], symptoms: ["HEADACHE"] });
+    const female = await dayLogs({ ...(await ctxFor(store)), profile: { ...PROFILE, sex: "female" } }, TODAY);
+    expect(female.period).toEqual({ flow: "MEDIUM", start: "2026-09-29", end: "2026-10-03" });
+    expect(female.ovulationTests).toEqual([]);
   });
 });

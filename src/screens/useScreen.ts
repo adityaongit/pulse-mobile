@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { i18n } from "@/i18n/config";
 import type { QueryCtx } from "@/queries/ctx";
-import { dataChanged, dataVersion, queryCtx, useDataVersion } from "@/state/app";
+import { dataChanged, dataVersion, queryCtx, useAppClock, useDataVersion } from "@/state/app";
 import { useScreenReady } from "../ui/shells/useScreenReady";
 import { keepEqual } from "./keepEqual";
 
@@ -13,7 +13,9 @@ const ctxOf = async (): Promise<QueryCtx> => queryCtx();
 /**
  * Screen results kept in memory, keyed by the screen's key (`[id, ...params]`). A screen opened again renders its last
  * result in the first frame, with no skeleton, and refreshes it in the background when the data changed (`dataChanged`)
- * or the result is older than FRESH_MS (clock-relative values like "today" and "11m ago").
+ * or the result is older than FRESH_MS (clock-relative values like "today" and "11m ago"). A screen opened for the
+ * first time has usually been loaded by the tap that opens it (`warmHref`, src/screens/routes.ts); its skeleton is what
+ * shows when that read is still running, and the result replaces it the moment it lands.
  */
 type Entry = { data: unknown; version: number; at: number; /** The language its text was written in: a result in another language is never shown. */ lng: string };
 const cache = new Map<string, Entry>();
@@ -69,15 +71,15 @@ export function prefetch<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKey
 /** A screen one tap away: its query and key. */
 export type Preload = { query: (ctx: QueryCtx) => Promise<unknown>; key: ScreenKey };
 
-/** Loads each item's data, one item per idle moment of the JS thread, so a tap or a scroll never waits on them. Returns a cancel. */
-export function preloadWhenIdle(items: Preload[]): () => void {
+/** Runs each task in its own idle moment of the JS thread, the next once the last has settled, so a tap or a scroll never waits on them. Returns a cancel. */
+export function whenIdle(tasks: (() => unknown)[]): () => void {
   let cancelled = false;
   let idle: number | undefined;
   const next = (i: number) => {
-    if (cancelled || i >= items.length) return;
+    if (cancelled || i >= tasks.length) return;
     idle = requestIdleCallback(() => {
-      const { query, key } = items[i];
-      prefetch(query, key)
+      Promise.resolve()
+        .then(tasks[i])
         .catch(() => {})
         .finally(() => next(i + 1));
     });
@@ -94,16 +96,17 @@ export type ScreenKey = readonly [string, ...unknown[]];
 
 export type ScreenState<T> = { data?: T; error?: Error; loading: boolean; reload: () => void };
 
-/** `eager`: show the result as soon as it is read, without waiting for the opening transition to end (a small read on a light page). */
-export function useScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKey, opts?: { eager?: boolean }): ScreenState<T> {
+/**
+ * A screen's result: the one in memory in its first frame, else as soon as the read lands. It used to wait for the
+ * opening transition to end, which kept the skeleton up for the whole transition on every first open although the read
+ * had long finished.
+ */
+export function useScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKey): ScreenState<T> {
   const k = cacheKey(key);
   const ready = useScreenReady();
   const v = useDataVersion(ready);
+  const clock = useAppClock(ready);
   const entry = useSyncExternalStore(subscribeCache, () => cache.get(k));
-  // A result in memory when the screen mounted shows at once; a cold one waits for the opening transition to end, so
-  // the first render of the page does not land mid-slide. Once shown, results keep showing (a blurred screen too).
-  const [settled, setSettled] = useState(() => !!opts?.eager || cache.has(k));
-  if (!settled && ready && entry) setSettled(true);
   const [tick, setTick] = useState(0);
   const [error, setError] = useState<{ k: string; error: Error }>();
   const reload = useCallback(() => {
@@ -119,10 +122,11 @@ export function useScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKe
     return () => {
       live = false;
     };
-    // Inline queries change identity each render; their dependencies are in the key. `ready` re-checks on focus.
+    // Inline queries change identity each render; their dependencies are in the key. `ready` re-checks on focus, and
+    // `clock` after a sync that stored nothing: only a result past its age limit reads again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [k, v, ready, tick]);
+  }, [k, v, clock, ready, tick]);
 
-  const shown = sameLanguage(entry) && settled ? (entry.data as T) : undefined;
+  const shown = sameLanguage(entry) ? (entry.data as T) : undefined;
   return { data: shown, error: error?.k === k ? error.error : undefined, loading: !fresh(entry), reload };
 }

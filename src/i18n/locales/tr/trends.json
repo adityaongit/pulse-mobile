@@ -428,5 +428,8 @@
     "lowest": "En düşük",
     "daysWithData": "Verisi olan günler",
     "ofTotal": "{{total}} üzerinden"
-  }
+  },
+  "records": "Kişisel rekorlar",
+  "recordHigh": "En yüksek",
+  "recordLow": "En düşük"
 }

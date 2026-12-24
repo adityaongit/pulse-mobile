@@ -33,6 +33,8 @@
     "zone13": "Atividade moderada",
     "zone45": "Atividade intensa",
     "strength": "Treinos de força",
+    "runs": "Corridas",
+    "workouts": "Treinos",
     "steps": "Passos diários",
     "consistency": "Sleep Consistency",
     "sleepNeed": "Sleep Need atingido"
@@ -41,6 +43,8 @@
     "zone13": "Moderada",
     "zone45": "Intensa",
     "strength": "Força",
+    "runs": "Corridas",
+    "workouts": "Treinos",
     "steps": "Passos",
     "consistency": "Consistência",
     "sleepNeed": "Sleep Need"
@@ -49,6 +53,8 @@
     "zone13": "Zonas 1-3, de uma caminhada rápida para cima",
     "zone45": "Zonas 4-5",
     "strength": "Força, pesos, HIIT ou calistenia",
+    "runs": "Corridas gravadas ou importadas",
+    "workouts": "De qualquer tipo, gravados ou importados",
     "steps": "Média por dia",
     "consistency": "Suas últimas 7 noites",
     "sleepNeed": "Noites em que você dormiu o seu Sleep Need"
@@ -57,6 +63,8 @@
     "zone13": "min",
     "zone45": "min",
     "strength": "treinos",
+    "runs": "treinos",
+    "workouts": "treinos",
     "steps": "passos",
     "consistency": "%",
     "sleepNeed": "noites"
@@ -65,6 +73,8 @@
     "zone13": "OMS: 150-300 minutos por semana. Zonas 1-3, a partir de 50% da sua frequência cardíaca máxima, uma caminhada rápida.",
     "zone45": "OMS: 75-150 minutos por semana, ou misture com minutos moderados.",
     "strength": "Treinos de força, pesos, HIIT ou calistenia. OMS: 2 ou mais dias por semana.",
+    "runs": "Corridas que você grava ou importa. As mais curtas, como alguns minutos detectados, não contam.",
+    "workouts": "Treinos de qualquer tipo que você grava ou importa. Os mais curtos não contam.",
     "steps": "Sua média diária na semana. O benefício se estabiliza em torno de 8.000 a 10.000 passos por dia (Paluch 2022).",
     "consistency": "Sua Sleep Consistency nas últimas 7 noites. 80% ou mais é o ideal.",
     "sleepNeed": "Noites em que você dorme o Sleep Need que o Pulse define para aquela noite."
@@ -138,7 +148,9 @@
     "whyTitle": "Por que estas",
     "whyBody": "Estes são os hábitos que o Pulse Age pontua. Os padrões seguem os 150 minutos moderados ou 75 intensos da OMS e dois dias de força por semana, cerca de 8.000 passos por dia e um horário de sono regular. Um traço na barra marca onde um ritmo constante estaria até agora.",
     "editTargets": "Editar metas",
-    "pulseAge": "Pulse Age"
+    "pulseAge": "Pulse Age",
+    "minSession": "Sessão mais curta que conta",
+    "minSessionHint": "Para corridas e treinos. Uma mais curta, como alguns minutos detectados, não conta."
   },
   "card": {
     "titleToday": "Metas de hoje",

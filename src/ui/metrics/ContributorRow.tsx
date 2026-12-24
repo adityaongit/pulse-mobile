@@ -13,7 +13,6 @@ import { SkeletonText } from "../Skeleton";
 import { Text } from "../Text";
 import { useTheme } from "../theme";
 import { CAPTION, LABEL, ValueUnit } from "./primitives";
-import { push } from "../navigate";
 import { Press } from "../Press";
 import { BAR_CORNERS } from "@/ui/radius";
 
@@ -115,7 +114,7 @@ function RecoveryRow({ p, value, meta }: { p: Extract<ContributorRowProps, { var
   );
   if (p.href)
     return (
-      <Press activeBg="bg-accent" accessibilityRole="link" accessibilityLabel={sentence} onPress={() => p.href && push(p.href)} className={cn("rounded-lg py-3", p.className)}>
+      <Press activeBg="bg-accent" accessibilityRole="link" accessibilityLabel={sentence} href={p.href} className={cn("rounded-lg py-3", p.className)}>
         {body}
       </Press>
     );

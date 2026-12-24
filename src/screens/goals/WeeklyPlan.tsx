@@ -5,7 +5,8 @@
 // grey dots, the last 8 weeks, what the habit is worth on Pulse Age), each a link to its screen.
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { CalendarCheck, Dumbbell, Flame, Footprints, HeartPulse, Moon, type LucideIcon } from "lucide-react-native";
+import { Activity, CalendarCheck, Dumbbell, Flame, Footprints, HeartPulse, Moon, type LucideIcon } from "lucide-react-native";
+import { ACTIVITY_ICON } from "@/ui/icons";
 import { i18n } from "@/i18n/config";
 import { DAY, formatDay, rangeLabel } from "@/lib/format";
 import { getWeeklyPlan, PLAN_KEYS, type PlanKey, type PlanRow, type WeeklyPlanVM } from "@/queries/weeklyPlan";
@@ -30,7 +31,7 @@ import { GOALS_SETTINGS } from "./Goals";
 import { ASIDE, BarLine, GoalRowShell, planColor } from "./parts";
 import { PLAN_STATUS, planCaption, planTargetText, planValueText } from "./weeklyPlanView";
 
-export const PLAN_ICON: Record<PlanKey, LucideIcon> = { zone13: HeartPulse, zone45: Flame, strength: Dumbbell, steps: Footprints, consistency: CalendarCheck, sleepNeed: Moon };
+export const PLAN_ICON: Record<PlanKey, LucideIcon> = { zone13: HeartPulse, zone45: Flame, strength: Dumbbell, runs: ACTIVITY_ICON.run, workouts: Activity, steps: Footprints, consistency: CalendarCheck, sleepNeed: Moon };
 
 const titleOf = (vm: { isCurrentWeek: boolean; monday: string }) => (vm.isCurrentWeek ? i18n.t("goals:plan.thisWeek") : i18n.t("goals:plan.weekOf", { date: formatDay(vm.monday, DAY.monthDay) }));
 const cardTitleOf = (vm: { isCurrentWeek: boolean; monday: string }) => (vm.isCurrentWeek ? i18n.t("goals:plan.cardThisWeek") : i18n.t("goals:plan.cardWeekOf", { date: formatDay(vm.monday, DAY.monthDay) }));

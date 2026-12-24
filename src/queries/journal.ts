@@ -8,6 +8,7 @@ import type { JournalEntry } from "@/data/types";
 import type { JournalTagEdit, JournalTagRow, Store } from "@/data/store";
 import { addDays } from "@/lib/time";
 import type { JournalImpactRow } from "@/pipeline/types";
+import { journalWithMood, MOOD_TAG } from "@/pipeline/mood";
 import { finite, loadDays, meanSd, type QueryCtx, todayOf } from "./common";
 import type { BehavioursVM, ImpactMetricKey, JournalInsightsVM, JournalTag, JournalVM } from "./types";
 
@@ -148,8 +149,8 @@ export async function getBehaviours(ctx: QueryCtx): Promise<BehavioursVM> {
 const byteOrder = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Entries with from <= day <= to, by day then tag. */
-async function entriesBetween(ctx: QueryCtx, from: string, to: string): Promise<JournalEntry[]> {
-  return (await ctx.store.allJournal()).filter((e) => e.day >= from && e.day <= to).sort((a, b) => byteOrder(a.day, b.day) || byteOrder(a.tag, b.tag));
+async function entriesBetween(ctx: QueryCtx, from: string, to: string, mood = false): Promise<JournalEntry[]> {
+  return (await (mood ? journalWithMood(ctx.store) : ctx.store.allJournal())).filter((e) => e.day >= from && e.day <= to).sort((a, b) => byteOrder(a.day, b.day) || byteOrder(a.tag, b.tag));
 }
 
 /**
@@ -221,8 +222,8 @@ export async function getJournalInsights(metric: ImpactMetricKey = "recovery", c
   const impact = await latestImpact(ctx);
   if (!impact) return { metric, unit, items: [], needsMore: [] };
   const from = addDays(impact.asOf, -90);
-  const [tags, entries, rows] = await Promise.all([tagsOf(ctx), entriesBetween(ctx, from, addDays(impact.asOf, -1)), loadDays(ctx, addDays(from, 1), impact.asOf)]);
-  const label = new Map(tags.map((t) => [t.tag, t.label]));
+  const [tags, entries, rows] = await Promise.all([tagsOf(ctx), entriesBetween(ctx, from, addDays(impact.asOf, -1), true), loadDays(ctx, addDays(from, 1), impact.asOf)]);
+  const label = new Map([...tags.map((t) => [t.tag, t.label] as const), [MOOD_TAG, i18n.t("journal:moodPleasant")] as const]);
   const outcome = (day: string) => {
     const r = rows.get(day);
     return key === "recovery" ? r?.recovery?.value : key === "hrvZ" ? r?.recovery?.hrvZ : r?.sleep?.performance;

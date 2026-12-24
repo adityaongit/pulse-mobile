@@ -102,21 +102,22 @@ export async function runPipeline(
   store: Store,
   profile: Profile,
   opts: { today?: string; onProgress?: Progress } = {},
-): Promise<{ days: number; stage1Reran: number }> {
+): Promise<{ days: number; stage1Reran: number; /** Whether the run stored anything the screens read. */ changed: boolean }> {
   const t0 = Date.now();
   const today = opts.today ?? localDay(Math.floor(Date.now() / 1000), profile.timeZone);
   const po = await pipelineOptions(store, profile, today);
   const data = await load(store, po);
   if (!data) {
     Object.assign(lastRun, { stage1Days: [], stage2From: "", ms: Date.now() - t0, stage1Ms: 0, stage2Ms: 0 });
-    return { days: 0, stage1Reran: 0 };
+    return { days: 0, stage1Reran: 0, changed: false };
   }
   const dirty = await store.takeIntradayDirty();
   const t1 = Date.now();
   lastRun.stage1Days = await stage1(store, data, dirty, po, opts.onProgress);
   const t2 = Date.now();
-  lastRun.stage2From = await stage2(store, data, po, opts.onProgress, lastRun.stage1Days);
+  const second = await stage2(store, data, po, opts.onProgress, lastRun.stage1Days);
+  lastRun.stage2From = second.from;
   const t3 = Date.now();
   Object.assign(lastRun, { stage1Ms: t2 - t1, stage2Ms: t3 - t2, ms: t3 - t0 });
-  return { days: data.days.length, stage1Reran: lastRun.stage1Days.length };
+  return { days: data.days.length, stage1Reran: lastRun.stage1Days.length, changed: lastRun.stage1Days.length > 0 || second.changed };
 }
