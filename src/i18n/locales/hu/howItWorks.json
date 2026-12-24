@@ -95,9 +95,9 @@
     "s0R0Term": "A mai Recovery",
     "s0R0Detail": "Eltolja és szélesíti a tartományt. Recovery-pontszám nélkül a Pulse 50%-nak veszi.",
     "s0R1Term": "Az elmúlt 14 nap Strain-je",
-    "s0R1Detail": "Egy alapba összegezve, a legfrissebb napok számítanak a legtöbbet; a Strain nélküli nap 0-nak számít.",
+    "s0R1Detail": "Egy alapba összegezve, a legfrissebb napok számítanak a legtöbbet; a Strain nélküli nap kimarad.",
     "s1Title": "Hogyan súlyozzuk",
-    "s1P0": "Az alap a legrégebbi napnál indul, és minden következő nap negyedútnyit mozdítja a napi Strain felé. A Recovery ezután skálázza az alapot: 50%-nál marad, 100%-nál 30%-kal nő, 0%-nál 30%-kal csökken. A tartomány a középérték mínusz 5–10 ponttól a középérték plusz 10–30 pontig tart, magasabb Recovery mellett szélesebb. Az alsó határ 20 és 120, a felső 40 és 120 között marad.",
+    "s1P0": "Az alap a legrégebbi napnál indul, és minden következő nap negyedútnyit mozdítja a napi Strain felé. A Recovery ezután skálázza az alapot: 50%-nál marad, 100%-nál 30%-kal nő, 0%-nál 30%-kal csökken. A tartomány a középérték mínusz 5–10 ponttól a középérték plusz 5–20 pontig tart, magasabb Recovery mellett szélesebb. Alacsony alapnál a tartomány vele együtt csökken, a felső határ pedig 100-nál megáll.",
     "s2Title": "Mit jelentenek a sávok",
     "s2R0Term": "A tartomány alatt",
     "s2R0Detail": "Könnyebb nap annál, amit a tested ma bírna.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Több terhelés, mint amit a mai Recovery sugall; számíts rá, hogy holnap meglátszik.",
     "s3Title": "Egy kidolgozott példa",
     "s3P0": "Vegyünk 14 napnyi korábbi Strain-t, a legrégebbivel kezdve: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. A mai nap saját Strain-je kimarad. Napról napra összegezve az alap 47,9 lesz.",
-    "s3P1": "A mai Recovery 72%, így a középérték 47,9 × 1,13 = 54,2. A tartomány 54,2 − 8,6-tól 54,2 + 24,4-ig tart: a cél 46 - 79%. Ugyanezzel az előzménnyel és 30%-os Recovery-vel a középérték 42,2-re, a cél pedig 36 - 58%-ra csökken.",
+    "s3P1": "A mai Recovery 72%, így a középérték 47,9 × 1,13 = 54,2. A tartomány 54,2 − 8,6-tól 54,2 + 15,8-ig tart: a cél 46 - 70%. Ugyanezzel az előzménnyel és 30%-os Recovery-vel a középérték 42,2-re, a cél pedig 36 - 52%-ra csökken.",
     "s4Title": "Korlátok",
-    "s4P0": "Ha 14 napnál kevesebb Strain-adat van, az alap abból számol, ami van, így az első hetek becslésnek számítanak. A cél nem ismeri az edzéstervedet, a versenyeidet vagy a sérüléseidet. Útmutató, nem előírás."
+    "s4P0": "Ha 14 napnál kevesebb Strain-adat van, az alap abból számol, ami van, és a tartomány nem kezdődik 20 - 40% alatt, így az első hetek becslésnek számítanak. A cél nem ismeri az edzéstervedet, a versenyeidet vagy a sérüléseidet. Útmutató, nem előírás."
   },
   "sleep": {
     "name": "Sleep Performance",

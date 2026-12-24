@@ -95,9 +95,9 @@
     "s0R0Term": "Die heutige Recovery",
     "s0R0Detail": "Verschiebt und weitet den Bereich. Ohne Recovery-Score liest Pulse sie als 50%.",
     "s0R1Term": "Dein Strain der letzten 14 Tage",
-    "s0R1Detail": "Zu einer Basis verrechnet, wobei die neuesten Tage am meisten zählen; ein Tag ohne Strain zählt als 0.",
+    "s0R1Detail": "Zu einer Basis verrechnet, wobei die neuesten Tage am meisten zählen; ein Tag ohne Strain wird übersprungen.",
     "s1Title": "Wie gewichtet wird",
-    "s1P0": "Die Basis beginnt beim ältesten Tag, und jeder folgende Tag verschiebt sie ein Viertel des Wegs zum Strain dieses Tages. Die Recovery skaliert dann die Basis: Bei 50% bleibt sie, bei 100% steigt sie um 30%, bei 0% sinkt sie um 30%. Der Bereich reicht von diesem Zentrum minus 5 bis 10 Punkte bis zum Zentrum plus 10 bis 30 Punkte, breiter bei höherer Recovery. Das untere Ende bleibt zwischen 20 und 120, das obere zwischen 40 und 120.",
+    "s1P0": "Die Basis beginnt beim ältesten Tag, und jeder folgende Tag verschiebt sie ein Viertel des Wegs zum Strain dieses Tages. Die Recovery skaliert dann die Basis: Bei 50% bleibt sie, bei 100% steigt sie um 30%, bei 0% sinkt sie um 30%. Der Bereich reicht von diesem Zentrum minus 5 bis 10 Punkte bis zum Zentrum plus 5 bis 20 Punkte, breiter bei höherer Recovery. Bei einer niedrigen Basis sinkt der Bereich mit, und das obere Ende endet bei 100.",
     "s2Title": "Was die Bereiche bedeuten",
     "s2R0Term": "Unter dem Bereich",
     "s2R0Detail": "Ein leichterer Tag, als dein Körper heute verkraften kann.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Mehr Strain, als die heutige Recovery nahelegt; rechne damit, dass es sich morgen zeigt.",
     "s3Title": "Ein durchgerechnetes Beispiel",
     "s3P0": "Nimm 14 Tage vergangenen Strain, der älteste zuerst: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. Der heutige Strain bleibt außen vor. Tag für Tag verrechnet, ergibt die Basis 47,9.",
-    "s3P1": "Die heutige Recovery ist 72%, also ist das Zentrum 47,9 × 1,13 = 54,2. Der Bereich reicht von 54,2 − 8,6 bis 54,2 + 24,4: ein Ziel von 46 - 79%. Mit demselben Verlauf und einer Recovery von 30% sinkt das Zentrum auf 42,2 und das Ziel auf 36 - 58%.",
+    "s3P1": "Die heutige Recovery ist 72%, also ist das Zentrum 47,9 × 1,13 = 54,2. Der Bereich reicht von 54,2 − 8,6 bis 54,2 + 15,8: ein Ziel von 46 - 70%. Mit demselben Verlauf und einer Recovery von 30% sinkt das Zentrum auf 42,2 und das Ziel auf 36 - 52%.",
     "s4Title": "Grenzen",
-    "s4P0": "Bei weniger als 14 Tagen Strain verrechnet die Basis, was da ist, daher gelten die ersten Wochen als Schätzung. Das Ziel kennt deinen Trainingsplan, Wettkämpfe oder Verletzungen nicht. Es ist eine Orientierung, keine Vorschrift."
+    "s4P0": "Bei weniger als 14 Tagen Strain verrechnet die Basis, was da ist, und der Bereich beginnt nicht unter 20 - 40%, daher gelten die ersten Wochen als Schätzung. Das Ziel kennt deinen Trainingsplan, Wettkämpfe oder Verletzungen nicht. Es ist eine Orientierung, keine Vorschrift."
   },
   "sleep": {
     "name": "Sleep Performance",

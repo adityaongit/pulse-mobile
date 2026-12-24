@@ -216,18 +216,33 @@ export function loadStatus(a: { atl: number; ctl: number; confidence: number; ct
 
 // ── Target Strain ───────────────────────────────────────────────────────────
 
-/** The base: an EWMA (0.75 / 0.25) over the last 14 days' strain, oldest first, a missing day as 0. */
+/** Days of history, and days with a strain among them, before the range may follow a base under the fixed floors. */
+const TARGET_DAYS = 14;
+const TARGET_WORN_DAYS = 7;
+
+/** The base: an EWMA (0.75 / 0.25) over the last 14 days' strain, oldest first. A day without one (not worn) is skipped (fix 20). */
 export function targetBase(history: readonly (number | null)[]): number {
-  const h = history.slice(-14);
+  const h = history.slice(-TARGET_DAYS).filter((v): v is number => v != null);
   if (!h.length) return 0;
-  let b = h[0] ?? 0;
-  for (const v of h) b = b * 0.75 + (v ?? 0) * 0.25;
+  let b = h[0];
+  for (const v of h) b = b * 0.75 + v * 0.25;
   return b;
 }
 
-/** Today's range from the base and today's Recovery: scaled ±30 % by Recovery, widened with it; low 20–120, high 40–120. */
-export function targetRange(base: number, recovery: number | null): { low: number; high: number } {
+/** Too little history for a personal range: under 14 days, or fewer than 7 of them with a strain. */
+export const targetColdStart = (history: readonly (number | null)[]) =>
+  history.length < TARGET_DAYS || history.slice(-TARGET_DAYS).filter((v) => v != null).length < TARGET_WORN_DAYS;
+
+/**
+ * Today's range from the base and today's Recovery: scaled ±30 % by Recovery, widened with it. Fix 20 (issue #165): the
+ * high side is 5 to 20 points over the centre (the study's 10 to 30), the floors follow a low base once there is history
+ * (20 and 40 on a cold start), and the high end stops at 100 with the low end at least 10 points under it.
+ */
+export function targetRange(base: number, recovery: number | null, coldStart: boolean): { low: number; high: number } {
   const c = recovery == null ? base : base * (((recovery - 50) / 100) * 0.6 + 1);
   const r = (recovery ?? 50) / 100;
-  return { low: Math.max(20, Math.min(120, c - 5 - 5 * r)), high: Math.max(40, Math.min(120, c + 10 + 20 * r)) };
+  const lowFloor = coldStart ? 20 : Math.min(20, base * 0.75);
+  const highFloor = coldStart ? 40 : Math.min(40, base + 10);
+  const high = Math.min(100, Math.max(highFloor, c + 5 + 15 * r));
+  return { low: Math.min(high - 10, Math.max(lowFloor, c - 5 - 5 * r)), high };
 }

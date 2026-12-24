@@ -95,9 +95,9 @@
     "s0R0Term": "Bugünün Recovery'si",
     "s0R0Detail": "Aralığı kaydırır ve genişletir. Recovery puanı yoksa Pulse bunu %50 kabul eder.",
     "s0R1Term": "Son 14 günlük Strain'in",
-    "s0R1Detail": "En yeni günler en çok ağırlık taşıyacak şekilde bir temel değerde birleştirilir; Strain'i olmayan bir gün 0 sayılır.",
+    "s0R1Detail": "En yeni günler en çok ağırlık taşıyacak şekilde bir temel değerde birleştirilir; Strain'i olmayan bir gün atlanır.",
     "s1Title": "Nasıl ağırlıklandırılır?",
-    "s1P0": "Temel değer en eski günden başlar; sonraki her gün onu o günün Strain'ine doğru dörtte bir oranında yaklaştırır. Ardından Recovery temel değeri ölçeklendirir: %50'de değişmez, %100'de %30 artar, %0'da %30 azalır. Aralık, bu merkezin 5-10 puan altından 10-30 puan üstüne kadar uzanır; Recovery yükseldikçe genişler. Alt sınır 20 ile 120, üst sınır 40 ile 120 arasında kalır.",
+    "s1P0": "Temel değer en eski günden başlar; sonraki her gün onu o günün Strain'ine doğru dörtte bir oranında yaklaştırır. Ardından Recovery temel değeri ölçeklendirir: %50'de değişmez, %100'de %30 artar, %0'da %30 azalır. Aralık, bu merkezin 5-10 puan altından 5-20 puan üstüne kadar uzanır; Recovery yükseldikçe genişler. Temel değer düşükse aralık da onunla iner, üst sınır ise 100'de durur.",
     "s2Title": "Seviyeler ne anlama gelir?",
     "s2R0Term": "Aralığın altında",
     "s2R0Detail": "Bugün vücudunun kaldırabileceği yükten daha hafif bir gün.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Bugünkü Recovery'nin önerdiğinden daha fazla yükleniyorsun; etkisini yarın görmeyi bekle.",
     "s3Title": "Hesaplama örneği",
     "s3P0": "En eskiden başlayarak geçmiş 14 günün Strain değerlerini al: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. Bugünün kendi Strain'i hesaba katılmaz. Günler sırayla birleştirildiğinde temel değer 47,9 olur.",
-    "s3P1": "Bugünkü Recovery %72, yani merkez 47,9 × 1,13 = 54,2. Aralık 54,2 − 8,6 ile 54,2 + 24,4 arasındadır: hedef %46 - 79. Aynı geçmişle Recovery %30 olsaydı merkez 42,2'ye, hedef %36 - 58'e düşerdi.",
+    "s3P1": "Bugünkü Recovery %72, yani merkez 47,9 × 1,13 = 54,2. Aralık 54,2 − 8,6 ile 54,2 + 15,8 arasındadır: hedef %46 - 70. Aynı geçmişle Recovery %30 olsaydı merkez 42,2'ye, hedef %36 - 52'ye düşerdi.",
     "s4Title": "Sınırlamalar",
-    "s4P0": "14 günden az Strain verisi varsa temel değer eldeki günlerden hesaplanır; bu yüzden ilk haftalar bir tahmin olarak okunmalıdır. Hedef antrenman planını, yarışlarını veya sakatlıklarını bilmez. Bir öneridir, kesin bir talimat değildir."
+    "s4P0": "14 günden az Strain verisi varsa temel değer eldeki günlerden hesaplanır ve aralık %20 - 40'ın altından başlamaz; bu yüzden ilk haftalar bir tahmin olarak okunmalıdır. Hedef antrenman planını, yarışlarını veya sakatlıklarını bilmez. Bir öneridir, kesin bir talimat değildir."
   },
   "sleep": {
     "name": "Sleep Performance",

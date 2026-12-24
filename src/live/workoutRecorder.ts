@@ -8,6 +8,7 @@ import { liveBle } from "@/health/ble";
 import { askNotificationPermission } from "@/background/notify";
 import { errorKind, report, reportError } from "@/lib/telemetry";
 import { workoutNative, workoutNativeAvailable } from "../../modules/pulse-workouts";
+import type { HrAlert } from "./hrAlert";
 import { HC_EXERCISE, parseRecordedWorkout, parseWorkoutSample, type RecordedWorkout, type WorkoutSample, type WorkoutType } from "./workout";
 
 export type WorkoutCalibration = Pick<RecordedWorkout, "restingHr" | "maxHr" | "sex" | "estimatedMaxHr" | "timeZone">;
@@ -193,7 +194,7 @@ class WorkoutRecorder {
     } finally { this.patch({ busy: false }); await this.refresh(); }
   }
   /** `calibration` may carry the start setup (workoutStart.ts); every field is kept on the session. */
-  start = (type: WorkoutType, calibration: WorkoutCalibration & Partial<Pick<RecordedWorkout, "strainSetup" | "target" | "body">> & { hrAlert?: { low: number; high: number } | null }) => this.action(async () => {
+  start = (type: WorkoutType, calibration: WorkoutCalibration & Partial<Pick<RecordedWorkout, "strainSetup" | "target" | "body">> & { hrAlert?: HrAlert | null }) => this.action(async () => {
     if (!workoutNativeAvailable) throw new Error("nativeUnavailable");
     await this.requireNotification();
     const band = liveBle.getSnapshot();

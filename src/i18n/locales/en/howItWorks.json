@@ -95,9 +95,9 @@
     "s0R0Term": "Today’s Recovery",
     "s0R0Detail": "Moves and widens the range. Without a Recovery score Pulse reads it as 50%.",
     "s0R1Term": "Your last 14 days of Strain",
-    "s0R1Detail": "Folded into a base, the newest days counting most; a day without Strain counts as 0.",
+    "s0R1Detail": "Folded into a base, the newest days counting most; a day without Strain is skipped.",
     "s1Title": "How it is weighted",
-    "s1P0": "The base starts at the oldest day and each day after moves it a quarter of the way to that day's Strain. Recovery then scales the base: at 50% it stays, at 100% it rises 30%, at 0% it drops 30%. The range runs from that centre minus 5 to 10 points, to the centre plus 10 to 30 points, wider with a higher Recovery. The low end stays between 20 and 120, the high end between 40 and 120.",
+    "s1P0": "The base starts at the oldest day and each day after moves it a quarter of the way to that day's Strain. Recovery then scales the base: at 50% it stays, at 100% it rises 30%, at 0% it drops 30%. The range runs from that centre minus 5 to 10 points, to the centre plus 5 to 20 points, wider with a higher Recovery. With a low base the range follows it down, and the high end stops at 100.",
     "s2Title": "What the bands mean",
     "s2R0Term": "Below the range",
     "s2R0Detail": "A lighter day than your body can take today.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "More strain than today’s Recovery suggests; expect it to show tomorrow.",
     "s3Title": "A worked example",
     "s3P0": "Take 14 days of past Strain, oldest first: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. Today's own Strain is left out. Folded day by day, the base comes to 47.9.",
-    "s3P1": "Today's Recovery is 72%, so the centre is 47.9 × 1.13 = 54.2. The range runs from 54.2 − 8.6 to 54.2 + 24.4: a target of 46 - 79%. With the same history and a Recovery of 30%, the centre drops to 42.2 and the target to 36 - 58%.",
+    "s3P1": "Today's Recovery is 72%, so the centre is 47.9 × 1.13 = 54.2. The range runs from 54.2 − 8.6 to 54.2 + 15.8: a target of 46 - 70%. With the same history and a Recovery of 30%, the centre drops to 42.2 and the target to 36 - 52%.",
     "s4Title": "Limits",
-    "s4P0": "With fewer than 14 days of Strain the base folds what there is, so the first weeks read as an estimate. The target does not know your training plan, races or injuries. It is a guide, not a prescription."
+    "s4P0": "With fewer than 14 days of Strain the base folds what there is and the range starts no lower than 20 - 40%, so the first weeks read as an estimate. The target does not know your training plan, races or injuries. It is a guide, not a prescription."
   },
   "sleep": {
     "name": "Sleep Performance",

@@ -57,8 +57,22 @@
     "hrAlert": "Nabız uyarısı",
     "hrAlertOff": "Kapalı",
     "hrAlertZone": "B{{zone}}",
-    "hrAlertHint": "Bir bölge seç, bölgeden çıktığında telefon titreşsin.",
-    "hrAlertOn": "Bölge dışında 10 saniye sonra titreşir: altında bir uzun, üstünde üç kısa. En fazla dakikada bir."
+    "hrAlertHint": "Bir bölge ya da kendi sınırların için bpm seç, dışına çıktığında uyarı al.",
+    "hrAlertOn": "Aralığın dışında 10 saniye sonra titreşir: altında bir uzun, üstünde üç kısa. En fazla dakikada bir.",
+    "hrAlertOnSound": "Aralığın dışında 10 saniye sonra uyarır: altında bir uzun, üstünde üç kısa. En fazla dakikada bir. Ses, medya ses düzeyini kullanır ve müziği kısa süreliğine kısar.",
+    "hrAlertBpm": "bpm",
+    "hrAlertCustom": "Kendi sınırların",
+    "hrAlertLow": "Alt",
+    "hrAlertHigh": "Üst",
+    "hrAlertLowA11y": "Alt sınır, dakikada atım",
+    "hrAlertHighA11y": "Üst sınır, dakikada atım",
+    "hrAlertCue": "Uyarı şekli",
+    "hrAlertInvalid": "30 ile 240 bpm arasında bir alt sınır, bir üst sınır ya da ikisini gir.",
+    "hrAlertCues": {
+      "vibrate": "Titreşim",
+      "sound": "Ses",
+      "both": "İkisi"
+    }
   },
   "live": {
     "tabStrain": "Aktivite Strain'i",

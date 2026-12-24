@@ -95,9 +95,9 @@
     "s0R0Term": "El Recovery de hoy",
     "s0R0Detail": "Desplaza y ensancha el rango. Sin puntuación de Recovery, Pulse lo toma como 50%.",
     "s0R1Term": "Tus últimos 14 días de Strain",
-    "s0R1Detail": "Combinados en una base, con más peso en los días más recientes; un día sin Strain cuenta como 0.",
+    "s0R1Detail": "Combinados en una base, con más peso en los días más recientes; un día sin Strain se omite.",
     "s1Title": "Cómo se pondera",
-    "s1P0": "La base empieza en el día más antiguo y cada día siguiente la acerca un cuarto del camino al Strain de ese día. Después Recovery escala la base: con 50% se queda igual, con 100% sube 30% y con 0% baja 30%. El rango va de ese centro menos 5 a 10 puntos, hasta el centro más 10 a 30 puntos, más ancho con un Recovery más alto. El extremo bajo se mantiene entre 20 y 120 y el alto entre 40 y 120.",
+    "s1P0": "La base empieza en el día más antiguo y cada día siguiente la acerca un cuarto del camino al Strain de ese día. Después Recovery escala la base: con 50% se queda igual, con 100% sube 30% y con 0% baja 30%. El rango va de ese centro menos 5 a 10 puntos, hasta el centro más 5 a 20 puntos, más ancho con un Recovery más alto. Con una base baja el rango baja con ella, y el extremo alto se detiene en 100.",
     "s2Title": "Qué significan los rangos",
     "s2R0Term": "Debajo del rango",
     "s2R0Detail": "Un día más ligero de lo que tu cuerpo puede asumir hoy.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Más Strain del que sugiere el Recovery de hoy; espera notarlo mañana.",
     "s3Title": "Un ejemplo resuelto",
     "s3P0": "Toma 14 días de Strain pasado, del más antiguo al más reciente: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. El Strain de hoy no se incluye. Combinados día a día, la base llega a 47.9.",
-    "s3P1": "El Recovery de hoy es 72%, así que el centro es 47.9 × 1.13 = 54.2. El rango va de 54.2 − 8.6 a 54.2 + 24.4: un objetivo de 46 - 79%. Con el mismo historial y un Recovery de 30%, el centro baja a 42.2 y el objetivo a 36 - 58%.",
+    "s3P1": "El Recovery de hoy es 72%, así que el centro es 47.9 × 1.13 = 54.2. El rango va de 54.2 − 8.6 a 54.2 + 15.8: un objetivo de 46 - 70%. Con el mismo historial y un Recovery de 30%, el centro baja a 42.2 y el objetivo a 36 - 52%.",
     "s4Title": "Límites",
-    "s4P0": "Con menos de 14 días de Strain, la base combina lo que hay, así que las primeras semanas son una estimación. El objetivo no conoce tu plan de entrenamiento, tus competencias ni tus lesiones. Es una guía, no una prescripción."
+    "s4P0": "Con menos de 14 días de Strain, la base combina lo que hay y el rango no empieza por debajo de 20 - 40%, así que las primeras semanas son una estimación. El objetivo no conoce tu plan de entrenamiento, tus competencias ni tus lesiones. Es una guía, no una prescripción."
   },
   "sleep": {
     "name": "Sleep Performance",

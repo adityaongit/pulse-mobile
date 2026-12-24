@@ -9,6 +9,7 @@ import {
   segmentsOf,
   strainRing,
   targetBase,
+  targetColdStart,
   targetRange,
   trimp,
   units,
@@ -148,17 +149,48 @@ describe("Cardio Load", () => {
 });
 
 describe("Target Strain", () => {
-  it("the study's worked ranges for a base of 60", () => {
-    expect(targetRange(60, 50)).toEqual({ low: 52.5, high: 80 });
-    expect(targetRange(60, 100)).toEqual({ low: 68, high: 108 });
-    const r0 = targetRange(60, 0);
-    expect(r0.low).toBeCloseTo(37);
-    expect(r0.high).toBeCloseTo(52);
-    expect(targetRange(targetBase([]), null)).toEqual({ low: 20, high: 40 });
+  const range = (base: number, recovery: number | null, cold = false) => {
+    const { low, high } = targetRange(base, recovery, cold);
+    return [Math.round(low), Math.round(high)];
+  };
+  it("runs from 5 to 10 under the centre to 5 to 20 over it, the centre scaled by Recovery", () => {
+    expect(targetRange(60, 50, false)).toEqual({ low: 52.5, high: 72.5 });
+    expect(targetRange(60, 100, false)).toEqual({ low: 68, high: 98 });
+    expect(range(60, 0)).toEqual([37, 47]);
+    expect(targetRange(60, null, false)).toEqual(targetRange(60, 50, false));
   });
-  it("the base folds the last 14 days, a missing day as 0", () => {
+  it("follows a low base under the fixed floors once there is history (issue #165)", () => {
+    expect(range(10, 50)).toEqual([8, 23]);
+    expect(range(20, 50)).toEqual([15, 33]);
+    expect(range(20, 90)).toEqual([15, 43]);
+    expect(range(10, 50, true)).toEqual([20, 40]);
+    expect(targetRange(targetBase([]), null, true)).toEqual({ low: 20, high: 40 });
+  });
+  it("never asks for more than 100, and stays a range at least 10 wide", () => {
+    expect(range(70, 90)).toEqual([77, 100]);
+    expect(range(129, 100)).toEqual([90, 100]);
+    for (let base = 0; base <= 130; base += 5)
+      for (let rec = 1; rec <= 100; rec += 9)
+        for (const cold of [true, false]) {
+          const { low, high } = targetRange(base, rec, cold);
+          expect(low).toBeGreaterThanOrEqual(0);
+          expect(high).toBeLessThanOrEqual(100);
+          expect(high - low).toBeGreaterThanOrEqual(10 - 1e-9);
+        }
+  });
+  it("the base folds the last 14 days and skips one without a strain", () => {
     expect(targetBase([40])).toBe(40);
     expect(targetBase(Array(20).fill(50))).toBeCloseTo(50);
-    expect(targetBase([50, null])).toBeCloseTo((50 * 0.75 + 50 * 0.25) * 0.75);
+    expect(targetBase([50, null])).toBe(50);
+    expect(targetBase([null, 40, null, 60])).toBe(45);
+    expect(targetBase([null, null])).toBe(0);
+    // A day worn with no strain is a real 0.
+    expect(targetBase([40, 0])).toBe(30);
+  });
+  it("is a cold start under 14 days, or with fewer than 7 of them worn", () => {
+    expect(targetColdStart(Array(13).fill(30))).toBe(true);
+    expect(targetColdStart(Array(14).fill(30))).toBe(false);
+    expect(targetColdStart([...Array(8).fill(null), ...Array(6).fill(30)])).toBe(true);
+    expect(targetColdStart([...Array(7).fill(null), ...Array(7).fill(30)])).toBe(false);
   });
 });

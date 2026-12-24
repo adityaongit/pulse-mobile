@@ -95,9 +95,9 @@
     "s0R0Term": "A Recovery de hoje",
     "s0R0Detail": "Desloca e alarga a faixa. Sem uma pontuação de Recovery, o Pulse a considera 50%.",
     "s0R1Term": "Seus últimos 14 dias de Strain",
-    "s0R1Detail": "Combinados em uma base, com os dias mais recentes pesando mais; um dia sem Strain conta como 0.",
+    "s0R1Detail": "Combinados em uma base, com os dias mais recentes pesando mais; um dia sem Strain é ignorado.",
     "s1Title": "Como é ponderado",
-    "s1P0": "A base começa no dia mais antigo e cada dia seguinte a move um quarto do caminho até o Strain daquele dia. A Recovery então ajusta a base: com 50% ela não muda, com 100% sobe 30%, com 0% cai 30%. A faixa vai desse centro menos 5 a 10 pontos até o centro mais 10 a 30 pontos, mais larga com uma Recovery mais alta. O limite inferior fica entre 20 e 120, o superior entre 40 e 120.",
+    "s1P0": "A base começa no dia mais antigo e cada dia seguinte a move um quarto do caminho até o Strain daquele dia. A Recovery então ajusta a base: com 50% ela não muda, com 100% sobe 30%, com 0% cai 30%. A faixa vai desse centro menos 5 a 10 pontos até o centro mais 5 a 20 pontos, mais larga com uma Recovery mais alta. Com uma base baixa a faixa desce junto, e o limite superior para em 100.",
     "s2Title": "O que significam as faixas",
     "s2R0Term": "Abaixo da faixa",
     "s2R0Detail": "Um dia mais leve do que seu corpo aguenta hoje.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Mais Strain do que a Recovery de hoje sugere; espere sentir isso amanhã.",
     "s3Title": "Um exemplo prático",
     "s3P0": "Considere 14 dias de Strain passado, do mais antigo ao mais recente: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. O Strain do próprio dia de hoje fica de fora. Combinada dia a dia, a base chega a 47,9.",
-    "s3P1": "A Recovery de hoje é 72%, então o centro é 47,9 × 1,13 = 54,2. A faixa vai de 54,2 − 8,6 a 54,2 + 24,4: um Strain Target de 46 - 79%. Com o mesmo histórico e uma Recovery de 30%, o centro cai para 42,2 e o Strain Target para 36 - 58%.",
+    "s3P1": "A Recovery de hoje é 72%, então o centro é 47,9 × 1,13 = 54,2. A faixa vai de 54,2 − 8,6 a 54,2 + 15,8: um Strain Target de 46 - 70%. Com o mesmo histórico e uma Recovery de 30%, o centro cai para 42,2 e o Strain Target para 36 - 52%.",
     "s4Title": "Limites",
-    "s4P0": "Com menos de 14 dias de Strain, a base combina o que houver, então as primeiras semanas valem como estimativa. O Strain Target não conhece seu plano de treino, competições ou lesões. É um guia, não uma prescrição."
+    "s4P0": "Com menos de 14 dias de Strain, a base combina o que houver e a faixa não começa abaixo de 20 - 40%, então as primeiras semanas valem como estimativa. O Strain Target não conhece seu plano de treino, competições ou lesões. É um guia, não uma prescrição."
   },
   "sleep": {
     "name": "Sleep Performance",

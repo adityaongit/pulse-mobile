@@ -203,7 +203,7 @@ describe("parity with the web app", () => {
     // 39: the VO2 max trend needs readings spread over 14 days (the seed's are, so Training Status is unchanged).
     // Version 38's value was "db3ece13631b6d6f".
     // 40: journal impact counts a logged mood (#151); the seed logs none. Version 39's value was "a8f7af4505b2c6c5".
-    "daily_scores.scoring_version": "0d1e2513d7836db3",
+    "daily_scores.scoring_version": "e098e7b9ab445581",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -253,7 +253,8 @@ describe("parity with the web app", () => {
     // 42 days' ranges move (today's 9.2–11.4 is unchanged). Version 17's value was "58d9671c01a08352".
     // Version 29: follows Recovery. Version 28's value was "a2f03bec24de4bfb".
     // Version 33: follows the new Sleep Performance and Recovery. Version 32's value was "1c4d8fff1ac51dd9".
-    "daily_scores.strain_target": "5a1c117e28105c08",
+    // 41: the target follows the person's own base and stops at 100 (fix 20, issue #165). Version 40's value was "5a1c117e28105c08".
+    "daily_scores.strain_target": "dae711d365cc6bb4",
     // Version 15: the planner's strain term reads the recalibrated Effort against its 28-day mean (2026-10-01's need 506 →
     // 502 minutes). Version 14's value was "bf57a92ddfecd8e0".
     // Version 16: need = baseline + WHOOP's patented strain sigmoid + half the debt (at most an hour) − naps, in 6.5–11 h,
