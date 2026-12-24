@@ -196,7 +196,11 @@
     "title": "Detected",
     "line": "{{label}} · {{hr}} bpm avg",
     "lineSteps": "{{label}} · {{hr}} bpm avg · {{steps}} steps",
-    "note": "Detected activity: 12 minutes or more of raised heart rate with no workout recorded, labelled from your steps. It is shown for reference and adds nothing to your scores."
+    "note": "Detected activity: 12 minutes or more of raised heart rate with no workout recorded, labelled from your steps. It is shown for reference and adds nothing to your scores.",
+    "save": "Save as workout",
+    "saved": "Saved as a workout. It shows once Health Connect syncs.",
+    "denied": "Pulse needs permission to write exercise to Health Connect.",
+    "failed": "Could not save the workout. Try again."
   },
   "menu": {
     "more": "More for this activity",
@@ -291,7 +295,15 @@
     "statAvgStrain": "Avg Strain",
     "steps": "{{value}} steps",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "No activities yet today."
+    "noneToday": "No activities yet today.",
+    "totals": "Totals",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "lastWeek": "Last week",
+    "lastMonth": "Last month",
+    "totalsLine_one": "{{time}} · {{count}} session",
+    "totalsLine_other": "{{time}} · {{count}} sessions",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Activity",
@@ -313,7 +325,13 @@
     "noHrBand": "Band not worn, so there's no heart rate, zones or strain for this activity.",
     "noHrData": "Too little heart-rate data to show heart rate, zones or strain for this activity.",
     "hrrNote": "Drop in the first 60 seconds after you stopped. Above 20 is typical for fit adults.",
-    "avgChip": "avg {{value}}"
+    "avgChip": "avg {{value}}",
+    "bestLongest_one": "Your longest of the last {{count}} session",
+    "bestLongest_other": "Your longest of the last {{count}} sessions",
+    "bestFastest_one": "Your fastest pace of the last {{count}} session",
+    "bestFastest_other": "Your fastest pace of the last {{count}} sessions",
+    "bestBoth_one": "Your longest and fastest of the last {{count}} session",
+    "bestBoth_other": "Your longest and fastest of the last {{count}} sessions"
   },
   "zoneNoteOwn": "Your own zones, set in Settings › Profile."
 }

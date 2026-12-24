@@ -47,7 +47,15 @@
     "dailyBodySince": "Una fila por día desde el {{date}}, con cada puntuación y signo vital.",
     "journalBody": "Cada respuesta del registro, incluidos los hábitos ocultos. El JSON también lista tus hábitos.",
     "storageNone": "Las exportaciones incluyen solo lo que Pulse guardó en este teléfono.",
-    "storage": "Pulse guarda {{mb}} MB en este teléfono. Las exportaciones incluyen solo lo que guardó."
+    "storage": "Pulse guarda {{mb}} MB en este teléfono. Las exportaciones incluyen solo lo que guardó.",
+    "backup": "Copia de seguridad",
+    "backupBody": "Un archivo con todo lo que Pulse guarda y Health Connect no: tu perfil, diario, registros, entrenamientos grabados, chats con Coach, objetivos y ajustes. Guárdalo en Drive o Archivos y restáuralo en un teléfono nuevo después de configurar Pulse allí. Tus datos de salud vuelven desde Health Connect.",
+    "backupButton": "Hacer copia",
+    "restoreButton": "Restaurar",
+    "restoreTitle": "¿Restaurar una copia?",
+    "restoreDescription": "Pulse añade la copia a este teléfono: tu perfil y ajustes se sustituyen por los de la copia, y se añaden su diario, registros, entrenamientos y chats. Después se vuelven a calcular las puntuaciones.",
+    "restoring": "Restaurando…",
+    "restored": "Copia restaurada"
   },
   "behaviours": {
     "title": "Hábitos",

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, ChevronRight, Share2 } from "lucide-react-native";
-import type { PlanTargets } from "@/core/algorithms/weeklyPlan";
+import type { PlanSettings } from "@/core/algorithms/weeklyPlan";
 import type { DataColor } from "@/lib/bands";
 import { metricLabel } from "@/lib/metricLabels";
 import { DAY, formatDay, formatValue, rangeLabel } from "@/lib/format";
@@ -51,8 +51,8 @@ function periodLabel(kind: "week" | "month", start: string, end: string) {
 }
 
 /** The period in view and its neighbours' view model, or why there is none. */
-async function load(period: string, ctx: Parameters<typeof getReport>[1], targets: PlanTargets) {
-  const vm = await getReport(period, ctx, targets);
+async function load(period: string, ctx: Parameters<typeof getReport>[1], plan: PlanSettings) {
+  const vm = await getReport(period, ctx, plan.targets, plan);
   const latest = vm ? null : await latestReport(ctx, WEEK.test(period) ? "week" : "month");
   return { period, vm, latest, today: todayOf(ctx) };
 }
@@ -179,7 +179,7 @@ export default function ReportScreen() {
   const valid = isWeek || MONTH.test(period);
   // The assessment scores the period against the Weekly plan's targets (src/state/weeklyPlan.ts), as halo's report does.
   const { plan } = useWeeklyPlan();
-  const { data, error, reload } = useScreen((ctx) => load(period, ctx, plan.targets), ["report", period, plan.targets]);
+  const { data, error, reload } = useScreen((ctx) => load(period, ctx, plan), ["report", period, plan]);
   const title = isWeek ? t("weeklyReport") : t("monthlyReport");
 
   if (!valid) return <DetailShell title={t("reportTitle")} primary={<EmptyState body={t("page.notFound")} />} />;
@@ -200,7 +200,6 @@ export default function ReportScreen() {
   return (
     <DetailShell
       title={title}
-      bodySkeleton={<BodySkeleton />}
       action={<ShareButton vm={vm} />}
       hero={
         <View className="w-full items-center gap-5">
@@ -339,17 +338,6 @@ function loadingSecondary(t: TFunction<"reports">) {
   ];
 }
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-function BodySkeleton() {
-  const { t } = useTranslation("reports");
-  return (
-    <>
-      <LoadingPrimary />
-      <View className="gap-3">{loadingSecondary(t).slice(0, 2)}</View>
-    </>
-  );
-}
-
 /**
  * Report loading (spec §7.13, §5.19): the period switcher, kind toggle and three dials, the insight, Recovery
  * breakdown, then Averages, Training balance, Top journal effects and Best and worst day. Loading UI gets no params, so
@@ -385,7 +373,6 @@ function Loading() {
       }
       insight={<InsightCardSkeleton />}
       primary={<LoadingPrimary />}
-      bodySkeleton={<BodySkeleton />}
       secondary={loadingSecondary(t)}
     />
   );

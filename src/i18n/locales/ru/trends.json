@@ -442,5 +442,8 @@
     "lowest": "Минимум",
     "daysWithData": "Дней с данными",
     "ofTotal": "из {{total}}"
-  }
+  },
+  "records": "Личные рекорды",
+  "recordHigh": "Максимум",
+  "recordLow": "Минимум"
 }

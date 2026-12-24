@@ -8,7 +8,7 @@ import { RANGES } from "@/lib/url";
 import { runPipeline } from "@/pipeline";
 import { historyFrame } from "@/screens/trends/trendViewLayout";
 import type { QueryCtx } from "./ctx";
-import { getTrends } from "./trends";
+import { getTrends, recordsOf } from "./trends";
 
 const TZ = "Asia/Kolkata";
 const TODAY = "2026-10-02";
@@ -46,5 +46,16 @@ describe("getTrends", () => {
     const points = vm.points.value!.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional, partial: p.partial }));
     expect(points.at(-1)!.partial).toBe(true);
     expect(historyFrame(points, "w", false).average).toBeCloseTo(vm.periods[0].average.value!, 6);
+  });
+});
+
+describe("personal records (#24)", () => {
+  it("are the highest and lowest settled days, first on a tie, without provisional days", () => {
+    const p = (day: string, value: number | null, provisional?: boolean) => ({ day, value, ...(provisional && { provisional }) });
+    expect(recordsOf([p("2026-01-01", 40), p("2026-01-02", 70), p("2026-01-03", 70), p("2026-01-04", 30), p("2026-01-05", 90, true), p("2026-01-06", null)])).toEqual({
+      high: { value: 70, day: "2026-01-02" },
+      low: { value: 30, day: "2026-01-04" },
+    });
+    expect(recordsOf([p("2026-01-01", null)])).toEqual({ high: null, low: null });
   });
 });

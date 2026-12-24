@@ -7,15 +7,20 @@
 // scheme's splash colour. This overlay draws the same box at the window's centre, so the native splash hides with no
 // fade over an identical picture. With reduce motion the overlay never shows: the native splash hands straight over.
 import { useEffect, useState } from "react";
-import { StyleSheet, useColorScheme, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useColorScheme } from "nativewind";
+import { usePureBlack } from "@/ui/theme";
 import * as SplashScreen from "expo-splash-screen";
 import Animated, { Easing, runOnJS, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-/** The splash colours and the mark's size: app.json's expo-splash-screen `backgroundColor`, `dark.backgroundColor`, `imageWidth`. */
-const GROUND = { light: "#f6f8f9", dark: "#101518" } as const;
+/**
+ * The splash colours and the mark's size: app.json's expo-splash-screen `backgroundColor`, `dark.backgroundColor`,
+ * `imageWidth`, and AMOLED black's (plugins/withSplashThemes.js, which also fixes light and dark to the app's choice).
+ */
+const GROUND = { light: "#f6f8f9", dark: "#101518", black: "#000000" } as const;
 const MARK = 64;
 /** The splash image's colours (assets/brand/splash-icon.svg), in both schemes, as on the web's launch screens. */
 const LUB = "#00f19f";
@@ -42,7 +47,10 @@ const GLOW = (MARK * 160) / 96;
 
 /** Mounted over the app from the first render; `ready` is when the app below can paint its first screen. */
 export function Opening({ ready }: { ready: boolean }) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light";
+  // The app's theme, as the native splash now draws it (modules/pulse-splash): the system's, light, dark or black.
+  const black = usePureBlack();
+  const { colorScheme } = useColorScheme();
+  const scheme = black ? "black" : colorScheme === "dark" ? "dark" : "light";
   const reduce = useReducedMotion();
   const [laidOut, setLaidOut] = useState(false);
   const [done, setDone] = useState(false);

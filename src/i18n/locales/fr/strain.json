@@ -204,7 +204,11 @@
     "title": "Détectée",
     "line": "{{label}} · {{hr}} bpm moy.",
     "lineSteps": "{{label}} · {{hr}} bpm moy. · {{steps}} pas",
-    "note": "Activité détectée : 12 minutes ou plus de fréquence cardiaque élevée sans séance enregistrée, nommée d’après tes pas. Elle est affichée à titre indicatif et n’ajoute rien à tes scores."
+    "note": "Activité détectée : 12 minutes ou plus de fréquence cardiaque élevée sans séance enregistrée, nommée d’après tes pas. Elle est affichée à titre indicatif et n’ajoute rien à tes scores.",
+    "save": "Enregistrer comme séance",
+    "saved": "Enregistré comme séance. Elle apparaît après la synchro avec Health Connect.",
+    "denied": "Pulse a besoin de l’autorisation d’écrire des exercices dans Health Connect.",
+    "failed": "Impossible d’enregistrer la séance. Réessaie."
   },
   "menu": {
     "more": "Plus sur cette activité",
@@ -305,7 +309,16 @@
     "statAvgStrain": "Strain moy.",
     "steps": "{{value}} pas",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Pas encore d’activité aujourd’hui."
+    "noneToday": "Pas encore d’activité aujourd’hui.",
+    "totals": "Totaux",
+    "thisWeek": "Cette semaine",
+    "thisMonth": "Ce mois-ci",
+    "lastWeek": "Semaine dernière",
+    "lastMonth": "Mois dernier",
+    "totalsLine_one": "{{time}} · {{count}} séance",
+    "totalsLine_many": "{{time}} · {{count}} séances",
+    "totalsLine_other": "{{time}} · {{count}} séances",
+    "totalsPrev": "{{period}} : {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Activité",
@@ -327,7 +340,16 @@
     "noHrBand": "Bracelet non porté, donc pas de fréquence cardiaque, de zones ni de Strain pour cette activité.",
     "noHrData": "Trop peu de données de fréquence cardiaque pour afficher fréquence cardiaque, zones ou Strain pour cette activité.",
     "hrrNote": "Baisse durant les 60 premières secondes après l’arrêt. Plus de 20 est typique chez un adulte en forme.",
-    "avgChip": "moy. {{value}}"
+    "avgChip": "moy. {{value}}",
+    "bestLongest_one": "Ta plus longue des {{count}} dernières séances",
+    "bestLongest_many": "Ta plus longue des {{count}} dernières séances",
+    "bestLongest_other": "Ta plus longue des {{count}} dernières séances",
+    "bestFastest_one": "Ton allure la plus rapide des {{count}} dernières séances",
+    "bestFastest_many": "Ton allure la plus rapide des {{count}} dernières séances",
+    "bestFastest_other": "Ton allure la plus rapide des {{count}} dernières séances",
+    "bestBoth_one": "Ta plus longue et plus rapide des {{count}} dernières séances",
+    "bestBoth_many": "Ta plus longue et plus rapide des {{count}} dernières séances",
+    "bestBoth_other": "Ta plus longue et plus rapide des {{count}} dernières séances"
   },
   "zoneNoteOwn": "Tes propres zones, définies dans Réglages › Profil."
 }

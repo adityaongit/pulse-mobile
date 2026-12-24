@@ -61,7 +61,7 @@ const dump = async (store: CountingStore, before?: string) =>
 let store: CountingStore;
 let rows: Map<string, ScoreRow>;
 let allDays: string[];
-let result: { days: number; stage1Reran: number };
+let result: { days: number; stage1Reran: number; changed: boolean };
 const col = <K extends keyof ScoreRow>(day: string, k: K): NonNullable<ScoreRow[K]> => {
   const v = rows.get(day)?.[k];
   if (v == null) throw new Error(`${day}.${k} is null`);
@@ -76,7 +76,7 @@ beforeAll(async () => {
 
 describe("runPipeline on the 180-day seed", () => {
   it("scores every day once, under the current scoring version, with stage 1 run for all of them", () => {
-    expect(result).toEqual({ days: 180, stage1Reran: 180 });
+    expect(result).toEqual({ days: 180, stage1Reran: 180, changed: true });
     expect(allDays).toHaveLength(180);
     expect(allDays[0]).toBe(ANCHOR);
     expect(allDays.at(-1)).toBe(TODAY);
@@ -200,7 +200,10 @@ describe("parity with the web app", () => {
     // 35: Pulse Age's cardio is one Active Zone Minutes term, weighted once. Version 34's value was "d26a5f9b186528ab".
     // 36: Health Monitor's HRV is one-sided (issue #112). Version 35's value was "a9b1f080eecea71e".
     // 38: rescore stored Health Monitor rows with measured SpO2 (#126).
-    "daily_scores.scoring_version": "db3ece13631b6d6f",
+    // 39: the VO2 max trend needs readings spread over 14 days (the seed's are, so Training Status is unchanged).
+    // Version 38's value was "db3ece13631b6d6f".
+    // 40: journal impact counts a logged mood (#151); the seed logs none. Version 39's value was "a8f7af4505b2c6c5".
+    "daily_scores.scoring_version": "0d1e2513d7836db3",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -635,7 +638,7 @@ describe("incremental runs", () => {
   it("is deterministic: a second run reruns no day, writes nothing and leaves every row identical", async () => {
     const before = await dump(store);
     store.writes = 0;
-    expect(await run(store)).toEqual({ days: 180, stage1Reran: 0 });
+    expect(await run(store)).toEqual({ days: 180, stage1Reran: 0, changed: false });
     expect(store.writes).toBe(0);
     expect(await dump(store)).toBe(before);
   });
@@ -661,7 +664,7 @@ describe("incremental runs", () => {
     const cut = Date.parse(`${dayAt(150)}T00:00:00Z`) / 1000;
     expect(await other.compactHr(cut)).toBeGreaterThan(0);
     expect((await other.readHr(0, Infinity)).length).toBeLessThan(raw);
-    expect(await run(other)).toEqual({ days: 180, stage1Reran: 0 });
+    expect(await run(other)).toEqual({ days: 180, stage1Reran: 0, changed: false });
     expect(await dump(other)).toBe(reference);
   });
 
@@ -761,6 +764,6 @@ describe("incremental runs", () => {
   });
 
   it("an empty store runs to nothing", async () => {
-    expect(await runPipeline(new MemoryStore(), PROFILE, { today: TODAY })).toEqual({ days: 0, stage1Reran: 0 });
+    expect(await runPipeline(new MemoryStore(), PROFILE, { today: TODAY })).toEqual({ days: 0, stage1Reran: 0, changed: false });
   });
 });

@@ -26,7 +26,7 @@ flowchart TD
   Connect --> Quiet{Google Health syncing?}
   Quiet -->|busy, up to 10 s| Quiet
   Quiet -->|quiet| DTLS[Golden Gate: Gattlink, lwIP, DTLS 1.2<br>with the band's public BOOTSTRAP key]
-  DTLS --> Get["CoAP GET /md/606<br>protobuf: 13 percent, 10 on charger, 12 millivolts"]
+  DTLS --> Get["CoAP GET /device/info<br>(refused: GET /md/606)<br>protobuf: 13 percent, 10 on charger, 12 millivolts"]
   Get --> Handoff[hand-off: a stack that refuses every key<br>makes the Air reset; Google Health takes over]
   Handoff --> Save[(AsyncStorage pulse.air.battery)]
   Save --> Header[header shows 37%]
@@ -42,8 +42,10 @@ flowchart TD
   broadcast to listen to.
 - **Permission.** It reads only when Nearby devices is already granted (Settings › Live heart rate asks for it). It
   never asks on its own.
-- **Unofficial.** The channel is private and a firmware update could break it. Failures leave the header on the sync
-  age and send `air.battery.failed` with the code (`docs/telemetry.md`).
+- **Unofficial.** The channel is private and a firmware update could break it. One did: from 67.20001.254.14 (December
+  2026) the band answers 4.01 Unauthorized to `/md/606`, the path Pulse 1.0.0 reads, and gives the same fields at
+  `/device/info`. Pulse asks the new path first and the old one when the band refuses it, in one session. Failures
+  leave the header on the sync age and send `air.battery.failed` with the code (`docs/telemetry.md`).
 - **arm64 only.** Other phones fall back to the sync age.
 - **Not health data.** The reading stays in AsyncStorage, never in SQLite or telemetry.
 
@@ -51,7 +53,7 @@ flowchart TD
 
 | File | What |
 |---|---|
-| `modules/pulse-air/android/.../AirBattery.kt` | connect, wait for a quiet channel, DTLS, GET `/md/606`, hand-off |
+| `modules/pulse-air/android/.../AirBattery.kt` | connect, wait for a quiet channel, DTLS, GET `/device/info` (else `/md/606`), hand-off |
 | `modules/pulse-air/android/.../com/fitbit/goldengate/bindings/` | Golden Gate's Kotlin bindings (Apache-2.0) |
 | `modules/pulse-air/android/src/main/jniLibs/arm64-v8a/` | `libgg.so`, `libxp.so`, built from Golden Gate `b8a6f255` |
 | `src/health/airBattery.ts` | the hourly limit, the saved reading, `useAirBattery()` |

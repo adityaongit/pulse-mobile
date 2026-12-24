@@ -14,7 +14,7 @@ import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { useScreen } from "../useScreen";
-import { NAP_BODY_SKELETON, NapSkeleton } from "./NapSkeleton";
+import { NapSkeleton } from "./NapSkeleton";
 
 export function NapScreen({ id }: { id: string }) {
   const { t } = useTranslation("sleep");
@@ -31,7 +31,6 @@ export function NapScreen({ id }: { id: string }) {
       <DetailShell
         floatingAction={!coach}
         title={t("nap.title")}
-        bodySkeleton={NAP_BODY_SKELETON}
         subtitle={t("nap.when", { day: dayLabel(vm.day, today), start: clock(vm.start, timeZone), end: clock(vm.end, timeZone) })}
         align="start"
         backHref={dayHref("/sleep", vm.day, today)}

@@ -45,7 +45,15 @@
     "dailyBodySince": "One row per day since {{date}}, with every score and vital.",
     "journalBody": "Every check-in answer, hidden behaviours included. The JSON also lists your behaviours.",
     "storageNone": "Exports hold only what Pulse stored on this phone.",
-    "storage": "Pulse keeps {{mb}} MB on this phone. Exports hold only what it stored."
+    "storage": "Pulse keeps {{mb}} MB on this phone. Exports hold only what it stored.",
+    "backup": "Backup",
+    "backupBody": "One file with everything Pulse keeps that Health Connect does not: your profile, journal, logs, recorded workouts, Coach chats, goals and settings. Keep it in Drive or Files, and restore it on a new phone after setting up Pulse there. Your health data comes back from Health Connect.",
+    "backupButton": "Back up",
+    "restoreButton": "Restore",
+    "restoreTitle": "Restore a backup?",
+    "restoreDescription": "Pulse adds the backup to this phone: your profile and settings are replaced by the backup’s, and its journal, logs, workouts and chats are added. Then the scores are worked out again.",
+    "restoring": "Restoring…",
+    "restored": "Backup restored"
   },
   "behaviours": {
     "title": "Behaviours",

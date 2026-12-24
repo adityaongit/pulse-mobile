@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, type PressableProps, type StyleProp, V
 import Animated, { interpolate, type SharedValue, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { cn } from "./cn";
 import { DURATION, EASE } from "./motion";
+import { push, warm } from "./navigate";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -26,6 +27,12 @@ export type PressProps = Omit<PressableProps, "style" | "children"> & {
   activeBg?: string;
   /** Pressed opacity, for the few text links that dim instead of scaling. */
   activeOpacity?: number;
+  /**
+   * A link to a screen: releasing opens it (unless `onPress` is given, which then navigates itself), and pressing down
+   * already starts loading what that screen reads (src/ui/navigate.ts `warm`). A touch that turns into a scroll has
+   * loaded a screen nobody opens: one cached read, kept for the next tap.
+   */
+  href?: string;
 };
 
 /**
@@ -39,7 +46,17 @@ export type PressProps = Omit<PressableProps, "style" | "children"> & {
  * A Press with no pressed state is a plain Pressable: each animated style is a UI-thread mapper that is set up when the
  * page mounts and torn down when it unmounts, and a page holds dozens of presses.
  */
-export function Press(props: PressProps) {
+export function Press({ href, ...given }: PressProps) {
+  const props: PressProps = href
+    ? {
+        ...given,
+        onPress: given.onPress ?? (() => push(href)),
+        onPressIn: (e) => {
+          warm(href);
+          given.onPressIn?.(e);
+        },
+      }
+    : given;
   const { activeScale = 1, activeBg, activeOpacity = 1, className, ...rest } = props;
   if (activeScale !== 1 || activeBg || activeOpacity !== 1) return <AnimatedPress {...props} />;
   return <Pressable unstable_pressDelay={PRESS_DELAY_MS} className={className} {...rest} />;

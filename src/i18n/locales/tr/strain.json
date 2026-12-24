@@ -196,7 +196,11 @@
     "title": "Algılandı",
     "line": "{{label}} · ort. {{hr}} bpm",
     "lineSteps": "{{label}} · ort. {{hr}} bpm · {{steps}} adım",
-    "note": "Algılanan aktivite: kaydedilmiş bir antrenman olmadan, adımlarına göre etiketlenen 12 dakika veya daha uzun süreli yükselmiş kalp atış hızı. Bilgi amaçlı gösterilir ve puanlarına katkıda bulunmaz."
+    "note": "Algılanan aktivite: kaydedilmiş bir antrenman olmadan, adımlarına göre etiketlenen 12 dakika veya daha uzun süreli yükselmiş kalp atış hızı. Bilgi amaçlı gösterilir ve puanlarına katkıda bulunmaz.",
+    "save": "Antrenman olarak kaydet",
+    "saved": "Antrenman olarak kaydedildi. Health Connect eşitlenince görünür.",
+    "denied": "Pulse’un Health Connect’e egzersiz yazma iznine ihtiyacı var.",
+    "failed": "Antrenman kaydedilemedi. Tekrar dene."
   },
   "menu": {
     "more": "Bu aktivite hakkında daha fazla",
@@ -291,7 +295,15 @@
     "statAvgStrain": "Ort. Strain",
     "steps": "{{value}} adım",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Bugün henüz aktivite yok."
+    "noneToday": "Bugün henüz aktivite yok.",
+    "totals": "Toplamlar",
+    "thisWeek": "Bu hafta",
+    "thisMonth": "Bu ay",
+    "lastWeek": "Geçen hafta",
+    "lastMonth": "Geçen ay",
+    "totalsLine_one": "{{time}} · {{count}} seans",
+    "totalsLine_other": "{{time}} · {{count}} seans",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Aktivite",
@@ -313,7 +325,13 @@
     "noHrBand": "Bileklik takılmadığı için bu aktivitede kalp atış hızı, bölge veya Strain verisi yok.",
     "noHrData": "Bu aktivitede kalp atış hızı, bölge veya Strain göstermek için yeterli kalp atış hızı verisi yok.",
     "hrrNote": "Durdurduktan sonraki ilk 60 saniyedeki düşüş. Formda yetişkinlerde 20'nin üzeri tipiktir.",
-    "avgChip": "ort. {{value}}"
+    "avgChip": "ort. {{value}}",
+    "bestLongest_one": "Son {{count}} seansının en uzunu",
+    "bestLongest_other": "Son {{count}} seansının en uzunu",
+    "bestFastest_one": "Son {{count}} seansındaki en hızlı tempon",
+    "bestFastest_other": "Son {{count}} seansındaki en hızlı tempon",
+    "bestBoth_one": "Son {{count}} seansının en uzunu ve en hızlısı",
+    "bestBoth_other": "Son {{count}} seansının en uzunu ve en hızlısı"
   },
   "zoneNoteOwn": "Ayarlar › Profil'de belirlediğin kendi bölgelerin."
 }

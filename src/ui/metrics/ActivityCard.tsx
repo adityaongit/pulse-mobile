@@ -10,7 +10,6 @@ import { ACTIVITY_ICON, type ActivityKind } from "../icons";
 import { Skeleton, SkeletonText } from "../Skeleton";
 import { Text } from "../Text";
 import { capTrim } from "./primitives";
-import { push } from "../navigate";
 import { Press } from "../Press";
 import { SECONDARY_ROW } from "../Card";
 
@@ -76,7 +75,7 @@ export function TimelineRow({
   label: string;
 }) {
   return (
-    <Press activeScale={0.96} activeBg="bg-accent" accessibilityRole="link" accessibilityLabel={label} onPress={() => push(href)} className={ROW}>
+    <Press activeScale={0.96} activeBg="bg-accent" accessibilityRole="link" accessibilityLabel={label} href={href} className={ROW}>
       <View className={cn(CHIP, chipClass)}>{chip}</View>
       <View className="min-w-0 flex-1">
         <Text className="text-[15px] font-bold uppercase leading-5 tracking-[0.1em]">{name}</Text>

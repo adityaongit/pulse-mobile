@@ -1,0 +1,43 @@
+{
+  "title": "Kezdőképernyő-widgetek",
+  "about": "Bárki láthatja, aki látja a kezdőképernyődet.",
+  "sizes": {
+    "small": "Kicsi · egy mutató",
+    "medium": "Közepes · három mutató",
+    "large": "Nagy · hat mutató + pulzus"
+  },
+  "add": "Widget hozzáadása",
+  "added": "Erősítsd meg a widgetet a kezdőképernyőn, majd válaszd ki a mutatóit.",
+  "manual": "Az indítód nem támogatja az alkalmazásból való kitűzést. Nyomd hosszan a kezdőképernyőt, válaszd a Widgetek, majd a Pulse lehetőséget.",
+  "rebuild": "Ez az alkalmazásverzió még nem tartalmaz widgeteket. Használatukhoz telepíts egy widgetmodult tartalmazó verziót.",
+  "configure": "Mutatók kiválasztása",
+  "choose": "Legfeljebb %1$d mutatót választhatsz. Később átállíthatod, ha támogatott indítón hosszan nyomod a widgetet.",
+  "save": "Widget mentése",
+  "cancel": "Mégse",
+  "emptySelection": "Válassz legalább egy mutatót.",
+  "tooMany": "Legfeljebb %1$d mutatót válassz.",
+  "description": "A legutóbb szinkronizált Pulse egészség-összefoglalód. Koppints egy mutatóra a részletekért.",
+  "state": {
+    "demo": "Mintaadatok",
+    "updated": "Szinkronizálva",
+    "stale": "Régebbi szinkronizálás · nyisd meg a Pulse-t",
+    "open": "Nyisd meg a Pulse-t és szinkronizálj az adataidhoz",
+    "today": "A mai adatokhoz nyisd meg a Pulse-t",
+    "reading": "Mérés",
+    "oldReading": "Régebbi mérés",
+    "noReading": "Nincs pulzusmérés",
+    "heartWindow": "30 perc a mérés előtt"
+  },
+  "chooseLarge": "Legfeljebb %1$d mutatót választhatsz. A nagy widgetben a pulzus mindig szerepel.",
+  "labels": {
+    "sleep": "Alvás",
+    "recovery": "Recovery",
+    "strain": "Strain",
+    "steps": "Lépések",
+    "calories": "Kalória",
+    "hrv": "HRV",
+    "rhr": "Nyugalmi pulzus",
+    "stress": "Stressz",
+    "heart_rate": "Pulzus"
+  }
+}

@@ -29,6 +29,8 @@ export function planTargetText(it: Pick<Row, "key" | "target" | "format">): stri
     case "zone45":
       return i18n.t("goals:planTarget.minutes", { value });
     case "strength":
+    case "runs":
+    case "workouts":
       return i18n.t("goals:planTarget.sessions", { count: it.target, value: formatValue("grouped", it.target) });
     case "consistency":
       return i18n.t("goals:planTarget.percent", { value });
@@ -48,6 +50,8 @@ function leftText(it: Row, left: number): string {
     case "zone45":
       return i18n.t("goals:planLeft.minutes", { value: count });
     case "strength":
+    case "runs":
+    case "workouts":
       return i18n.t("goals:planLeft.sessions", { count, value });
     case "steps":
       return i18n.t("goals:planLeft.steps", { count, value });

@@ -2,6 +2,7 @@
 import { addDays } from "@/lib/time";
 import { detectedItem, getActivityCost } from "./activityCost";
 import { timelineOf, loadDays, type QueryCtx, todayOf, dayStrainOf } from "./common";
+import { travelTotals } from "./travelTotals";
 import type { ActivitiesVM } from "./types";
 
 /** Days per page of `/activities`; "Show older" adds another page. */
@@ -32,5 +33,5 @@ export async function getActivities(days = ACTIVITY_PAGE_DAYS, ctx: QueryCtx): P
       };
     });
   const older = all.some((e) => e.day < from) || sessions.some((s) => s.day < from);
-  return { today, days, groups, older, cost };
+  return { today, days, groups, older, cost, totals: travelTotals(all, today) };
 }

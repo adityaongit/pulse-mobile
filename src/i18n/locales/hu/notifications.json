@@ -1,0 +1,37 @@
+{
+  "recovery": { "title": "Kész a Recovery", "body": "{{percent}}%: {{band}}" },
+  "cantSync": {
+    "title": "A Pulse nem tud szinkronizálni",
+    "body": "A Health Connect {{gap}} nem szinkronizált. Nyisd meg a Pulse-t a szinkronizáláshoz."
+  },
+  "since": {
+    "hours_one": "{{count}} órája",
+    "hours_other": "{{count}} órája",
+    "days_one": "{{count}} napja",
+    "days_other": "{{count}} napja"
+  },
+  "checkIn": { "title": "Napi bejegyzés", "body": "Milyen volt a mai nap? Szánj egy percet a napi bejegyzésedre." },
+  "strainTarget": {
+    "title": "Elérted a Strain-célt",
+    "inside": "A Day Strain {{strain}}, belül van a mai célodon ({{range}}).",
+    "past": "A Day Strain {{strain}}, túllépi a mai célodat ({{range}}). Ma éjjel az alvás legyen az első, hogy regenerálódj."
+  },
+  "monitor": {
+    "illnessTitle": "Lehet, hogy a szervezeted valamivel küzd",
+    "illnessBody": "Több életjeled egyszerre tért el a szokásos tartományától. Ez a minta gyakran megelőzi a rosszullétet. Érdemes könnyebb napot tartani.",
+    "title_one": "{{count}} életjel a szokásos tartományodon kívül",
+    "title_other": "{{count}} életjel a szokásos tartományodon kívül",
+    "body_one": "{{names}} a szokásos tartományodon kívül van. Ez betegség vagy nagy terhelés korai jele lehet.",
+    "body_other": "{{names}} a szokásos tartományodon kívül vannak. Ez betegség vagy nagy terhelés korai jele lehet.",
+    "oneVital": "Egy életjel",
+    "namesAnd": "{{list}} és {{last}}"
+  },
+  "report": {
+    "title": "Elkészült a heti jelentés",
+    "recovery": "A Recovery átlaga {{value}}% volt",
+    "strain": "Day Strain {{value}}",
+    "withParts": "{{range}}: {{parts}}.",
+    "empty": "Megérkezett a heted összefoglalója ({{range}})."
+  },
+  "windDown": { "title": "Lazíts", "body": "Feküdj le {{time}}-ig, hogy meglegyen a ma éjjeli alvásigényed." }
+}

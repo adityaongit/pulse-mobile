@@ -134,5 +134,11 @@
     "signalStrong": "Güçlü",
     "signalGood": "İyi",
     "signalWeak": "Zayıf"
+  },
+  "backup": {
+    "exportFailed": "Yedek oluşturulamadı. Tekrar dene.",
+    "readFailed": "Dosya okunamadı.",
+    "notBackup": "Bu dosya bir Pulse yedeği değil.",
+    "restoreFailed": "Geri yükleme yarıda kaldı. Aynı dosyayla tekrar dene."
   }
 }

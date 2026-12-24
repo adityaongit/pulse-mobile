@@ -59,9 +59,9 @@ describe("assessPeriod", () => {
   });
 
   it("gaps follow the plan's targets", () => {
-    const a = assessPeriod(week(CUR, { zone13Min: 10 }), week(PREV, { zone13Min: 10 }), "week", { zone13: 150, zone45: 75, strength: 2, steps: 8000, consistency: 80, sleepNeed: 5 });
+    const a = assessPeriod(week(CUR, { zone13Min: 10 }), week(PREV, { zone13Min: 10 }), "week", { zone13: 150, zone45: 75, strength: 2, runs: 2, workouts: 3, steps: 8000, consistency: 80, sleepNeed: 5 });
     expect(a.focus).toEqual([{ code: "gapZone13", params: { value: 70, target: 150, walks: 3 } }]);
-    const lower = assessPeriod(week(CUR, { zone13Min: 10 }), week(PREV, { zone13Min: 10 }), "week", { zone13: 70, zone45: 75, strength: 2, steps: 8000, consistency: 80, sleepNeed: 5 });
+    const lower = assessPeriod(week(CUR, { zone13Min: 10 }), week(PREV, { zone13Min: 10 }), "week", { zone13: 70, zone45: 75, strength: 2, runs: 2, workouts: 3, steps: 8000, consistency: 80, sleepNeed: 5 });
     expect(lower.focus).toEqual([{ code: "steadyWeek", params: {} }]);
   });
 

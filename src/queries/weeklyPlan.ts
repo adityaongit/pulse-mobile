@@ -2,11 +2,11 @@
 // targets (src/state/weeklyPlan.ts), with pace, streaks of weeks met and what each habit is worth on Pulse Age today.
 // The scoring is pure (src/core/algorithms/weeklyPlan.ts); this maps the Store's days into it. Pure over the Store.
 import { STRENGTH_TYPES, type HealthspanContribution } from "@/core/algorithms/healthspan";
-import { HISTORY_WEEKS, PLAN_KEYS, weeklyPlan, type PlanDay, type PlanItem, type PlanKey, type PlanSettings, type WeekPlan } from "@/core/algorithms/weeklyPlan";
+import { HISTORY_WEEKS, MIN_SESSION, PLAN_KEYS, weeklyPlan, type PlanDay, type PlanItem, type PlanKey, type PlanSettings, type WeekPlan } from "@/core/algorithms/weeklyPlan";
 import { i18n } from "@/i18n/config";
 import { addDays } from "@/lib/time";
 import { type FormatKey, metricHref, weekOf } from "./_lib";
-import { type DayRow, type ExerciseRow, exercisesBetween, finite, loadDays, nightNeedMin, type QueryCtx, todayOf } from "./common";
+import { activityKind, type DayRow, type ExerciseRow, exercisesBetween, finite, loadDays, nightNeedMin, type QueryCtx, todayOf } from "./common";
 
 export { PLAN_KEYS, type PlanKey, type PlanSettings } from "@/core/algorithms/weeklyPlan";
 
@@ -53,6 +53,8 @@ export const PLAN_META: Record<PlanKey, PlanMeta> = {
   zone13: planMeta("zone13", { format: "grouped", href: "/strain#zones", ageInput: "cardio" }),
   zone45: planMeta("zone45", { format: "grouped", href: "/strain#zones", ageInput: "cardio" }),
   strength: planMeta("strength", { format: "int", href: "/activities", ageInput: "strength" }),
+  runs: planMeta("runs", { format: "int", href: "/activities", ageInput: "cardio" }),
+  workouts: planMeta("workouts", { format: "int", href: "/activities", ageInput: "cardio" }),
   steps: planMeta("steps", { format: "grouped", href: metricHref("steps"), ageInput: "steps" }),
   consistency: planMeta("consistency", { format: "int", href: "/sleep#consistency", ageInput: "sri" }),
   sleepNeed: planMeta("sleepNeed", { format: "int", href: "/sleep#need", ageInput: "sleepHours" }),
@@ -78,11 +80,24 @@ export function strengthByDay(exs: readonly ExerciseRow[]): Map<string, number> 
   return out;
 }
 
+/** Runs and workouts of any kind per day, each at least `minMin` minutes long (#145). */
+export function sessionsByDay(exs: readonly ExerciseRow[], minMin: number): Map<string, { runs: number; workouts: number }> {
+  const out = new Map<string, { runs: number; workouts: number }>();
+  for (const e of exs) {
+    if (e.endTs - e.startTs < minMin * 60) continue;
+    const d = out.get(e.day) ?? { runs: 0, workouts: 0 };
+    d.workouts++;
+    if (activityKind(e.type) === "run") d.runs++;
+    out.set(e.day, d);
+  }
+  return out;
+}
+
 /**
  * One stored day as the plan's inputs. Zone minutes are the Pulse engine's zones (% of max HR): zones 1–3 and 4–5, every
  * minute once on any day with HR. Sleep is the night ending that morning, credited as the debt ledger does.
  */
-export function planDay(r: DayRow, strengthSessions: number): PlanDay {
+export function planDay(r: DayRow, strengthSessions: number, sessions?: { runs: number; workouts: number }): PlanDay {
   const s1 = r.s1;
   const z = s1 && s1.hrCount > 0 && s1.zoneSeconds.length >= 5 ? s1.zoneSeconds : null;
   const sleep = r.sleep;
@@ -94,6 +109,8 @@ export function planDay(r: DayRow, strengthSessions: number): PlanDay {
     zone13Min: z ? (z[0] + z[1] + z[2]) / 60 : null,
     zone45Min: z ? (z[3] + z[4]) / 60 : null,
     strengthSessions,
+    runSessions: sessions?.runs ?? 0,
+    workoutSessions: sessions?.workouts ?? 0,
     steps: finite(steps) ? steps : null,
     consistency: finite(sleep?.consistency) ? sleep.consistency : null,
     sleptMin: main ? (finite(sleep?.creditedMin) ? sleep.creditedMin : main.asleepMin) : null,
@@ -102,9 +119,10 @@ export function planDay(r: DayRow, strengthSessions: number): PlanDay {
 }
 
 /** The days in `rows` as plan inputs, oldest first. */
-export const planDays = (rows: Map<string, DayRow>, exs: readonly ExerciseRow[]): PlanDay[] => {
+export const planDays = (rows: Map<string, DayRow>, exs: readonly ExerciseRow[], minSessionMin = MIN_SESSION.default): PlanDay[] => {
   const strength = strengthByDay(exs);
-  return [...rows.values()].map((r) => planDay(r, strength.get(r.day) ?? 0));
+  const sessions = sessionsByDay(exs, minSessionMin);
+  return [...rows.values()].map((r) => planDay(r, strength.get(r.day) ?? 0, sessions.get(r.day)));
 };
 
 /** The week holding `day`, against `plan` (the phone's targets and switches). */
@@ -114,7 +132,7 @@ export async function getWeeklyPlan(day: string, ctx: QueryCtx, plan: PlanSettin
   const from = addDays(monday, -7 * (HISTORY_WEEKS - 1));
   const [rows, exs] = await Promise.all([loadDays(ctx, from, day), exercisesBetween(ctx, from, day)]);
   const keys = PLAN_KEYS.filter((k) => plan.enabled[k]);
-  const wp = weeklyPlan(planDays(rows, exs), plan.targets, keys, day, day === today);
+  const wp = weeklyPlan(planDays(rows, exs, plan.minSessionMin), plan.targets, keys, day, day === today);
 
   // Pulse Age as of the day, else the newest one before it in the window.
   let contributions: { key: string; years: number }[] = [];

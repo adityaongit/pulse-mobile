@@ -1,0 +1,179 @@
+{
+  "title": "Főoldal",
+  "sync": {
+    "progress": "Szinkronizálás · {{percent}}%",
+    "syncing": "Szinkronizálás…"
+  },
+  "noBand": {
+    "title": "Még nincs adat a karkötőről",
+    "short": "Még nincs adat a karkötőről",
+    "scored": "Az alvás, a Recovery és a Strain a Fitbit-ed pulzusából számolódik, amit a telefonod nem tud mérni.",
+    "phoneShows": "Amíg a Fitbit-ed nem szinkronizál, a Főoldal azt mutatja, amit a telefonod számol: lépések, távolság, kalória és aktív percek."
+  },
+  "vital": {
+    "resp": "Légzésszám",
+    "spo2": "Véroxigén",
+    "restingHr": "Nyugalmi pulzus",
+    "hrv": "Pulzusvariabilitás",
+    "skinTempDev": "Bőrhőmérséklet",
+    "bp": "Vérnyomás"
+  },
+  "section": {
+    "myDay": "A napom",
+    "myDashboard": "Az irányítópultom",
+    "myJournal": "A naplóm",
+    "tonight": "Ma éjjeli alvás",
+    "energyBank": "Energy Bank",
+    "strainRecovery": "Strain és regeneráció",
+    "weekReview": "Heti összefoglaló",
+    "fromPhone": "A telefonodról"
+  },
+  "activities": {
+    "today": "Mai tevékenységek",
+    "other": "Tevékenységek",
+    "all": "Összes tevékenység",
+    "emptyToday": "Ma még nincs tevékenység.",
+    "emptyDay": "Ezen a napon nem volt tevékenység."
+  },
+  "add": {
+    "today": "Hozzáadás a mai naphoz",
+    "day": "Hozzáadás: {{day}}",
+    "completeJournal": "Töltsd ki a naplódat"
+  },
+  "tonight": {
+    "openPlanner": "Sleep Planner megnyitása",
+    "recommendedBedtime": "Javasolt\nlefekvés",
+    "typicalWake": "Szokásos\nébredés",
+    "sleepGoal": "Alváscél",
+    "goalShare": "{{label}}, az igény {{percent}} százaléka",
+    "need": "Ma éjjeli igény: <t>{{time}}</t>"
+  },
+  "journal": {
+    "open": "Napló megnyitása",
+    "checkedIn": "{{day}}: napi bejegyzés kész",
+    "noCheckIn": "{{day}}: nincs napi bejegyzés",
+    "insights": "Szokáselemzések"
+  },
+  "monitor": {
+    "title": "Health Monitor",
+    "noReadings": "Nincs mérés",
+    "withinRange": "Tartományon belül",
+    "outOfRange": "Tartományon kívül",
+    "ofMetrics": "{{n}}/{{total}} mutató",
+    "view": "Health Monitor megnyitása"
+  },
+  "alert": {
+    "illnessTitle": "Lehetséges betegség jele",
+    "flaggedTitle_one": "{{count}} életjel a szokásos tartományodon kívül",
+    "flaggedTitle_other": "{{count}} életjel a szokásos tartományodon kívül",
+    "illnessBody": "Több életjel egyszerre mozdult el a szokásos tartományodból. Érdemes könnyebb napot tartani.",
+    "flaggedBody_one": "A szokásos tartományodon kívül: {{names}}. Ez lehet betegség vagy nagy terhelés korai jele.",
+    "flaggedBody_other": "A szokásos tartományodon kívül: {{names}}. Ez lehet betegség vagy nagy terhelés korai jele.",
+    "someVitals": "Néhány életjel",
+    "namesAnd": "{{rest}} és {{last}}"
+  },
+  "stress": {
+    "title": "Stress Monitor",
+    "notWorn": "Nem volt viselve",
+    "noneScored": "Még nincs stresszérték",
+    "dayAverage": "Napi átlag",
+    "lastUpdated": "Utoljára frissítve: <t>{{time}}</t>"
+  },
+  "energy": {
+    "label": "Energia",
+    "wokeAt": "Ébredés: <t>{{time}}</t>, <t>{{level}}%</t> energiával",
+    "charged": "Töltődött",
+    "drained": "Merült"
+  },
+  "heartRate": {
+    "title": "Pulzus",
+    "lastMinutes": "Utolsó {{minutes}} min",
+    "live": "Élő pulzus: {{bpm}} ütés percenként",
+    "reconnecting": "Újracsatlakozás. Utolsó élő mérés: {{bpm}} ütés percenként",
+    "latest": "Pulzus: {{bpm}} ütés percenként",
+    "unknown": "ismeretlen"
+  },
+  "insights": {
+    "label": "Elemzések",
+    "position": "{{n}}/{{total}}",
+    "dismiss": "Elemzés elvetése (még {{left}})",
+    "keepLight": "Maradj könnyű terhelésnél",
+    "roomForMore": "Belefér több terhelés",
+    "optimal": "Optimális terhelés közelében",
+    "pastTarget": "Túl vagy a célodon",
+    "recoveryGreen": "Készen állsz a terhelésre",
+    "recoveryYellow": "Kiegyensúlyozott nap",
+    "recoveryRed": "Ideje regenerálódni",
+    "lastNight": "Tegnap éjjeli alvás"
+  },
+  "outlook": {
+    "titleReview": "A napod összefoglalója",
+    "titleOutlook": "A napi kilátásod",
+    "band": {
+      "green": "készen állsz a terhelésre",
+      "yellow": "kiegyensúlyozott nap",
+      "red": "ideje regenerálódni"
+    },
+    "recovery": "A Recovery-d {{value}}%: {{band}}.",
+    "strainTarget": "A mai Strain Target: {{target}}.",
+    "slept": "Ennyit aludtál: {{asleep}}, a szükséges {{need}} helyett.",
+    "strainIs": "A Day Strain: {{value}}.",
+    "strainIsTarget": "A Day Strain: {{value}}, a cél {{target}}.",
+    "strainIsActs_one": "A Day Strain: {{value}}, {{count}} tevékenységgel.",
+    "strainIsActs_other": "A Day Strain: {{value}}, {{count}} tevékenységgel.",
+    "strainIsTargetActs_one": "A Day Strain: {{value}}, a cél {{target}}, {{count}} tevékenységgel.",
+    "strainIsTargetActs_other": "A Day Strain: {{value}}, a cél {{target}}, {{count}} tevékenységgel.",
+    "strainWas": "A Day Strain {{value}} volt.",
+    "strainWasTarget": "A Day Strain {{value}} volt, a cél {{target}}.",
+    "strainWasActs_one": "A Day Strain {{value}} volt, {{count}} tevékenységgel.",
+    "strainWasActs_other": "A Day Strain {{value}} volt, {{count}} tevékenységgel.",
+    "strainWasTargetActs_one": "A Day Strain {{value}} volt, a cél {{target}}, {{count}} tevékenységgel.",
+    "strainWasTargetActs_other": "A Day Strain {{value}} volt, a cél {{target}}, {{count}} tevékenységgel.",
+    "recoveryIs": "A Recovery {{value}}%.",
+    "recoveryWas": "A Recovery {{value}}% volt.",
+    "highStress": "Ennyi időt töltöttél nagy stresszben: {{duration}}."
+  },
+  "edit": {
+    "customizeLabel": "Az irányítópultom testreszabása",
+    "customize": "Testreszabás",
+    "pageTitle": "Irányítópult testreszabása",
+    "saveFailed": "Nem sikerült menteni az irányítópultot. Próbáld újra.",
+    "saving": "Mentés…",
+    "myDashboard": "Az irányítópultom",
+    "addAtLeastOne": "A mentéshez adj hozzá legalább egy mutatót.",
+    "addTo": "Hozzáadás az irányítópulthoz",
+    "searchPlaceholder": "Mutatók keresése…",
+    "searchLabel": "Mutatók keresése",
+    "add": "{{label}} hozzáadása",
+    "addNoData": "{{label}} hozzáadása, még nincs adat",
+    "noDataYet": "Még nincs adat",
+    "noMatch": "Egyik mutató sem egyezik: „{{query}}”.",
+    "allOnHome": "Minden mutató a Főoldalon van.",
+    "remove": "{{label}} eltávolítása",
+    "reorder": "{{label}} áthelyezése, {{position}}/{{total}}. hely",
+    "reorderHint": "Húzd, vagy pöccintsd fel vagy le az áthelyezéshez",
+    "moveUp": "Feljebb",
+    "moveDown": "Lejjebb",
+    "moved": "{{label}} áthelyezve: {{position}}/{{total}}. hely",
+    "removed": "{{label}} eltávolítva a Főoldalról",
+    "added": "{{label}} hozzáadva, {{position}}. hely",
+    "savedToast": "Irányítópult mentve"
+  },
+  "layout": {
+    "edit": "Főoldal szerkesztése",
+    "title": "Főoldal szerkesztése",
+    "onHome": "A Főoldalon",
+    "hidden": "Elrejtve",
+    "reset": "Visszaállítás",
+    "resetDone": "A Főoldal visszaállt az alapelrendezésre",
+    "hiddenNow": "{{label}} elrejtve",
+    "empty": "Nincs semmi a tárcsák alatt. Adj hozzá egy kártyát lent.",
+    "saveFailed": "Nem sikerült menteni a Főoldalt. Próbáld újra.",
+    "todayOnly": "Csak ma",
+    "alert": "Egészségügyi riasztások",
+    "saved": "Főoldal mentve"
+  },
+  "share": {
+    "title": "Napi pontszámok"
+  }
+}

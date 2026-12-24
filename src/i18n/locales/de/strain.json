@@ -196,7 +196,11 @@
     "title": "Erkannt",
     "line": "{{label}} · {{hr}} bpm Ø",
     "lineSteps": "{{label}} · {{hr}} bpm Ø · {{steps}} Schritte",
-    "note": "Erkannte Aktivität: 12 Minuten oder mehr erhöhte Herzfrequenz ohne aufgezeichnetes Workout, anhand deiner Schritte benannt. Sie dient nur zur Orientierung und fließt nicht in deine Werte ein."
+    "note": "Erkannte Aktivität: 12 Minuten oder mehr erhöhte Herzfrequenz ohne aufgezeichnetes Workout, anhand deiner Schritte benannt. Sie dient nur zur Orientierung und fließt nicht in deine Werte ein.",
+    "save": "Als Training speichern",
+    "saved": "Als Training gespeichert. Es erscheint nach dem Sync mit Health Connect.",
+    "denied": "Pulse braucht die Erlaubnis, Trainings in Health Connect zu schreiben.",
+    "failed": "Training konnte nicht gespeichert werden. Versuch es noch einmal."
   },
   "menu": {
     "more": "Mehr zu dieser Aktivität",
@@ -291,7 +295,15 @@
     "statAvgStrain": "Ø Strain",
     "steps": "{{value}} Schritte",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Heute noch keine Aktivitäten."
+    "noneToday": "Heute noch keine Aktivitäten.",
+    "totals": "Summen",
+    "thisWeek": "Diese Woche",
+    "thisMonth": "Diesen Monat",
+    "lastWeek": "Letzte Woche",
+    "lastMonth": "Letzter Monat",
+    "totalsLine_one": "{{time}} · {{count}} Einheit",
+    "totalsLine_other": "{{time}} · {{count}} Einheiten",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Aktivität",
@@ -313,7 +325,13 @@
     "noHrBand": "Band nicht getragen, deshalb gibt es für diese Aktivität keine Herzfrequenz, Zonen oder Strain.",
     "noHrData": "Zu wenige Herzfrequenzdaten, um Herzfrequenz, Zonen oder Strain für diese Aktivität zu zeigen.",
     "hrrNote": "Abfall in den ersten 60 Sekunden nach dem Stopp. Über 20 ist bei fitten Erwachsenen typisch.",
-    "avgChip": "Ø {{value}}"
+    "avgChip": "Ø {{value}}",
+    "bestLongest_one": "Deine längste der letzten {{count}} Einheit",
+    "bestLongest_other": "Deine längste der letzten {{count}} Einheiten",
+    "bestFastest_one": "Dein schnellstes Tempo der letzten {{count}} Einheit",
+    "bestFastest_other": "Dein schnellstes Tempo der letzten {{count}} Einheiten",
+    "bestBoth_one": "Deine längste und schnellste der letzten {{count}} Einheit",
+    "bestBoth_other": "Deine längste und schnellste der letzten {{count}} Einheiten"
   },
   "zoneNoteOwn": "Deine eigenen Zonen, festgelegt unter Einstellungen › Profil."
 }
