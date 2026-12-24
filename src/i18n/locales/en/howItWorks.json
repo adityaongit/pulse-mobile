@@ -16,7 +16,7 @@
     "s0Title": "What goes in",
     "s0P0": "Pulse scores Recovery each morning from last night’s main sleep, comparing each vital with your own baseline: its average and spread over the last 60 days.",
     "s0R0Term": "Heart rate variability",
-    "s0R0Detail": "The mean of Fitbit’s HRV readings while you slept, in ms. Higher is better.",
+    "s0R0Detail": "The mean of your HRV readings while you slept, in ms. Higher is better.",
     "s0R1Term": "Resting heart rate",
     "s0R1Detail": "Your mean heart rate while you slept, in bpm. Lower is better.",
     "s0R2Term": "Sleep Performance",
@@ -46,7 +46,7 @@
     "s2R2Term": "1-33%",
     "s2R2Detail": "Red: your body needs rest.",
     "s3Title": "Limits",
-    "s3P0": "Recovery shows from your second night, once there is a night to compare with, and is Provisional until your data spans 60 days. It needs HRV and heart rate in last night’s sleep and a Sleep Performance; without them there is no score rather than a guess. Blood oxygen is not used: Fitbit does not share it with Health Connect. Recovery is an estimate from a wrist sensor: it reads your body, not your plans or how you feel."
+    "s3P0": "Recovery shows from your second night, once there is a night to compare with, and is Provisional until your data spans 60 days. It needs HRV and heart rate in last night’s sleep and a Sleep Performance; without them there is no score rather than a guess. Blood oxygen is not used, even if it is available in Health Connect. Recovery is an estimate from a wrist sensor: it reads your body, not your plans or how you feel."
   },
   "strain": {
     "name": "Strain",
@@ -151,7 +151,7 @@
     "s2R2Term": "0-69%",
     "s2R2Detail": "Poor",
     "s3Title": "Limits",
-    "s3P0": "Sleep Performance scores the main sleep only, once Fitbit has processed it. A night without stages leaves out deep and REM, and a night without heart rate leaves out the dip; the other parts share their weight. Sleep stages come from a wrist sensor and are an estimate."
+    "s3P0": "Sleep Performance scores the main sleep only, once your source has shared it. A night without stages leaves out deep and REM, and a night without heart rate leaves out the dip; the other parts share their weight. Sleep stages come from a wrist sensor and are an estimate."
   },
   "sleepPlanner": {
     "name": "Sleep Planner",
@@ -199,7 +199,7 @@
     "s0R6Term": "Resting heart rate",
     "s0R6Detail": "Reference from a table for your age and sex.",
     "s0R7Term": "VO2 max",
-    "s0R7Detail": "Fitbit’s readings. Reference from a table for your age and sex.",
+    "s0R7Detail": "Your VO2 max readings. Reference from a table for your age and sex.",
     "s0R8Term": "Lean body mass",
     "s0R8Detail": "100 less your body fat %. Reference: 100 less the typical body fat for your age and sex.",
     "s1Title": "How it is weighted",
@@ -224,7 +224,7 @@
     "s0R0Term": "Heart rate",
     "s0R0Detail": "Each 6-minute stretch of the day.",
     "s0R1Term": "Heart rate variability",
-    "s0R1Detail": "At night Fitbit writes HRV every 5 minutes; the latest reading within 36 minutes counts.",
+    "s0R1Detail": "The latest HRV reading within 36 minutes counts, when available. Sampling frequency depends on your source.",
     "s0R2Term": "Workouts and exercise",
     "s0R2Detail": "Left out: stress is not shown while you exercise.",
     "s0R3Term": "Your baselines",
@@ -281,7 +281,7 @@
     "s0R0Term": "Resting heart rate",
     "s0R0Detail": "Your mean heart rate while you slept, in bpm.",
     "s0R1Term": "Heart rate variability",
-    "s0R1Detail": "The mean of Fitbit’s HRV readings while you slept, in ms.",
+    "s0R1Detail": "The mean of your HRV readings while you slept, in ms.",
     "s0R2Term": "Respiratory rate",
     "s0R2Detail": "Breaths per minute asleep, in rpm.",
     "s0R3Term": "Skin temperature",
@@ -304,7 +304,7 @@
     "summary": "Your VO2 max compared with people of your age and sex.",
     "s0Title": "What goes in",
     "s0R0Term": "VO2 max",
-    "s0R0Detail": "Your latest run value from the last 90 days; otherwise Fitbit’s latest daily estimate, marked Provisional.",
+    "s0R0Detail": "Your latest run value from the last 90 days; otherwise your latest daily estimate, marked Provisional.",
     "s0R1Term": "Age and reference ranges",
     "s0R1Detail": "From your profile.",
     "s1Title": "How it is weighted",
@@ -321,12 +321,12 @@
     "s2R4Term": "Below the 20th",
     "s2R4Detail": "Poor",
     "s3Title": "A worked example",
-    "s3P0": "Take a woman of 52 whose Fitbit reports a VO2 max of 30 ml/kg/min from a recent run. Pulse picks the FRIEND treadmill row for women aged 50 to 59. That row reads 27.6 at the 75th percentile and 32.0 at the 90th.",
+    "s3P0": "Take a woman of 52 whose wearable reports a VO2 max of 30 ml/kg/min from a recent run. Pulse picks the FRIEND treadmill row for women aged 50 to 59. That row reads 27.6 at the 75th percentile and 32.0 at the 90th.",
     "s3P1": "Her 30 sits between those two columns. Pulse reads linearly between them: it is 2.4 above the 75th-percentile value, out of a 4.4 gap, and the gap spans 15 percentile points. So the percentile is 75 plus 15 times 2.4 divided by 4.4, which is 83.2. Pulse shows it as the 83rd percentile.",
     "s3P2": "The bands are cut at the 20th, 40th, 60th and 80th percentiles, so 83.2 lands in Superior. Running Pulse's fitness level function on 30, age 52 and female returns exactly that.",
     "s3P3": "For comparison, a man of 35 with a VO2 max of 45 sits between the 50th and 75th columns of his row (42.4 and 49.2). That gives 59.6, just under the 60 cut-off, so he is Good rather than Excellent. The same VO2 max is a different percentile at a different age or sex, which is the point of the table. A value below the 5th-percentile column is shown as 5 and one above the 95th as 95, because the table does not resolve the tails.",
     "s4Title": "Limits",
-    "s4P0": "Fitbit’s VO2 max is an estimate, while the table is lab-measured, so treat the percentile as approximate. The 2015 table runs 1.5-4.6 ml/kg/min higher than its 2022 update, so you may place a little low. The same table’s 75th percentile is the VO2 max reference in Pulse Age."
+    "s4P0": "VO2 max from a wearable can be an estimate, while the table is lab-measured, so treat the percentile as approximate. The 2015 table runs 1.5-4.6 ml/kg/min higher than its 2022 update, so you may place a little low. The same table’s 75th percentile is the VO2 max reference in Pulse Age."
   },
   "trainingBalance": {
     "name": "Training balance",
@@ -392,7 +392,7 @@
     "s2R2Term": "0-69%",
     "s2R2Detail": "Poor",
     "s3Title": "Limits",
-    "s3P0": "It needs at least 2 days with sleep in the window; otherwise there is no value. It rewards timing, not duration: two nights two hours late lower it even with the same total sleep. Fitbit’s sleep sessions leave out brief wakes, so this reads somewhat higher than a lab measure."
+    "s3P0": "It needs at least 2 days with sleep in the window; otherwise there is no value. It rewards timing, not duration: two nights two hours late lower it even with the same total sleep. Sleep tracking can miss brief wakes, so this can read higher than a lab measure."
   },
   "trainingLoad": {
     "name": "Training Load",
@@ -441,13 +441,13 @@
     "s3P1": "Pulse looks at every pair of readings at most 2 minutes apart whose first reading falls before the end. The highest early reading is 174 bpm in the final sprint; the lowest within 2 minutes of it is 149 bpm.",
     "s3P2": "Heart rate recovery is 174 minus 149, so 25 bpm. That is 20 or more, which Pulse calls Good. If the runner had kept jogging and the lowest reading had been 160, the drop would be 14 bpm, which is Typical. A workout that never reaches zone 4 shows Not enough heart-rate data instead of a guess.",
     "s4Title": "Limits",
-    "s4P0": "It needs dense heart rate around the end of the activity, which Fitbit does not always record; otherwise it shows Not enough heart-rate data. Moving about in those 2 minutes, or stopping the activity late, lowers the drop. Compare it across similar workouts, not between different sports."
+    "s4P0": "It needs dense heart rate around the end of the activity; without it, it shows Not enough heart-rate data. Moving about in those 2 minutes, or stopping the activity late, lowers the drop. Compare it across similar workouts, not between different sports."
   },
   "hrvStatus": {
     "name": "HRV Status",
     "summary": "Your 7-day HRV against your usual range.",
     "s0Title": "What goes in",
-    "s0P0": "Fitbit’s nightly HRV (RMSSD, in ms), one value a night.",
+    "s0P0": "Your nightly HRV (RMSSD, in ms), one value a night.",
     "s1Title": "How it is weighted",
     "s1P0": "Pulse averages the natural log of your HRV over the last 7 nights (it needs 4 of them) and compares it with the mean and spread of the 60 nights before. Your usual range is the mean ± 0.75 of a spread; the Low line is 1.5 spreads under the mean. The log scale is the one HRV research uses, so a night twice your usual counts as much above as half your usual counts below.",
     "s2Title": "What the bands mean",
@@ -458,7 +458,7 @@
     "s2R2Term": "Low",
     "s2R2Detail": "Well below your usual range: often strain, illness or poor sleep.",
     "s3Title": "Limits",
-    "s3P0": "It needs 21 nights of HRV first. Garmin reads HRV across the whole night from its own sensor and adds a Poor status when your range is low for your age; Pulse uses Fitbit’s nightly value and leaves Poor out until it has a published age norm. The spread and the 0.75 and 1.5 lines are Pulse’s choices: Garmin doesn’t publish its own. This is Pulse’s implementation of Garmin’s published idea, not Garmin’s number."
+    "s3P0": "It needs 21 nights of HRV first. Garmin reads HRV across the whole night from its own sensor and adds a Poor status when your range is low for your age; Pulse uses the nightly value from your source and leaves Poor out until it has a published age norm. The spread and the 0.75 and 1.5 lines are Pulse’s choices: Garmin doesn’t publish its own. This is Pulse’s implementation of Garmin’s published idea, not Garmin’s number."
   },
   "trainingReadiness": {
     "name": "Training Readiness",
@@ -501,7 +501,7 @@
     "s0R0Term": "Heart rate in the workout",
     "s0R0Detail": "As a share of your heart-rate reserve, turned into a share of your VO2 max.",
     "s0R1Term": "VO2 max",
-    "s0R1Detail": "Fitbit’s or a measured one from the last 90 days; else Uth’s estimate, 15.3 × max ÷ resting heart rate.",
+    "s0R1Detail": "A device estimate or a measured value from the last 90 days; otherwise Uth’s estimate, 15.3 × max ÷ resting heart rate.",
     "s0R2Term": "Your training background",
     "s0R2Detail": "An activity class from 0 to 10: from your VO2 max, age, BMI and sex (Jackson 1990), or from your weekly workout hours over the last 4 weeks, whichever is higher.",
     "s1Title": "How it is weighted",
@@ -530,7 +530,7 @@
     "s0R0Term": "Load ratio",
     "s0R0Detail": "Garmin’s acute against chronic load, and whether the acute load is falling (under 90% of a week ago).",
     "s0R1Term": "VO2 max trend",
-    "s0R1Detail": "Fitbit’s VO2 max over the last 28 days, recent days weighted more, as a change a month.",
+    "s0R1Detail": "Your VO2 max over the last 28 days, recent days weighted more, as a change a month.",
     "s0R2Term": "HRV Status",
     "s0R2Detail": "Today’s, and the last 3 days’.",
     "s1Title": "How it is weighted",
@@ -545,6 +545,6 @@
     "s2R3Term": "Overreaching",
     "s2R3Detail": "Load is high enough to cost you. Ease off.",
     "s3Title": "Limits",
-    "s3P0": "It needs about 3 weeks of training data and a VO2 max or an HRV Status. Fitbit’s VO2 max is an estimate that moves slowly, so Pulse reads its trend over 28 days rather than Garmin’s 14. Garmin’s Paused status (time off for illness or injury) isn’t detected. This is Pulse’s implementation of the rules in Firstbeat’s published patent, not Garmin’s number."
+    "s3P0": "It needs about 3 weeks of training data and a VO2 max or an HRV Status. Pulse reads the VO2 max trend over 28 days, rather than Garmin’s 14. Garmin’s Paused status (time off for illness or injury) isn’t detected. This is Pulse’s implementation of the rules in Firstbeat’s published patent, not Garmin’s number."
   }
 }

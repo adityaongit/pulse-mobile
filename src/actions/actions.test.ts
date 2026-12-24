@@ -320,13 +320,13 @@ describe("logFoods and updateFoodEntry", () => {
     expect(after[0].data).toEqual({ name: "Egg bhurji", meal: "LUNCH", kcal: 240, protein: 14, carbs: 4, fat: 18, via: "photo" });
   });
 
-  it("never edits Fitbit's entries, or one that is gone", async () => {
+  it("never edits imported entries, or one that is gone", async () => {
     const ts = Date.parse("2026-10-02T03:00:00Z") / 1000;
     await store.replaceExternalEntries({ from: "2026-10-02", to: "2026-10-02" }, [
       { id: "hc-food-1", type: "nutrition-log", ts, day: "2026-10-02", data: { name: "Poha", meal: "BREAKFAST", kcal: 350, protein: 7, carbs: null, fat: null }, createdAt: ts, source: "health_connect" },
     ]);
     const item = { name: "Poha", kcal: 300, protein: 7, carbs: null, fat: null };
-    expect(await updateFoodEntry(c(), { id: "hc-food-1", ts, meal: "BREAKFAST", item })).toEqual({ ok: false, error: "Food logged in Fitbit is changed in Fitbit." });
+    expect(await updateFoodEntry(c(), { id: "hc-food-1", ts, meal: "BREAKFAST", item })).toEqual({ ok: false, error: "Edit imported food in the app that shared it with Health Connect." });
     expect(await updateFoodEntry(c(), { id: "missing", ts, meal: "BREAKFAST", item })).toEqual({ ok: false, error: "This food is no longer in your log." });
     expect((await rows())[0].data).toMatchObject({ kcal: 350 });
   });

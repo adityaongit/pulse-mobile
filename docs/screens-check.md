@@ -66,7 +66,7 @@ days ending on the day shown, that day's column highlighted, each card a link (c
 - A sport filter row (All, Runs, Rides, Walks, Strength, Workouts) only when more than one sport exists; the chosen pill is
   filled. It scrolls sideways.
 - Day groups newest first: day label, "steps, Day strain" line on the right, the workouts in one inset card. Today is
-  always first; with nothing yet it reads "No activities yet today. Workouts appear after Fitbit syncs them."
+  always first; with nothing yet it reads "No activities yet today."
 - "Show older" adds 30 days; "No older activities" at the end. Empty state when there are no workouts in the month.
 
 ### Activity
@@ -127,7 +127,7 @@ flowchart LR
 
 ### Nap (`/sleep/nap/[id]`)
 
-From a nap row on Home: title Nap, subtitle "Today 14:10 to 14:50", back goes to that day's Sleep; one card with the time asleep, the heart rate and the stages if Fitbit staged it (otherwise the kit's "no stage data" line). The loading state is the web's activity skeleton, as the web.
+From a nap row on Home: title Nap, subtitle "Today 14:10 to 14:50", back goes to that day's Sleep; one card with the time asleep, the heart rate and the stages if the source provided them (otherwise the kit's "no stage data" line). The loading state is the web's activity skeleton, as the web.
 
 One section per screen stream. Open each route on the phone, put the Pulse web app beside it (`pnpm dev` in the pulse repository, a browser at about 390 px wide, seeded or your own data), and compare what is listed. "Same" means the same copy, numbers, colours, order and rough spacing; a few pixels of text metrics differ between React Native and a browser.
 

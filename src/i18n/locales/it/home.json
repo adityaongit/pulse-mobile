@@ -7,8 +7,8 @@
   "noBand": {
     "title": "Ancora nessun dato dal braccialetto",
     "short": "Ancora nessun dato dal braccialetto",
-    "scored": "Sonno, Recovery e Strain si calcolano dalla frequenza cardiaca del tuo Fitbit, che il telefono non può misurare.",
-    "phoneShows": "Finché il tuo Fitbit non si sincronizza, Home mostra ciò che conta il telefono: passi, distanza, calorie e minuti attivi."
+    "scored": "Sonno, Recovery e Strain richiedono dati sul sonno e sulla frequenza cardiaca da un dispositivo indossabile compatibile.",
+    "phoneShows": "Finché il tuo dispositivo non si sincronizza, Home mostra ciò che conta il telefono: passi, distanza, calorie e minuti attivi."
   },
   "vital": {
     "resp": "Frequenza respiratoria",

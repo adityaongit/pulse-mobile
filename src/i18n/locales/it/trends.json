@@ -78,11 +78,11 @@
     "zones452": "Un po’ di tempo qui ogni settimana alza il tuo tetto di forma; troppo senza riposo aggiunge Strain più in fretta di quanto recuperi.",
     "strength1": "Il tempo di attività di forza è il tempo che hai passato in allenamento di resistenza: pesi, corpo libero, CrossFit e sessioni simili.",
     "strength2": "Un lavoro di forza regolare costruisce muscoli e ossa e favorisce un invecchiamento sano. La maggior parte delle linee guida suggerisce almeno due sessioni a settimana.",
-    "steps1": "I passi sono contati dal tuo Fitbit durante il giorno. Sono una misura semplice di quanto ti muovi fuori dagli allenamenti.",
+    "steps1": "Il tuo dispositivo conta i passi durante il giorno. Sono una misura semplice di quanto ti muovi fuori dagli allenamenti.",
     "calories1": "Le calorie sono tutto ciò che hai bruciato nella giornata: il consumo a riposo più movimento e allenamenti.",
-    "vo2max1": "Il VO2 max è il massimo di ossigeno che il tuo corpo può usare durante uno sforzo intenso, in millilitri per chilogrammo di peso corporeo al minuto. Fitbit lo stima dalle tue corse, o dalla frequenza cardiaca a riposo quando non corri.",
+    "vo2max1": "Il VO2 max è il massimo di ossigeno che il tuo corpo può usare durante uno sforzo intenso, in millilitri per chilogrammo di peso corporeo al minuto. Il tuo dispositivo o l’app salute può stimarlo; Pulse usa le letture condivise con Health Connect.",
     "vo2max2": "È uno dei segnali più forti di salute a lungo termine: più fitness va con una vita più lunga. Un allenamento aerobico costante lo alza nel giro di settimane e mesi.",
-    "lean_mass1": "La massa magra è il tuo peso meno il grasso corporeo: muscoli, ossa, organi e acqua. Pulse la ricava dal peso e dal grasso corporeo registrati dalla tua bilancia o dall’app Fitbit.",
+    "lean_mass1": "La massa magra è il tuo peso meno il grasso corporeo: muscoli, ossa, organi e acqua. Pulse la calcola dalle tue letture di peso e grasso corporeo.",
     "lean_mass2": "Più massa magra per la tua altezza è legata a una vita più lunga, qualunque sia il tuo grasso corporeo. L’allenamento di forza e abbastanza proteine la costruiscono."
   },
   "viewCard": {
@@ -143,7 +143,7 @@
     "steps": "Passi contati durante il giorno.",
     "calories": "Tutto ciò che hai bruciato: il consumo a riposo più il movimento. A riposo è il totale meno le calorie attive, perché la fonte non invia un riepilogo separato a riposo.",
     "hrv": "Variazione di tempo tra i battiti durante il sonno, misurata in millisecondi. Confrontala con il tuo intervallo abituale.",
-    "rhr": "La tua frequenza cardiaca a riposo come la riporta Fitbit a Health Connect, o la stima di Pulse dal sonno della tua notte quando Fitbit non ne ha per quel giorno. Recovery e Health Monitor usano questo stesso numero.",
+    "rhr": "La tua frequenza cardiaca a riposo da Health Connect, o la stima di Pulse dal sonno se non è disponibile una lettura per quel giorno. Recovery e Health Monitor valutano lo stesso numero.",
     "resp": "Respiri al minuto durante il sonno, misurati dalla tua fascia.",
     "spo2": "Saturazione di ossigeno nel sangue stimata durante il sonno, misurata dalla tua fascia.",
     "skin": "Temperatura cutanea notturna sopra o sotto la tua base personale. È una differenza di temperatura, non la temperatura del tuo corpo.",
@@ -171,7 +171,7 @@
   "metricSource": {
     "activity": "Il riepilogo giornaliero della tua app di salute, contato dalla tua fascia o dal telefono. Pulse lo mostra così com’è e non lo valuta.",
     "body": "Letture sincronizzate dalla tua app di salute. Un giorno senza lettura mostra l’ultima precedente.",
-    "nutrition": "Il totale giornaliero dei tuoi inserimenti nella tua app di salute, più ciò che registri nel Diario di Pulse. Un pasto registrato sia in Pulse sia in Fitbit conta una volta.",
+    "nutrition": "Cibi importati da Health Connect più quelli registrati nel Diario di Pulse. Un cibo corrispondente registrato in entrambi conta una volta.",
     "vitals": "Il valore giornaliero della tua app di salute, dalla tua fascia o da un dispositivo collegato. Pulse ombreggia il tuo intervallo abituale degli ultimi 90 giorni.",
     "monitor": "Ombreggiato: il tuo intervallo abituale.",
     "monitorUnavailable": "Da Health Connect. Per questo giorno non è disponibile un intervallo di Health Monitor."
