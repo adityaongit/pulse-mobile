@@ -219,7 +219,7 @@
     "noneDay": "Ezen a napon nincs mérés",
     "dayAverage": "Napi átlag",
     "chartInfoTitle": "Napi pulzus",
-    "chartInfoBody": "Percenkénti szívverések a kiválasztott napon. A hézagok azt jelentik, hogy nem volt elérhető pulzusmérés.",
+    "chartInfoBody": "Percenkénti szívverések a kiválasztott napon. A hézagok azt jelentik, hogy nem volt elérhető pulzusmérés. Húzd az ujjad a diagramon egy időszak nagyításához; tartsd nyomva és húzd az értékek leolvasásához; koppints duplán a visszaállításhoz.",
     "zonesEmptyToday": "Ma még nincsenek pulzuszónák.",
     "zonesEmptyDay": "Ezen a napon nincsenek pulzuszónák.",
     "rangeSpoken": "{{low}}–{{high}}",

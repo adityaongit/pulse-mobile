@@ -220,7 +220,7 @@
     "noneDay": "Sem leituras neste dia",
     "dayAverage": "Média do dia",
     "chartInfoTitle": "Frequência cardíaca diária",
-    "chartInfoBody": "Batimentos por minuto ao longo do dia selecionado. Lacunas significam que não havia leitura de frequência cardíaca.",
+    "chartInfoBody": "Batimentos por minuto ao longo do dia selecionado. Lacunas significam que não havia leitura de frequência cardíaca. Arraste no gráfico para ampliar um intervalo de tempo; segure e arraste para explorar; toque duas vezes para redefinir.",
     "zonesEmptyToday": "Ainda sem zonas de frequência cardíaca hoje.",
     "zonesEmptyDay": "Sem zonas de frequência cardíaca neste dia.",
     "rangeSpoken": "{{low}} a {{high}}",

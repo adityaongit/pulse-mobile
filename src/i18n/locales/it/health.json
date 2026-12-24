@@ -220,7 +220,7 @@
     "noneDay": "Nessuna lettura in questo giorno",
     "dayAverage": "Media del giorno",
     "chartInfoTitle": "Frequenza cardiaca giornaliera",
-    "chartInfoBody": "Battiti al minuto nel giorno selezionato. I vuoti indicano che non c’era nessuna lettura della frequenza cardiaca.",
+    "chartInfoBody": "Battiti al minuto nel giorno selezionato. I vuoti indicano che non c’era nessuna lettura della frequenza cardiaca. Trascina sul grafico per ingrandire un intervallo di tempo; tieni premuto e trascina per esplorare; tocca due volte per ripristinare.",
     "zonesEmptyToday": "Ancora nessuna zona di frequenza cardiaca oggi.",
     "zonesEmptyDay": "Nessuna zona di frequenza cardiaca in questo giorno.",
     "rangeSpoken": "da {{low}} a {{high}}",

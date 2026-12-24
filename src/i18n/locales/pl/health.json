@@ -221,7 +221,7 @@
     "noneDay": "Brak odczytów z tego dnia",
     "dayAverage": "Średnia dnia",
     "chartInfoTitle": "Dzienne tętno",
-    "chartInfoBody": "Uderzenia serca na minutę w wybranym dniu. Przerwy oznaczają brak odczytu tętna.",
+    "chartInfoBody": "Uderzenia serca na minutę w wybranym dniu. Przerwy oznaczają brak odczytu tętna. Przeciągnij po wykresie, aby powiększyć zakres czasu; przytrzymaj i przeciągnij, aby przeglądać; dotknij dwukrotnie, aby zresetować.",
     "zonesEmptyToday": "Dziś brak stref tętna.",
     "zonesEmptyDay": "Brak stref tętna z tego dnia.",
     "rangeSpoken": "od {{low}} do {{high}}",
