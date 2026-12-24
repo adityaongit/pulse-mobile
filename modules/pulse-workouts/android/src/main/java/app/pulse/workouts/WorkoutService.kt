@@ -352,8 +352,9 @@ class WorkoutService : Service() {
     } catch (_: Exception) { failStorage() }
   }
   /**
-   * Buzzes when the bpm has stayed outside the chosen zone for 10 s, at most once a minute: one long pulse below the
-   * zone, three short ones above it. The range comes with the start config (`hrAlert`: low, high); none, no alerts.
+   * Alerts when the bpm has stayed outside the chosen range for 10 s, at most once a minute: one long pulse below the
+   * range, three short ones above it, as a vibration, a sound (AlertSound) or both. The range and the cue come with the
+   * start config (`hrAlert`: low, high, cue); none, no alerts.
    */
   private fun checkAlert(m: JSONObject, bpm: Int) {
     val a = m.optJSONObject("hrAlert") ?: return
@@ -364,6 +365,10 @@ class WorkoutService : Service() {
     if (outsideSince == 0L) outsideSince = now
     if (now - outsideSince < 10_000L || now - alertedAt < 60_000L) return
     alertedAt = now
+    val cue = a.optString("cue", "vibrate")
+    val sounded = cue != "vibrate" && AlertSound.play(this, bpm > high)
+    // A sound the phone refuses (a call is on) becomes a vibration, so the alert is never lost.
+    if (cue == "sound" && sounded) return
     val pattern = if (bpm > high) longArrayOf(0, 180, 120, 180, 120, 180) else longArrayOf(0, 600)
     try {
       @Suppress("DEPRECATION")

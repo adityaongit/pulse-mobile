@@ -57,8 +57,22 @@
     "hrAlert": "Heart-rate alert",
     "hrAlertOff": "Off",
     "hrAlertZone": "Z{{zone}}",
-    "hrAlertHint": "Pick a zone and the phone vibrates when you leave it.",
-    "hrAlertOn": "Vibrates after 10 seconds outside the zone: one long buzz below it, three short above. At most once a minute."
+    "hrAlertHint": "Pick a zone, or bpm for your own limits, and get an alert when you leave it.",
+    "hrAlertOn": "After 10 seconds outside the range: one long buzz below it, three short above. At most once a minute.",
+    "hrAlertOnSound": "After 10 seconds outside the range: one long signal below it, three short above. At most once a minute. Sound uses the media volume and lowers music for a moment.",
+    "hrAlertBpm": "bpm",
+    "hrAlertCustom": "Your own limits",
+    "hrAlertLow": "Low",
+    "hrAlertHigh": "High",
+    "hrAlertLowA11y": "Low limit in beats per minute",
+    "hrAlertHighA11y": "High limit in beats per minute",
+    "hrAlertCue": "How it alerts",
+    "hrAlertInvalid": "Enter a low limit, a high limit or both, from 30 to 240 bpm.",
+    "hrAlertCues": {
+      "vibrate": "Vibration",
+      "sound": "Sound",
+      "both": "Both"
+    }
   },
   "live": {
     "tabStrain": "Activity strain",

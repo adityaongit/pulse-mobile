@@ -21,7 +21,9 @@ import { loadWorkoutStart, type WorkoutStart } from "@/live/workoutStart";
 import { exerciseWriteAllowed } from "@/health/connect";
 import { haptic } from "@/ui/haptics";
 import { zonePosition } from "@/live/activityView";
-import { ALERT_ZONES, alertBand, saveAlertZone, savedAlertZone, type AlertZone } from "@/live/hrAlert";
+import { ALERT_CUES, ALERT_ZONES, alertOf, NO_ALERT, saveAlert, savedAlert, type AlertChoice, type AlertZone } from "@/live/hrAlert";
+import { Input } from "@/screens/log/fields";
+import { useKeyboardInset } from "@/ui/keyboard";
 import { Segmented } from "@/ui/Segmented";
 import { workoutNativeAvailable } from "../../../modules/pulse-workouts";
 import { useTheme } from "@/ui/theme";
@@ -42,9 +44,16 @@ export function StartActivityScreen() {
   const [picking, setPicking] = useState(false);
   const [targetOn, setTargetOn] = useState(true);
   const [start, setStart] = useState<WorkoutStart | null>(null);
-  // The heart-rate alert's zone (#108): the phone vibrates when the heart rate stays outside it. Remembered.
-  const [alertZone, setAlertZone] = useState<AlertZone | null>(null);
-  useEffect(() => { void savedAlertZone().then(setAlertZone); }, []);
+  // The heart-rate alert (#108, #166): a zone or own limits, and how it alerts outside them. Remembered.
+  const [alert, setAlert] = useState<AlertChoice>(NO_ALERT);
+  useEffect(() => { void savedAlert().then(setAlert); }, []);
+  const changeAlert = (change: Partial<AlertChoice>) => {
+    const next = { ...alert, ...change };
+    setAlert(next);
+    void saveAlert(next);
+  };
+  const { ref: keyboardRef, onLayout: measureKeyboard, inset: keyboardInset } = useKeyboardInset();
+  const typing = keyboardInset > 0;
   // From the tap until the recorder answers (the Health Connect sheet comes first): a second tap does nothing. The ref
   // closes it within one frame (two taps can both see the state before it re-renders); the state dims the button.
   const startingRef = useRef(false);
@@ -62,15 +71,15 @@ export function StartActivityScreen() {
   // A workout already running opens on its live screen, as WHOOP's app locks to it.
   useEffect(() => { if (state.active) router.replace("/workout/live" as Href); }, [state.active]);
 
+  const hrAlert = start ? alertOf(alert, start.strainSetup.maxHr, start.strainSetup.zones) : null;
   const begin = async () => {
-    if (!start || startingRef.current) return;
+    if (!start || startingRef.current || hrAlert === "invalid") return;
     startingRef.current = true;
     setStarting(true);
     try {
       // Asked here, while a screen is open, so Finish can save the workout to Health Connect; recording works without it.
       await exerciseWriteAllowed(true);
       // The state.active effect above opens the live screen, and only while this screen is still up.
-      const hrAlert = alertZone ? alertBand(alertZone, start.strainSetup.maxHr, start.strainSetup.zones) : null;
       if (await workoutRecorder.start(type, { ...start, target: targetOn ? start.target : null, hrAlert })) haptic.success();
     } finally {
       startingRef.current = false;
@@ -82,9 +91,9 @@ export function StartActivityScreen() {
   const Glyph = ACTIVITY_GLYPH[type];
   const target = start?.target ?? null;
 
-  const ready = live && !!start && !state.busy && !starting && workoutNativeAvailable;
+  const ready = live && !!start && hrAlert !== "invalid" && !state.busy && !starting && workoutNativeAvailable;
   return (
-    <View className="flex-1 bg-background">
+    <View ref={keyboardRef} onLayout={measureKeyboard} className="flex-1 bg-background" style={{ paddingBottom: keyboardInset }}>
       <Gradient from={c["strain-band-4"]} to={c.background} angle="y" />
       {/* Header: X, the sport and its caret (the picker). */}
       <View className="bg-background" style={{ paddingTop: insets.top }}>
@@ -104,8 +113,8 @@ export function StartActivityScreen() {
         <Picker type={type} recent={recent} onPick={(k) => { setPicked(k); setPicking(false); }} />
       ) : (
         <>
-          {/* The heart-rate bubble: a translucent halo and the solid disc, beating with the heart. */}
-          <View className="flex-1 items-center justify-center">
+          {/* The heart-rate bubble: a translucent halo and the solid disc, beating with the heart. It makes room for the keyboard. */}
+          {typing ? <View className="flex-1" /> : <View className="shrink-0 grow items-center justify-center py-2">
             <Animated.View className="items-center justify-center bg-strain/20" style={{ width: halo, height: halo, borderRadius: halo / 2, transform: [{ scale }] }}>
               <View className="items-center justify-center bg-strain" style={{ width: disc, height: disc, borderRadius: disc / 2 }} accessibilityLabel={live ? t("start.bpmA11y", { bpm: band.bpm }) : t("start.noBpm")}>
                 <Heart size={22} color={c["on-strain"]} fill={c["on-strain"]} />
@@ -115,13 +124,15 @@ export function StartActivityScreen() {
               </View>
             </Animated.View>
             {!live && <Connect band={band} />}
-          </View>
+          </View>}
 
           {/* The sheet, on Pulse's card: the Strain Target row, then START ACTIVITY. */}
-          <View className="rounded-t-3xl bg-card" style={{ paddingBottom: insets.bottom + 16 }}>
+          <View className="shrink rounded-t-3xl bg-card" style={{ paddingBottom: typing ? 16 : insets.bottom + 16 }}>
             <View className="items-center pt-2.5"><View className="h-1 w-10 rounded-full bg-foreground/20" /></View>
+            {/* Scrolls where a small phone has no room for it all; START ACTIVITY stays below it. */}
+            <ScrollView className="shrink grow-0" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {/* No Strain Target yet (it needs today's Recovery): no row, rather than "--". */}
-            {target && (
+            {target && !typing && (
               <View className="mx-4 mt-3 h-16 flex-row items-center rounded-2xl bg-secondary px-4">
                 <TargetRing value={target[0]} on={targetOn} />
                 <View className="ml-3 flex-1">
@@ -136,16 +147,42 @@ export function StartActivityScreen() {
               <Segmented
                 fill
                 label={t("start.hrAlert")}
-                value={alertZone ? String(alertZone) : "off"}
-                options={[{ value: "off", label: t("start.hrAlertOff") }, ...ALERT_ZONES.map((z) => ({ value: String(z), label: t("start.hrAlertZone", { zone: z }), accessibilityLabel: t("live.zone", { zone: z }) }))]}
-                onChange={(v) => {
-                  const z = v === "off" ? null : (Number(v) as AlertZone);
-                  setAlertZone(z);
-                  void saveAlertZone(z);
-                }}
+                value={alert.on === null ? "off" : String(alert.on)}
+                options={[
+                  { value: "off", label: t("start.hrAlertOff") },
+                  ...ALERT_ZONES.map((z) => ({ value: String(z), label: t("start.hrAlertZone", { zone: z }), accessibilityLabel: t("live.zone", { zone: z }) })),
+                  { value: "custom", label: t("start.hrAlertBpm"), accessibilityLabel: t("start.hrAlertCustom") },
+                ]}
+                onChange={(v) => changeAlert({ on: v === "off" ? null : v === "custom" ? v : (Number(v) as AlertZone) })}
               />
-              <Text className="mt-2 text-[12px] leading-4 text-muted-foreground">{t(alertZone ? "start.hrAlertOn" : "start.hrAlertHint")}</Text>
+              {alert.on === "custom" && (
+                <View className="mt-3 flex-row gap-3">
+                  {(["low", "high"] as const).map((side) => (
+                    <View key={side} className="flex-1 flex-row items-center gap-2">
+                      <Text className="text-[13px] text-muted-foreground">{t(side === "low" ? "start.hrAlertLow" : "start.hrAlertHigh")}</Text>
+                      <Input
+                        className="flex-1"
+                        accessibilityLabel={t(side === "low" ? "start.hrAlertLowA11y" : "start.hrAlertHighA11y")}
+                        keyboardType="number-pad"
+                        maxLength={3}
+                        placeholder={t("start.hrAlertBpm")}
+                        value={alert[side]}
+                        onChangeText={(v) => changeAlert({ [side]: v.replace(/\D/g, "") })}
+                      />
+                    </View>
+                  ))}
+                </View>
+              )}
+              {alert.on !== null && (
+                <View className="mt-3">
+                  <Segmented fill label={t("start.hrAlertCue")} value={alert.cue} options={ALERT_CUES.map((c) => ({ value: c, label: t(`start.hrAlertCues.${c}`) }))} onChange={(cue) => changeAlert({ cue })} />
+                </View>
+              )}
+              <Text accessibilityLiveRegion="polite" className={cn("mt-2 text-[12px] leading-4", hrAlert === "invalid" ? "text-destructive" : "text-muted-foreground")}>
+                {hrAlert === "invalid" ? t("start.hrAlertInvalid") : alert.on === null ? t("start.hrAlertHint") : t(alert.cue === "vibrate" ? "start.hrAlertOn" : "start.hrAlertOnSound")}
+              </Text>
             </View>
+            </ScrollView>
             <View className="px-4 pt-4">
               {!!state.error && <Text accessibilityLiveRegion="assertive" className="mb-3 text-center text-[13px] text-destructive">{t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}</Text>}
               {state.error === "notificationPermission" && <Press onPress={() => void Linking.openSettings()} className="mb-3 items-center"><Text className={cn("text-[12px] text-strain", CAPS)}>{t("recorder.notificationSettings")}</Text></Press>}

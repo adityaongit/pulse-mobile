@@ -57,8 +57,22 @@
     "hrAlert": "Pulzusriasztás",
     "hrAlertOff": "Ki",
     "hrAlertZone": "Z{{zone}}",
-    "hrAlertHint": "Válassz egy zónát, és a telefon rezeg, ha kilépsz belőle.",
-    "hrAlertOn": "10 másodperc zónán kívül után rezeg: egy hosszút alatta, hármat röviden fölötte. Legfeljebb percenként egyszer."
+    "hrAlertHint": "Válassz egy zónát, vagy a bpm-et saját határokhoz, és jelzést kapsz, ha kilépsz belőle.",
+    "hrAlertOn": "10 másodperc tartományon kívül után rezeg: egy hosszút alatta, hármat röviden fölötte. Legfeljebb percenként egyszer.",
+    "hrAlertOnSound": "10 másodperc tartományon kívül után jelez: egy hosszút alatta, hármat röviden fölötte. Legfeljebb percenként egyszer. A hang a média hangerejét használja, és egy pillanatra lehalkítja a zenét.",
+    "hrAlertBpm": "bpm",
+    "hrAlertCustom": "Saját határok",
+    "hrAlertLow": "Alsó",
+    "hrAlertHigh": "Felső",
+    "hrAlertLowA11y": "Alsó határ, ütés percenként",
+    "hrAlertHighA11y": "Felső határ, ütés percenként",
+    "hrAlertCue": "A jelzés módja",
+    "hrAlertInvalid": "Adj meg alsó határt, felső határt vagy mindkettőt, 30 és 240 bpm között.",
+    "hrAlertCues": {
+      "vibrate": "Rezgés",
+      "sound": "Hang",
+      "both": "Mindkettő"
+    }
   },
   "live": {
     "tabStrain": "Tevékenység strain",

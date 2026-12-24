@@ -1074,3 +1074,12 @@ styles with a fixed ground (light, dark, black) under expo-splash-screen's `Them
 release resource shrinking does not drop them. `modules/pulse-splash` picks one whenever `applyTheme` runs.
 `src/screens/Opening.tsx` draws the same ground, so the hand-over shows no change. Below Android 13, the splash follows
 the system as before.
+
+## A sound from the workout service
+
+The heart-rate alert's sound (`AlertSound.kt` in `modules/pulse-workouts`) is made and played natively, because the check
+runs in the recording service while JavaScript may be asleep. The tones are computed, so there is no audio file or audio
+library. It asks for audio focus with "may duck", so music goes down for a second rather than stopping, and it starts with
+300 ms of silence for that and for Bluetooth headphones to wake. Android 15 gives audio focus only to the app on top or one
+with a foreground service, and Android 17 also wants that service started from the open app: the recording service is both.
+When focus is refused (a call is on), the phone vibrates instead.
