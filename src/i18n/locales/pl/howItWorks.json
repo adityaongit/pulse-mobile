@@ -95,9 +95,9 @@
     "s0R0Term": "Dzisiejsze Recovery",
     "s0R0Detail": "Przesuwa i poszerza zakres. Bez wyniku Recovery Pulse przyjmuje 50%.",
     "s0R1Term": "Twoje ostatnie 14 dni Strain",
-    "s0R1Detail": "Złożone w bazę, najnowsze dni liczą się najbardziej; dzień bez Strain liczy się jako 0.",
+    "s0R1Detail": "Złożone w bazę, najnowsze dni liczą się najbardziej; dzień bez Strain jest pomijany.",
     "s1Title": "Jak jest ważone",
-    "s1P0": "Baza zaczyna od najstarszego dnia, a każdy kolejny dzień przesuwa ją o jedną czwartą drogi do Strain tego dnia. Recovery skaluje potem bazę: przy 50% zostaje, przy 100% rośnie o 30%, przy 0% spada o 30%. Zakres biegnie od tego środka minus 5 do 10 punktów do środka plus 10 do 30 punktów, szerszy przy wyższym Recovery. Dolny kraniec zostaje między 20 a 120, górny między 40 a 120.",
+    "s1P0": "Baza zaczyna od najstarszego dnia, a każdy kolejny dzień przesuwa ją o jedną czwartą drogi do Strain tego dnia. Recovery skaluje potem bazę: przy 50% zostaje, przy 100% rośnie o 30%, przy 0% spada o 30%. Zakres biegnie od tego środka minus 5 do 10 punktów do środka plus 5 do 20 punktów, szerszy przy wyższym Recovery. Przy niskiej bazie zakres schodzi razem z nią, a górny kraniec zatrzymuje się na 100.",
     "s2Title": "Co znaczą progi",
     "s2R0Term": "Poniżej zakresu",
     "s2R0Detail": "Lżejszy dzień, niż Twoje ciało dziś zniesie.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Więcej Strain, niż sugeruje dzisiejsze Recovery; spodziewaj się, że pokaże się jutro.",
     "s3Title": "Przykład krok po kroku",
     "s3P0": "Weź 14 dni minionego Strain, od najstarszego: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. Własny Strain z dziś jest pominięty. Złożona dzień po dniu baza wychodzi 47,9.",
-    "s3P1": "Dzisiejsze Recovery to 72%, więc środek to 47,9 × 1,13 = 54,2. Zakres biegnie od 54,2 − 8,6 do 54,2 + 24,4: cel 46 - 79%. Przy tej samej historii i Recovery 30% środek spada do 42,2, a cel do 36 - 58%.",
+    "s3P1": "Dzisiejsze Recovery to 72%, więc środek to 47,9 × 1,13 = 54,2. Zakres biegnie od 54,2 − 8,6 do 54,2 + 15,8: cel 46 - 70%. Przy tej samej historii i Recovery 30% środek spada do 42,2, a cel do 36 - 52%.",
     "s4Title": "Ograniczenia",
-    "s4P0": "Przy mniej niż 14 dniach Strain baza składa to, co jest, więc pierwsze tygodnie czytaj jako szacunek. Cel nie zna Twojego planu treningowego, zawodów ani kontuzji. To wskazówka, nie zalecenie."
+    "s4P0": "Przy mniej niż 14 dniach Strain baza składa to, co jest, a zakres nie zaczyna się poniżej 20 - 40%, więc pierwsze tygodnie czytaj jako szacunek. Cel nie zna Twojego planu treningowego, zawodów ani kontuzji. To wskazówka, nie zalecenie."
   },
   "sleep": {
     "name": "Sleep Performance",

@@ -95,9 +95,9 @@
     "s0R0Term": "La Recovery du jour",
     "s0R0Detail": "Déplace et élargit la plage. Sans score de Recovery, Pulse la lit comme 50%.",
     "s0R1Term": "Ton Strain des 14 derniers jours",
-    "s0R1Detail": "Fondu dans une base, les jours les plus récents comptant le plus ; un jour sans Strain compte pour 0.",
+    "s0R1Detail": "Fondu dans une base, les jours les plus récents comptant le plus ; un jour sans Strain est ignoré.",
     "s1Title": "Comment c’est pondéré",
-    "s1P0": "La base démarre au jour le plus ancien et chaque jour suivant la rapproche d’un quart du Strain de ce jour. La Recovery met ensuite la base à l’échelle : à 50% elle reste, à 100% elle monte de 30%, à 0% elle baisse de 30%. La plage va de ce centre moins 5 à 10 points, au centre plus 10 à 30 points, plus large avec une Recovery plus haute. Le bas reste entre 20 et 120, le haut entre 40 et 120.",
+    "s1P0": "La base démarre au jour le plus ancien et chaque jour suivant la rapproche d’un quart du Strain de ce jour. La Recovery met ensuite la base à l’échelle : à 50% elle reste, à 100% elle monte de 30%, à 0% elle baisse de 30%. La plage va de ce centre moins 5 à 10 points, au centre plus 5 à 20 points, plus large avec une Recovery plus haute. Avec une base basse, la plage descend avec elle, et le haut s’arrête à 100.",
     "s2Title": "Ce que signifient les niveaux",
     "s2R0Term": "Sous la plage",
     "s2R0Detail": "Une journée plus légère que ce que ton corps peut encaisser aujourd’hui.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Plus de Strain que ne le suggère la Recovery du jour ; attends-toi à le sentir demain.",
     "s3Title": "Un exemple chiffré",
     "s3P0": "Prends 14 jours de Strain passé, du plus ancien au plus récent : 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. Le Day Strain est exclu. Fondue jour après jour, la base donne 47,9.",
-    "s3P1": "La Recovery du jour est de 72%, donc le centre est 47,9 × 1,13 = 54,2. La plage va de 54,2 − 8,6 à 54,2 + 24,4 : une cible de 46 - 79%. Avec le même historique et une Recovery de 30%, le centre tombe à 42,2 et la cible à 36 - 58%.",
+    "s3P1": "La Recovery du jour est de 72%, donc le centre est 47,9 × 1,13 = 54,2. La plage va de 54,2 − 8,6 à 54,2 + 15,8 : une cible de 46 - 70%. Avec le même historique et une Recovery de 30%, le centre tombe à 42,2 et la cible à 36 - 52%.",
     "s4Title": "Limites",
-    "s4P0": "Avec moins de 14 jours de Strain, la base fond ce qu’il y a, donc les premières semaines sont une estimation. La cible ne connaît ni ton plan d’entraînement, ni tes courses, ni tes blessures. C’est un repère, pas une prescription."
+    "s4P0": "Avec moins de 14 jours de Strain, la base fond ce qu’il y a et la plage ne commence pas sous 20 - 40%, donc les premières semaines sont une estimation. La cible ne connaît ni ton plan d’entraînement, ni tes courses, ni tes blessures. C’est un repère, pas une prescription."
   },
   "sleep": {
     "name": "Sleep Performance",

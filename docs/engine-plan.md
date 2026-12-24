@@ -64,7 +64,7 @@ path, and Energy Bank on that Stress.
 
 The study lists 18 behaviours that look like bugs or quirks (`pulse-gaps.md` § Decisions for the user). The owner
 chose to fix them. Each fix needs a test that fails on the source behaviour. Fix 19 is Pulse's own correction after users
-compared Sleep Needed with WHOOP (issue #71).
+compared Sleep Needed with WHOOP (issue #71), and fix 20 after they found the Strain Target too high (issues #24, #165).
 
 | # | Source behaviour | The Pulse engine |
 |---|---|---|
@@ -87,6 +87,7 @@ compared Sleep Needed with WHOOP (issue #71).
 | 17 | Calibration badges never change the score | Show the score from the first day it can be computed, marked `provisional` (honest states) until the calibration span is met: Recovery 60 days with 5 data days, Stress 30 days |
 | 18 | Float32 arithmetic | Doubles throughout |
 | 19 | Sleep Needed's strain term is relative (2 % per SD of the last 30 days), so a hard day adds almost nothing when it is ordinary for that person, and its debt repays a quarter | WHOOP's published structure: 1.7 h / (1 + e^((17 − S) / 3.5)) on the day's absolute strain (0–21), half the bank (at most an hour), and the need held to 6.5–11 h (issue #71) |
+| 20 | Target Strain's floors (low 20, high 40) hold for everyone, its high side runs 10 to 30 points over the centre, both ends reach 120, and a day without strain folds in as 0 | With 14 days of history (7 of them worn) the floors follow the base: min(20, 0.75 × base) and min(40, base + 10); the high side is 5 to 20 points over the centre; the high end stops at 100, where the ring fills, with the low end at least 10 under it; a day without strain is skipped (issue #165) |
 
 ## Phases
 
@@ -152,7 +153,7 @@ Tests: golden values worked by hand from the formulas in the study for a few con
 
 `strain-load.md`: workout units (cardio from the zone-weight table `(0,1)(2,2)(3,4)(4,7)(7,12)(12,20)` interpolated,
 muscular for strength types), TRIMP (fix 16), Daily Strain with awake steps, Cardio Load (ATL 0.25, CTL 2/43, zero
-seed), Target Strain (fold `B·0.75 + v·0.25`, recovery factor, bounds), heart-rate recovery after workouts, EPOC
+seed), Target Strain (fold `B·0.75 + v·0.25`, recovery factor, bounds; fix 20), heart-rate recovery after workouts, EPOC
 (fix 1). UI: the strain ring and every strain chart move to the percent scale (decision above): `src/ui` dials,
 `StrainRecoveryChart`, Strain screen, Home dials, Trends. Copy says "Strain 42 %".
 

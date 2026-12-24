@@ -29,7 +29,7 @@ import {
   stageSums,
   tonightNeeded,
 } from "@/core/engine/sleep";
-import { loadConfidence, loadStatus, loadStep, STRENGTH_TYPES, targetBase, targetRange } from "@/core/engine/strain";
+import { loadConfidence, loadStatus, loadStep, STRENGTH_TYPES, targetBase, targetColdStart, targetRange } from "@/core/engine/strain";
 import { cdfOf, displayStress, gapFill, HRV_LOOKBACK_S, SLOT_S, type SlotContext, slotContext, slotHr, slotsOf, slotStress, stressLevel } from "@/core/engine/stress";
 import { type Data, touching } from "./data";
 import type { Day, Fold, Inputs, scorePlanner } from "./scores";
@@ -364,14 +364,15 @@ export function scoreCardioLoad(f: Fold, d: Day, recoveryValue: number | null): 
 export function scoreEngineStrainTarget(f: Fold, recoveryValue: number | null): StrainTargetRow {
   const hist = f.engine.strainHist;
   const base = targetBase(hist);
-  const { low, high } = targetRange(base, recoveryValue);
+  const coldStart = targetColdStart(hist);
+  const { low, high } = targetRange(base, recoveryValue, coldStart);
   return {
     reason: null,
     low: roundHalfAway(low, 1),
     high: roundHalfAway(high, 1),
-    base: hist.length ? roundHalfAway(base, 1) : null,
+    base: hist.some((v) => v != null) ? roundHalfAway(base, 1) : null,
     band: band(recoveryValue ?? 50),
-    coldStart: hist.length < 14,
+    coldStart,
     acwrRule: null,
   };
 }

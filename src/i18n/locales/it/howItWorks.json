@@ -95,9 +95,9 @@
     "s0R0Term": "Il Recovery di oggi",
     "s0R0Detail": "Sposta e allarga l’intervallo. Senza un punteggio Recovery Pulse lo considera 50%.",
     "s0R1Term": "I tuoi ultimi 14 giorni di Strain",
-    "s0R1Detail": "Combinati in una base, con i giorni più recenti che contano di più; un giorno senza Strain conta 0.",
+    "s0R1Detail": "Combinati in una base, con i giorni più recenti che contano di più; un giorno senza Strain viene saltato.",
     "s1Title": "Come viene pesato",
-    "s1P0": "La base parte dal giorno più vecchio e ogni giorno successivo la sposta di un quarto verso lo Strain di quel giorno. Recovery poi scala la base: al 50% resta, al 100% sale del 30%, allo 0% scende del 30%. L’intervallo va da quel centro meno 5-10 punti, al centro più 10-30 punti, più ampio con un Recovery più alto. Il limite inferiore resta tra 20 e 120, quello superiore tra 40 e 120.",
+    "s1P0": "La base parte dal giorno più vecchio e ogni giorno successivo la sposta di un quarto verso lo Strain di quel giorno. Recovery poi scala la base: al 50% resta, al 100% sale del 30%, allo 0% scende del 30%. L’intervallo va da quel centro meno 5-10 punti, al centro più 5-20 punti, più ampio con un Recovery più alto. Con una base bassa l’intervallo scende con lei, e il limite superiore si ferma a 100.",
     "s2Title": "Che cosa significano le fasce",
     "s2R0Term": "Sotto l’intervallo",
     "s2R0Detail": "Una giornata più leggera di quanto il tuo corpo può reggere oggi.",
@@ -107,9 +107,9 @@
     "s2R2Detail": "Più Strain di quanto suggerisca il Recovery di oggi; aspettati che si veda domani.",
     "s3Title": "Un esempio pratico",
     "s3P0": "Prendi 14 giorni di Strain passato, dal più vecchio: 45, 50, 20, 55, 48, 40, 60, 47, 52, 25, 50, 45, 55, 50. Lo Strain di oggi è escluso. Combinata giorno per giorno, la base arriva a 47,9.",
-    "s3P1": "Il Recovery di oggi è 72%, quindi il centro è 47,9 × 1,13 = 54,2. L’intervallo va da 54,2 − 8,6 a 54,2 + 24,4: un obiettivo di 46 - 79%. Con lo stesso storico e un Recovery del 30%, il centro scende a 42,2 e l’obiettivo a 36 - 58%.",
+    "s3P1": "Il Recovery di oggi è 72%, quindi il centro è 47,9 × 1,13 = 54,2. L’intervallo va da 54,2 − 8,6 a 54,2 + 15,8: un obiettivo di 46 - 70%. Con lo stesso storico e un Recovery del 30%, il centro scende a 42,2 e l’obiettivo a 36 - 52%.",
     "s4Title": "Limiti",
-    "s4P0": "Con meno di 14 giorni di Strain la base combina quelli che ci sono, quindi le prime settimane sono una stima. L’obiettivo non conosce il tuo piano di allenamento, le gare o gli infortuni. È una guida, non una prescrizione."
+    "s4P0": "Con meno di 14 giorni di Strain la base combina quelli che ci sono e l’intervallo non parte sotto 20 - 40%, quindi le prime settimane sono una stima. L’obiettivo non conosce il tuo piano di allenamento, le gare o gli infortuni. È una guida, non una prescrizione."
   },
   "sleep": {
     "name": "Sleep Performance",
