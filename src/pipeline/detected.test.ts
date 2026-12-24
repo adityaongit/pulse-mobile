@@ -6,6 +6,7 @@ import { emptyMetrics, type Exercise, type HrSample, type Profile, type StepsMin
 import { addDays, localMidnight } from "@/lib/time";
 import { getActivities } from "@/queries/activities";
 import type { QueryCtx } from "@/queries/ctx";
+import { dismissalRow } from "@/queries/detected";
 import { runPipeline } from "@/pipeline";
 
 const TZ = "UTC";
@@ -74,6 +75,20 @@ describe("detected workouts", () => {
       }),
     );
     expect(vm.groups[0].detected[0]).toMatchObject({ kind: "walk", label: "Walking", avgHr: 118 });
+  });
+
+  it("leaves out one the person dismissed, a rescore included (#164)", async () => {
+    const day = dayAt(4);
+    const start = localMidnight(day, TZ) + 1080 * 60;
+    const row = dismissalRow({ start, end: start + 1785 }, TZ, start + 3600);
+    await store.addLoggedEntries([row]);
+    await runPipeline(store, PROFILE, { today: TODAY });
+    expect((await store.getScores(day))!.detected).toHaveLength(1);
+    const shown = async () => (await getActivities(30, await ctxFor(store, TODAY))).groups.map((g) => g.detected.length);
+    // That day has nothing else, so its group goes too.
+    expect(await shown()).toEqual([1, 1, 0, 1, 1]);
+    await store.deleteLoggedEntry(row.id);
+    expect(await shown()).toEqual([1, 1, 1, 0, 1, 1]);
   });
 
   it("an unchanged rerun redoes nothing", async () => {

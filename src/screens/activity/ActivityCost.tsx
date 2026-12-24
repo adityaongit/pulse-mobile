@@ -1,8 +1,6 @@
 // Activity Cost (what each kind of workout costs next-morning Recovery, and how long it takes to come back) and detected
 // activities (sustained raised heart rate with no workout recorded), from halo src/screens/detail/ActivityCost.tsx (its
 // fields and copy) drawn with Pulse's kit. The wording lives in src/queries/activityCost.ts.
-import { saveDetected } from "@/actions/detected";
-import { toast } from "@/ui/Toast";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Activity } from "lucide-react-native";
@@ -17,8 +15,11 @@ import { Divided } from "@/ui/Divided";
 import { Icon } from "@/ui/Icon";
 import { ACTIVITY_ICON } from "@/ui/icons";
 import { CAPTION, DeltaMark, LABEL } from "@/ui/metrics/primitives";
-import { InfoCardTrigger, type InfoContent } from "@/ui/shells/InfoButton";
+import { type InfoContent } from "@/ui/shells/InfoButton";
+import { push } from "@/ui/navigate";
+import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
+import { detectedHref } from "./detectedForm";
 import { HERO, StatRow } from "@/screens/strain/TrainingCards";
 
 /** The change's direction as KeyStatRow marks it: a dip is down and bad, a lift up and good, barely any a dot. */
@@ -109,22 +110,16 @@ export const activityCostInfo = (title: string, cost: NonNullable<ActivityVM["co
 
 /**
  * A detected activity among the day's rows: the timeline row's shape (spec §5.12) with a dashed, unfilled chip and a
- * muted name, and no detail screen to open: a tap explains what it is. Shown for reference only.
+ * muted name. A tap opens its page (DetectedPage) to save, correct or dismiss it.
  */
-/** Saves a detected window as a workout in Health Connect (#98) and says how it went. */
-async function save(item: DetectedItem) {
-  const r = await saveDetected(item);
-  if (r === "saved") toast.success(i18n.t("strain:detected.saved"));
-  else toast.error(i18n.t(r === "denied" ? "strain:detected.denied" : "strain:detected.failed"));
-}
-
 export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?: string }) {
   const { t } = useTranslation("strain");
   const s = clock(item.start, timeZone);
   const e = clock(item.end, timeZone);
   return (
-    <InfoCardTrigger
-      info={{ title: t("detected.title"), body: t("detected.note"), action: { label: t("detected.save"), onPress: () => void save(item) } }}
+    <Press
+      accessibilityRole="button"
+      onPress={() => push(detectedHref(item))}
       accessibilityLabel={t("detected.spoken", { label: item.label.toLowerCase(), hr: item.avgHr, start: s, end: e })}
       className={cn(SECONDARY_ROW, "h-14 flex-row items-center gap-3 pl-1.5 pr-3")}
     >
@@ -140,6 +135,6 @@ export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?:
         <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{s}</Text>
         <Text className="font-numeric text-xs font-medium leading-4 tabular-nums text-foreground-secondary">{e}</Text>
       </View>
-    </InfoCardTrigger>
+    </Press>
   );
 }

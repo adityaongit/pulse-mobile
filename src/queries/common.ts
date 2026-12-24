@@ -7,6 +7,7 @@ import { i18n } from "@/i18n/config";
 import type { Exercise, Metrics } from "@/data/types";
 import type { Metric, MetricTag, ReasonCode } from "@/lib/reasons";
 import { addDays, localMidnight, wholeYears } from "@/lib/time";
+import { dismissedWindows, withoutDismissed } from "./detected";
 import type {
   EnergyBankRow,
   FitnessRow,
@@ -122,6 +123,7 @@ export async function loadDays(ctx: QueryCtx, from: string, to: string): Promise
   // Food logged in Pulse, the same way: its calories and macros add to the synced totals (calories eaten, protein,
   // carbs, fat), except entries that repeat a meal Fitbit's log already counts (src/queries/food.ts).
   for (const [day, add] of pulseFoodByDay(logged, from, to)) extra.set(day, withFood(extra.get(day) ?? {}, add));
+  const dismissed = dismissedWindows(logged);
   const out = new Map<string, DayRow>();
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const r = scores.get(d);
@@ -129,7 +131,7 @@ export async function loadDays(ctx: QueryCtx, from: string, to: string): Promise
       day: d,
       s1: r?.strain ? engineZoned(r.strain) : null,
       activities: (r?.activities ?? []).map((a) => engineZonedActivity(a, r?.strain ?? null)),
-      detected: r?.detected ?? [],
+      detected: withoutDismissed(r?.detected ?? [], dismissed),
       sessionRhr: r?.sessionRhrBpm ?? null,
       rhr: dayRestingHr(metrics.get(d)?.rhrBpm, r?.sessionRhrBpm),
       recovery: r?.recovery ?? null,

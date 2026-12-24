@@ -12,6 +12,7 @@ import { quantityText } from "@/lib/format";
 import { quantity } from "@/lib/units";
 import { FORMATS, LOG_TYPES, type LoggedEntry, type LogType } from "./_lib";
 import { type QueryCtx, todayOf } from "./common";
+import { DISMISSED } from "./detected";
 import { type FoodData, nutritionOn } from "./food";
 
 export { LOG_TYPES, type LoggedEntry, type LogType } from "./_lib";
@@ -233,7 +234,7 @@ export async function deleteEntry(store: Store, id: string): Promise<{ ok: true;
 /** Entries logged at or after `fromTs`, newest first: Pulse's own and those read from Health Connect (logged in Fitbit). */
 export async function recentEntries(store: Store, fromTs: number, limit = 50): Promise<LoggedEntry[]> {
   const rows = await store.loggedEntries(fromTs, limit);
-  return rows.map((r) => ({
+  return rows.filter((r) => r.type !== DISMISSED).map((r) => ({
     id: r.id,
     type: r.type as LogType,
     ts: r.ts,
