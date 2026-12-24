@@ -49,7 +49,9 @@
     "bpGuideline": "Blutdruck-Kategorien",
     "bpAha": "Amerikanisch (2017)",
     "bpEsh": "Europäisch (2023)",
-    "latestVersion": "Neueste Version"
+    "latestVersion": "Neueste Version",
+    "showJournal": "Journal anzeigen",
+    "showJournalHint": "Aus blendet den Journal-Tab, seine Karte auf Home und den Check-in-Knopf aus. Deine Einträge bleiben."
   },
   "form": {
     "optional": "Optional"

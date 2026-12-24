@@ -45,7 +45,15 @@
     "dailyBodySince": "Eine Zeile pro Tag seit {{date}}, mit allen Scores und Vitalwerten.",
     "journalBody": "Jede Check-in-Antwort, auch ausgeblendete Gewohnheiten. Die JSON-Datei listet außerdem deine Gewohnheiten auf.",
     "storageNone": "Exporte enthalten nur das, was Pulse auf diesem Handy gespeichert hat.",
-    "storage": "Pulse belegt {{mb}} MB auf diesem Handy. Exporte enthalten nur, was es gespeichert hat."
+    "storage": "Pulse belegt {{mb}} MB auf diesem Handy. Exporte enthalten nur, was es gespeichert hat.",
+    "backup": "Sicherung",
+    "backupBody": "Eine Datei mit allem, was Pulse hat und Health Connect nicht: Profil, Journal, Einträge, aufgezeichnete Trainings, Coach-Chats, Ziele und Einstellungen. Bewahr sie in Drive oder Dateien auf und stell sie auf einem neuen Handy wieder her, nachdem du Pulse dort eingerichtet hast. Deine Gesundheitsdaten kommen aus Health Connect zurück.",
+    "backupButton": "Sichern",
+    "restoreButton": "Wiederherstellen",
+    "restoreTitle": "Sicherung wiederherstellen?",
+    "restoreDescription": "Pulse übernimmt die Sicherung auf dieses Handy: Profil und Einstellungen werden durch die der Sicherung ersetzt, Journal, Einträge, Trainings und Chats kommen dazu. Danach werden die Werte neu berechnet.",
+    "restoring": "Wird wiederhergestellt…",
+    "restored": "Sicherung wiederhergestellt"
   },
   "behaviours": {
     "title": "Gewohnheiten",

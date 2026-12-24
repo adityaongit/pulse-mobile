@@ -53,7 +53,12 @@
     "connecting": "Bilekliğinize bağlanılıyor…",
     "strainTarget": "Strain Target",
     "start": "Aktivite başlat",
-    "starting": "Başlatılıyor…"
+    "starting": "Başlatılıyor…",
+    "hrAlert": "Nabız uyarısı",
+    "hrAlertOff": "Kapalı",
+    "hrAlertZone": "B{{zone}}",
+    "hrAlertHint": "Bir bölge seç, bölgeden çıktığında telefon titreşsin.",
+    "hrAlertOn": "Bölge dışında 10 saniye sonra titreşir: altında bir uzun, üstünde üç kısa. En fazla dakikada bir."
   },
   "live": {
     "tabStrain": "Aktivite Strain'i",

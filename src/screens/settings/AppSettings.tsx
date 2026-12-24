@@ -16,6 +16,7 @@ import { rememberTheme, setDisplay, setLanguage, useApp } from "@/state/app";
 import { LinkList } from "@/ui/shells/LinkList";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { APP_VERSION } from "@/queries/settings";
+import { setJournalShown, useJournalShown } from "@/state/journalShown";
 import { checkForUpdate, getUpdate, setUpdateCheck, useUpdate } from "@/state/update";
 import { setShakeEnabled, setTelemetryEnabled, shakeSetting, telemetryEnabled } from "@/lib/telemetry";
 import { cn } from "@/ui/cn";
@@ -98,8 +99,16 @@ function DisplayRows({ initialTheme }: { initialTheme: Theme }) {
       <SelectRow rule label={t("app.clock")} value={String(display.hours) as "24" | "12"} options={hours()} onChange={(h) => void setDisplay({ ...display, hours: h === "12" ? 12 : 24 })} />
       <SelectRow rule label={t("app.bpGuideline")} value={display.bp ?? "aha"} options={bpGuidelines()} onChange={(bp) => void setDisplay({ ...display, bp })} />
       <LanguageRow />
+      <JournalRow />
     </View>
   );
+}
+
+/** Show Journal: off hides the Journal tab, Home's card and the check-in button; entries stay. */
+function JournalRow() {
+  const { t } = useTranslation("settings");
+  const shown = useJournalShown();
+  return <SwitchRow rule label={t("app.showJournal")} hint={t("app.showJournalHint")} value={shown} onChange={(on) => void setJournalShown(on)} />;
 }
 
 /**

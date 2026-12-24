@@ -239,6 +239,8 @@ export type ActivitiesVM = {
   older: boolean;
   /** Mobile: Activity Cost for every kind; null before the pipeline has stored it. */
   cost: ActivityCostVM | null;
+  /** Mobile: this week's and month's totals for runs, walks and rides (#83). */
+  totals: Partial<Record<import("./travelTotals").TravelKind, import("./travelTotals").TravelTotals>>;
 };
 
 export type StrainVM = {
@@ -291,6 +293,8 @@ export type ActivityVM = {
   hrr: Metric<{ value: number; tone: ChipTone; label: string }>;
   /** Mobile: this kind's Activity Cost and the Recovery the morning after this workout; null before the pipeline stored one. */
   cost: (Omit<ActivityCostVM, "items"> & { item: ActivityCostEntry; nextMorning: number | null }) | null;
+  /** Mobile (#83): longest and fastest against the last few earlier sessions of the kind; null with neither. */
+  bests: { longest: boolean; fastest: boolean; of: number } | null;
 };
 
 // ── Sleep ────────────────────────────────────────────────────────────────────

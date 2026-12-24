@@ -5,6 +5,8 @@ import { router, useLocalSearchParams } from "expo-router"
 import { dayLabel, formatValue, hmm } from "@/lib/format"
 import { activityHref, dayHref, napHref } from "@/lib/url"
 import { ACTIVITY_PAGE_DAYS, getActivities } from "@/queries/activities"
+import type { Totals, TravelKind, TravelTotals } from "@/queries/travelTotals"
+import { quantity } from "@/lib/units"
 import { SleepCard } from "@/ui/metrics/SleepCard"
 import type { ActivitiesVM } from "@/queries/types"
 import { i18n } from "@/i18n/config"
@@ -17,6 +19,7 @@ import { EmptyState } from "@/ui/shells/EmptyState"
 import { GROUP_LABEL, MORE_COLUMN } from "@/ui/shells/LinkList"
 import { CAPTION } from "@/screens/_lib/view"
 import { ScreenError } from "@/screens/recovery/shared"
+import type { QueryCtx } from "@/queries/ctx"
 import { useScreen } from "@/screens/useScreen"
 import { Press } from "@/ui/Press";
 import { InfoButton } from "@/ui/shells/InfoButton"
@@ -43,12 +46,17 @@ type Group = ActivitiesVM["groups"][number]
 const setQuery = ({ days, kind }: { days: number; kind: Kind | null }) =>
   router.setParams({ days: days > ACTIVITY_PAGE_DAYS ? String(days) : "", kind: kind ?? "" })
 
+/** The days the list covers, from the route's `days`: whole pages, one at least. */
+export const activitiesDays = (raw: string | undefined) => Math.min(120, Math.max(1, Math.round(Number(raw) / ACTIVITY_PAGE_DAYS) || 1)) * ACTIVITY_PAGE_DAYS
+/** The page's query and key; the tap that opens the page loads them (src/screens/routes.ts). */
+export const activitiesQuery = (days: number) => async (ctx: QueryCtx) => ({ timeZone: ctx.timeZone, vm: await getActivities(days, ctx) })
+export const activitiesKey = (days: number) => ["activities", days] as const
+
 export function ActivitiesScreen() {
   const { t } = useTranslation("strain")
   const sp = useLocalSearchParams<{ days?: string; kind?: string }>()
-  const pages = Math.min(120, Math.max(1, Math.round(Number(sp.days) / ACTIVITY_PAGE_DAYS) || 1))
-  const days = pages * ACTIVITY_PAGE_DAYS
-  const { data, error, reload } = useScreen(async (ctx) => ({ timeZone: ctx.timeZone, vm: await getActivities(days, ctx) }), ["activities", days])
+  const days = activitiesDays(sp.days)
+  const { data, error, reload } = useScreen(activitiesQuery(days), activitiesKey(days))
 
   if (!data) return error ? <ScreenError title={t("activities.title")} retry={reload} /> : <ActivitiesSkeleton />
   const { vm, timeZone } = data
@@ -64,7 +72,6 @@ export function ActivitiesScreen() {
   return (
     <DetailShell
       title={t("activities.title")}
-      bodySkeleton={<LoadingPrimary />}
       backHref="/"
       primary={
         <View className={MORE_COLUMN}>
@@ -85,6 +92,7 @@ export function ActivitiesScreen() {
               ))}
             </ScrollView>
           )}
+          {kind && kind in vm.totals && <TotalsCard t={vm.totals[kind as TravelKind]!} />}
           {vm.cost && costs.length > 0 && (
             <View className="gap-2">
               <View className="flex-row items-center justify-between gap-3 pr-2">
@@ -132,6 +140,30 @@ function Summary({ items, days }: { items: Group["items"]; days: number }) {
         {stat(items.length, t("activities.statActivity", { count: items.length }))}
         {stat(hmm(minutes), t("activities.statTime"))}
         {avg !== null && stat(<Text className="text-strain-text">{formatValue("pct", avg)}</Text>, t("activities.statAvgStrain"))}
+      </Card>
+    </View>
+  )
+}
+
+/** This week and month for the picked sport, against the ones before (#83). */
+function TotalsCard({ t: totals }: { t: TravelTotals }) {
+  const { t } = useTranslation("strain")
+  const d = quantity("km")
+  const km = (x: Totals) => `${formatValue("decimal1", d.value(x.km))} ${d.unit}`
+  const col = (label: string, cur: Totals, prev: Totals, prevLabel: string) => (
+    <View className="min-w-0 flex-1 gap-1">
+      <Text className={STAT_LABEL}>{label}</Text>
+      <Text className="font-numeric text-2xl font-bold leading-7 tabular-nums">{km(cur)}</Text>
+      <Text className="font-numeric text-xs leading-4 tabular-nums text-foreground-body">{t("activities.totalsLine", { time: hmm(cur.minutes), count: cur.count })}</Text>
+      <Text className="font-numeric text-xs leading-4 tabular-nums text-muted-foreground">{t("activities.totalsPrev", { period: prevLabel, distance: km(prev), time: hmm(prev.minutes) })}</Text>
+    </View>
+  )
+  return (
+    <View className="gap-2">
+      <Text accessibilityRole="header" className={GROUP_LABEL}>{t("activities.totals")}</Text>
+      <Card className="flex-row gap-3 px-4">
+        {col(t("activities.thisWeek"), totals.week, totals.lastWeek, t("activities.lastWeek"))}
+        {col(t("activities.thisMonth"), totals.month, totals.lastMonth, t("activities.lastMonth"))}
       </Card>
     </View>
   )
@@ -201,7 +233,6 @@ function ActivitiesSkeleton() {
       loading
       title={t("activities.title")}
       primary={<LoadingPrimary />}
-      bodySkeleton={<LoadingPrimary />}
     />
   )
 }

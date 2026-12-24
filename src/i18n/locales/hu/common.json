@@ -1,0 +1,100 @@
+{
+  "actions": {
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "back": "Vissza",
+    "tryAgain": "Próbáld újra",
+    "checkIn": "Napi bejegyzés",
+    "close": "Bezárás",
+    "later": "Később",
+    "update": "Frissítés"
+  },
+  "loading": "Betöltés…",
+  "today": "Ma",
+  "yesterday": "Tegnap",
+  "phrase": {
+    "today": "ma",
+    "yesterday": "tegnap",
+    "on": "ekkor: {{date}}"
+  },
+  "duration": {
+    "minutes_one": "{{count}} perc",
+    "minutes_other": "{{count}} perc",
+    "hours_one": "{{count}} óra",
+    "hours_other": "{{count}} óra",
+    "hoursMinutes": "{{hours}} {{minutes}}"
+  },
+  "ago": {
+    "justNow": "épp most",
+    "minutes_one": "{{count}} perce",
+    "minutes_other": "{{count}} perce",
+    "hours_one": "{{count}} órája",
+    "hours_other": "{{count}} órája",
+    "days_one": "{{count}} napja",
+    "days_other": "{{count}} napja"
+  },
+  "agoShort": {
+    "now": "Most",
+    "minutes": "{{count}} p",
+    "hours": "{{count}} ó",
+    "days": "{{count}} n"
+  },
+  "unit": {
+    "min": "min",
+    "h": "h"
+  },
+  "unitWords": {
+    "percent": "százalék",
+    "ms": "milliszekundum",
+    "bpm": "ütés percenként",
+    "rpm": "légvétel percenként",
+    "celsius": "Celsius-fok",
+    "fahrenheit": "Fahrenheit-fok",
+    "kcal": "kalória",
+    "mlKgMin": "milliliter kilogrammonként percenként",
+    "times": "alkalom",
+    "min": "perc",
+    "h": "óra",
+    "km": "kilométer",
+    "perKm": "kilométerenként",
+    "mi": "mérföld",
+    "perMi": "mérföldenként",
+    "kg": "kilogramm",
+    "lb": "font",
+    "m": "méter",
+    "ft": "láb",
+    "cm": "centiméter",
+    "in": "hüvelyk",
+    "ml": "milliliter",
+    "flOz": "folyadékuncia"
+  },
+  "spoken": {
+    "minus": "mínusz",
+    "noData": "nincs adat",
+    "unavailable": "{{label}} nem érhető el: {{why}}",
+    "provisional": " ideiglenes,",
+    "soFar": " eddig",
+    "target": ", cél {{from}}–{{to}} százalék",
+    "band": ", {{band}}",
+    "dialStrain": "{{label}}{{provisional}} {{value}}{{soFar}}{{target}}",
+    "dialValue": "{{label}}{{provisional}} {{value}}{{band}}",
+    "stat": "{{label}} {{value}}",
+    "statVsAverage": "{{label}} {{value}}, a te {{averageLabel}} értékedhez ({{average}}) képest {{relation}}{{tone}}",
+    "above": "magasabb",
+    "below": "alacsonyabb",
+    "inLineWith": "hasonló",
+    "average30": "30 napos átlag",
+    "toneGood": ", jó",
+    "toneBad": ", a szokásosnál rosszabb"
+  },
+  "band": {
+    "green": "Zöld",
+    "yellow": "Sárga",
+    "red": "Piros"
+  },
+  "stressLevel": {
+    "low": "Alacsony",
+    "medium": "Közepes",
+    "high": "Magas"
+  }
+}

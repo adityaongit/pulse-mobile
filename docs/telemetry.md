@@ -93,6 +93,9 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 | `workout.command_failed` | `code`, `kind` | A workout start, pause, resume or finish failed |
 | `workout.storage_failed` | `kind` | The recorder could not read or write its storage |
 | `workout.ingest_failed` | `kind` | Recorded samples could not be stored |
+| `backup.export_failed` | `kind` | Back up (More › Your data) could not build or share the file |
+| `backup.read_failed` | `kind` | Restore could not open or read the picked file |
+| `backup.restore_failed` | `kind` | Restore stopped while writing the backup's rows or settings |
 | `widgets.publish_failed` | `kind` | The widget summary could not be published |
 | `air.battery.failed` | `reason` | Reading the Fitbit Air's battery failed: `reason` is the native module's code (`NATIVE_UNAVAILABLE`, `BATTERY_REJECTED`, `BATTERY_READ_FAILED`, ...), once per app version; no Air, Bluetooth off, a busy reader and the Bluetooth link's own failures (`GATT_CONNECT`, `GATT_DISCONNECTED`, `HANDSHAKE_TIMEOUT`, `TIMEOUT`, `SUBSCRIBE`, `TX`) are not reported |
 | `update.check_failed` | `status` | The daily update check got an error from GitHub; once per app version |

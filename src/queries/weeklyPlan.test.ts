@@ -10,7 +10,7 @@ import { addDays } from "@/lib/time";
 import { runPipeline } from "@/pipeline";
 import { exercisesBetween, loadDays } from "./common";
 import type { QueryCtx } from "./ctx";
-import { getWeeklyPlan, PLAN_KEYS, planDays, RESISTANCE_TYPES } from "./weeklyPlan";
+import { getWeeklyPlan, PLAN_KEYS, planDays, RESISTANCE_TYPES, sessionsByDay } from "./weeklyPlan";
 
 const TZ = "Asia/Kolkata";
 /** A Friday; its ISO week runs 2026-09-28 to 2026-10-04. */
@@ -60,7 +60,7 @@ describe("getWeeklyPlan", () => {
   it("scores this week against the defaults, with Pulse Age's years per habit", async () => {
     const vm = await getWeeklyPlan(TODAY, ctx, PLAN_DEFAULTS);
     expect(vm).toMatchObject({ monday: MONDAY, sunday: "2026-10-04", day: TODAY, today: TODAY, isCurrentWeek: true, elapsed: 4 });
-    expect(vm.items.map((i) => i.key)).toEqual(PLAN_KEYS);
+    expect(vm.items.map((i) => i.key)).toEqual(PLAN_KEYS.filter((k) => PLAN_DEFAULTS.enabled[k]));
     const days = planDays(await loadDays(ctx, MONDAY, TODAY), await exercisesBetween(ctx, MONDAY, TODAY));
     const by = Object.fromEntries(vm.items.map((i) => [i.key, i]));
     expect(by.zone13.value).toBeCloseTo(days.reduce((a, d) => a + (d.zone13Min ?? 0), 0), 8);
@@ -83,5 +83,24 @@ describe("getWeeklyPlan", () => {
     expect(vm.items.map((i) => i.key)).not.toContain("steps");
     expect(vm).toMatchObject({ monday: "2026-09-14", isCurrentWeek: false, elapsed: 7 });
     expect(vm.items.every((i) => i.status === "done" || i.status === "missed" || i.status === "no_data")).toBe(true);
+  });
+});
+
+describe("runs and workouts (#145)", () => {
+  const ex = (id: string, day: string, type: string, min: number) => ({ id, day, startTs: 1000, endTs: 1000 + min * 60, type, name: null, calories: null, distanceM: null });
+  it("count sessions at least the minimum length, runs among the workouts", () => {
+    const s = sessionsByDay([ex("a", MONDAY, "RUNNING", 30), ex("b", MONDAY, "STRENGTH_TRAINING", 45), ex("c", MONDAY, "WALKING", 8), ex("d", TODAY, "RUNNING", 19)], 20);
+    expect(s.get(MONDAY)).toEqual({ runs: 1, workouts: 2 });
+    expect(s.get(TODAY)).toBeUndefined();
+    expect(sessionsByDay([ex("d", TODAY, "RUNNING", 19)], 15).get(TODAY)).toEqual({ runs: 1, workouts: 1 });
+  });
+
+  it("are off by default and score once switched on", async () => {
+    expect(PLAN_DEFAULTS.enabled.runs || PLAN_DEFAULTS.enabled.workouts).toBe(false);
+    const plan = withPlanEnabled(withPlanEnabled(PLAN_DEFAULTS, "runs", true), "workouts", true);
+    const vm = await getWeeklyPlan(TODAY, ctx, plan);
+    const workouts = vm.items.find((i) => i.key === "workouts")!;
+    expect(workouts.target).toBe(3);
+    expect(workouts.value).not.toBeNull();
   });
 });

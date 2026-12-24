@@ -93,8 +93,10 @@ import type { LoadStatus } from "@/core/engine/strain";
  * 36: Health Monitor's HRV is one-sided: a night above the band is in range, only a low night is flagged (issue #112).
  * 37: Pulse Age carries Fitbit's latest VO2 max from the last 90 days when its 28 days have none (issue #119).
  * 38: keep measured SpO2 in Health Monitor (#126).
+ * 39: Training Status's VO2 max trend needs readings spread over 14 days: three readings two days apart read as a big monthly change.
+ * 40: journal impact counts a logged mood as the behaviour "Pleasant mood" (#151, src/pipeline/mood.ts).
  */
-export const SCORING_VERSION = 38;
+export const SCORING_VERSION = 40;
 
 export type PipelineOptions = {
   timeZone: string;

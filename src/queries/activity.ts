@@ -30,7 +30,8 @@ import type { ActivityCostVM, ActivityKind, ActivityVM, KeyStat, ZoneRow } from 
 
 /** Activity `/activity/[id]` (spec §7.4); null for an unknown id. */
 export async function getActivity(id: string, ctx: QueryCtx): Promise<ActivityVM | null> {
-  const e = (await ctx.store.allExercises()).find((x) => x.id === id);
+  const all = await ctx.store.allExercises();
+  const e = all.find((x) => x.id === id);
   if (!e) return null;
   const [rows, recent, series, costs, next] = await Promise.all([
     loadDays(ctx, addDays(e.day, -30), e.day),
@@ -105,7 +106,29 @@ export async function getActivity(id: string, ctx: QueryCtx): Promise<ActivityVM
     zoneNote: zoneNote(row, ctx),
     hrr,
     cost: costOf(costs, kind, next?.recovery?.value ?? null),
+    bests: travels ? bestsOf(e, all) : null,
   };
+}
+
+/** How many earlier sessions of the kind a session is measured against for its bests (#83). */
+export const BEST_OF = 10;
+
+/**
+ * Pulse-only (#83): what this session beats among the last `BEST_OF` earlier ones of its kind: the longest distance
+ * and, for runs and walks, the fastest pace. Null until there are 3 earlier ones with a distance, or with no best.
+ */
+export function bestsOf(e: ExerciseRow, all: readonly ExerciseRow[]): ActivityVM["bests"] {
+  const kind = activityKind(e.type);
+  const here = distanceOf(e);
+  if (here.distanceKm === null) return null;
+  const earlier = all
+    .filter((x) => x.id !== e.id && x.startTs < e.startTs && activityKind(x.type) === kind && distanceOf(x).distanceKm !== null)
+    .sort((a, b) => b.startTs - a.startTs)
+    .slice(0, BEST_OF);
+  if (earlier.length < 3) return null;
+  const longest = earlier.every((x) => distanceOf(x).distanceKm! < here.distanceKm!);
+  const fastest = here.paceS !== null && earlier.every((x) => (distanceOf(x).paceS ?? Infinity) > here.paceS!);
+  return longest || fastest ? { longest, fastest, of: earlier.length } : null;
 }
 
 /**

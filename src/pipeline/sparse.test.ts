@@ -79,7 +79,7 @@ describe("resting HR without Fitbit's daily value or a sleep session", () => {
   });
 
   it("an unchanged rerun redoes nothing", async () => {
-    expect(await runPipeline(store, PROFILE, { today: TODAY })).toEqual({ days: DAYS, stage1Reran: 0 });
+    expect(await runPipeline(store, PROFILE, { today: TODAY })).toEqual({ days: DAYS, stage1Reran: 0, changed: false });
   });
 });
 

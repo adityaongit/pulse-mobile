@@ -3,26 +3,35 @@
 // and pace, and streaks of weeks met. Pure: the query (src/queries/weeklyPlan.ts) maps the Store's days into PlanDay.
 import { weekStreaks, type Streaks } from "./streaks";
 
-export const PLAN_KEYS = ["zone13", "zone45", "strength", "steps", "consistency", "sleepNeed"] as const;
+export const PLAN_KEYS = ["zone13", "zone45", "strength", "runs", "workouts", "steps", "consistency", "sleepNeed"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
 export type PlanTargets = Record<PlanKey, number>;
-export type PlanSettings = { targets: PlanTargets; enabled: Record<PlanKey, boolean> };
+/** `minSessionMin`: the shortest workout that counts toward runs and workouts (#145), so a 5-minute auto-detected session does not. */
+export type PlanSettings = { targets: PlanTargets; enabled: Record<PlanKey, boolean>; minSessionMin: number };
+
+/** Targets counted in sessions a day, and the PlanDay field each reads. */
+const SESSIONS = { strength: "strengthSessions", runs: "runSessions", workouts: "workoutSessions" } as const;
+type SessionKey = keyof typeof SESSIONS;
+const isSessionKey = (k: PlanKey): k is SessionKey => k in SESSIONS;
+export const MIN_SESSION = { min: 5, max: 120, default: 20 };
 
 /**
  * Evidence-based defaults. Moderate 150 and vigorous 75 min a week: WHO 2020 guidelines (Bull et al., BJSM 54:1451),
  * Pulse Age's own reference for both. Strength on 2 days a week: the same guidelines. 8,000 steps a day: Paluch 2022
  * (Lancet Public Health), where the benefit levels off for most adults (8–10k under 60, 6–8k from 60). Consistency
  * 80: the Sleep screen's optimal band, past the middle quintile of Windred 2024 where most of the SRI benefit is.
- * Sleep need met on 5 nights of 7 (*tunable*): a week with a late night or two still counts.
+ * Sleep need met on 5 nights of 7 (*tunable*): a week with a late night or two still counts. Runs (2) and workouts (3)
+ * are the person's own plan (#145), off until switched on, so existing plan streaks keep their meaning.
  */
 export const PLAN_DEFAULTS: PlanSettings = {
-  targets: { zone13: 150, zone45: 75, strength: 2, steps: 8000, consistency: 80, sleepNeed: 5 },
-  enabled: { zone13: true, zone45: true, strength: true, steps: true, consistency: true, sleepNeed: true },
+  targets: { zone13: 150, zone45: 75, strength: 2, runs: 2, workouts: 3, steps: 8000, consistency: 80, sleepNeed: 5 },
+  enabled: { zone13: true, zone45: true, strength: true, runs: false, workouts: false, steps: true, consistency: true, sleepNeed: true },
+  minSessionMin: MIN_SESSION.default,
 };
 
 /** How each target adds up over the week. */
 export type PlanAgg = "sum" | "count" | "average" | "latest";
-export const PLAN_AGG: Record<PlanKey, PlanAgg> = { zone13: "sum", zone45: "sum", strength: "count", steps: "average", consistency: "latest", sleepNeed: "count" };
+export const PLAN_AGG: Record<PlanKey, PlanAgg> = { zone13: "sum", zone45: "sum", strength: "count", runs: "count", workouts: "count", steps: "average", consistency: "latest", sleepNeed: "count" };
 
 /** `unit` sits inside the target's box; the card says weekly, and each target's hint says how it adds up. */
 export type PlanLimit = { min: number; max: number; unit: string };
@@ -30,6 +39,8 @@ export const PLAN_LIMITS: Record<PlanKey, PlanLimit> = {
   zone13: { min: 10, max: 1500, unit: "min" },
   zone45: { min: 5, max: 600, unit: "min" },
   strength: { min: 1, max: 7, unit: "sessions" },
+  runs: { min: 1, max: 14, unit: "sessions" },
+  workouts: { min: 1, max: 14, unit: "sessions" },
   steps: { min: 1000, max: 30_000, unit: "steps" },
   consistency: { min: 50, max: 100, unit: "%" },
   sleepNeed: { min: 1, max: 7, unit: "nights" },
@@ -65,7 +76,7 @@ export function parsePlan(raw: string | null): PlanSettings {
   } catch {
     v = null;
   }
-  const o = v && typeof v === "object" ? (v as { targets?: Record<string, unknown>; enabled?: Record<string, unknown> }) : {};
+  const o = v && typeof v === "object" ? (v as { targets?: Record<string, unknown>; enabled?: Record<string, unknown>; minSessionMin?: unknown }) : {};
   const targets = { ...PLAN_DEFAULTS.targets };
   const enabled = { ...PLAN_DEFAULTS.enabled };
   for (const k of PLAN_KEYS) {
@@ -74,7 +85,9 @@ export function parsePlan(raw: string | null): PlanSettings {
     const e = o.enabled?.[k];
     if (typeof e === "boolean") enabled[k] = e;
   }
-  return { targets, enabled };
+  const m = o.minSessionMin;
+  const minSessionMin = typeof m === "number" && Number.isInteger(m) && m >= MIN_SESSION.min && m <= MIN_SESSION.max ? m : MIN_SESSION.default;
+  return { targets, enabled, minSessionMin };
 }
 
 export const isDefaultPlan = (p: PlanSettings) => JSON.stringify(p) === JSON.stringify(PLAN_DEFAULTS);
@@ -100,6 +113,9 @@ export interface PlanDay {
   zone45Min: number | null;
   /** Strength, weightlifting, HIIT or calisthenics sessions that day. */
   strengthSessions: number;
+  /** Runs, and workouts of any kind, at least the plan's minimum session length (#145). Absent: none. */
+  runSessions?: number;
+  workoutSessions?: number;
   steps: number | null;
   /** Sleep consistency (0–100) over the 7 nights ending this morning. */
   consistency: number | null;
@@ -157,7 +173,8 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 const nightMet = (d: PlanDay) => finite(d.sleptMin) && finite(d.needMin) && d.needMin > 0 && d.sleptMin >= d.needMin;
 /** The day recorded anything the plan reads. */
-export const hasPlanData = (d: PlanDay) => finite(d.zone13Min) || finite(d.steps) || finite(d.sleptMin) || d.strengthSessions > 0;
+export const hasPlanData = (d: PlanDay) => finite(d.zone13Min) || finite(d.steps) || finite(d.sleptMin) || d.strengthSessions > 0 || !!d.workoutSessions;
+const sessionsOf = (key: SessionKey, d: PlanDay) => d[SESSIONS[key]] ?? 0;
 
 /** A day's own value for `key`, for the day bars. */
 function dayValue(key: PlanKey, d: PlanDay | undefined): number | null {
@@ -168,7 +185,9 @@ function dayValue(key: PlanKey, d: PlanDay | undefined): number | null {
     case "zone45":
       return d.zone45Min;
     case "strength":
-      return hasPlanData(d) ? d.strengthSessions : null;
+    case "runs":
+    case "workouts":
+      return hasPlanData(d) ? sessionsOf(key, d) : null;
     case "steps":
       return d.steps;
     case "consistency":
@@ -190,7 +209,7 @@ export function weekValue(key: PlanKey, days: readonly (PlanDay | undefined)[], 
       return xs.length ? xs.reduce((a, b) => a + b, 0) : null;
     }
     case "count":
-      if (key === "strength") return present.some(hasPlanData) ? present.reduce((a, d) => a + d.strengthSessions, 0) : null;
+      if (isSessionKey(key)) return present.some(hasPlanData) ? present.reduce((a, d) => a + sessionsOf(key, d), 0) : null;
       return present.some((d) => dayValue(key, d) !== null) ? present.filter(nightMet).length : null;
     case "average": {
       const last = days[days.length - 1];
@@ -213,7 +232,7 @@ function dayMet(key: PlanKey, d: PlanDay | undefined, target: number): boolean {
   const v = dayValue(key, d);
   if (v === null) return false;
   if (key === "sleepNeed") return nightMet(d);
-  if (key === "strength") return v > 0;
+  if (isSessionKey(key)) return v > 0;
   if (PLAN_AGG[key] === "sum") return v >= target / 7;
   return v >= target;
 }

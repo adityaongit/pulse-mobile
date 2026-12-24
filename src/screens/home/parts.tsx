@@ -7,7 +7,6 @@ import { Gradient } from "@/ui/Gradient";
 import { Icon } from "@/ui/Icon";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
-import { push } from "@/ui/navigate";
 import { Press } from "@/ui/Press";
 
 /** A card button's icon and caps label. `compact`: two buttons side by side, so the label keeps room at the edges. */
@@ -23,7 +22,7 @@ export function CardButtonContent({ icon, label, compact = false }: { icon: Luci
 /** A card button that opens a route. */
 export function CardButtonLink({ href, icon, label, className, compact }: { href: string; icon: LucideIcon; label: string; className?: string; compact?: boolean }) {
   return (
-    <Press accessibilityRole="link" onPress={() => push(href)} activeScale={0.96} className={`${CARD_BUTTON} ${className ?? ""}`}>
+    <Press accessibilityRole="link" href={href} activeScale={0.96} className={`${CARD_BUTTON} ${className ?? ""}`}>
       <CardButtonContent icon={icon} label={label} compact={compact} />
     </Press>
   );
@@ -32,7 +31,7 @@ export function CardButtonLink({ href, icon, label, className, compact }: { href
 /** The 32 px icon link in a card's header (open all activities, Journal, the Sleep Planner): 44 px to touch. */
 export function IconLink({ href, label, icon }: { href: string; label: string; icon: LucideIcon }) {
   return (
-    <Press activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={label} onPress={() => push(href)} hitSlop={6} className="size-8 items-center justify-center rounded-md">
+    <Press activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={label} href={href} hitSlop={6} className="size-8 items-center justify-center rounded-md">
       <Icon icon={icon} size={18} tone="foreground-secondary" strokeWidth={1.75} />
     </Press>
   );
