@@ -4,6 +4,7 @@
 import crypto from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { MemoryStore } from "@/data/memory";
+import { addDays } from "@/lib/time";
 import { DEMO_PROFILE, SCENARIO, seedDemo } from "@/data/seed";
 import type { ScoreRow, SeriesKind } from "@/data/store";
 import type { Profile } from "@/data/types";
@@ -60,7 +61,7 @@ const dump = async (store: CountingStore, before?: string) =>
 let store: CountingStore;
 let rows: Map<string, ScoreRow>;
 let allDays: string[];
-let result: { days: number; stage1Reran: number };
+let result: { days: number; stage1Reran: number; changed: boolean };
 const col = <K extends keyof ScoreRow>(day: string, k: K): NonNullable<ScoreRow[K]> => {
   const v = rows.get(day)?.[k];
   if (v == null) throw new Error(`${day}.${k} is null`);
@@ -75,7 +76,7 @@ beforeAll(async () => {
 
 describe("runPipeline on the 180-day seed", () => {
   it("scores every day once, under the current scoring version, with stage 1 run for all of them", () => {
-    expect(result).toEqual({ days: 180, stage1Reran: 180 });
+    expect(result).toEqual({ days: 180, stage1Reran: 180, changed: true });
     expect(allDays).toHaveLength(180);
     expect(allDays[0]).toBe(ANCHOR);
     expect(allDays.at(-1)).toBe(TODAY);
@@ -111,6 +112,25 @@ describe("runPipeline on the 180-day seed", () => {
     expect(age.vo2maxSource).toBeNull();
     expect(age.contributions).toEqual(measured.contributions.filter((c) => c.key !== "vo2max"));
     expect(age.termsUsed).toBe(measured.termsUsed! - 1);
+  });
+
+  it("carries Fitbit's latest VO2 max from the last 90 days when the 28-day window has none (issue #119)", async () => {
+    const sunday = allDays.filter((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0).at(-1)!;
+    const keepOnly = async (day: string) => {
+      const store = await seeded();
+      await store.upsertMetrics((await store.allMetrics()).map((m) => ({ ...m, vo2maxRun: null, vo2maxDaily: m.day === day ? 48 : null })));
+      await run(store);
+      const age = new Map((await allRows(store)).map((r) => [r.day, r])).get(sunday)!.healthspan!;
+      if (age.reason !== null) throw new Error(`no Pulse Age on ${sunday}: ${age.reason}`);
+      return age;
+    };
+    const recent = await keepOnly(addDays(sunday, -40));
+    expect(recent.vo2maxSource).toBe("daily");
+    expect(recent.vo2maxDay).toBe(addDays(sunday, -40));
+    expect(recent.contributions.find((c) => c.key === "vo2max")?.value).toBe(48);
+    const stale = await keepOnly(addDays(sunday, -100));
+    expect(stale.vo2maxSource).toBeNull();
+    expect(stale.contributions.some((c) => c.key === "vo2max")).toBe(false);
   });
 
   it("resolves the demo profile's max HR to Tanaka's 183", () => {
@@ -179,7 +199,11 @@ describe("parity with the web app", () => {
     // 34: Pulse Age corrects for overlap, leaves missing factors neutral and stores the what-if plan. Version 33's value was "d67ef409b32b162f".
     // 35: Pulse Age's cardio is one Active Zone Minutes term, weighted once. Version 34's value was "d26a5f9b186528ab".
     // 36: Health Monitor's HRV is one-sided (issue #112). Version 35's value was "a9b1f080eecea71e".
-    "daily_scores.scoring_version": "6f40486513cddaa9",
+    // 38: rescore stored Health Monitor rows with measured SpO2 (#126).
+    // 39: the VO2 max trend needs readings spread over 14 days (the seed's are, so Training Status is unchanged).
+    // Version 38's value was "db3ece13631b6d6f".
+    // 40: journal impact counts a logged mood (#151); the seed logs none. Version 39's value was "a8f7af4505b2c6c5".
+    "daily_scores.scoring_version": "0d1e2513d7836db3",
     // Version 15: Activity Strain is the session's Banister TRIMP plus its muscular load through 5.05 · ln(1 + 0.09 · T)
     // (a seeded 45-minute strength session goes from 8.2 to 9.9 on 0–21), each activity stores its `cardioTrimp` and
     // `muscularTrimp`, and its zone seconds count Zone 1 from 40 % of the reserve. Version 14's value was "cb2d75373aaf4d20".
@@ -254,7 +278,8 @@ describe("parity with the web app", () => {
     // Version 29: HRV and resting HR are Fitbit's, the values every screen shows. Version 28's value was "47289fc792ec11ef".
     // 31: Health Monitor persists causal daily blood pressure spot reading (`bloodPressure`). Version 30's value was "4d132dadfd15bf77".
     // 36: HRV is one-sided, a night above the band is in range (issue #112). Version 35's value was "c17d856a2509354f".
-    "daily_scores.health_monitor": "ac896bfe8ebe427f",
+    // 38: the demo seed supplies SpO2; its reading and status now contribute to the monitor.
+    "daily_scores.health_monitor": "df63641588eed4d6",
     // Mobile rebuilds Pulse Age on WHOOP's Healthspan method (src/core/algorithms/healthspan.ts): 6.0 years per ln HR
     // (WHOOP's 10 × an overlap factor of 0.6) with no 9/n rescaling (a missing term counts 0), WHOOP's references and
     // curves (sleep from 7 h, Arem and Ahmadi zone curves, strength flat after 40 min, lean mass as body fat %), zone time
@@ -435,7 +460,7 @@ describe("the last 30 days", () => {
     expect(Math.min(...efforts)).toBeGreaterThanOrEqual(0); // a rest day can sit at 0
   });
 
-  it("have Health Monitor's four vitals on every night with data (no SpO2: Health Connect has none)", () => {
+  it("include the seeded oxygen reading in Health Monitor on nights with data", () => {
     for (const d of last30()) {
       const hm = col(d, "health_monitor");
       if (bandOffNights.includes(d)) {
@@ -443,7 +468,7 @@ describe("the last 30 days", () => {
         continue;
       }
       if (hm.reason !== null) throw new Error(`${d}: ${hm.reason}`);
-      expect(hm.vitals.map((v) => v.key).sort()).toEqual(["hrv", "resp", "restingHr", "skinTempDev"]);
+      expect(hm.vitals.map((v) => v.key).sort()).toEqual(["hrv", "resp", "restingHr", "skinTempDev", "spo2"]);
     }
   });
 
@@ -613,7 +638,7 @@ describe("incremental runs", () => {
   it("is deterministic: a second run reruns no day, writes nothing and leaves every row identical", async () => {
     const before = await dump(store);
     store.writes = 0;
-    expect(await run(store)).toEqual({ days: 180, stage1Reran: 0 });
+    expect(await run(store)).toEqual({ days: 180, stage1Reran: 0, changed: false });
     expect(store.writes).toBe(0);
     expect(await dump(store)).toBe(before);
   });
@@ -639,7 +664,7 @@ describe("incremental runs", () => {
     const cut = Date.parse(`${dayAt(150)}T00:00:00Z`) / 1000;
     expect(await other.compactHr(cut)).toBeGreaterThan(0);
     expect((await other.readHr(0, Infinity)).length).toBeLessThan(raw);
-    expect(await run(other)).toEqual({ days: 180, stage1Reran: 0 });
+    expect(await run(other)).toEqual({ days: 180, stage1Reran: 0, changed: false });
     expect(await dump(other)).toBe(reference);
   });
 
@@ -739,6 +764,6 @@ describe("incremental runs", () => {
   });
 
   it("an empty store runs to nothing", async () => {
-    expect(await runPipeline(new MemoryStore(), PROFILE, { today: TODAY })).toEqual({ days: 0, stage1Reran: 0 });
+    expect(await runPipeline(new MemoryStore(), PROFILE, { today: TODAY })).toEqual({ days: 0, stage1Reran: 0, changed: false });
   });
 });

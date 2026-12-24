@@ -7,7 +7,7 @@ import {
   insertRecords,
   getSdkStatus,
   initialize,
-  openHealthConnectSettings,
+  openHealthConnectSettings as openSettings,
   readRecords,
   requestPermission,
   SdkAvailabilityStatus,
@@ -18,7 +18,6 @@ import {
   type RecordResult,
   type RecordType,
 } from "react-native-health-connect";
-import { PermissionsAndroid, Platform } from "react-native";
 
 /** Record types Pulse reads, in the order the permission sheet lists them. */
 export const READ_TYPES = [
@@ -37,6 +36,7 @@ export const READ_TYPES = [
   "Vo2Max",
   "Weight",
   "BodyFat",
+  "LeanBodyMass",
   // Extras the Fitbit app shows (floors, elevation, water, food, glucose, temperature) and the cycle log. Each is
   // optional: a type the person doesn't grant is skipped by the sync and listed as "Not allowed" in Settings.
   "FloorsClimbed",
@@ -83,22 +83,6 @@ export type PermissionState = {
   background: boolean;
 };
 
-/**
- * react-native-health-connect 4.1.3's getGrantedPermissions never reports READ_HEALTH_DATA_HISTORY back (its
- * mapPermissionResult handles only the record types, exercise routes and background access), so a granted history
- * permission always read as missing and the first import was capped at 30 days. On Android 14+ health permissions
- * are platform permissions, so ask Android directly.
- */
-async function historyGranted(): Promise<boolean> {
-  if (Platform.OS !== "android") return false;
-  try {
-    return await PermissionsAndroid.check("android.permission.health.READ_HEALTH_DATA_HISTORY" as Permission_);
-  } catch {
-    return false;
-  }
-}
-type Permission_ = Parameters<typeof PermissionsAndroid.check>[0];
-
 export async function permissionState(): Promise<PermissionState> {
   await ensureInitialized();
   const granted = await getGrantedPermissions();
@@ -106,7 +90,9 @@ export async function permissionState(): Promise<PermissionState> {
   return {
     granted: READ_TYPES.filter(has),
     missing: READ_TYPES.filter((t) => !has(t)),
-    history: has("ReadHealthDataHistory") || (await historyGranted()),
+    // react-native-health-connect 4.1.3 dropped this one from the granted list, so it always read as missing and the
+    // import stayed at 30 days; patches/react-native-health-connect@4.1.3.patch reports it (as 6.0.0 does).
+    history: has("ReadHealthDataHistory"),
     background: has("BackgroundAccessPermission"),
   };
 }
@@ -125,7 +111,21 @@ export async function askBackgroundPermission(): Promise<PermissionState> {
   return permissionState();
 }
 
-export { openHealthConnectSettings };
+const STORE_PAGE = "market://details?id=com.google.android.apps.healthdata";
+const STORE_WEB = "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata";
+
+/**
+ * Health Connect's settings, or its Play Store page while it is missing or out of date: there the settings action has
+ * no activity, and the library starts it unguarded on the native side, which crashes the app (Sentry PULSE-MOBILE-P).
+ */
+export async function openHealthConnectSettings(): Promise<void> {
+  if ((await availability().catch(() => "unavailable")) === "available") return openSettings();
+  // Loaded here, not at the top: the Node tests import this file and cannot parse react-native.
+  const { Linking } = await import("react-native");
+  await Linking.openURL(STORE_PAGE)
+    .catch(() => Linking.openURL(STORE_WEB))
+    .catch(() => {});
+}
 
 /** The only write permission Pulse holds: exercise sessions (workouts recorded in Pulse). */
 const writeExercise = { accessType: "write", recordType: "ExerciseSession" } as const satisfies Permission;
@@ -183,6 +183,20 @@ const MALFORMED_RECORD = "ARGUMENT_VALIDATION_ERROR";
 
 const errorCode = (e: unknown) => (typeof e === "object" && e !== null && "code" in e ? (e as { code: unknown }).code : undefined);
 
+/**
+ * Health Connect refused a read for want of permission (a SecurityException). From a process in the background it is the
+ * answer when background reads are not in effect: "Caller does not have permission to read data for the following
+ * (recordType: …) from other applications" (#124).
+ */
+export const isReadRefused = (e: unknown) =>
+  errorCode(e) === "PERMISSION_ERROR" || /SecurityException/.test(e instanceof Error ? e.message : String(e));
+
+/**
+ * Health Connect's rate limit: "API call quota exceeded, availableQuota: … requested: …". The quota refills with
+ * time, so a later sync reads (Sentry PULSE-MOBILE-4, from the app and the background task alike).
+ */
+export const isQuotaExceeded = (e: unknown) => /quota exceeded/i.test(e instanceof Error ? e.message : String(e));
+
 /** The sync warning for a type with records readAll left out: `skipped_records:<Type>`. */
 export const skippedWarning = (type: ReadType) => `skipped_records:${type}`;
 /** The types a sync's warnings say had records left out. */
@@ -209,13 +223,6 @@ async function readPages<T extends ReadType>(type: T, range: Range): Promise<Rec
     pageToken = page.pageToken;
   } while (pageToken);
   return out;
-}
-
-/** Whether Health Connect holds any record of `type` in the range, from a one-record page. */
-export async function hasRecords(type: ReadType, range: Range): Promise<boolean> {
-  await ensureInitialized();
-  const page = await readRecords(type, { timeRangeFilter: { operator: "between", startTime: range.start.toISOString(), endTime: range.end.toISOString() }, pageSize: 1 });
-  return page.records.length > 0;
 }
 
 /**

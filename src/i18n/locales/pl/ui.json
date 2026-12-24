@@ -185,7 +185,8 @@
     "health": "Zdrowie",
     "journal": "Dziennik",
     "more": "Więcej",
-    "primary": "Główne"
+    "primary": "Główne",
+    "backAgain": "Naciśnij Wstecz ponownie, aby wyjść z Pulse"
   },
   "rings": {
     "noScore": "{{label}}: brak wyniku. Otwórz: {{label}}",
@@ -245,7 +246,8 @@
     "emptyDay": "Brak danych o tętnie z tego dnia.",
     "nightSummary": "Tętno podczas snu od {{start}} do {{end}}: minimum {{low}}, średnio {{average}}, maksimum {{high}} uderzeń na minutę.",
     "emptyNight": "Brak danych o tętnie z tej nocy.",
-    "low": "Min. {{value}}"
+    "low": "Min. {{value}}",
+    "resetZoom": "Resetuj powiększenie"
   },
   "hypnogram": {
     "awake": "Czuwanie",

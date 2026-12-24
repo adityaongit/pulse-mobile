@@ -49,7 +49,9 @@
     "bpGuideline": "Categorias de pressão arterial",
     "bpAha": "Americana (2017)",
     "bpEsh": "Europeia (2023)",
-    "latestVersion": "Versão mais recente"
+    "latestVersion": "Versão mais recente",
+    "showJournal": "Mostrar o diário",
+    "showJournalHint": "Desligado, oculta a aba Diário, o cartão dele na Início e o botão de check-in. Seus registros ficam."
   },
   "form": {
     "optional": "Opcional"
@@ -104,6 +106,7 @@
     "vo2Max": "VO2 max",
     "weight": "Peso",
     "bodyFat": "Gordura corporal",
+    "leanBodyMass": "Massa magra",
     "floorsClimbed": "Andares",
     "elevationGained": "Ganho de elevação",
     "hydration": "Água",
@@ -147,6 +150,7 @@
     "lastCharged": "Última carga",
     "chargingNow": "Carregando agora",
     "notSeenCharging": "Ainda não vista",
+    "chargedBetween": "{{from}} – {{to}}",
     "updateBody": "Atualize o Health Connect pela Play Store.",
     "notAvailable": "Indisponível",
     "unavailableBody": "O Health Connect não está disponível neste celular.",

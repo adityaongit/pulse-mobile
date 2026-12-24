@@ -133,7 +133,23 @@ export type TrendsVM = {
   points: Metric<DayPoint[]>;
   /** Per range: the average and the average of the range before it (null where a range has no values). */
   periods: { range: TrendRange; average: Metric<number>; prior: number | null }[];
+  /** Personal records (#24): the highest and lowest settled day in the two years loaded, null without one. */
+  records: { high: RecordDay; low: RecordDay };
 };
+
+export type RecordDay = { value: number; day: string } | null;
+
+/** The highest and lowest day: the first such day on a tie. Today's partial total and provisional days are left out. */
+export function recordsOf(points: DayPoint[]): { high: RecordDay; low: RecordDay } {
+  let high: RecordDay = null;
+  let low: RecordDay = null;
+  for (const p of points) {
+    if (p.value === null || p.provisional) continue;
+    if (!high || p.value > high.value) high = { value: p.value, day: p.day };
+    if (!low || p.value < low.value) low = { value: p.value, day: p.day };
+  }
+  return { high, low };
+}
 
 const mean = (xs: (number | null)[]) => {
   const v = xs.filter(finite);
@@ -172,5 +188,6 @@ export async function getTrends(metric: TrendMetricKey, ctx: QueryCtx): Promise<
     metric: m.key,
     points: shown.some((p) => p.value !== null) ? ok(shown) : emptyReason(m, rows, today),
     periods,
+    records: recordsOf(all),
   };
 }

@@ -236,6 +236,7 @@
     "spokenText": "Coach: {{text}} Zapytaj o tę aktywność.",
     "spokenAnalyzing": "Coach analizuje tę aktywność. Dotknij, aby otworzyć czat.",
     "expand": "Rozwiń tę analizę aktywności.",
+    "collapse": "Zwiń tę analizę aktywności.",
     "napQuestion": "Przeanalizuj moją drzemkę {{day}} rozpoczętą o {{time}}."
   }
 }

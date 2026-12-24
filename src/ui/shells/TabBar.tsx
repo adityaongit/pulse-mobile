@@ -19,6 +19,7 @@ import { TAB_BAR_HEIGHT, useTabBarBottom } from "./layout";
 import { Press } from "../Press";
 import { DURATION } from "../motion";
 import { GLASS_RADIUS } from "../radius";
+import { useJournalShown } from "@/state/journalShown";
 
 /** The lens and each tab sit 4 px inside the bar (rounded-[18px] on the tabs, which a class must spell out). */
 const LENS_RADIUS = GLASS_RADIUS - 4;
@@ -53,7 +54,7 @@ function Lens({ index, itemWidth }: { index: number; itemWidth: number }) {
 }
 
 /** Phone tab bar: a 62 px glass squircle with five destinations, for expo-router's <Tabs tabBar>. */
-function Bar({ state, navigation, current: shown }: TabBarProps & { current: number }) {
+function Bar({ state, navigation, current: shown, tabs }: TabBarProps & { current: number; tabs: typeof TABS }) {
   const { t } = useTranslation(["ui", "workouts"]);
   const [width, setWidth] = useState(0);
   // The tapped tab lights up (lens, icon, label) in its own small render; the tab's screen renders a frame later. One
@@ -63,9 +64,9 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
   // The tab under a finger sliding along the bar: the lens follows it, and letting go opens it.
   const [dragged, setDragged] = useState<number | null>(null);
   const current = dragged ?? tapped ?? shown;
-  const itemWidth = Math.max(0, (width - 8) / TABS.length);
+  const itemWidth = Math.max(0, (width - 8) / tabs.length);
   const go = (i: number) => {
-    const route_ = state.routes.find((r) => r.name === TABS[i].route);
+    const route_ = state.routes.find((r) => r.name === tabs[i].route);
     if (!route_) return;
     const event = navigation.emit({ type: "tabPress", target: route_.key, canPreventDefault: true });
     if (i !== shown && !event.defaultPrevented) {
@@ -81,7 +82,7 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
     setDragged(null);
     go(i);
   };
-  const last = TABS.length - 1;
+  const last = tabs.length - 1;
   const at = (x: number) => {
     "worklet";
     return Math.min(last, Math.max(0, Math.floor((x - 4) / itemWidth)));
@@ -100,7 +101,7 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
     <Glass radius={GLASS_RADIUS} accessibilityRole="tablist" accessibilityLabel={t("tabs.primary")} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: TAB_BAR_HEIGHT, padding: 4 }}>
       {width > 0 && <Lens index={current} itemWidth={itemWidth} />}
       <View className="h-full flex-row">
-        {TABS.map(({ route, labelKey, icon }, i) => {
+        {tabs.map(({ route, labelKey, icon }, i) => {
           const label = t(labelKey);
           const on = i === current;
           return (
@@ -135,12 +136,15 @@ function Bar({ state, navigation, current: shown }: TabBarProps & { current: num
 export function TabBar(props: TabBarProps) {
   const bottom = useTabBarBottom();
   const route = props.state.routes[props.state.index];
-  const current = TABS.findIndex((t) => t.route === route?.name);
+  // Settings › App can hide the Journal (src/state/journalShown.ts); its tab goes and the others widen.
+  const journal = useJournalShown();
+  const tabs = journal ? TABS : TABS.filter((t) => t.route !== "journal");
+  const current = tabs.findIndex((t) => t.route === route?.name);
   return (
     <View pointerEvents="box-none" className="absolute inset-x-3 gap-2" style={{ bottom }}>
       <LiveWorkoutBar />
       <View pointerEvents="box-none" className="flex-row justify-end gap-2">
-        <Bar {...props} current={current} />
+        <Bar {...props} current={current} tabs={tabs} />
         <CheckInAction />
       </View>
     </View>

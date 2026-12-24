@@ -220,10 +220,11 @@
     "noneDay": "Aucun relevé ce jour-là",
     "dayAverage": "Moyenne du jour",
     "chartInfoTitle": "Fréquence cardiaque quotidienne",
-    "chartInfoBody": "Battements par minute sur le jour sélectionné. Les trous signifient qu’aucun relevé de fréquence cardiaque n’était disponible.",
+    "chartInfoBody": "Battements par minute sur le jour sélectionné. Les trous signifient qu’aucun relevé de fréquence cardiaque n’était disponible. Glisse sur le graphique pour zoomer sur une plage horaire ; maintiens et glisse pour explorer ; double-tape pour réinitialiser.",
     "zonesEmptyToday": "Pas encore de zones de fréquence cardiaque aujourd’hui.",
     "zonesEmptyDay": "Aucune zone de fréquence cardiaque ce jour-là.",
-    "rangeSpoken": "{{low}} à {{high}}"
+    "rangeSpoken": "{{low}} à {{high}}",
+    "zone": "Zone {{zone}}"
   },
   "monitor": {
     "within": "Dans la plage",
@@ -286,6 +287,8 @@
     "vo2Run": "Mesuré",
     "vo2Daily": "Estimation Fitbit",
     "vo2Estimate": "Estimé à partir de la fréquence cardiaque au repos et de l’activité",
+    "vo2From": "du {{date}}",
+    "vo2Needs": "Votre appareil n'a pas envoyé de VO2 max depuis 90 jours. Fitbit en enregistre généralement une après une course en extérieur avec GPS.",
     "leanNeeds": "Demande la masse grasse ou la taille",
     "leanBodyFat": "{{pct}}% de masse grasse",
     "leanMass": "{{lean}} {{unit}} de masse maigre, {{fat}} {{unit}} de graisse",

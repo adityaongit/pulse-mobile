@@ -18,7 +18,6 @@ import { Text } from "../Text";
 import { useTheme } from "../theme";
 import { ARC_FROM, ARC_SWEEP } from "./MiniRing";
 import { capTrim, type TagKind } from "./primitives";
-import { push } from "../navigate";
 import { Press } from "../Press";
 import { BAR_CORNERS } from "@/ui/radius";
 
@@ -285,7 +284,7 @@ export function ScoreDial(props: ScoreDialProps) {
         activeScale={0.96}
         accessibilityRole="link"
         accessibilityLabel={t("dial.openDetails", { aria, label: r.label })}
-        onPress={() => push(href)}
+        href={href}
         className="min-w-24 items-center gap-1 rounded-xl p-1"
       >
         {content}

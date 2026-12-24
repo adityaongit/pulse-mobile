@@ -77,7 +77,7 @@ describe("detected workouts", () => {
   });
 
   it("an unchanged rerun redoes nothing", async () => {
-    expect(await runPipeline(store, PROFILE, { today: TODAY })).toEqual({ days: DAYS, stage1Reran: 0 });
+    expect(await runPipeline(store, PROFILE, { today: TODAY })).toEqual({ days: DAYS, stage1Reran: 0, changed: false });
   });
 });
 
@@ -113,8 +113,16 @@ describe("Activity Cost on the demo seed", () => {
       writes++;
       await put(d);
     };
-    await runPipeline(demo, profile, { today: DEMO_TODAY });
+    // Half a year of scores, series and reports: a rerun stores none of them again and says so, which is what lets
+    // the app leave its screens alone after a sync that read nothing new (src/state/app.ts).
+    expect((await runPipeline(demo, profile, { today: DEMO_TODAY })).changed).toBe(false);
     expect(writes).toBe(0);
     expect(await demo.getActivityCost()).toEqual(before);
+  });
+
+  it("says it changed when a day's inputs did", async () => {
+    const [m] = (await demo.allMetrics()).slice(-1);
+    await demo.upsertMetrics([{ ...m, rhrBpm: (m.rhrBpm ?? 55) + 9 }]);
+    expect((await runPipeline(demo, profile, { today: DEMO_TODAY })).changed).toBe(true);
   });
 });

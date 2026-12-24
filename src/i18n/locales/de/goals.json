@@ -33,6 +33,8 @@
     "zone13": "Moderate Aktivität",
     "zone45": "Intensive Aktivität",
     "strength": "Krafteinheiten",
+    "runs": "Läufe",
+    "workouts": "Trainings",
     "steps": "Tägliche Schritte",
     "consistency": "Sleep Consistency",
     "sleepNeed": "Sleep Need erreicht"
@@ -41,6 +43,8 @@
     "zone13": "Moderat",
     "zone45": "Intensiv",
     "strength": "Kraft",
+    "runs": "Läufe",
+    "workouts": "Trainings",
     "steps": "Schritte",
     "consistency": "Konstanz",
     "sleepNeed": "Sleep Need"
@@ -49,6 +53,8 @@
     "zone13": "Zonen 1-3, ab zügigem Gehen",
     "zone45": "Zonen 4-5",
     "strength": "Kraft, Gewichte, HIIT oder Calisthenics",
+    "runs": "Läufe, aufgezeichnet oder importiert",
+    "workouts": "Jede Art, aufgezeichnet oder importiert",
     "steps": "Durchschnitt pro Tag",
     "consistency": "Deine letzten 7 Nächte",
     "sleepNeed": "Nächte, in denen du deinen Bedarf geschlafen hast"
@@ -57,6 +63,8 @@
     "zone13": "Min.",
     "zone45": "Min.",
     "strength": "Einheiten",
+    "runs": "Einheiten",
+    "workouts": "Einheiten",
     "steps": "Schritte",
     "consistency": "%",
     "sleepNeed": "Nächte"
@@ -65,6 +73,8 @@
     "zone13": "WHO: 150-300 Minuten pro Woche. Zonen 1-3, ab 50% deiner maximalen Herzfrequenz, zügiges Gehen.",
     "zone45": "WHO: 75-150 Minuten pro Woche, oder mische sie mit moderaten Minuten.",
     "strength": "Workouts mit Kraft, Gewichten, HIIT oder Calisthenics. WHO: 2 oder mehr Tage pro Woche.",
+    "runs": "Läufe, die du aufzeichnest oder importierst. Kürzere, etwa ein paar automatisch erkannte Minuten, zählen nicht.",
+    "workouts": "Trainings jeder Art, die du aufzeichnest oder importierst. Kürzere zählen nicht.",
     "steps": "Dein Tagesdurchschnitt über die Woche. Der Nutzen flacht bei etwa 8.000 bis 10.000 Schritten pro Tag ab (Paluch 2022).",
     "consistency": "Deine Sleep Consistency der letzten 7 Nächte. 80% und mehr ist optimal.",
     "sleepNeed": "Nächte, in denen du den Bedarf schläfst, den Pulse für diese Nacht festlegt."
@@ -128,7 +138,9 @@
     "whyTitle": "Warum diese",
     "whyBody": "Das sind die Gewohnheiten, die Pulse Age bewertet. Die Standardwerte folgen den 150 moderaten oder 75 intensiven Minuten der WHO und zwei Krafttagen pro Woche, etwa 8.000 Schritten pro Tag und einem gleichmäßigen Schlafrhythmus. Ein Strich auf einem Balken zeigt, wo ein gleichmäßiges Tempo inzwischen wäre.",
     "editTargets": "Ziele bearbeiten",
-    "pulseAge": "Pulse Age"
+    "pulseAge": "Pulse Age",
+    "minSession": "Kürzeste Einheit, die zählt",
+    "minSessionHint": "Für Läufe und Trainings. Eine kürzere, etwa ein paar automatisch erkannte Minuten, zählt nicht."
   },
   "card": {
     "titleToday": "Ziele für heute",
@@ -188,7 +200,11 @@
     "planTitle": "Wochenplan",
     "planBody": "Wochenziele für die Gewohnheiten, die Pulse Age bewertet.",
     "resetPlan": "Wochenplan zurücksetzen",
-    "planReset": "Wochenplan auf Standard zurückgesetzt"
+    "planReset": "Wochenplan auf Standard zurückgesetzt",
+    "nutritionTitle": "Ernährungsziele",
+    "nutritionBody": "Lass ein Feld leer, um Pulses Vorschlag zu nutzen (grau angezeigt).",
+    "resetNutrition": "Pulses Vorschläge nutzen",
+    "nutritionReset": "Ernährungsziele folgen Pulses Vorschlägen"
   },
   "sleepGoal": {
     "title": "Schlafziel",

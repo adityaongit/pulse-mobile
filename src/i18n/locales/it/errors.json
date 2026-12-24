@@ -84,6 +84,7 @@
     "Vo2Max": "VO2 max",
     "Weight": "peso",
     "BodyFat": "massa grassa",
+    "LeanBodyMass": "massa magra",
     "FloorsClimbed": "piani saliti",
     "ElevationGained": "dislivello in salita",
     "Hydration": "idratazione",
@@ -134,5 +135,11 @@
     "signalStrong": "Forte",
     "signalGood": "Buono",
     "signalWeak": "Debole"
+  },
+  "backup": {
+    "exportFailed": "Impossibile creare il backup. Riprova.",
+    "readFailed": "Impossibile leggere il file.",
+    "notBackup": "Questo file non è un backup di Pulse.",
+    "restoreFailed": "Il ripristino si è interrotto. Riprova con lo stesso file."
   }
 }

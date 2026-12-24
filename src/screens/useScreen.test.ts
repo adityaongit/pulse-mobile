@@ -4,9 +4,9 @@ import { keepEqual } from "./keepEqual";
 let version = 0;
 vi.mock("expo-router", () => ({ router: {} }));
 vi.mock("../ui/shells/useScreenReady", () => ({ useScreenReady: () => true }));
-vi.mock("@/state/app", () => ({ dataVersion: () => version, dataChanged: () => version++, queryCtx: () => ({}), useDataVersion: () => version }));
+vi.mock("@/state/app", () => ({ dataVersion: () => version, dataChanged: () => version++, queryCtx: () => ({}), useDataVersion: () => version, useAppClock: () => 0 }));
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
-const { prefetch } = await import("./useScreen");
+const { prefetch, whenIdle } = await import("./useScreen");
 
 describe("keepEqual", () => {
   it("keeps the old object when the new one is equal", () => {
@@ -85,5 +85,58 @@ describe("the screen cache", () => {
     await prefetch(query, ["language"]);
     expect(n).toBe(2);
     await i18n.changeLanguage("en");
+  });
+});
+
+describe("whenIdle", () => {
+  /** The idle callbacks asked for and not yet run; `idle()` is one idle moment of the JS thread. */
+  const queue = new Map<number, () => void>();
+  let ids = 0;
+  vi.stubGlobal("requestIdleCallback", (fn: () => void) => (queue.set(++ids, fn), ids));
+  vi.stubGlobal("cancelIdleCallback", (id: number) => void queue.delete(id));
+  const idle = async () => {
+    const [[id, fn]] = queue;
+    queue.delete(id);
+    fn();
+    // The task's own promise chain: its start, its result, the next task being queued.
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+  };
+
+  it("runs one task per idle moment, in order, the next only once the last has settled", async () => {
+    const ran: string[] = [];
+    let finishSlow!: () => void;
+    whenIdle([
+      () => void ran.push("a"),
+      () => new Promise<void>((r) => (finishSlow = r)).then(() => void ran.push("b")),
+      () => void ran.push("c"),
+    ]);
+    expect(ran).toEqual([]);
+    await idle();
+    expect(ran).toEqual(["a"]);
+    await idle();
+    // The slow task is still reading: nothing else is queued behind it.
+    expect(queue.size).toBe(0);
+    finishSlow();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(ran).toEqual(["a", "b"]);
+    await idle();
+    expect(ran).toEqual(["a", "b", "c"]);
+    expect(queue.size).toBe(0);
+  });
+
+  it("goes on past a task that fails, and stops when cancelled", async () => {
+    const ran: string[] = [];
+    const cancel = whenIdle([
+      () => {
+        throw new Error("read failed");
+      },
+      () => void ran.push("after"),
+      () => void ran.push("never"),
+    ]);
+    await idle();
+    await idle();
+    expect(ran).toEqual(["after"]);
+    cancel();
+    expect(queue.size).toBe(0);
   });
 });

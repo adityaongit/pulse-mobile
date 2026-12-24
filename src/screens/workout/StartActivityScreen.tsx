@@ -21,6 +21,8 @@ import { loadWorkoutStart, type WorkoutStart } from "@/live/workoutStart";
 import { exerciseWriteAllowed } from "@/health/connect";
 import { haptic } from "@/ui/haptics";
 import { zonePosition } from "@/live/activityView";
+import { ALERT_ZONES, alertBand, saveAlertZone, savedAlertZone, type AlertZone } from "@/live/hrAlert";
+import { Segmented } from "@/ui/Segmented";
 import { workoutNativeAvailable } from "../../../modules/pulse-workouts";
 import { useTheme } from "@/ui/theme";
 import { cn } from "@/ui/cn";
@@ -40,6 +42,9 @@ export function StartActivityScreen() {
   const [picking, setPicking] = useState(false);
   const [targetOn, setTargetOn] = useState(true);
   const [start, setStart] = useState<WorkoutStart | null>(null);
+  // The heart-rate alert's zone (#108): the phone vibrates when the heart rate stays outside it. Remembered.
+  const [alertZone, setAlertZone] = useState<AlertZone | null>(null);
+  useEffect(() => { void savedAlertZone().then(setAlertZone); }, []);
   // From the tap until the recorder answers (the Health Connect sheet comes first): a second tap does nothing. The ref
   // closes it within one frame (two taps can both see the state before it re-renders); the state dims the button.
   const startingRef = useRef(false);
@@ -65,7 +70,8 @@ export function StartActivityScreen() {
       // Asked here, while a screen is open, so Finish can save the workout to Health Connect; recording works without it.
       await exerciseWriteAllowed(true);
       // The state.active effect above opens the live screen, and only while this screen is still up.
-      if (await workoutRecorder.start(type, { ...start, target: targetOn ? start.target : null })) haptic.success();
+      const hrAlert = alertZone ? alertBand(alertZone, start.strainSetup.maxHr, start.strainSetup.zones) : null;
+      if (await workoutRecorder.start(type, { ...start, target: targetOn ? start.target : null, hrAlert })) haptic.success();
     } finally {
       startingRef.current = false;
       setStarting(false);
@@ -125,6 +131,21 @@ export function StartActivityScreen() {
                 <Switch value={targetOn} onValueChange={setTargetOn} label={t("start.strainTarget")} />
               </View>
             )}
+            <View className="mx-4 mt-3 rounded-2xl bg-secondary px-4 py-3">
+              <Text className={cn("mb-2 text-[12px] text-muted-foreground", CAPS)}>{t("start.hrAlert")}</Text>
+              <Segmented
+                fill
+                label={t("start.hrAlert")}
+                value={alertZone ? String(alertZone) : "off"}
+                options={[{ value: "off", label: t("start.hrAlertOff") }, ...ALERT_ZONES.map((z) => ({ value: String(z), label: t("start.hrAlertZone", { zone: z }), accessibilityLabel: t("live.zone", { zone: z }) }))]}
+                onChange={(v) => {
+                  const z = v === "off" ? null : (Number(v) as AlertZone);
+                  setAlertZone(z);
+                  void saveAlertZone(z);
+                }}
+              />
+              <Text className="mt-2 text-[12px] leading-4 text-muted-foreground">{t(alertZone ? "start.hrAlertOn" : "start.hrAlertHint")}</Text>
+            </View>
             <View className="px-4 pt-4">
               {!!state.error && <Text accessibilityLiveRegion="assertive" className="mb-3 text-center text-[13px] text-destructive">{t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}</Text>}
               {state.error === "notificationPermission" && <Press onPress={() => void Linking.openSettings()} className="mb-3 items-center"><Text className={cn("text-[12px] text-strain", CAPS)}>{t("recorder.notificationSettings")}</Text></Press>}

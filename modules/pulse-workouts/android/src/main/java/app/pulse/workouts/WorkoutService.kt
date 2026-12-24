@@ -62,6 +62,9 @@ class WorkoutService : Service() {
   private var epoch = 0
   private var generation = 0
   private var wake: PowerManager.WakeLock? = null
+  /** Heart-rate alert (#108): since when the bpm has been outside the start config's `hrAlert` range, and the last buzz. */
+  private var outsideSince = 0L
+  private var alertedAt = 0L
 
   override fun onBind(intent: Intent?) = null
   override fun onCreate() {
@@ -344,8 +347,32 @@ class WorkoutService : Service() {
       m.put("seq", seq).put("lastBpm", bpm).put("lastSampleAt", now).put("link", "live").put("error", JSONObject.NULL)
       lastBeat = SystemClock.elapsedRealtime()
       attempts = 0
+      checkAlert(m, bpm)
       publish()
     } catch (_: Exception) { failStorage() }
+  }
+  /**
+   * Buzzes when the bpm has stayed outside the chosen zone for 10 s, at most once a minute: one long pulse below the
+   * zone, three short ones above it. The range comes with the start config (`hrAlert`: low, high); none, no alerts.
+   */
+  private fun checkAlert(m: JSONObject, bpm: Int) {
+    val a = m.optJSONObject("hrAlert") ?: return
+    val now = SystemClock.elapsedRealtime()
+    val low = a.optInt("low")
+    val high = a.optInt("high")
+    if (bpm in low..high) { outsideSince = 0L; return }
+    if (outsideSince == 0L) outsideSince = now
+    if (now - outsideSince < 10_000L || now - alertedAt < 60_000L) return
+    alertedAt = now
+    val pattern = if (bpm > high) longArrayOf(0, 180, 120, 180, 120, 180) else longArrayOf(0, 600)
+    try {
+      @Suppress("DEPRECATION")
+      val vibrator = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
+        else getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+      vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
+    } catch (_: Exception) {
+      // A phone without a vibrator stays quiet.
+    }
   }
   private fun failStorage() {
     updateTime()

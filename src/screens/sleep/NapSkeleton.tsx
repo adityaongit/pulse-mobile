@@ -50,18 +50,6 @@ const napSecondary = (t: TFunction<"sleep">) => [
   </SectionShell>,
 ];
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-function NapBody() {
-  const { t } = useTranslation("sleep");
-  return (
-    <>
-      {LOADING_PRIMARY}
-      <View className="gap-3">{napSecondary(t)}</View>
-    </>
-  );
-}
-export const NAP_BODY_SKELETON = <NapBody />;
-
 export function NapSkeleton() {
   const { t } = useTranslation("sleep");
   return (
@@ -83,7 +71,6 @@ export function NapSkeleton() {
         </View>
       }
       primary={LOADING_PRIMARY}
-      bodySkeleton={NAP_BODY_SKELETON}
       secondary={napSecondary(t)}
       footer={<InsightCardSkeleton />}
     />

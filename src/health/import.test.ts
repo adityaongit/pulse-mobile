@@ -139,6 +139,120 @@ describe("sleep", () => {
       ["nap", false],
     ]);
   });
+
+  // #122: Google Health shows 23:00–02:00 and 04:00–08:00 as one broken night. Health Connect holds two sessions.
+  describe("a night written as two sessions", () => {
+    const part = (id: string, from: [string, string], to: [string, string], origin?: string) => ({
+      metadata: meta(id, origin),
+      startTime: at(...from),
+      endTime: at(...to),
+      stages: [{ startTime: at(...from), endTime: at(...to), stage: LIGHT }],
+    });
+    const split = [part("a", ["2026-10-01", "23:00:00"], ["2026-10-02", "02:00:00"]), part("b", ["2026-10-02", "04:00:00"], ["2026-10-02", "08:00:00"])];
+
+    it("is one main session from the first part's start to the last part's end, the gap awake", () => {
+      const { sessions, segments } = mapRecords({ SleepSession: split }, TZ);
+      expect(sessions).toHaveLength(1);
+      expect(sessions[0]).toMatchObject({ id: "a", isMain: true, startTs: sec("2026-10-01", "23:00:00"), endTs: sec("2026-10-02", "08:00:00"), asleepMin: 420, awakeMin: 120, lightMin: 420 });
+      expect(segments.map((g) => [g.sessionId, g.stage, g.endTs - g.startTs])).toEqual([
+        ["a", "light", 3 * 3600],
+        ["a", "awake", 2 * 3600],
+        ["a", "light", 4 * 3600],
+      ]);
+    });
+
+    it("joins parts from two apps, in either order of the records", () => {
+      const mixed = [split[1], { ...split[0], metadata: meta("a", "com.sec.android.app.shealth") }];
+      const { sessions } = mapRecords({ SleepSession: mixed }, TZ);
+      expect(sessions.map((s) => [s.id, s.isMain, s.asleepMin])).toEqual([["a", true, 420]]);
+    });
+
+    it("joins three parts, the first begun before midnight on the day before", () => {
+      const three = [part("x", ["2026-10-01", "22:00:00"], ["2026-10-01", "23:30:00"]), part("y", ["2026-10-02", "00:30:00"], ["2026-10-02", "03:00:00"]), part("z", ["2026-10-02", "04:00:00"], ["2026-10-02", "07:00:00"])];
+      expect(mapRecords({ SleepSession: three }, TZ).sessions.map((s) => [s.id, s.day, s.asleepMin, s.awakeMin])).toEqual([["x", "2026-10-02", 420, 120]]);
+    });
+
+    it("leaves unstaged stage minutes unknown when a part had none", () => {
+      const bare = [split[0], { metadata: meta("b"), startTime: at("2026-10-02", "04:00:00"), endTime: at("2026-10-02", "08:00:00") }];
+      expect(mapRecords({ SleepSession: bare }, TZ).sessions[0]).toMatchObject({ asleepMin: 420, awakeMin: 120, lightMin: null, deepMin: null, remMin: null, stagesStatus: null });
+    });
+
+    it("keeps a gap over three hours apart: the shorter part is a nap", () => {
+      const long = [split[0], part("b", ["2026-10-02", "05:01:00"], ["2026-10-02", "09:00:00"])];
+      expect(mapRecords({ SleepSession: long }, TZ).sessions.map((s) => [s.id, s.isMain])).toEqual([["a", false], ["b", true]]);
+    });
+
+    it("keeps a nap after a night that ended in the morning", () => {
+      const day = [part("n", ["2026-10-01", "23:00:00"], ["2026-10-02", "06:30:00"]), part("nap", ["2026-10-02", "08:00:00"], ["2026-10-02", "09:00:00"])];
+      expect(mapRecords({ SleepSession: day }, TZ).sessions.map((s) => [s.id, s.isMain])).toEqual([["n", true], ["nap", false]]);
+    });
+
+    it("keeps two afternoon naps apart", () => {
+      const naps = [part("night", ["2026-10-01", "23:00:00"], ["2026-10-02", "07:00:00"]), part("n1", ["2026-10-02", "13:00:00"], ["2026-10-02", "13:40:00"]), part("n2", ["2026-10-02", "15:00:00"], ["2026-10-02", "15:30:00"])];
+      expect(mapRecords({ SleepSession: naps }, TZ).sessions.map((s) => s.id)).toEqual(["night", "n1", "n2"]);
+    });
+  });
+
+  // #121: a Samsung watch and a Fitbit both record the night; the second copy became an 8-hour nap on top of it.
+  describe("the same sleep from two apps", () => {
+    const rec = (id: string, origin: string, from: [string, string], to: [string, string]) => ({
+      metadata: meta(id, origin),
+      startTime: at(...from),
+      endTime: at(...to),
+      stages: [{ startTime: at(...from), endTime: at(...to), stage: DEEP }],
+    });
+    const fitbit = rec("fit", "com.fitbit.FitbitMobile", ["2026-10-01", "23:00:00"], ["2026-10-02", "07:00:00"]);
+    const samsung = rec("sam", "com.sec.android.app.shealth", ["2026-10-01", "23:30:00"], ["2026-10-02", "07:30:00"]);
+
+    it("is counted once: the longest copy is kept, the overlapping one dropped with its segments", () => {
+      const longer = { ...samsung, endTime: at("2026-10-02", "08:00:00"), stages: [{ startTime: at("2026-10-01", "23:30:00"), endTime: at("2026-10-02", "08:00:00"), stage: DEEP }] };
+      const { sessions, segments } = mapRecords({ SleepSession: [fitbit, longer] }, TZ);
+      expect(sessions.map((s) => [s.id, s.isMain, s.asleepMin])).toEqual([["sam", true, 510]]);
+      expect(new Set(segments.map((g) => g.sessionId))).toEqual(new Set(["sam"]));
+    });
+
+    it("keeps the first record when both copies are as long", () => {
+      expect(mapRecords({ SleepSession: [fitbit, samsung] }, TZ).sessions.map((s) => s.id)).toEqual(["fit"]);
+    });
+
+    it("drops a short copy that overlaps the night, keeps a nap that doesn't", () => {
+      const inside = rec("in", "com.sec.android.app.shealth", ["2026-10-02", "02:00:00"], ["2026-10-02", "03:00:00"]);
+      const nap = rec("nap", "com.sec.android.app.shealth", ["2026-10-02", "14:00:00"], ["2026-10-02", "14:45:00"]);
+      expect(mapRecords({ SleepSession: [fitbit, inside, nap] }, TZ).sessions.map((s) => [s.id, s.isMain])).toEqual([["fit", true], ["nap", false]]);
+    });
+
+    it("keeps two sessions that only touch end to start", () => {
+      const a = rec("a", "x", ["2026-10-02", "13:00:00"], ["2026-10-02", "13:30:00"]);
+      const b = rec("b", "y", ["2026-10-02", "13:30:00"], ["2026-10-02", "14:00:00"]);
+      expect(mapRecords({ SleepSession: [fitbit, a, b] }, TZ).sessions.map((s) => s.id)).toEqual(["fit", "a", "b"]);
+    });
+  });
+});
+
+// #120: Health Connect held the person's lean body mass and Pulse showed none (lean % came only from body fat).
+describe("lean body mass", () => {
+  const weight = (time: string, kg: number) => ({ metadata: meta(`w-${time}`), time: at("2026-10-02", time), weight: { inKilograms: kg } });
+  const lean = (time: string, kg: number) => ({ metadata: meta(`l-${time}`), time: at("2026-10-02", time), mass: { inKilograms: kg } });
+  const day = (input: object) => mapRecords(input as never, TZ).metrics.find((m) => m.day === "2026-10-02");
+
+  it("gives body fat as 100 − lean ÷ weight when no body-fat reading came", () => {
+    expect(day({ Weight: [weight("07:00:00", 80)], LeanBodyMass: [lean("07:00:00", 60)] })).toMatchObject({ weightKg: 80, bodyFatPct: 25 });
+  });
+
+  it("uses the latest weight up to the lean reading, from an earlier day too", () => {
+    const earlier = { metadata: meta("w-old"), time: at("2026-09-28", "07:00:00"), weight: { inKilograms: 75 } };
+    expect(day({ Weight: [earlier], LeanBodyMass: [lean("07:00:00", 60)] })?.bodyFatPct).toBe(20);
+  });
+
+  it("prefers a body-fat reading of the same day", () => {
+    const fat = { metadata: meta("f"), time: at("2026-10-02", "07:00:00"), percentage: 22 };
+    expect(day({ Weight: [weight("07:00:00", 80)], LeanBodyMass: [lean("07:00:00", 60)], BodyFat: [fat] })?.bodyFatPct).toBe(22);
+  });
+
+  it("gives nothing without a weight, or from an impossible reading", () => {
+    expect(day({ LeanBodyMass: [lean("07:00:00", 60)] })?.bodyFatPct ?? null).toBeNull();
+    expect(day({ Weight: [weight("07:00:00", 50)], LeanBodyMass: [lean("07:00:00", 60)] })?.bodyFatPct).toBeNull();
+  });
 });
 
 describe("heart rate", () => {
@@ -348,6 +462,32 @@ describe("metrics", () => {
     expect(one("12:30:07", 106)).toMatchObject({ day: "2026-10-02", hrvMs: 106 }); // a moment after waking
   });
 
+  it("#123: counts the night's HRV written minutes after an afternoon wake, but not an evening reading or the next day's", () => {
+    // The watch writes the night's one value some minutes after wake (past the two-minute grace) and after noon, so
+    // neither the night's window nor the 00:00–12:00 fallback held it: hrvMs stayed null and Recovery said "No HRV".
+    const lateNight = {
+      metadata: meta("late"),
+      startTime: at("2026-10-01", "23:00:00"),
+      endTime: at("2026-10-02", "12:30:00"),
+      stages: [{ startTime: at("2026-10-01", "23:00:00"), endTime: at("2026-10-02", "12:30:00"), stage: SLEEPING }],
+    };
+    const hrvOn = (...xs: [string, string, number][]) =>
+      mapRecords(
+        {
+          SleepSession: [lateNight],
+          HeartRateVariabilityRmssd: xs.map(([day, time, ms], i) => ({ metadata: meta(`v${i}`), time: at(day, time), heartRateVariabilityMillis: ms })),
+        },
+        TZ,
+      ).metrics.find((m) => m.day === "2026-10-02")?.hrvMs ?? null;
+    expect(hrvOn(["2026-10-02", "12:47:00", 64])).toBe(64);
+    // The first reading after wake is the night's; a later spot check that day doesn't move it.
+    expect(hrvOn(["2026-10-02", "12:47:00", 64], ["2026-10-02", "14:00:00", 30])).toBe(64);
+    // An evening reading hours after wake is not the night's (a daytime spot check, or the next night's value).
+    expect(hrvOn(["2026-10-02", "21:00:00", 40])).toBeNull();
+    // Causality: the next day's reading never fills this night.
+    expect(hrvOn(["2026-10-03", "12:47:00", 70])).toBeNull();
+  });
+
   it("builds skin temperature from baseline + mean delta, or deviation-only with a zero baseline", () => {
     const skin = (id: string, baseline: number | undefined, deltas: number[]) => ({
       metadata: meta(id),
@@ -479,6 +619,19 @@ describe("exercises and daily values", () => {
       { day: "2026-10-02", key: "distance", value: 5.2 },
     ]);
     expect(exercises[0]).toMatchObject({ calories: 300, distanceM: 5200 });
+  });
+
+  it("#149: a workout's calories are what Health Connect holds over its window, not a coarse active record's share", () => {
+    const run = { startTime: at("2026-10-02", "07:00:00"), endTime: at("2026-10-02", "07:30:00") };
+    const input = {
+      ExerciseSession: [{ metadata: meta("run", "com.google.android.apps.fitness"), ...run, exerciseType: ExerciseType.RUNNING }],
+      // The run's app writes its calories as a total over the session; the band's active calories come in six-hour
+      // records (this one begun before the run), whose even share of the run's half hour reads 70.
+      TotalCaloriesBurned: [{ metadata: meta("t-run", "com.google.android.apps.fitness"), ...run, energy: energy(250) }],
+      ActiveCaloriesBurned: [{ metadata: meta("a-band", "com.fitbit.FitbitMobile"), startTime: at("2026-10-02", "06:00:00"), endTime: at("2026-10-02", "12:00:00"), energy: energy(840) }],
+    };
+    expect(mapRecords(input, TZ).exercises[0]).toMatchObject({ id: "run", calories: 250 });
+    expect(mapRecords({ ...input, TotalCaloriesBurned: [] }, TZ).exercises[0]).toMatchObject({ id: "run", calories: 70 });
   });
 
   it("reverse-maps exercise codes to the library's names", () => {

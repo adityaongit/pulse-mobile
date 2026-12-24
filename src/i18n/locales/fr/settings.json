@@ -49,7 +49,9 @@
     "bpGuideline": "Catégories de tension artérielle",
     "bpAha": "Américaine (2017)",
     "bpEsh": "Européenne (2023)",
-    "latestVersion": "Dernière version"
+    "latestVersion": "Dernière version",
+    "showJournal": "Afficher le journal",
+    "showJournalHint": "Désactivé, masque l’onglet Journal, sa carte sur l’accueil et le bouton de check-in. Tes entrées restent."
   },
   "form": {
     "optional": "Facultatif"
@@ -104,6 +106,7 @@
     "vo2Max": "VO2 max",
     "weight": "Poids",
     "bodyFat": "Masse grasse",
+    "leanBodyMass": "Masse maigre",
     "floorsClimbed": "Étages",
     "elevationGained": "Dénivelé positif",
     "hydration": "Eau",
@@ -147,6 +150,7 @@
     "lastCharged": "Dernière charge",
     "chargingNow": "En charge",
     "notSeenCharging": "Pas encore vue",
+    "chargedBetween": "{{from}} – {{to}}",
     "updateBody": "Mets à jour Health Connect depuis le Play Store.",
     "notAvailable": "Indisponible",
     "unavailableBody": "Health Connect n’est pas disponible sur ce téléphone.",

@@ -95,14 +95,15 @@ export function Evidence({ name, output }: { name: string; output: unknown }) {
   if (!output || typeof output !== "object") return null;
   if (name === "get_day") {
     const d = output as DayDigest;
-    const n = d.nutrition;
-    const logged = n.kcal.value !== null || n.protein.value !== null || n.carbs.value !== null || n.fat.value !== null;
+    // A chat saved before get_day returned nutrition has none (Sentry PULSE-MOBILE-40).
+    const n = d.nutrition as DayDigest["nutrition"] | undefined;
+    const logged = !!n && (n.kcal.value !== null || n.protein.value !== null || n.carbs.value !== null || n.fat.value !== null);
     // Readiness, Sleep and Strain always; the day's food too when any was logged, so a question about macros has its
     // evidence on screen without the card cluttering a readiness answer.
     return (
       <View className="gap-2">
         <DayCard d={d} />
-        {logged && (
+        {logged && n && (
           <EvidenceCard title={t("evidence.nutritionTitle", { day: day(d.day) })}>
             {(["kcal", "protein", "carbs", "fat"] as const).map((k) => (
               <KeyStatRow key={k} variant="row" label={i18n.t(`nutrition:target.${k}`)} metric={metric(n[k])} unit={n[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />

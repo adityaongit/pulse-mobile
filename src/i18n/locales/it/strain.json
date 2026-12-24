@@ -204,7 +204,11 @@
     "title": "Rilevata",
     "line": "{{label}} · {{hr}} bpm medi",
     "lineSteps": "{{label}} · {{hr}} bpm medi · {{steps}} passi",
-    "note": "Attività rilevata: 12 minuti o più di frequenza cardiaca elevata senza un allenamento registrato, etichettata in base ai tuoi passi. È mostrata come riferimento e non aggiunge nulla ai tuoi punteggi."
+    "note": "Attività rilevata: 12 minuti o più di frequenza cardiaca elevata senza un allenamento registrato, etichettata in base ai tuoi passi. È mostrata come riferimento e non aggiunge nulla ai tuoi punteggi.",
+    "save": "Salva come allenamento",
+    "saved": "Salvato come allenamento. Compare dopo la sincronizzazione con Health Connect.",
+    "denied": "Pulse ha bisogno del permesso di scrivere esercizi in Health Connect.",
+    "failed": "Impossibile salvare l’allenamento. Riprova."
   },
   "menu": {
     "more": "Altro su questa attività",
@@ -305,7 +309,16 @@
     "statAvgStrain": "Strain medio",
     "steps": "{{value}} passi",
     "dayStrain": "Day Strain <b>{{value}}</b>",
-    "noneToday": "Ancora nessuna attività oggi."
+    "noneToday": "Ancora nessuna attività oggi.",
+    "totals": "Totali",
+    "thisWeek": "Questa settimana",
+    "thisMonth": "Questo mese",
+    "lastWeek": "Settimana scorsa",
+    "lastMonth": "Mese scorso",
+    "totalsLine_one": "{{time}} · {{count}} sessione",
+    "totalsLine_many": "{{time}} · {{count}} sessioni",
+    "totalsLine_other": "{{time}} · {{count}} sessioni",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
   },
   "activity": {
     "title": "Attività",
@@ -327,7 +340,16 @@
     "noHrBand": "Il braccialetto non era indossato, quindi per questa attività non ci sono frequenza cardiaca, zone o Strain.",
     "noHrData": "Troppo pochi dati di frequenza cardiaca per mostrare frequenza cardiaca, zone o Strain di questa attività.",
     "hrrNote": "Calo nei primi 60 secondi dopo che ti sei fermato. Sopra 20 è nella norma per gli adulti allenati.",
-    "avgChip": "media {{value}}"
+    "avgChip": "media {{value}}",
+    "bestLongest_one": "La più lunga delle ultime {{count}} sessioni",
+    "bestLongest_many": "La più lunga delle ultime {{count}} sessioni",
+    "bestLongest_other": "La più lunga delle ultime {{count}} sessioni",
+    "bestFastest_one": "Il ritmo più veloce delle ultime {{count}} sessioni",
+    "bestFastest_many": "Il ritmo più veloce delle ultime {{count}} sessioni",
+    "bestFastest_other": "Il ritmo più veloce delle ultime {{count}} sessioni",
+    "bestBoth_one": "La più lunga e veloce delle ultime {{count}} sessioni",
+    "bestBoth_many": "La più lunga e veloce delle ultime {{count}} sessioni",
+    "bestBoth_other": "La più lunga e veloce delle ultime {{count}} sessioni"
   },
   "zoneNoteOwn": "Le tue zone, impostate in Impostazioni › Profilo."
 }

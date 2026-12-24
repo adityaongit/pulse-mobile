@@ -34,7 +34,7 @@ import type { InfoContent } from "@/ui/shells/InfoButton";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
-import { GO_LIVE_HREF } from "@/screens/health/LiveHeartRateHero";
+import { GO_LIVE_HREF } from "@/screens/health/HeartRateHero";
 import { Switch } from "@/screens/settings/controls";
 import { useScreen } from "@/screens/useScreen";
 import type { QueryCtx } from "@/queries/ctx";

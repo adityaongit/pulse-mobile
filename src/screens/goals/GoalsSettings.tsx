@@ -1,15 +1,21 @@
 // Settings › Goals `/settings?s=goals` (halo src/screens/settings/goals.tsx and weeklyPlan.tsx), on our kit: each daily
 // goal as a row with its target in a box (its unit inside, in the person's units), the weekly Active Zone Minutes
-// target, then the Weekly plan's targets (the evidence behind each default is in the card's info). A cleared box turns its goal off. Saved as typed (src/state/goals.ts, src/state/weeklyPlan.ts), so the
-// cards and trend lines follow at once; an out-of-range number is shown in red and not saved.
+// target, the daily nutrition targets, then the Weekly plan's targets (the evidence behind each default is in the card's
+// info). A cleared box turns its goal off; a cleared nutrition target follows Pulse's suggestion, shown in grey in the
+// box. Saved as typed (src/state/goals.ts, src/state/nutrition.ts, src/state/weeklyPlan.ts), so the cards and trend
+// lines follow at once; an out-of-range number is shown in red and not saved.
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { ChevronDown, Moon, Target, type LucideIcon } from "lucide-react-native";
-import { isDefaultPlan, parsePlanTarget, withPlanEnabled, withPlanTarget } from "@/core/algorithms/weeklyPlan";
+import { Beef, ChevronDown, Droplets, Flame, Moon, Target, Timer, Wheat, type LucideIcon } from "lucide-react-native";
+import { isDefaultPlan, MIN_SESSION, parsePlanTarget, withPlanEnabled, withPlanTarget } from "@/core/algorithms/weeklyPlan";
 import { i18n } from "@/i18n/config";
 import { GOAL_KEYS, GOAL_META, type GoalKey } from "@/queries/goals";
 import { PLAN_KEYS, PLAN_META, type PlanKey } from "@/queries/weeklyPlan";
+import { NO_CUSTOM, parseTarget as parseNutritionTarget, TARGET_KEYS as NUTRITION_KEYS, TARGET_LIMITS as NUTRITION_LIMITS, type TargetKey as NutritionKey } from "@/nutrition/targets";
+import { getTargets } from "@/queries/nutrition";
+import { useScreen } from "@/screens/useScreen";
+import { useNutritionTargets } from "@/state/nutrition";
 import { STAT_ICON } from "@/screens/_lib/view";
 import { BODY, ChoiceMenu, ROW, ROW_LABEL, ROW_RULE, TextField, type SelectOption } from "@/screens/settings/controls";
 import { hmm, unitLabel } from "@/lib/format";
@@ -65,8 +71,11 @@ function useDrafts<K extends string>() {
   return { drafts, errors, type, blur, clear };
 }
 
-/** A target's number with its unit inside the box; blank shows "Off" (a cleared target turns its goal off). */
-function NumberField({ value, unit, onChange, onBlur, invalid, label, decimals }: { value: string; unit: string; onChange: (t: string) => void; onBlur: () => void; invalid: boolean; label: string; decimals: number }) {
+/**
+ * A target's number with its unit inside the box; blank shows `placeholder` with the unit (a nutrition target's
+ * suggestion), or "Off" (a cleared goal is off).
+ */
+function NumberField({ value, unit, onChange, onBlur, invalid, label, decimals, placeholder }: { value: string; unit: string; onChange: (t: string) => void; onBlur: () => void; invalid: boolean; label: string; decimals: number; placeholder?: string }) {
   const { t } = useTranslation("goals");
   return (
     <TextField
@@ -74,11 +83,11 @@ function NumberField({ value, unit, onChange, onBlur, invalid, label, decimals }
       value={value}
       onChangeText={onChange}
       onBlur={onBlur}
-      placeholder={t("settings.off")}
+      placeholder={placeholder ?? t("settings.off")}
       keyboardType={decimals ? "decimal-pad" : "number-pad"}
       accessibilityLabel={label}
       invalid={invalid}
-      right={value ? <Text className="pl-1 pr-2 text-[13px] leading-[18px] text-muted-foreground">{unitLabel(unit)}</Text> : undefined}
+      right={value || placeholder ? <Text className="pl-1 pr-2 text-[13px] leading-[18px] text-muted-foreground">{unitLabel(unit)}</Text> : undefined}
     />
   );
 }
@@ -173,6 +182,69 @@ function DailyGoals() {
   );
 }
 
+const NUTRITION_ICON: Record<NutritionKey, LucideIcon> = { kcal: Flame, protein: Beef, carbs: Wheat, fat: Droplets };
+
+/**
+ * Daily nutrition targets (r/Pulse, 2026-12-06: "allow nutrition macros to be edited"). A box holds the person's own
+ * number; empty, it shows Pulse's suggestion in grey, worked out from the other boxes (fat and carbs follow the calories
+ * and protein), so a change to one moves the grey numbers of the rest. `?section=nutrition` lands here (the Nutrition
+ * screen's Edit).
+ */
+function NutritionTargets() {
+  const { t } = useTranslation("goals");
+  const { t: tn } = useTranslation("nutrition");
+  const { custom, ready, save } = useNutritionTargets();
+  const { data: targets } = useScreen((ctx) => getTargets(ctx, custom), ["nutritionTargets", ...NUTRITION_KEYS.map((k) => custom[k])]);
+  const d = useDrafts<NutritionKey>();
+  const doReset = async () => {
+    await save(NO_CUSTOM);
+    d.clear();
+    toast.success(t("settings.nutritionReset"));
+  };
+  return (
+    <>
+      <SectionShell id="nutrition" variant="card" title={t("settings.nutritionTitle")}>
+        <Text className={cn(BODY, "pb-1")}>{t("settings.nutritionBody")}</Text>
+        <View>
+          {NUTRITION_KEYS.map((k, i) => {
+            const label = tn(`target.${k}`);
+            return (
+              <TargetField
+                key={k}
+                rule={i > 0}
+                icon={NUTRITION_ICON[k]}
+                label={label}
+                on
+                error={d.errors[k]}
+                field={
+                  <NumberField
+                    value={d.drafts[k] ?? (custom[k] === null ? "" : String(custom[k]))}
+                    placeholder={targets ? String(targets[k].value) : undefined}
+                    unit={NUTRITION_LIMITS[k].unit}
+                    onChange={(text) => {
+                      // Blank is null: the target follows Pulse's suggestion again.
+                      const r = parseNutritionTarget(k, text);
+                      d.type(k, text, r.error);
+                      if (!r.error) void save({ ...custom, [k]: r.value });
+                    }}
+                    onBlur={() => d.blur(k)}
+                    invalid={!!d.errors[k]}
+                    label={t("settings.targetAria", { label })}
+                    decimals={0}
+                  />
+                }
+              />
+            );
+          })}
+        </View>
+      </SectionShell>
+      <Button variant="outline-pill" disabled={!ready || NUTRITION_KEYS.every((k) => custom[k] === null)} onPress={() => void doReset()}>
+        {t("settings.resetNutrition")}
+      </Button>
+    </>
+  );
+}
+
 /** The Weekly plan card's (i): what the targets are for, then the evidence behind each default. */
 const planInfo = (): InfoContent => ({
   title: i18n.t("goals:settings.planTitle"),
@@ -185,6 +257,10 @@ const planInfo = (): InfoContent => ({
           {i18n.t(`goals:planHint.${k}`)}
         </Text>
       ))}
+      <Text className={INFO_P}>
+        <Text className={cn(INFO_P, "font-semibold")}>{i18n.t("goals:plan.minSession")}. </Text>
+        {i18n.t("goals:plan.minSessionHint")}
+      </Text>
     </>
   ),
 });
@@ -193,7 +269,8 @@ const INFO_P = "text-[15px] leading-[22px] text-foreground-body";
 function WeeklyTargets() {
   const { t: tr } = useTranslation("goals");
   const { plan, update, reset } = useWeeklyPlan();
-  const d = useDrafts<PlanKey>();
+  const d = useDrafts<PlanKey | "minSession">();
+  const sessions = plan.enabled.runs || plan.enabled.workouts;
   const doReset = async () => {
     await reset();
     d.clear();
@@ -234,6 +311,32 @@ function WeeklyTargets() {
               }
             />
           ))}
+          {/* Runs and workouts count sessions of at least this length (#145). */}
+          {sessions && (
+            <TargetField
+              rule
+              icon={Timer}
+              label={tr("plan.minSession")}
+              on
+              error={d.errors.minSession}
+              field={
+                <NumberField
+                  value={d.drafts.minSession ?? String(plan.minSessionMin)}
+                  unit={tr("planUnit.zone13")}
+                  onChange={(t) => {
+                    const v = Number(t.trim());
+                    const bad = !Number.isInteger(v) || v < MIN_SESSION.min || v > MIN_SESSION.max;
+                    d.type("minSession", t, bad ? i18n.t("errors:goals.between", { low: String(MIN_SESSION.min), high: String(MIN_SESSION.max) }) : null);
+                    if (!bad) void update((p) => ({ ...p, minSessionMin: v }));
+                  }}
+                  onBlur={() => d.blur("minSession")}
+                  invalid={!!d.errors.minSession}
+                  label={tr("settings.targetAria", { label: tr("plan.minSession") })}
+                  decimals={0}
+                />
+              }
+            />
+          )}
         </View>
       </SectionShell>
       <Button variant="outline-pill" disabled={isDefaultPlan(plan)} onPress={() => void doReset()}>{tr("settings.resetPlan")}</Button>
@@ -246,6 +349,7 @@ export function GoalsSettings() {
     <>
       <SleepGoal />
       <DailyGoals />
+      <NutritionTargets />
       <WeeklyTargets />
     </>
   );

@@ -219,10 +219,11 @@
     "noneDay": "An diesem Tag keine Werte",
     "dayAverage": "Tagesdurchschnitt",
     "chartInfoTitle": "Tägliche Herzfrequenz",
-    "chartInfoBody": "Herzschläge pro Minute über den gewählten Tag. Lücken bedeuten, dass kein Herzfrequenzwert vorlag.",
+    "chartInfoBody": "Herzschläge pro Minute über den gewählten Tag. Lücken bedeuten, dass kein Herzfrequenzwert vorlag. Ziehe über das Diagramm, um in einen Zeitraum zu zoomen; halten und ziehen zum Ablesen; doppeltippen setzt zurück.",
     "zonesEmptyToday": "Heute noch keine Herzfrequenzzonen.",
     "zonesEmptyDay": "An diesem Tag keine Herzfrequenzzonen.",
-    "rangeSpoken": "{{low}} bis {{high}}"
+    "rangeSpoken": "{{low}} bis {{high}}",
+    "zone": "Zone {{zone}}"
   },
   "monitor": {
     "within": "Im Bereich",
@@ -285,6 +286,8 @@
     "vo2Run": "Gemessen",
     "vo2Daily": "Fitbit-Schätzung",
     "vo2Estimate": "Geschätzt aus Ruheherzfrequenz und Aktivität",
+    "vo2From": "vom {{date}}",
+    "vo2Needs": "Dein Gerät hat in 90 Tagen keine VO2 max gesendet. Fitbit erfasst sie meist nach einem Lauf im Freien mit GPS.",
     "leanNeeds": "Braucht Körperfett oder Größe",
     "leanBodyFat": "{{pct}}% Körperfett",
     "leanMass": "{{lean}} {{unit}} mager, {{fat}} {{unit}} Fett",

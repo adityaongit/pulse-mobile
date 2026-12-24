@@ -267,9 +267,10 @@ export function NutritionScreen() {
             </SectionShell>
           ),
           // Each target's basis is in the card's (i), not under its row.
-          <SectionShell key="targets" variant="card" title={t("screen.targets")} info={{ title: t("screen.targets"), body: TARGET_KEYS.map((k) => `${t(`target.${k}`)}: ${vm.targets[k].basis}`).join("\n\n") }}>
+          // Edit opens Settings › Goals at the nutrition targets; each row says whether it is the person's own or Pulse's.
+          <SectionShell key="targets" variant="card" title={t("screen.targets")} info={{ title: t("screen.targets"), body: TARGET_KEYS.map((k) => `${t(`target.${k}`)}: ${vm.targets[k].basis}`).join("\n\n") }} action={{ label: t("screen.editTargets"), href: "/settings?s=goals&section=nutrition" }}>
             {TARGET_KEYS.map((k) => (
-              <KeyStatRow key={k} variant="row" label={t(`target.${k}`)} metric={metric(vm.targets[k].value)} unit={TARGET_LIMITS[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />
+              <KeyStatRow key={k} variant="row" label={t(`target.${k}`)} caption={t(vm.targets[k].custom ? "screen.yours" : "screen.suggested")} metric={metric(vm.targets[k].value)} unit={TARGET_LIMITS[k].unit} format={k === "kcal" ? "grouped" : "int"} direction="none" />
             ))}
           </SectionShell>,
           vm.month.days > 0 && (

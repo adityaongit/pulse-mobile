@@ -33,6 +33,8 @@
     "zone13": "Activité modérée",
     "zone45": "Activité intense",
     "strength": "Séances de renforcement",
+    "runs": "Courses",
+    "workouts": "Séances",
     "steps": "Pas quotidiens",
     "consistency": "Sleep Consistency",
     "sleepNeed": "Sleep Need atteint"
@@ -41,6 +43,8 @@
     "zone13": "Modérée",
     "zone45": "Intense",
     "strength": "Renfo",
+    "runs": "Courses",
+    "workouts": "Séances",
     "steps": "Pas",
     "consistency": "Régularité",
     "sleepNeed": "Sleep Need"
@@ -49,6 +53,8 @@
     "zone13": "Zones 1-3, à partir d’une marche rapide",
     "zone45": "Zones 4-5",
     "strength": "Renforcement, poids, HIIT ou callisthénie",
+    "runs": "Courses enregistrées ou importées",
+    "workouts": "Tout type, enregistré ou importé",
     "steps": "Moyenne par jour",
     "consistency": "Tes 7 dernières nuits",
     "sleepNeed": "Nuits où tu as dormi ton besoin"
@@ -57,6 +63,8 @@
     "zone13": "min",
     "zone45": "min",
     "strength": "séances",
+    "runs": "séances",
+    "workouts": "séances",
     "steps": "pas",
     "consistency": "%",
     "sleepNeed": "nuits"
@@ -65,6 +73,8 @@
     "zone13": "OMS : 150-300 minutes par semaine. Zones 1-3, à partir de 50 % de ta fréquence cardiaque max, une marche rapide.",
     "zone45": "OMS : 75-150 minutes par semaine, ou combine-les avec des minutes modérées.",
     "strength": "Séances de renforcement, poids, HIIT ou callisthénie. OMS : 2 jours ou plus par semaine.",
+    "runs": "Les courses que tu enregistres ou importes. Les plus courtes, comme quelques minutes détectées, ne comptent pas.",
+    "workouts": "Les séances de tout type que tu enregistres ou importes. Les plus courtes ne comptent pas.",
     "steps": "Ta moyenne quotidienne sur la semaine. Le bénéfice plafonne autour de 8 000 à 10 000 pas par jour (Paluch 2022).",
     "consistency": "Ta Sleep Consistency sur les 7 dernières nuits. 80 % et plus est optimal.",
     "sleepNeed": "Nuits où tu dors le besoin que Pulse fixe pour cette nuit."
@@ -138,7 +148,9 @@
     "whyTitle": "Pourquoi celles-ci",
     "whyBody": "Ce sont les habitudes que Pulse Age note. Les valeurs par défaut suivent les 150 minutes modérées ou 75 intenses de l’OMS et deux jours de renforcement par semaine, environ 8 000 pas par jour et un rythme de sommeil régulier. Un repère sur une barre marque où serait un rythme régulier à ce stade.",
     "editTargets": "Modifier les cibles",
-    "pulseAge": "Pulse Age"
+    "pulseAge": "Pulse Age",
+    "minSession": "Séance la plus courte qui compte",
+    "minSessionHint": "Pour les courses et les séances. Une plus courte, comme quelques minutes détectées, ne compte pas."
   },
   "card": {
     "titleToday": "Objectifs du jour",
@@ -200,7 +212,11 @@
     "planTitle": "Plan hebdomadaire",
     "planBody": "Objectifs hebdomadaires pour les habitudes que note Pulse Age.",
     "resetPlan": "Réinitialiser le plan hebdomadaire",
-    "planReset": "Plan hebdomadaire rétabli aux valeurs par défaut"
+    "planReset": "Plan hebdomadaire rétabli aux valeurs par défaut",
+    "nutritionTitle": "Objectifs nutritionnels",
+    "nutritionBody": "Laissez un champ vide pour utiliser la suggestion de Pulse, en gris.",
+    "resetNutrition": "Utiliser les suggestions de Pulse",
+    "nutritionReset": "Les objectifs nutritionnels suivent les suggestions de Pulse"
   },
   "sleepGoal": {
     "title": "Objectif de sommeil",

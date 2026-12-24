@@ -21,11 +21,14 @@ import { i18n } from "@/i18n/config";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useNotificationDeepLinks, useTabLinks } from "@/background/links";
 import { Opening } from "@/screens/Opening";
+import { warmHref } from "@/screens/routes";
 import { ScreenError } from "@/screens/ScreenError";
 import { ShellData } from "@/screens/ShellData";
 import { ShakeToReport } from "@/screens/report/ShakeToReport";
 import { initTelemetry, registerNavigation } from "@/lib/telemetry";
 import { boot, useApp } from "@/state/app";
+import { Button } from "@/ui/Button";
+import { setWarmer } from "@/ui/navigate";
 import { AppProviders } from "@/ui/providers";
 import { applyTheme, useTheme } from "@/ui/theme";
 
@@ -34,6 +37,9 @@ void initTelemetry();
 
 // Screens out of view (under a pushed screen, or an inactive tab) stop rendering until they are shown again.
 enableFreeze(true);
+
+// A link loads its destination's data when it is pressed down, before the screen exists (src/screens/routes.ts).
+setWarmer(warmHref);
 
 // Keep the splash screen up until the fonts and the database are ready, so no screen paints in the wrong font. It then
 // goes without a fade: the opening (src/screens/Opening.tsx) is the same picture underneath and does the motion.
@@ -70,8 +76,10 @@ function RootLayout() {
   return (
     <>
       {bootError && !opened ? (
-        <View className="flex-1 items-center justify-center bg-background p-6">
+        <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
           <Text className="text-destructive">{i18n.t("ui:app.bootDatabase", { error: bootError })}</Text>
+          {/* A lock another runtime held through boot's retries is usually gone by now (#139). */}
+          <Button disabled={status === "booting"} onPress={() => void boot(applyTheme)}>{i18n.t("common:actions.tryAgain")}</Button>
         </View>
       ) : (
         ready && (
@@ -112,7 +120,9 @@ function Screens({ onboarded }: { onboarded: boolean }) {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack key={language} screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "ios_from_right" : "default", contentStyle: { backgroundColor: c.background } }}>
+      {/* A pushed page fades in and rises 8 % over the page below, which stays still (docs/learning.md § Android screen
+          transitions). A full-width slide moved the whole page by tens of pixels a frame, so any late frame showed. */}
+      <Stack key={language} screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "fade_from_bottom" : "default", contentStyle: { backgroundColor: c.background } }}>
         {/* First run: without a profile the person lands on onboarding and the tabs are out of reach; saving the profile
             flips the guards, and the navigator moves to the tabs (Stack.Protected). Declared first so each is the first screen. */}
         <Stack.Protected guard={!onboarded}>

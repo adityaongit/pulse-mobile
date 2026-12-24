@@ -236,6 +236,7 @@
     "spokenText": "Coach: {{text}} Ask about this activity.",
     "spokenAnalyzing": "Coach is analyzing this activity. Tap to open the chat.",
     "expand": "Expand this activity analysis.",
+    "collapse": "Collapse this activity analysis.",
     "napQuestion": "Analyze my nap on {{day}} starting at {{time}}."
   }
 }

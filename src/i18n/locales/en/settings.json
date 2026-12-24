@@ -49,7 +49,9 @@
     "bpGuideline": "Blood pressure categories",
     "bpAha": "American (2017)",
     "bpEsh": "European (2023)",
-    "latestVersion": "Latest version"
+    "latestVersion": "Latest version",
+    "showJournal": "Show Journal",
+    "showJournalHint": "Off hides the Journal tab, its Home card and the check-in button. Your entries stay."
   },
   "form": {
     "optional": "Optional"
@@ -104,6 +106,7 @@
     "vo2Max": "VO2 max",
     "weight": "Weight",
     "bodyFat": "Body fat",
+    "leanBodyMass": "Lean body mass",
     "floorsClimbed": "Floors",
     "elevationGained": "Elevation gain",
     "hydration": "Water",
@@ -146,6 +149,7 @@
     "lastCharged": "Last charged",
     "chargingNow": "Charging now",
     "notSeenCharging": "Not seen yet",
+    "chargedBetween": "{{from}} – {{to}}",
     "updateBody": "Update Health Connect from the Play Store.",
     "notAvailable": "Not available",
     "unavailableBody": "Health Connect isn’t available on this phone.",

@@ -19,8 +19,8 @@ export type InfoContent = {
   icon?: ReactNode;
   /** Status chip beside the title ("Within 24 - 28"). */
   chip?: { tone: ChipTone; text: string };
-  /** One outline action, e.g. "Open trend view". */
-  action?: { label: string; href: string };
+  /** One outline action, e.g. "Open trend view": a link, or a press that the dialog closes before running. */
+  action?: { label: string; href: string } | { label: string; onPress: () => void };
 };
 
 /**
@@ -55,7 +55,8 @@ export function InfoDialog({ open, onClose, title, body, icon, chip, action }: I
                 className="mt-6 h-12 w-full"
                 onPress={() => {
                   onClose();
-                  push(action.href);
+                  if ("href" in action) push(action.href);
+                  else action.onPress();
                 }}
               >
                 {action.label}

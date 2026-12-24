@@ -28,7 +28,7 @@ const split = (s: string) => s.split(",").map((w) => w.trim()).filter(Boolean);
 const tr = (key: string, lng?: string) => i18n.t(key as never, lng ? { lng } : undefined) as string;
 
 /** The screens that read `?d=` (useSelectedDay, useDayScreen): their link carries the selected day. */
-const DAY_PATHS = ["/recovery", "/strain", "/sleep", "/journal", "/weekly-plan", "/health/energy", "/health/healthspan", "/health/heart-rate", "/health/monitor", "/health/stress"];
+const DAY_PATHS = ["/recovery", "/strain", "/sleep", "/journal", "/weekly-plan", "/health/energy", "/health/healthspan", "/health/monitor", "/health/stress"];
 const readsDay = (href: string) => {
   const path = href.split(/[?#]/)[0];
   return DAY_PATHS.includes(path) || path.startsWith("/metric/") || path.startsWith("/trend/");
@@ -104,7 +104,7 @@ const pages = [
   entry("energy", "home:section.energyBank", "scores", "/health/energy"),
   entry("healthspan", "search:title.healthspan", "scores", "/health/healthspan"),
   entry("monitor", "home:monitor.title", "scores", "/health/monitor"),
-  entry("heartRate", "health:title.heartRate", "vitals", "/health/heart-rate", "avg_hr"),
+  entry("heartRate", "health:title.heartRate", "vitals", "/health/monitor", "avg_hr"),
   entry("ecg", "health:title.ecgReading", "vitals", "/ecg"),
   entry("fitness", "health:title.fitness", "activity", "/health/fitness"),
   entry("activities", "strain:activities.title", "activity", "/activities"),

@@ -9,7 +9,7 @@ import { PULSE_AGE_FACTORS } from "@/core/engine/pulseAge";
 import { minuteMeanHr } from "@/core/algorithms/stress";
 import type { LoadStatus } from "@/core/engine/strain";
 import { addDays, daysBetween, fractionalYears, localMidnight } from "@/lib/time";
-import { acwrTone, clock, dayLabel, formatDay, weekOf } from "./_lib";
+import { acwrTone, clock, DAY, dayLabel, formatDay, weekOf } from "./_lib";
 import {
   type DayRow,
   dayStartOf,
@@ -80,7 +80,7 @@ export async function getHealthHub(ctx: QueryCtx): Promise<HealthHubVM> {
     day: today,
     healthspan: hs.value ? ok({ pulseAge: hs.value.pulseAge, deltaYears: hs.value.deltaYears, pace: hs.value.pace, paceDelta: prevPace == null || hs.value.pace == null ? null : hs.value.pace - prevPace }, hs.provisional) : none(hs.reason ?? "no_data", hs.nightsLeft),
     monitor: monitor.count.value
-      ? ok({ vitals: monitor.vitals.map((v) => ({ key: v.key, short: v.short, status: v.status })), inRange: monitor.count.value.inRange, total: VITALS.length })
+      ? ok({ vitals: monitor.vitals.map((v) => ({ key: v.key, short: v.short, status: v.status })), inRange: monitor.count.value.inRange, total: monitor.count.value.total })
       : none(monitor.count.reason ?? "no_data"),
     stress:
       st && st.average != null
@@ -270,8 +270,10 @@ export async function getHealthspan(day: string, ctx: QueryCtx): Promise<Healths
     const display = (v: number) => (key === "sri" ? Math.max(0, v) : v);
     const target = c ? display(c.reference) : 0;
     const caption =
-      key === "vo2max" && hs?.reason === null && hs.vo2maxSource
-        ? i18n.t(`health:hs.${VO2_CAPTION[hs.vo2maxSource]}`)
+      key === "vo2max" && hs?.reason === null
+        ? hs.vo2maxSource
+          ? [i18n.t(`health:hs.${VO2_CAPTION[hs.vo2maxSource]}`), hs.vo2maxDay && i18n.t("health:hs.vo2From", { date: formatDay(hs.vo2maxDay, DAY.monthDay) })].filter(Boolean).join(" · ")
+          : i18n.t("health:hs.vo2Needs")
         : key === "leanMass"
           ? c
             ? leanCaption(c, body, hs?.reason === null ? hs.age : 0)
@@ -356,11 +358,12 @@ function healthspanInsight(pace: number | null, deltaYears: number, cs: Healthsp
 // ── Health Monitor ──────────────────────────────────────────────────────────
 
 const VITALS: { key: VitalKey; short: string; unit: string; signed?: boolean; pick: (r: DayRow) => number | null | undefined }[] = [
-  { key: "resp", short: "Resp", unit: "rpm", pick: (r) => r.metrics?.respBpm },
+  { key: "resp", get short() { return i18n.t("health:hub.shortResp"); }, unit: "rpm", pick: (r) => r.metrics?.respBpm },
+  { key: "spo2", get short() { return i18n.t("journal:kindShort.spo2"); }, unit: "%", pick: (r) => r.metrics?.spo2Pct },
   // The engine's night values, the ones Health Monitor's band and Recovery use (the daily ones before a scored night).
-  { key: "restingHr", short: "RHR", unit: "bpm", pick: (r) => r.rhr },
-  { key: "hrv", short: "HRV", unit: "ms", pick: (r) => r.metrics?.hrvMs },
-  { key: "skinTempDev", short: "Temp", unit: "°C", signed: true, pick: (r) => r.recovery?.inputs.skinTempDev },
+  { key: "restingHr", get short() { return i18n.t("health:hub.shortRhr"); }, unit: "bpm", pick: (r) => r.rhr },
+  { key: "hrv", get short() { return i18n.t("health:hub.shortHrv"); }, unit: "ms", pick: (r) => r.metrics?.hrvMs },
+  { key: "skinTempDev", get short() { return i18n.t("health:hub.shortTemp"); }, unit: "°C", signed: true, pick: (r) => r.recovery?.inputs.skinTempDev },
 ];
 
 const num = (v: number, dp: number, signed = false) => {
@@ -380,7 +383,7 @@ export async function getMonitor(day: string, ctx: QueryCtx, preloaded?: Map<str
   ]);
   const row = rows.get(day);
   const hm = row?.healthMonitor;
-  const vitals: Vital[] = VITALS.map((v) => {
+  const vitals: Vital[] = VITALS.filter((v) => v.key !== "spo2" || finite(row?.metrics?.spo2Pct)).map((v) => {
     const reading = hm && hm.reason === null ? hm.vitals.find((x) => x.key === v.key) : undefined;
     // The value Health Monitor judged, so the number, its chip and the count agree; the day's own reading only where
     // the monitor had none (no status then).
@@ -405,7 +408,7 @@ export async function getMonitor(day: string, ctx: QueryCtx, preloaded?: Map<str
     return {
       key: v.key,
       label: v.key === "skinTempDev" ? i18n.t("health:vital.skinTemp") : VITAL_LABEL[v.key],
-      short: v.key === "resp" ? i18n.t("health:hub.shortResp") : v.key === "skinTempDev" ? i18n.t("health:hub.shortTemp") : v.short,
+      short: v.short,
       unit: q.unit,
       metric: finite(value) ? ok(value, false, [...tags]) : none(reason),
       range,
@@ -427,7 +430,7 @@ export async function getMonitor(day: string, ctx: QueryCtx, preloaded?: Map<str
     bpVital = {
       key: "bp",
       label: i18n.t("health:title.bloodPressure"),
-      short: "BP",
+      short: i18n.t("health:hub.shortBp"),
       unit: "mmHg",
       customValue: `${bpVal.systolic}/${bpVal.diastolic}`,
       metric: ok(bpVal.systolic),
@@ -454,7 +457,7 @@ export async function getMonitor(day: string, ctx: QueryCtx, preloaded?: Map<str
     bpVital = {
       key: "bp",
       label: i18n.t("health:title.bloodPressure"),
-      short: "BP",
+      short: i18n.t("health:hub.shortBp"),
       unit: "mmHg",
       metric: none("no_data"),
       range: { low: 90, high: 120 },
@@ -475,7 +478,10 @@ export async function getMonitor(day: string, ctx: QueryCtx, preloaded?: Map<str
   else if (hm.reason !== null) count = none(nightReason(hm.reason, isToday));
   else {
     const raised = illnessRaised(hm);
-    count = ok({ inRange: hm.inRange, total: VITALS.length, outOfRange: hm.flagged, status: raised ? "illness" : hm.flagged ? "out" : "within" });
+    // SpO2 counts once it has a range to be judged against: a calibrating reading is shown, but "4 of 5 in range"
+    // would read as a problem when nothing is flagged.
+    const total = vitals.filter((v) => v.key !== "spo2" || v.status !== "no_data").length;
+    count = ok({ inRange: hm.inRange, total, outOfRange: hm.flagged, status: raised ? "illness" : hm.flagged ? "out" : "within" });
   }
   return {
     day,
@@ -720,7 +726,7 @@ export async function hrMinutes(ctx: QueryCtx, from: number, to: number): Promis
   };
 }
 
-/** Heart rate `/health/heart-rate?d=`: the day's minutes (today up to now), resting heart rate and time in zones. */
+/** Heart rate for Health Monitor `/health/monitor?d=`: the day's minutes (today up to now), resting heart rate and time in zones. */
 export async function getHeartRate(day: string, ctx: QueryCtx): Promise<HeartRateVM> {
   const isToday = day === todayOf(ctx);
   const start = localMidnight(day, ctx.timeZone);

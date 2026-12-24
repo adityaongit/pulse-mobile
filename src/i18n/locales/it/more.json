@@ -47,7 +47,15 @@
     "dailyBodySince": "Una riga al giorno dal {{date}}, con ogni punteggio e parametro vitale.",
     "journalBody": "Ogni risposta dei check-in, comprese le abitudini nascoste. Il JSON elenca anche le tue abitudini.",
     "storageNone": "Le esportazioni contengono solo ciò che Pulse ha salvato su questo telefono.",
-    "storage": "Pulse occupa {{mb}} MB su questo telefono. Le esportazioni contengono solo ciò che ha salvato."
+    "storage": "Pulse occupa {{mb}} MB su questo telefono. Le esportazioni contengono solo ciò che ha salvato.",
+    "backup": "Backup",
+    "backupBody": "Un file con tutto ciò che Pulse conserva e Health Connect no: profilo, diario, registrazioni, allenamenti registrati, chat con Coach, obiettivi e impostazioni. Tienilo su Drive o in File e ripristinalo su un nuovo telefono dopo aver configurato Pulse. I dati sulla salute tornano da Health Connect.",
+    "backupButton": "Fai il backup",
+    "restoreButton": "Ripristina",
+    "restoreTitle": "Ripristinare un backup?",
+    "restoreDescription": "Pulse aggiunge il backup a questo telefono: profilo e impostazioni vengono sostituiti da quelli del backup, e diario, registrazioni, allenamenti e chat vengono aggiunti. Poi i punteggi vengono ricalcolati.",
+    "restoring": "Ripristino…",
+    "restored": "Backup ripristinato"
   },
   "behaviours": {
     "title": "Abitudini",

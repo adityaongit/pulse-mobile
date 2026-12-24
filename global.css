@@ -81,6 +81,7 @@
   --dial-track: 226 230 233;
   --dial-target: 179 187 193;
   --chart-grid: rgb(16 21 24 / 0.08);
+  --live-grid: rgb(16 21 24 / 0.1);
   --chart-band: rgb(16 21 24 / 0.04);
   --chart-cursor: rgb(16 21 24 / 0.35);
   --chart-1: 0 147 231;
@@ -258,6 +259,7 @@
   --dial-track: 51 56 60;
   --dial-target: 90 94 97;
   --chart-grid: rgb(255 255 255 / 0.08);
+  --live-grid: rgb(130 170 200 / 0.2);
   --chart-band: rgb(255 255 255 / 0.05);
   --chart-cursor: rgb(255 255 255 / 0.4);
   --chart-1: 0 147 231;

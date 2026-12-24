@@ -33,6 +33,8 @@
     "zone13": "Moderate activity",
     "zone45": "Vigorous activity",
     "strength": "Strength sessions",
+    "runs": "Runs",
+    "workouts": "Workouts",
     "steps": "Daily steps",
     "consistency": "Sleep consistency",
     "sleepNeed": "Sleep need met"
@@ -41,6 +43,8 @@
     "zone13": "Moderate",
     "zone45": "Vigorous",
     "strength": "Strength",
+    "runs": "Runs",
+    "workouts": "Workouts",
     "steps": "Steps",
     "consistency": "Consistency",
     "sleepNeed": "Sleep need"
@@ -49,6 +53,8 @@
     "zone13": "Zones 1-3, from a brisk walk up",
     "zone45": "Zones 4-5",
     "strength": "Strength, weights, HIIT or calisthenics",
+    "runs": "Runs you record or import",
+    "workouts": "Any kind, recorded or imported",
     "steps": "Average a day",
     "consistency": "Your last 7 nights",
     "sleepNeed": "Nights you slept your need"
@@ -57,6 +63,8 @@
     "zone13": "min",
     "zone45": "min",
     "strength": "sessions",
+    "runs": "sessions",
+    "workouts": "sessions",
     "steps": "steps",
     "consistency": "%",
     "sleepNeed": "nights"
@@ -65,6 +73,8 @@
     "zone13": "WHO: 150-300 minutes a week. Zones 1-3, from 50% of your max heart rate, a brisk walk.",
     "zone45": "WHO: 75-150 minutes a week, or mix them with moderate minutes.",
     "strength": "Strength, weights, HIIT or calisthenics workouts. WHO: 2 or more days a week.",
+    "runs": "Runs you record or import. Shorter ones, like a few auto-detected minutes, don't count.",
+    "workouts": "Workouts of any kind you record or import. Shorter ones don't count.",
     "steps": "Your daily average over the week. The benefit levels off around 8,000 to 10,000 steps a day (Paluch 2022).",
     "consistency": "Your sleep consistency over the last 7 nights. 80% and up is optimal.",
     "sleepNeed": "Nights you sleep the need Pulse sets for that night."
@@ -128,7 +138,9 @@
     "whyTitle": "Why these",
     "whyBody": "These are the habits Pulse Age scores. The defaults follow the WHO’s 150 moderate or 75 vigorous minutes and two strength days a week, about 8,000 steps a day, and a steady sleep schedule. A tick on a bar marks where an even pace would be by now.",
     "editTargets": "Edit targets",
-    "pulseAge": "Pulse Age"
+    "pulseAge": "Pulse Age",
+    "minSession": "Shortest session that counts",
+    "minSessionHint": "For runs and workouts. A shorter one, like a few auto-detected minutes, doesn't count."
   },
   "card": {
     "titleToday": "Today’s goals",
@@ -188,7 +200,11 @@
     "planTitle": "Weekly plan",
     "planBody": "Weekly targets for the habits Pulse Age scores.",
     "resetPlan": "Reset weekly plan",
-    "planReset": "Weekly plan reset to its defaults"
+    "planReset": "Weekly plan reset to its defaults",
+    "nutritionTitle": "Nutrition targets",
+    "nutritionBody": "Leave a box empty to use Pulse’s suggestion, shown in grey.",
+    "resetNutrition": "Use Pulse’s suggestions",
+    "nutritionReset": "Nutrition targets follow Pulse’s suggestions"
   },
   "sleepGoal": {
     "title": "Sleep goal",

@@ -220,10 +220,11 @@
     "noneDay": "Nessuna lettura in questo giorno",
     "dayAverage": "Media del giorno",
     "chartInfoTitle": "Frequenza cardiaca giornaliera",
-    "chartInfoBody": "Battiti al minuto nel giorno selezionato. I vuoti indicano che non c’era nessuna lettura della frequenza cardiaca.",
+    "chartInfoBody": "Battiti al minuto nel giorno selezionato. I vuoti indicano che non c’era nessuna lettura della frequenza cardiaca. Trascina sul grafico per ingrandire un intervallo di tempo; tieni premuto e trascina per esplorare; tocca due volte per ripristinare.",
     "zonesEmptyToday": "Ancora nessuna zona di frequenza cardiaca oggi.",
     "zonesEmptyDay": "Nessuna zona di frequenza cardiaca in questo giorno.",
-    "rangeSpoken": "da {{low}} a {{high}}"
+    "rangeSpoken": "da {{low}} a {{high}}",
+    "zone": "Zona {{zone}}"
   },
   "monitor": {
     "within": "Nella norma",
@@ -286,6 +287,8 @@
     "vo2Run": "Misurato",
     "vo2Daily": "Stima di Fitbit",
     "vo2Estimate": "Stimato da frequenza cardiaca a riposo e attività",
+    "vo2From": "del {{date}}",
+    "vo2Needs": "Il tuo dispositivo non ha inviato il VO2 max negli ultimi 90 giorni. Di solito Fitbit lo registra dopo una corsa all'aperto con GPS.",
     "leanNeeds": "Serve il grasso corporeo o l’altezza",
     "leanBodyFat": "{{pct}}% di grasso corporeo",
     "leanMass": "{{lean}} {{unit}} di massa magra, {{fat}} {{unit}} di grasso",

@@ -1,0 +1,14 @@
+{
+  "costUnit": "Recovery yüzde puanı",
+  "costBaselineRest": "o gün veya önceki 7 gün içinde antrenman yapılmayan günlerdeki ortalama Recovery",
+  "costBaselineAll": "tüm günlerdeki ortalama Recovery (dinlenme günü sayısı yetersiz)",
+  "strainScale": "yüzde, 0-100 (çok yoğun bir günde 100'ün üzerine çıkabilir)",
+  "facts": {
+    "unknown": "bilinmiyor",
+    "activity": "Aktivite: {{name}}, {{minutes}} dakika.",
+    "strain": "Strain: {{value}} ({{name}} için normal: {{usual}}).",
+    "stat": "{{label}}: {{value}} (normal: {{usual}}).",
+    "steps": "Adım: {{value}} (normal: {{usual}}).",
+    "zone": "{{label}}: {{minutes}} dakika."
+  }
+}

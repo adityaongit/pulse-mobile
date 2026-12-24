@@ -86,7 +86,10 @@
     "deleted": "Usunięto",
     "changeFailed": "Nie udało się tego zmienić. Spróbuj ponownie.",
     "nowCounts": "{{title}} też się teraz liczy",
-    "rematched": "Pulse znów dopasowuje {{title}} do Fitbit"
+    "rematched": "Pulse znów dopasowuje {{title}} do Fitbit",
+    "editTargets": "Edytuj",
+    "yours": "Twój",
+    "suggested": "Sugerowany"
   },
   "food": {
     "titleEdit": "Edytuj jedzenie",

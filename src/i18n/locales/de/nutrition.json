@@ -86,7 +86,10 @@
     "deleted": "Gelöscht",
     "changeFailed": "Das konnte nicht geändert werden. Versuch es noch einmal.",
     "nowCounts": "{{title}} zählt jetzt auch",
-    "rematched": "Pulse ordnet {{title}} wieder Fitbit zu"
+    "rematched": "Pulse ordnet {{title}} wieder Fitbit zu",
+    "editTargets": "Bearbeiten",
+    "yours": "Eigenes",
+    "suggested": "Vorschlag"
   },
   "food": {
     "titleEdit": "Essen bearbeiten",

@@ -193,7 +193,7 @@ class WorkoutRecorder {
     } finally { this.patch({ busy: false }); await this.refresh(); }
   }
   /** `calibration` may carry the start setup (workoutStart.ts); every field is kept on the session. */
-  start = (type: WorkoutType, calibration: WorkoutCalibration & Partial<Pick<RecordedWorkout, "strainSetup" | "target" | "body">>) => this.action(async () => {
+  start = (type: WorkoutType, calibration: WorkoutCalibration & Partial<Pick<RecordedWorkout, "strainSetup" | "target" | "body">> & { hrAlert?: { low: number; high: number } | null }) => this.action(async () => {
     if (!workoutNativeAvailable) throw new Error("nativeUnavailable");
     await this.requireNotification();
     const band = liveBle.getSnapshot();

@@ -66,7 +66,11 @@ breadcrumbs off (`maxBreadcrumbs: 0`); their messages come from Pulse's Kotlin m
 
 Sentry's free tier allows 5,000 errors a month. A coded report with the same tags is sent at most **once per install,
 app version and local day**; the sent set lives in AsyncStorage (`pulse.telemetry.sent`). Crashes are not deduplicated.
-The data-gap checks run at most once a day, after a successful sync. Traces are sampled (`TRACES_SAMPLE_RATE`, 0.2),
+Codes about a state of the person's data or device that a new day does not change (`import.mismatch.<metric>`, `state.stuck.<score>`, `sync.type_skipped`, `air.battery.failed`, `update.check_failed`)
+are sent **once per install and app version**. A daily `import.empty.<type>` (a granted type with no records in 30
+days) used most of the quota in December 2026, every event after the 11th dropped, and is gone: a band that never
+writes SpO2 said the same thing every day.
+The data-gap checks run at most once a day, after a successful sync in the app (never from the background task, whose Health Connect quota is smaller). Traces are sampled (`TRACES_SAMPLE_RATE`, 0.2),
 well inside the free tier's 5M spans; logs are a handful per sync, well inside its 5 GB.
 
 ## Codes
@@ -74,21 +78,27 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 | Code | Tags | When |
 |---|---|---|
 | `sync.failed` | `owner`, `kind` | A Health Connect sync threw |
-| `sync.type_skipped` | `type` | A record type could not be read this sync |
+| `sync.type_skipped` | `type` | A record type could not be read this sync (once per app version) |
+| `sync.background_refused` | | Health Connect refused the background task's read for want of permission (background reads not in effect); the run is skipped, not failed |
+| `sync.rate_limited` | `owner` | Health Connect's rate limit ("API call quota exceeded") stopped a sync's reads; the run is skipped, not failed, and a later sync reads |
 | `sync.permission_lost` | `read` | Health Connect read permissions are gone at boot |
+| `db.open_busy` | `tries` | Boot opened the database only after waiting out another runtime's lock (a background sync's write), on try `tries` |
+| `boot.failed` | `opened`, `busy`, `kind` | Boot failed before the store was up, after its retries: the error screen with its retry shows; `opened` says whether the database opened, `busy` whether the last error was a lock (#139) |
 | `pipeline.failed` | `owner`, `kind` | Scoring threw after a sync |
 | `maintenance.failed` | `kind` | Storage upkeep threw |
-| `import.mismatch.<metric>` | `days` | Health Connect has `<metric>` on 2 or more of the last days where Pulse stored nothing or a different value (the data check's comparison) |
-| `import.empty.<type>` | | A granted core type has no record at all in the last 30 days |
-| `state.stuck.<score>` | `reason`, `days` | Recovery, Sleep Performance or Strain has shown the same reason instead of a value for 3 or more days while the band was worn |
-| `coach.<problem>` | `provider`, `status` | The AI Coach failed: `problem` is `key_test_failed`, `key`, `unavailable`, `refused` (the provider answered 400, 404 or 422), `provider`, `network`, or a pre-stream code (`bad_request` is Pulse's own saved chat failing validation); `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0 |
+| `import.mismatch.<metric>` | | Health Connect has `<metric>` on 2 or more of the last days where Pulse stored nothing or a different value (the data check's comparison); once per app version |
+| `state.stuck.<score>` | `reason` | Recovery, Sleep Performance or Strain has shown the same reason instead of a value for 3 or more days while the band was worn; once per app version |
+| `coach.<problem>` | `provider`, `status` | The AI Coach failed: `problem` is `key_test_failed`, `key`, `unavailable`, `refused` (the provider answered 400, 404 or 422), `provider`, `network`, a pre-stream code (`bad_request` is Pulse's own saved chat failing validation), or the activity card's `glance_failed` (the request failed) and `glance_empty` (the provider answered with no text, so the card offers the chat instead); `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0. Not sent for the person's key or plan (401, 402, 403), the provider's rate limit (429) or outage (5xx), or no network |
 | `coach.memory_extract_failed` | `provider`, `status` | Extracting a memory from a chat turn failed; `provider` is the kind (gemini, openai, anthropic, openai-compatible, custom), `status` the HTTP status or 0 |
 | `workout.command_failed` | `code`, `kind` | A workout start, pause, resume or finish failed |
 | `workout.storage_failed` | `kind` | The recorder could not read or write its storage |
 | `workout.ingest_failed` | `kind` | Recorded samples could not be stored |
+| `backup.export_failed` | `kind` | Back up (More › Your data) could not build or share the file |
+| `backup.read_failed` | `kind` | Restore could not open or read the picked file |
+| `backup.restore_failed` | `kind` | Restore stopped while writing the backup's rows or settings |
 | `widgets.publish_failed` | `kind` | The widget summary could not be published |
-| `air.battery.failed` | `reason` | Reading the Fitbit Air's battery failed: `reason` is the native module's code (`TIMEOUT`, `HANDSHAKE_TIMEOUT`, `GATT_CONNECT`, `NATIVE_UNAVAILABLE`, `BATTERY_REJECTED`, ...); no Air, Bluetooth off and a busy reader are not reported |
-| `update.check_failed` | `status` | The daily update check got an error from GitHub |
+| `air.battery.failed` | `reason` | Reading the Fitbit Air's battery failed: `reason` is the native module's code (`NATIVE_UNAVAILABLE`, `BATTERY_REJECTED`, `BATTERY_READ_FAILED`, ...), once per app version; no Air, Bluetooth off, a busy reader and the Bluetooth link's own failures (`GATT_CONNECT`, `GATT_DISCONNECTED`, `HANDSHAKE_TIMEOUT`, `TIMEOUT`, `SUBSCRIBE`, `TX`) are not reported |
+| `update.check_failed` | `status` | The daily update check got an error from GitHub; once per app version |
 | `render.screen` | | A screen's error boundary caught a render error (sent as a crash) |
 
 Add new codes here when you add a `report` or `reportError` call (AGENTS.md).

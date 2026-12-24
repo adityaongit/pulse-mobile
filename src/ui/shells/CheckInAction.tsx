@@ -14,6 +14,7 @@ import { push } from "../navigate";
 import { Press } from "../Press";
 import { GLASS_RADIUS } from "../radius";
 import { useHasCoachKey } from "@/coach/session";
+import { useJournalShown } from "@/state/journalShown";
 
 /** The reference app's ringed monogram, with Pulse's mark in a 30 px circle with the indigo-to-blue rim. */
 function Monogram() {
@@ -46,6 +47,9 @@ export function CheckInAction({ onPress }: { onPress?: () => void }) {
   const { d: raw } = useGlobalSearchParams<{ d?: string }>();
   const { d } = parseDay(raw, today);
   const coach = useHasCoachKey();
+  const journal = useJournalShown();
+  // Without the Coach the button is the check-in, so it goes with the Journal.
+  if (!coach && !journal) return null;
   const label = coach ? i18n.t("coach:title") : i18n.t("ui:checkIn.forDay", { day: dayLabel(d, today) });
   return (
     <Press

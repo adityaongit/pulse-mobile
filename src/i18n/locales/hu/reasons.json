@@ -1,0 +1,36 @@
+{
+  "calibrating": {
+    "short": "Kalibrálás",
+    "long": "Kalibrálás folyamatban",
+    "longNights_one": "Kalibrálás: még {{count}} éjszaka",
+    "longNights_other": "Kalibrálás: még {{count}} éjszaka"
+  },
+  "noHrvLastNight": {
+    "short": "Nincs HRV tegnap éjjel",
+    "long": "Nincs HRV a tegnap éjjeli alvásodban"
+  },
+  "awaitingSleepSync": {
+    "short": "Várakozás az alvásra",
+    "long": "Várakozás a tegnap éjjeli alvás szinkronizálására"
+  },
+  "insufficientHrData": {
+    "short": "Nincs elég adat",
+    "long": "Nincs elég pulzusadat"
+  },
+  "bandNotWorn": {
+    "short": "Nem viselted",
+    "long": "Nem viselted a karpántot"
+  },
+  "noData": {
+    "short": "--",
+    "long": "Nincs adat"
+  },
+  "tag": {
+    "provisionalLabel": "Ideiglenes",
+    "provisionalExplain": "Rövid előzmény alapján készült, amíg az alapértékeid feltöltődnek. Ahogy több nap érkezik, pontosabb lesz.",
+    "staleBaselineLabel": "Kevés friss éjszaka",
+    "staleBaselineExplain": "Az alapértékedből legalább 14 éjszaka hiányzik. Ahogy új éjszakák érkeznek, a pontszámok pontosabbak lesznek.",
+    "updatedLabel": "Frissítve",
+    "updatedExplain": "Frissítve, miután egy késői szinkronizálás adatokat hozott."
+  }
+}

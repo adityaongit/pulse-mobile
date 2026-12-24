@@ -68,6 +68,8 @@ export const LIGHT = {
   "dial-track": "#e2e6e9",
   "dial-target": "#b3bbc1",
   "chart-grid": "rgba(16, 21, 24, 0.08)",
+  /** The grid behind live heart rate (GridBackdrop) at its brightest, in the middle; it fades out to the edges. */
+  "live-grid": "rgba(16, 21, 24, 0.1)",
   "chart-band": "rgba(16, 21, 24, 0.04)",
   "chart-cursor": "rgba(16, 21, 24, 0.35)",
   "chart-1": "#0093e7",
@@ -217,6 +219,7 @@ export const DARK = {
   "dial-track": "#33383c",
   "dial-target": "#5a5e61",
   "chart-grid": "rgba(255, 255, 255, 0.08)",
+  "live-grid": "rgba(130, 170, 200, 0.2)",
   "chart-band": "rgba(255, 255, 255, 0.05)",
   "chart-cursor": "rgba(255, 255, 255, 0.4)",
   "chart-1": "#0093e7",

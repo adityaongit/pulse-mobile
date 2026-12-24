@@ -9,7 +9,7 @@ import { AppState } from "react-native";
 import { openStore } from "@/data/db";
 import type { Store } from "@/data/store";
 import type { Profile } from "@/data/types";
-import { syncHealthConnect } from "@/health/sync";
+import { BACKGROUND_REFUSED, RATE_LIMITED, syncHealthConnect } from "@/health/sync";
 import { timed } from "@/lib/perf";
 import { errorKind, log, report, reportError, traced } from "@/lib/telemetry";
 import { skippedTypes } from "@/health/connect";
@@ -31,6 +31,12 @@ export type RunSyncOptions = {
   waitIfLocked?: boolean;
   /** Score only, skipping the Health Connect read: a write the app made itself (a finished workout) is already stored. */
   scoreOnly?: boolean;
+  /**
+   * The last sync time the caller's screens were built on. When the store holds another as this run takes the lock,
+   * another runtime (the background task) has synced since: its run found the changes and stored the scores, so this
+   * one finds nothing to do, and must still not report itself quiet.
+   */
+  seenSyncTs?: number | null;
 };
 
 export type RunSyncResult = {
@@ -41,6 +47,8 @@ export type RunSyncResult = {
   warnings: string[];
   /** Health Connect had nothing new, so nothing was read (scoring still ran): the last read's warnings stand. */
   unchanged?: true;
+  /** The run stored nothing the screens read (no new records, no score that differs): their results still stand. */
+  quiet?: true;
 };
 
 /** How long the app waits for a background run before giving up and using what is on disk. */
@@ -117,14 +125,27 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
   try {
     // A reset in another runtime must invalidate this run even if the person reconnects to the same source.
     const epoch = await Promise.resolve().then(widgetEpoch).catch(() => null);
+    const missedRun = opts.seenSyncTs !== undefined && (await store.getSyncState()).lastSyncTs !== opts.seenSyncTs;
     if (source === "health_connect" && !opts.scoreOnly) {
       const t0 = Date.now();
-      const r = await timed(`sync-health-connect (${opts.owner})`, () => syncHealthConnect(store, { timeZone: opts.timeZone, onProgress: opts.onProgress })).catch((e: unknown) => {
+      const background = opts.owner === "task";
+      const r = await timed(`sync-health-connect (${opts.owner})`, () => syncHealthConnect(store, { timeZone: opts.timeZone, onProgress: opts.onProgress, background })).catch((e: unknown) => {
+        if (e instanceof Error && (e.message === BACKGROUND_REFUSED || e.message === RATE_LIMITED)) return e.message as typeof BACKGROUND_REFUSED | typeof RATE_LIMITED;
         void reportError("sync.failed", e, { owner: opts.owner });
         throw e;
       });
+      // Health Connect would not let the task read (#124): skipped, not failed; the app's sync on screen reads it.
+      if (r === BACKGROUND_REFUSED) {
+        void report("sync.background_refused");
+        return { ran: false, skipped: "Health Connect refused the background read", warnings: [] };
+      }
+      // Health Connect's rate limit: skipped, not failed; the quota refills and a later sync reads.
+      if (r === RATE_LIMITED) {
+        void report("sync.rate_limited", { owner: opts.owner });
+        return { ran: false, skipped: "Health Connect's rate limit", warnings: [] };
+      }
       warnings.push(...(r.warnings ?? []));
-      for (const type of skippedTypes(r.warnings ?? [])) void report("sync.type_skipped", { type });
+      for (const type of skippedTypes(r.warnings ?? [])) void report("sync.type_skipped", { type }, { perVersion: true });
       unchanged = !!r.unchanged;
       // What the read covered, as counts only: how many types were read and how many records in all.
       const reads = Object.entries(r.counts).filter(([k, v]) => k.startsWith("read:") && typeof v === "number");
@@ -135,7 +156,7 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
         await appendLog({ at: t0, result: "ok", ms: Date.now() - t0, note: `app sync: ${flags.length ? flags.join(", ") : "recent days"}` });
       }
     }
-    await timed(`pipeline (${opts.owner})`, () => runPipeline(store, profile, { today: localDay(Date.now() / 1000, opts.timeZone), onProgress: opts.onProgress })).catch((e: unknown) => {
+    const scored = await timed(`pipeline (${opts.owner})`, () => runPipeline(store, profile, { today: localDay(Date.now() / 1000, opts.timeZone), onProgress: opts.onProgress })).catch((e: unknown) => {
       void reportError("pipeline.failed", e, { owner: opts.owner });
       throw e;
     });
@@ -146,12 +167,18 @@ async function runSteps(store: Store, profile: Profile, source: Source, opts: Ru
       void reportError("maintenance.failed", e);
     });
     // At most once a day, without holding up the run: what Health Connect has that Pulse did not store, and scores
-    // stuck on one reason (src/health/dataGaps.ts). Only codes and counts are sent.
-    if (source === "health_connect") void runDataGapChecks(store, opts.timeZone);
+    // stuck on one reason (src/health/dataGaps.ts). Only codes and counts are sent. From the app only: its week of reads
+    // would spend the background task's smaller Health Connect quota.
+    if (source === "health_connect" && opts.owner === "app") void runDataGapChecks(store, opts.timeZone);
     const now = Math.floor(Date.now() / 1000);
     // The app's own runs publish through dataChanged(); only a background run publishes here.
     if (epoch !== null && opts.owner !== "app") await store.getSyncState().then((sync) => refreshWidgets({ store, profile, timeZone: opts.timeZone, today: localDay(now, opts.timeZone), now, sync }, source, { epoch })).catch(() => {});
-    return { ran: true, warnings, ...(unchanged && { unchanged: true as const }) };
+    // Quiet: nothing new was imported (or there is no import, the sample data), no score differs, and no other
+    // runtime has synced since the caller last looked. A score-only run follows a write of its caller's, so it is
+    // never quiet.
+    const imported = source === "health_connect" && !opts.scoreOnly && !unchanged;
+    const quiet = !opts.scoreOnly && !imported && !scored.changed && !missedRun;
+    return { ran: true, warnings, ...(unchanged && { unchanged: true as const }), ...(quiet && { quiet: true as const }) };
   } finally {
     await releaseLock(opts.owner);
     await notifyAfterRun(store, opts.timeZone);
@@ -170,6 +197,9 @@ let ownStore: Promise<Store> | null = null;
 /** The app's Store when it is up in this runtime, else one opened once for the task (a headless launch has no app). */
 export function backgroundStore(): Promise<Store> {
   if (appStore) return Promise.resolve(appStore);
-  ownStore ??= openStore();
+  ownStore ??= openStore().catch((error) => {
+    ownStore = null;
+    throw error;
+  });
   return ownStore;
 }

@@ -5,7 +5,7 @@
     "platforms": [
       "android"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pulse",
@@ -36,6 +36,7 @@
         "android.permission.health.READ_HEALTH_DATA_HISTORY",
         "android.permission.health.READ_WEIGHT",
         "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.READ_LEAN_BODY_MASS",
         "android.permission.health.READ_FLOORS_CLIMBED",
         "android.permission.health.READ_ELEVATION_GAINED",
         "android.permission.health.READ_HYDRATION",
@@ -90,6 +91,7 @@
         }
       ],
       "./plugins/withHighRefreshRate.js",
+      "./plugins/withSplashThemes.js",
       "./plugins/withAppShortcuts.js",
       "./plugins/withWidgets.js",
       "./plugins/withSentryUpload.js",
@@ -118,7 +120,7 @@
           "microphonePermission": false
         }
       ],
-      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it"] } }]
+      ["expo-localization", { "supportedLocales": { "android": ["en", "de", "fr", "es", "pt-BR", "ru", "pl", "it", "tr", "hu"] } }]
     ],
     "experiments": {
       "typedRoutes": true,

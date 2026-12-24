@@ -83,6 +83,7 @@
     "Vo2Max": "VO2 max",
     "Weight": "Gewicht",
     "BodyFat": "Körperfett",
+    "LeanBodyMass": "Magermasse",
     "FloorsClimbed": "Erklommene Etagen",
     "ElevationGained": "Höhenmeter",
     "Hydration": "Flüssigkeitszufuhr",
@@ -133,5 +134,11 @@
     "signalStrong": "Stark",
     "signalGood": "Gut",
     "signalWeak": "Schwach"
+  },
+  "backup": {
+    "exportFailed": "Die Sicherung ließ sich nicht erstellen. Versuch es noch einmal.",
+    "readFailed": "Die Datei ließ sich nicht lesen.",
+    "notBackup": "Diese Datei ist keine Pulse-Sicherung.",
+    "restoreFailed": "Die Wiederherstellung brach ab. Versuch es mit derselben Datei noch einmal."
   }
 }
