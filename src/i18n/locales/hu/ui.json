@@ -238,7 +238,8 @@
     "emptyDay": "Erre a napra nincs pulzusadat.",
     "nightSummary": "Pulzus alvás közben {{start}} és {{end}} között: legalacsonyabb {{low}}, átlag {{average}}, legmagasabb {{high}} ütés percenként.",
     "emptyNight": "Erre az éjszakára nincs pulzusadat.",
-    "low": "Legalacsonyabb {{value}}"
+    "low": "Legalacsonyabb {{value}}",
+    "resetZoom": "Nagyítás visszaállítása"
   },
   "hypnogram": {
     "awake": "Ébren",
