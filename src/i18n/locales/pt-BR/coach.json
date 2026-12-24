@@ -236,6 +236,7 @@
     "spokenText": "Coach: {{text}} Pergunte sobre esta atividade.",
     "spokenAnalyzing": "Coach está analisando esta atividade. Toque para abrir a conversa.",
     "expand": "Amplie esta análise de atividade.",
+    "collapse": "Recolha esta análise de atividade.",
     "napQuestion": "Analise meu cochilo em {{day}} iniciado às {{time}}."
   }
 }

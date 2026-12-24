@@ -236,6 +236,7 @@
     "spokenText": "Coach: {{text}} Kérdezz erről a tevékenységről.",
     "spokenAnalyzing": "A Coach elemzi ezt a tevékenységet. Koppints a csevegés megnyitásához.",
     "expand": "A tevékenység elemzésének kibontása.",
+    "collapse": "A tevékenység elemzésének összecsukása.",
     "napQuestion": "Elemezd a szundimat: {{day}}, kezdés: {{time}}."
   }
 }

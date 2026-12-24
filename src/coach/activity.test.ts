@@ -1,11 +1,12 @@
 import { MockLanguageModelV4 } from "ai/test";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MemoryStore } from "@/data/memory";
 import { seedDemo } from "@/data/seed";
 import type { CoachMemoryRow } from "@/data/store";
 import type { Profile } from "@/data/types";
 import { runPipeline } from "@/pipeline";
 import type { QueryCtx } from "@/queries/ctx";
+import * as transport from "./transport";
 import { activityFacts, createActivityGlance } from "./activity";
 
 const TODAY = "2026-10-02";
@@ -31,6 +32,8 @@ beforeAll(async () => {
 });
 
 describe("shared activity analysis", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("reads the exact workout, night or nap without mixing their data", async () => {
     const workout = JSON.stringify(await activityFacts(ctx, { kind: "workout", id: "archery-1" }));
     expect(workout).toContain("archery-1");
@@ -86,6 +89,40 @@ describe("shared activity analysis", () => {
     expect(calls).toBe(0);
     await expect(glance(deps, activity)).rejects.toThrow("provider");
     expect(await glance(deps, activity)).toBe("Worked.");
+  });
+
+  it("treats an answer with no text as a failure and does not cache it", async () => {
+    let calls = 0;
+    const model = new MockLanguageModelV4({ doGenerate: async () => {
+      calls++;
+      return { content: [{ type: "text", text: calls === 1 ? "   " : " A real observation. " }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
+    } });
+    const glance = createActivityGlance();
+    const deps = { ctx: () => ctx, model: async () => ({ model, provider: "openai", instructions: null }), allow: () => true };
+    const nap = { kind: "nap", id: "nap-1" } as const;
+    await expect(glance(deps, nap)).rejects.toThrow("empty");
+    expect(await glance(deps, nap)).toBe("A real observation.");
+    expect(calls).toBe(2);
+  });
+
+  it("reports an empty answer once and still permits the retry", async () => {
+    const reported = vi.spyOn(transport, "reportCoach").mockImplementation(() => {});
+    let calls = 0;
+    const model = new MockLanguageModelV4({ doGenerate: async () => {
+      calls++;
+      // No content at all: the provider answered, with nothing to say.
+      if (calls === 1) return { content: [], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
+      return { content: [{ type: "text", text: " A real observation. " }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
+    } });
+    const glance = createActivityGlance();
+    const deps = { ctx: () => ctx, model: async () => ({ model, provider: "openai", instructions: null }), allow: () => true };
+    const nap = { kind: "nap", id: "nap-1" } as const;
+    await expect(glance(deps, nap)).rejects.toThrow("empty");
+    // The provider's kind and no error, which reportCoach turns into status 0.
+    expect(reported).toHaveBeenCalledExactlyOnceWith("glance_empty", "openai");
+    expect(await glance(deps, nap)).toBe("A real observation.");
+    expect(calls).toBe(2);
+    expect(reported).toHaveBeenCalledTimes(1);
   });
 
   it("includes the remembered facts in the glance instructions", async () => {
