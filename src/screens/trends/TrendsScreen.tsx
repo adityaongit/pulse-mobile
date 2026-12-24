@@ -1,12 +1,14 @@
 // Trends `/trends?metric=&r=` (web: (app)/trends/page.tsx, loading.tsx): one daily metric over up to a year, each range
 // against the one before.
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { parseRange, RANGES, type TrendRange } from "@/lib/url";
 import { isLevelMetric } from "@/queries/metric";
-import { getTrends, parseTrendMetric, type TrendMetric, type TrendsVM } from "@/queries/trends";
+import { getTrends, parseTrendMetric, type RecordDay, type TrendMetric, type TrendsVM } from "@/queries/trends";
+import type { QueryCtx } from "@/queries/ctx";
+import { ok } from "@/queries/common";
+import { DAY, formatDay } from "@/lib/format";
 import { useScreen } from "@/screens/useScreen";
 import { mapMetric } from "@/screens/_lib/view";
 import { KeyStatRow, KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow";
@@ -25,15 +27,20 @@ function shape(vm: TrendsVM, m: TrendMetric) {
   return { data: mapMetric(vm.points, (ps) => ps.map((p) => ({ date: p.day, value: p.value, provisional: p.provisional, partial: p.partial }))), deltas };
 }
 
+/** The page's query and key; the tap that opens the page loads them (src/screens/routes.ts). */
+export const trendsQuery = (key: TrendMetric["key"]) => (ctx: QueryCtx) => getTrends(key, ctx);
+export const trendsKey = (key: string) => ["trends", key] as const;
+
 export default function TrendsScreen() {
   const { t } = useTranslation("trends");
   const { metric, r } = useLocalSearchParams<{ metric?: string; r?: string }>();
   const m = parseTrendMetric(metric);
   const range = parseRange(r);
-  const { data, error, reload } = useScreen((ctx) => getTrends(m.key, ctx), ["trends", m.key]);
+  const { data, error, reload } = useScreen(trendsQuery(m.key), trendsKey(m.key));
   // A metric change keeps the old view model until the new one lands: never draw it under the new title.
   const vm = data?.metric === m.key ? data : undefined;
-  const shaped = useMemo(() => (vm ? shape(vm, m) : undefined), [vm, m]);
+  // Memoised by the React Compiler, like the rest of the component.
+  const shaped = vm ? shape(vm, m) : undefined;
 
   if (error && !vm) return <LoadError title={t("screenTitle")} reload={reload} />;
   if (!vm || !shaped) return <Loading current={m.key} r={r} />;
@@ -41,7 +48,6 @@ export default function TrendsScreen() {
   return (
     <DetailShell
       title={t("screenTitle")}
-      bodySkeleton={<LoadingBody current={m.key} r={r} />}
       primary={
         <View className="gap-4">
           <MetricPicker current={m.key} r={r} />
@@ -56,6 +62,15 @@ export default function TrendsScreen() {
                 ))}
               </Divided>
             </SectionShell>
+            {(vm.records.high || vm.records.low) && (
+              <SectionShell variant="card" title={t("records")}>
+                <Divided>
+                  {([["high", vm.records.high], ["low", vm.records.low]] as const).map(([k, r]: readonly [string, RecordDay]) =>
+                    r && <KeyStatRow key={k} variant="row" label={t(k === "high" ? "recordHigh" : "recordLow")} caption={formatDay(r.day, DAY.full)} metric={ok(r.value)} unit={m.unit} format={m.format} direction="none" />,
+                  )}
+                </Divided>
+              </SectionShell>
+            )}
           </View>
         </View>
       }
@@ -71,7 +86,6 @@ function Loading({ current, r }: { current: TrendMetric["key"]; r?: string }) {
       loading
       title={t("screenTitle")}
       primary={<LoadingBody current={current} r={r} />}
-      bodySkeleton={<LoadingBody current={current} r={r} />}
     />
   );
 }

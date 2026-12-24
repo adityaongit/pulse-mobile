@@ -116,3 +116,12 @@ export function heartRateMetric(reading: WidgetHeartReading | undefined, now: nu
   const samples = (reading?.samples ?? []).filter((s) => Number.isFinite(s.ts) && s.ts <= latest.ts && Number.isFinite(s.bpm) && s.bpm > 0);
   return { ...metric, observedAt: latest.ts, trend: minuteMeanHr(samples, end - 30 * 60, end).map((v) => v === null ? null : Math.round(v)) };
 }
+
+/** The widget's trend covers the last 30 minutes, as Home's. */
+const WINDOW_S = 30 * 60;
+
+/** A live strap's samples for the widget (#158): the last 30 minutes, with the newest (`t` in epoch ms) added. */
+export function keepWindow(window: readonly { ts: number; bpm: number }[], s: { t: number; bpm: number }): { ts: number; bpm: number }[] {
+  const ts = Math.floor(s.t / 1000);
+  return [...window.filter((x) => x.ts > ts - WINDOW_S), { ts, bpm: s.bpm }];
+}

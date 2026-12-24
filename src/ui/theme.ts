@@ -1,4 +1,5 @@
 import { colorScheme, useColorScheme } from "nativewind";
+import { setSplashTheme } from "../../modules/pulse-splash";
 import { useSyncExternalStore } from "react";
 import { resolveCss } from "./color";
 import { BLACK, PALETTES, type Palette, type Scheme } from "./palette";
@@ -14,6 +15,8 @@ const subscribe = (l: () => void) => {
 
 /** Applies a theme choice (system, light, dark or black) to NativeWind's colour scheme and the pure-black ground. */
 export function applyTheme(theme: string) {
+  // The next start's launch screen in the same theme (Android 13+).
+  setSplashTheme(theme);
   black = theme === "black";
   colorScheme.set(black ? "dark" : theme === "light" || theme === "dark" ? theme : "system");
   listeners.forEach((l) => l());

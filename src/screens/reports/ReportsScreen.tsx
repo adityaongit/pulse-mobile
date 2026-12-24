@@ -76,7 +76,6 @@ export default function ReportsScreen() {
   return (
     <DetailShell
       title={t("title")}
-      bodySkeleton={LOADING_PRIMARY}
       primary={
         empty ? (
           <EmptyState body={t("archive.empty")} />
@@ -124,7 +123,6 @@ function Loading() {
       loading
       title={t("title")}
       primary={LOADING_PRIMARY}
-      bodySkeleton={LOADING_PRIMARY}
     />
   );
 }

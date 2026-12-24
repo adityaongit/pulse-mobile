@@ -6,12 +6,12 @@ import { storedRecentHeartRate } from "@/health/live";
 import { getHome } from "@/queries/home";
 import { reportError } from "@/lib/telemetry";
 import { SOURCE_KEY } from "@/state/source";
-import { buildWidgetSnapshot } from "./model";
+import { buildWidgetSnapshot, type WidgetHeartReading } from "./model";
 
 let generation = 0;
 let queue: Promise<void> = Promise.resolve();
 /** Latest projection wins, including across reset/source changes. Failures must never break sync or onboarding. */
-export function refreshWidgets(ctx: QueryCtx, source: "health_connect" | "demo", opts: { force?: boolean; epoch?: number } = {}): Promise<void> {
+export function refreshWidgets(ctx: QueryCtx, source: "health_connect" | "demo", opts: { force?: boolean; epoch?: number; reading?: WidgetHeartReading } = {}): Promise<void> {
   try {
     if (!widgetsAvailable() || (!opts.force && !hasWidgets())) return Promise.resolve();
   } catch { return Promise.resolve(); }
@@ -21,7 +21,7 @@ export function refreshWidgets(ctx: QueryCtx, source: "health_connect" | "demo",
     const epoch = opts.epoch ?? await widgetEpoch();
     // A headless run may finish after the user reset Pulse or changed source in another runtime.
     if ((await AsyncStorage.getItem(SOURCE_KEY)) !== source || !(await ctx.store.getProfile())) return;
-    const [home, reading] = await Promise.all([getHome(ctx.today, ctx), storedRecentHeartRate(ctx.store).catch(() => undefined)]);
+    const [home, reading] = await Promise.all([getHome(ctx.today, ctx), opts.reading ?? storedRecentHeartRate(ctx.store).catch(() => undefined)]);
     if (mine !== generation) return;
     const snapshot = buildWidgetSnapshot(home, { timeZone: ctx.timeZone, generatedAt: ctx.now, lastSyncTs: ctx.sync.lastSyncTs, source }, reading);
     if ((await AsyncStorage.getItem(SOURCE_KEY)) !== source) return;

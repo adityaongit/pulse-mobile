@@ -49,7 +49,9 @@
     "bpGuideline": "Categorie di pressione arteriosa",
     "bpAha": "Americana (2017)",
     "bpEsh": "Europea (2023)",
-    "latestVersion": "Ultima versione"
+    "latestVersion": "Ultima versione",
+    "showJournal": "Mostra il diario",
+    "showJournalHint": "Disattivato, nasconde la scheda Diario, la sua scheda nella Home e il pulsante del check-in. Le tue voci restano."
   },
   "form": {
     "optional": "Facoltativo"

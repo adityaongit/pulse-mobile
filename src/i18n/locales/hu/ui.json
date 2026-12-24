@@ -1,0 +1,477 @@
+{
+  "driver": {
+    "sizePts": "{{value}} pont",
+    "sizePercent": "{{value}} százalék",
+    "sizeSd": "{{value}} szórás",
+    "noClearEffect": "{{name}}: nincs egyértelmű hatás",
+    "raisedRecovery": "{{name}}: {{size}} értékkel emelte a Recovery-t",
+    "loweredRecovery": "{{name}}: {{size}} értékkel csökkentette a Recovery-t",
+    "fromDays": ", {{yes}} nap alapján vele és {{no}} nélküle",
+    "noEffectNext": "{{name}}: nincs egyértelmű hatás a másnapi {{outcome}} értékre{{ci}}{{from}}",
+    "raisedNext": "{{name}}: {{size}} értékkel emelte a másnapi {{outcome}} értéket{{ci}}{{from}}",
+    "loweredNext": "{{name}}: {{size}} értékkel csökkentette a másnapi {{outcome}} értéket{{ci}}{{from}}",
+    "lowered": "Csökkentette",
+    "points": "Pont",
+    "raised": "Emelte",
+    "hurts": "Árt",
+    "helps": "Segít",
+    "evidence": "{{yes}} nap vele, {{no}} nélküle.",
+    "emptyRecovery": "Még nincsenek tényezők: a Recovery-hez előbb egy második éjszaka kell.",
+    "emptyImpact": "A szokáselemzésekhez 5 nap kell vele és 5 nélküle.",
+    "impact": "Hatás",
+    "clearEffect": "Egyértelmű hatás",
+    "unclear": "Nem egyértelmű",
+    "evidenceVerdict": "{{yes}} nap vele, {{no}} nélküle · {{verdict}}"
+  },
+  "contributor": {
+    "notMeasured": "Nem mért: kimaradt a mai pontszámból",
+    "reasonSentence": "{{label}}: {{reason}}",
+    "recoverySentence": "{{label}} {{value}}, {{position}} (normál tartományod: {{low}}–{{high}}){{points}}",
+    "above": "a tartomány felett",
+    "below": "a tartomány alatt",
+    "within": "a tartományon belül",
+    "noChange": ", nincs változás",
+    "added_one": ", {{count}} pontot hozzáadott",
+    "added_other": ", {{count}} pontot hozzáadott",
+    "tookOff_one": ", {{count}} pontot levont",
+    "tookOff_other": ", {{count}} pontot levont",
+    "pts": " pont",
+    "baseline": "Szokásos: {{low}} - {{high}}{{unit}}",
+    "healthspanSentence": "{{label}}: 6 havi átlag {{value}}{{recent}}{{years}}",
+    "recentAverage": ", 30 napos átlag {{value}}",
+    "noChangeYears": ", nincs változás években",
+    "yearsYounger": ", {{years}} évvel fiatalabb",
+    "yearsOlder": ", {{years}} évvel idősebb",
+    "avg6m": "6 havi átl.",
+    "avg30d": "30 napos átl.",
+    "years": "év"
+  },
+  "dial": {
+    "recovery": "Recovery",
+    "strain": "Strain",
+    "sleepPerformance": "Sleep Performance",
+    "sleep": "Alvás",
+    "stress": "Stressz",
+    "statusPoor": "Gyenge",
+    "statusSufficient": "Elegendő",
+    "statusOptimal": "Optimális",
+    "openDetails": "{{aria}}. {{label}}: részletek megnyitása"
+  },
+  "sleepStages": {
+    "hoursOfSleep": "Alvásórák",
+    "restorative": "Regeneráló alvás",
+    "awake": "Ébren",
+    "light": "Könnyű",
+    "deep": "Mély",
+    "rem": "REM",
+    "breakdown": "Megoszlás",
+    "timeline": "Idővonal",
+    "stagesView": "Fázisnézet",
+    "typicalRange": "Jellemző tartomány",
+    "stages": "Fázisok",
+    "duration": "Időtartam",
+    "highlightStage": "Alvásfázis kiemelése",
+    "rowAria": "{{stage}}, {{pct}} százalék, {{duration}}. Jellemzően {{low}}–{{high}} százalék",
+    "empty": "Ehhez az alváshoz nincsenek fázisadatok. A Fitbit csak a kb. 3 óránál hosszabb alvásokat bontja fázisokra."
+  },
+  "dayStrip": {
+    "chooseDay": "Válassz napot",
+    "noRecovery": "{{date}}, nincs Recovery",
+    "recovery": "{{date}}, Recovery {{pct}} százalék, {{band}}",
+    "checkedIn": "{{date}}, napi bejegyzés kész",
+    "notCheckedIn": "{{date}}, nincs napi bejegyzés"
+  },
+  "tickScale": {
+    "noData": "{{label}}: nincs adat",
+    "value": "{{label}} {{value}}",
+    "valueDescribed": "{{label}} {{value}}: {{describe}}"
+  },
+  "timeline": {
+    "nap": "Szundi",
+    "sleep": "Alvás",
+    "sleepAria": "{{name}}, {{duration}}, {{start}}–{{end}}",
+    "distanceNoStrain": "{{distance}} · Nincs Strain",
+    "noStrainReason": "Nincs Strain: nincs elég pulzusadat",
+    "spokenDistance": ", {{distance}}",
+    "spokenDistancePace": ", {{distance}}, {{pace}} tempóval",
+    "activityAria": "{{name}}{{distance}}, Strain {{strain}}, {{start}}–{{end}}",
+    "activityAriaNoStrain": "{{name}}{{distance}}, nincs Strain, {{start}}–{{end}}"
+  },
+  "keyStat": {
+    "vsAvg": "{{diff}} az átlaghoz képest",
+    "yourRange": "A tartományod",
+    "avg30": "30 napos átlag"
+  },
+  "live": {
+    "reconnectingAria": "Újracsatlakozás a pánthoz",
+    "liveFrom": "Élő: {{name}}",
+    "liveFromBand": "Élő a pántról",
+    "reconnecting": "Újracsatlakozás…",
+    "pill": "Élő · {{name}}",
+    "band": "Pánt",
+    "traceAria": "Élő pulzus az elmúlt 2 percben",
+    "traceCaption": "Elmúlt 2 perc",
+    "connecting": "Csatlakozás…",
+    "searching": "Keresés…",
+    "goLive": "Élő mód",
+    "buttonAria": "{{label}}: élő pulzus Bluetooth-on",
+    "stopAria": "Élő pulzus leállítása",
+    "stop": "Élő leállítása"
+  },
+  "sample": {
+    "title": "Mintaadatok",
+    "body": "Ezek a számok az alkalmazás kipróbálásához készültek. Nem a te egészségügyi adataid.",
+    "connect": "Saját adatok csatlakoztatása"
+  },
+  "update": {
+    "failed": "Nem sikerült letölteni a frissítést. Próbáld újra, vagy töltsd le a GitHubról.",
+    "available": "Frissítés érhető el",
+    "body": "Megjelent a Pulse {{version}}. A frissítés megtartja az adataidat.",
+    "downloading": "Letöltés… {{percent}}%",
+    "toVersion": "Frissítés erre: Pulse {{version}}",
+    "update": "Frissítés",
+    "whatsNew": "Újdonságok",
+    "later": "Később"
+  },
+  "sync": {
+    "failed": "Sikertelen szinkronizálás",
+    "syncing": "Szinkronizálás…",
+    "lastSync": "Utolsó szinkronizálás: {{ago}}",
+    "behind": "A szinkronizálás lemaradt",
+    "syncedAgo": "Szinkronizálva: {{ago}}",
+    "synced": "Szinkronizálva",
+    "battery": "Fitbit Air akkumulátor: {{percent}}%",
+    "batteryCharging": "Fitbit Air akkumulátor: {{percent}}%, töltődik"
+  },
+  "calendar": {
+    "close": "Naptár bezárása",
+    "backToToday": "Vissza a mai napra",
+    "previousMonth": "Előző hónap",
+    "nextMonth": "Következő hónap",
+    "recoveryValue": "Recovery {{value}}%",
+    "strainValue": "Strain {{value}}",
+    "sleepValue": "Alvás {{value}}%",
+    "dayAriaToday": "Ma, {{date}}{{value}}",
+    "dayAria": "{{date}}{{value}}",
+    "dayValue": ", {{value}}",
+    "legendStrain": "Day Strain {{value}}+",
+    "legendSleep": "Alvás {{value}}%+"
+  },
+  "dateSwitcher": {
+    "previousWeek": "Előző hét",
+    "nextWeek": "Következő hét",
+    "previousDay": "Előző nap",
+    "nextDay": "Következő nap",
+    "openCalendar": "{{label}}. Naptár megnyitása"
+  },
+  "info": {
+    "about": "Tudnivalók: {{label}}"
+  },
+  "menu": {
+    "close": "Menü bezárása"
+  },
+  "linkList": {
+    "external": "Az alkalmazáson kívül nyílik meg"
+  },
+  "checkIn": {
+    "forDay": "Napi bejegyzés: {{day}}"
+  },
+  "tabs": {
+    "home": "Kezdőlap",
+    "health": "Egészség",
+    "journal": "Napló",
+    "more": "Továbbiak",
+    "primary": "Fő",
+    "backAgain": "Nyomd meg újra a vissza gombot, hogy kilépj a Pulse-ból"
+  },
+  "rings": {
+    "noScore": "{{label}}: nincs pontszám. {{label}} megnyitása",
+    "recovery": "Recovery {{value}} százalék, {{band}}. Recovery megnyitása",
+    "sleep": "Sleep Performance {{value}} százalék. Alvás megnyitása",
+    "strain": "Strain {{value}} százalék. Strain megnyitása",
+    "sleepLabel": "Alvás",
+    "recoveryLabel": "Recovery",
+    "strainLabel": "Strain"
+  },
+  "home": {
+    "settings": "Beállítások",
+    "streak_one": "{{count}} napos sorozat",
+    "streak_other": "{{count}} napos sorozat"
+  },
+  "loadingTitle": "{{title}} betöltése…",
+  "trend": {
+    "ariaW": "1 hét",
+    "ariaM": "1 hónap",
+    "ariaSixM": "6 hónap",
+    "ariaOneY": "1 év",
+    "priorW": "az előző héthez képest",
+    "priorM": "az előző hónaphoz képest",
+    "priorSixM": "az előző 6 hónaphoz képest",
+    "priorOneY": "az előző évhez képest",
+    "wordW": "hét",
+    "wordM": "hónap",
+    "wordSixM": "6 hónap",
+    "wordOneY": "év",
+    "labelW": "H",
+    "labelM": "Hó",
+    "labelSixM": "6Hó",
+    "labelOneY": "1É",
+    "avg": "Átl.",
+    "average": "Átlag",
+    "summary": "{{label}} az elmúlt {{range}} során: átlag {{average}}, tartomány {{low}}–{{high}}{{missing}}.{{split}}",
+    "missingDays_one": ", {{count}} nap hiányzik",
+    "missingDays_other": ", {{count}} nap hiányzik",
+    "split": " Átlagos megoszlás: {{parts}}.",
+    "noData": "Az elmúlt {{range}} során nincs {{label}} adat.",
+    "soFar": "Eddig",
+    "vsPrior": "{{delta}} {{prior}}",
+    "range": "Tartomány",
+    "empty": "Ebben a tartományban még nincs adat.",
+    "noBreakdown": "Erre a napra nincs megoszlás"
+  },
+  "stress": {
+    "emptyFull": "Ma még nincs pontozott stressz. A stresszt edzéseken kívül, 6 percenként mérjük.",
+    "emptySpark": "Még nincs pontozott stressz"
+  },
+  "hrChart": {
+    "daySummary": "Pulzus {{start}} és {{end}} között: legalacsonyabb {{low}}, legmagasabb {{high}} ütés percenként.",
+    "emptyDay": "Erre a napra nincs pulzusadat.",
+    "nightSummary": "Pulzus alvás közben {{start}} és {{end}} között: legalacsonyabb {{low}}, átlag {{average}}, legmagasabb {{high}} ütés percenként.",
+    "emptyNight": "Erre az éjszakára nincs pulzusadat.",
+    "low": "Legalacsonyabb {{value}}",
+    "resetZoom": "Nagyítás visszaállítása"
+  },
+  "hypnogram": {
+    "awake": "Ébren",
+    "rem": "REM",
+    "light": "Könnyű",
+    "deep": "Mély",
+    "summary_one": "Alvásfázisok {{start}} és {{end}} között, {{count}} szakasz: {{stages}}.",
+    "summary_other": "Alvásfázisok {{start}} és {{end}} között, {{count}} szakasz: {{stages}}.",
+    "stageSummary": "{{stage}} {{duration}}, {{pct}} százalék",
+    "tooltip": "{{stage}}, {{minutes}} min"
+  },
+  "energy": {
+    "summary": "Energia {{start}} óta: {{from}} százalékról indult, most {{now}} százalék.",
+    "empty": "Az Energy Bank az ébredéseddel indul."
+  },
+  "zones": {
+    "underAll": "A pulzusod végig ez alatt maradt: {{label}} zóna ({{min}} bpm).",
+    "spokenUnder": "{{max}} bpm alatt",
+    "spokenAbove": "{{min}} bpm és felette",
+    "spokenBetween": "{{min}}–{{max}} bpm",
+    "zoneAria": "{{label}} zóna, {{range}}, {{duration}}, {{share}}",
+    "shareUnder1": "1 százalék alatt",
+    "sharePct": "{{value}} százalék",
+    "segmentAria": "{{label}}: {{value}}",
+    "days_one": "{{count}} nap",
+    "days_other": "{{count}} nap",
+    "emptyRows": "Ma még nincsenek pulzuszónák.",
+    "emptyStacked": "Ebben az időszakban nincs nap Recovery értékkel.",
+    "zone": "{{n}}. zóna",
+    "noteTitle": "Pulzuszónák"
+  },
+  "strainRecovery": {
+    "range": "{{low}} és {{high}} százalék között",
+    "notRecorded": "nincs rögzítve",
+    "summary_one": "Strain és Recovery az elmúlt {{count}} napban: Strain {{strain}}, Recovery {{recovery}}.",
+    "summary_other": "Strain és Recovery az elmúlt {{count}} napban: Strain {{strain}}, Recovery {{recovery}}."
+  },
+  "infoCards": {
+    "recoveryTitle": "Hogyan működik a Recovery",
+    "recoveryIntro": "A Recovery azt mutatja, mennyire áll készen a tested a terhelésre, 1 és 100% között. A Pulse minden reggel pontozza a múlt éjszakai szívritmus-variabilitásod (40%), nyugalmi pulzusod (30%) és Sleep Performance értéked (30%) alapján, az első kettőt az elmúlt 60 napodhoz mérve. A szokásosnál gyorsabb légzés vagy a melegebb bőr csökkenti.",
+    "recoveryGreen": "Zöld, 67-100%: a tested készen áll a terhelésre.",
+    "recoveryYellow": "Sárga, 34-66%: szinten tartasz; mérsékelt terhelés belefér.",
+    "recoveryRed": "Piros, 1-33%: a testednek pihenésre van szüksége.",
+    "recoveryNote": "A Recovery a második éjszakádtól jelenik meg, és ideiglenes marad, amíg az adataid 60 napot nem fednek le. HRV, pulzus vagy feldolgozott alvás nélküli éjszaka nem kap pontszámot, találgatás helyett.",
+    "strainTitle": "Hogyan működik a Strain",
+    "strainIntro": "A Strain a napod terhelése százalékban: a legtöbb napon 0 és 100 között, egy nagyon nagy napon 100 felett. A magasabb pulzuszónákban töltött időből és az ébren megtett lépéseidből épül, és minden pontot nehezebb megszerezni, mint az előzőt.",
+    "strainLight": "Könnyű: 40%-ig",
+    "strainModerate": "Mérsékelt: 41 - 60%",
+    "strainStrenuous": "Megerőltető: 61 - 79%",
+    "strainAllOut": "Maximális: 80% és felette",
+    "strainNote": "A Strain Target a mai napra szóló tartomány, a Recovery értékedből és a közelmúltbeli Training Load értékedből számolva. A mai Strain éjfélig folyamatosan összeadódik.",
+    "strainTargetTitle": "Strain Target",
+    "strainTargetBody": "A Strain Target a mai napra szóló tartomány, a Recovery értékedből és az elmúlt 14 nap Strain értékeiből számolva. Ezen belül az edzés fittséget épít anélkül, hogy regenerációs adósságba vinne.",
+    "sleepTitle": "Hogyan működik az alvás",
+    "sleepIntro": "A Sleep Performance a múlt éjszakát az igényedhez méri, hat rész alapján: alvással töltött idő, mély és REM alvás, mennyire csökkent a pulzusod, hatékonyság, és milyen ritkán ébredtél fel. Az igényed egy 7,5 órás cél, plusz legfeljebb 1,7 óra a nap Strain értékéért, plusz a Sleep Debt értéked fele (legfeljebb egy óra).",
+    "sleepDebt": "A Sleep Debt az elmúlt 7 nap alvásából adódik, szundikkal együtt, napi 7,5 órához mérve, a legutóbbi éjszakák számítanak a legtöbbet. A Sleep Consistency azt mutatja, mennyire egyeznek az alvásidőid ezeken a napokon.",
+    "tonightTitle": "Ma éjjeli alvás",
+    "tonightBody": "A lefekvési időket a szokásos ébredési idődből és az alvásod hatékonyságából számoljuk vissza. A Csúcs a ma éjjeli igényed 100%-át adja, a Teljesítés 85%-át, az Elég 70%-át.",
+    "energyTitle": "Energy Bank",
+    "energyIntro": "Az Energy Bank megbecsüli, mennyi energiád van tartalékban, 1 és 100 között. Az alvás tölti, a nyugodt ébren töltött idő kicsit tölti, a stressz pedig, az edzés stresszét is beleértve, meríti. A szint egyik napról a másikra átvivődik, és a nyolcadik napodtól jelenik meg. Ez becslés, nem mérés.",
+    "energyHigh": "67-100: bőven van tartalék.",
+    "energyMid": "34-66: oszd be az erődet.",
+    "energyLow": "1-33: fogytán az energia.",
+    "strainRecoveryTitle": "Strain és Recovery",
+    "strainRecovery1": "Az elmúlt 7 napod egymás mellett: a Day Strain kékkel a bal skálán, 0 és 100% között, a Recovery a jobb skálán, 0 és 100% között.",
+    "strainRecovery2": "Az egyik napi magas terhelés gyakran alacsonyabb Recovery-ként jelenik meg másnap reggel. A pontszám nélküli napok hézagként maradnak."
+  },
+  "legend": {
+    "todayVs": "<b>Ma</b> vs. {{period}}"
+  },
+  "activityName": {
+    "run": "Futás",
+    "ride": "Kerékpározás",
+    "walk": "Séta",
+    "strength": "Erősítő edzés",
+    "workout": "Edzés"
+  },
+  "spanLabel": {
+    "run": "Futás",
+    "ride": "Kerékpár",
+    "walk": "Séta",
+    "strength": "Erősítés",
+    "workout": "Edzés",
+    "sleep": "Alvás",
+    "nap": "Szundi"
+  },
+  "drain": {
+    "stress": "Stressz",
+    "activity": "Tevékenység",
+    "workout": "Edzés"
+  },
+  "breath": {
+    "phaseInhale": "Belégzés",
+    "phaseHold": "Tartsd",
+    "phaseExhale": "Kilégzés",
+    "topUp": "Még egy kicsit",
+    "exhaleSlowly": "Lassan fújd ki",
+    "resonanceTitle": "Rezonancia",
+    "resonanceSubtitle": "5,5 légvétel percenként · egyenletes be és ki",
+    "resonanceEdu": "Lassú, egyenletes légzés kb. 5,5 légvétellel percenként, ami közel van a legtöbb ember rezonanciatempójához: belégzéskor a szív gyorsul, kilégzéskor lassul, és ennél a tempónál ez a kilengés a legnagyobb. Nyugodt módja a lecsillapodásnak.",
+    "boxTitle": "Doboz 4-4-4-4",
+    "boxSubtitle": "Négyzetlégzés · stabil fókusz",
+    "boxEdu": "Doboz- (négyzet-) légzés: belégzés, tartás, kilégzés, tartás, mindegyik 4 másodpercig. Strukturált ritmus, amit gyakran használnak fókuszáláshoz és stresszhelyzetben a megnyugváshoz. Ülj kényelmesen, és tartsd egyenletesen a számolást.",
+    "p478Title": "4-7-8",
+    "p478Subtitle": "Belégzés 4 · tartás 7 · kilégzés 8",
+    "p478Edu": "A klasszikus 4-7-8: csendes orrbelégzés 4-ig, tartás 7-ig, hosszú szájkilégzés 8-ig. Gyakran használják lazításhoz. Kezdd néhány körrel; hagyd abba, ha szédülsz.",
+    "p478Caution": "Ha szédülsz vagy kényelmetlenül érzed magad, hagyd abba, és lélegezz normálisan.",
+    "sighTitle": "Fiziológiai sóhaj",
+    "sighSubtitle": "Két belégzés · egy hosszú kilégzés",
+    "sighEdu": "Lélegezz be az orrodon, szívj még egy kis levegőt, hogy megteljen a tüdőd, majd lassan engedd ki az egészet a szádon. Napi öt perc ilyen ciklikus sóhajtás csökkentette a stresszt és a nyugalmi légzésszámot egy stanfordi vizsgálatban (Balban et al., 2023)."
+  },
+  "guidance": {
+    "easeTitle": "Lassíts",
+    "reachedBody": "Elérted a mai célt: {{range}}. Innen a további terhelés gyorsabban fáraszt, mint amennyit hoz: vezesd le, és állj meg.",
+    "waitingTitle": "Várakozás a pulzusra",
+    "waitingBody": "Néhány másodperce nem jön szívverés a pántról. Viseld szorosan a csuklódon.",
+    "warmingTitle": "Bemelegítés",
+    "warmingBody": "Az útmutatás az első perc után indul. A mai sáv: {{floor}}–{{ceiling}} bpm.",
+    "inRangeEaseTitle": "Tartományban: lassíts",
+    "inRangeEaseBody": "A mai célon belül vagy: {{range}}. Vidd a pulzusodat {{ceiling}} bpm alá, hogy egyenletesen fejezd be.",
+    "inRangeTitle": "A céltartományodban",
+    "inRangeBody": "A Day Strain {{strain}}, a mai {{range}} tartományon belül. Itt abbahagyhatod, vagy folytasd könnyedén.",
+    "pushTitle": "Hajrá",
+    "pushBody": "Gyorsíts: menj {{floor}} bpm fölé.",
+    "pushBodyGap": "Gyorsíts: menj {{floor}} bpm fölé. {{gap}} hiányzik a mai célig.",
+    "aboveBody": "A mai sáv ({{ceiling}} bpm) felett vagy. A Recovery értéked egyenletesebb erőfeszítést javasol.",
+    "aboveBodyEta": "A mai sáv ({{ceiling}} bpm) felett vagy. A Recovery értéked egyenletesebb erőfeszítést javasol. {{eta}}",
+    "onTrackTitle": "Jó úton",
+    "holdBody": "Tartsd ezt az intenzitást: {{floor}}–{{ceiling}} bpm.",
+    "holdBodyEta": "Tartsd ezt az intenzitást: {{floor}}–{{ceiling}} bpm. {{eta}}",
+    "eta_one": "ezzel az intenzitással kb. egy perc alatt eléred: {{pct}}.",
+    "eta_other": "ezzel az intenzitással kb. {{count}} perc alatt eléred: {{pct}}."
+  },
+  "verdict": {
+    "periodThis": {
+      "w": "ezen a héten",
+      "m": "ebben a hónapban",
+      "6m": "ebben az időszakban"
+    },
+    "periodWeeks": {
+      "w": "ezen a héten",
+      "m": "ebben a négy hétben",
+      "6m": "ebben az időszakban"
+    },
+    "priorAvg": {
+      "w": "előző 7 napos",
+      "m": "előző 30 napos",
+      "6m": "előző 6 havi"
+    },
+    "priorWeekly": {
+      "w": "előző 7 napos összesített",
+      "m": "előző négyheti átlagos",
+      "6m": "előző 6 havi átlagos"
+    },
+    "cmp": {
+      "same": "hasonló volt",
+      "above": "magasabb volt",
+      "below": "alacsonyabb volt"
+    },
+    "where": {
+      "below": "a szokásos tartományod alatt",
+      "above": "a szokásos tartományod felett",
+      "within": "a szokásos tartományodon belül"
+    },
+    "noData": "Nincs {{label}} adat {{period}}.",
+    "typical": "Az átlagos {{label}} értéked ebben a 7 napos időszakban {{where}} volt ({{lo}} - {{hi}}).",
+    "weeklyWeek": "Ebben a 7 napos időszakban az összesített {{label}} értéked ({{value}}) {{cmp}} az előző 7 napos összesített értékedhez ({{prior}}) képest.",
+    "weeklyWeekNoPrior": "Ebben a 7 napos időszakban az összesített {{label}} értéked {{value}} volt.",
+    "weekly": "Az átlagos heti {{label}} értéked {{period}} ({{value}}) {{cmp}} az {{priorName}} értékedhez ({{prior}}) képest.",
+    "weeklyNoPrior": "Az átlagos heti {{label}} értéked {{period}} {{value}} volt.",
+    "avg": "Az átlagos {{label}} értéked {{period}} ({{value}}) {{cmp}} az {{priorName}} átlagodhoz ({{prior}}) képest.",
+    "avgNoPrior": "Az átlagos {{label}} értéked {{period}} {{value}} volt."
+  },
+  "logForm": {
+    "title": {
+      "water": "Víz rögzítése",
+      "food": "Étel rögzítése",
+      "weight": "Testsúly rögzítése",
+      "spo2": "Véroxigén rögzítése",
+      "mood": "Hangulat rögzítése",
+      "symptoms": "Tünetek rögzítése",
+      "period": "Menstruáció rögzítése",
+      "ovulation": "Ovulációs teszt rögzítése"
+    },
+    "saving": "Mentés…",
+    "saveFailed": "Nem sikerült menteni. Próbáld újra.",
+    "saved": "{{kind}} mentve",
+    "time": "Időpont",
+    "when": "Mikor",
+    "add": "Hozzáadás",
+    "otherAmount": "Más mennyiség",
+    "amount": "Mennyiség",
+    "amountExample": "pl. {{value}}",
+    "meal": "Étkezés",
+    "whatYouAte": "Mit ettél",
+    "name": "Név",
+    "optionalHint": "(nem kötelező)",
+    "nameExample": "pl. Lencsefőzelék",
+    "calories": "Kalória",
+    "protein": "Fehérje",
+    "carbs": "Szénhidrát",
+    "fat": "Zsír",
+    "measurement": "Mérés",
+    "weight": "Testsúly",
+    "bodyFat": "Testzsír",
+    "optionalPlaceholder": "Nem kötelező",
+    "reading": "Mérés",
+    "bloodOxygen": "Véroxigén",
+    "bloodOxygenExample": "pl. 95",
+    "bloodOxygenNote": "A reggeli mérés a Fitbit alkalmazásból.",
+    "overall": "Összességében",
+    "feelings": "Érzések",
+    "symptoms": "Tünetek",
+    "days": "Napok",
+    "firstDay": "Első nap",
+    "lastDay": "Utolsó nap",
+    "periodNote": "Még tart? Add meg a mai napot utolsó napként, és rögzítsd újra, ha véget ért.",
+    "flow": "Vérzés erőssége",
+    "result": "Eredmény"
+  },
+  "app": {
+    "profileSave": "Profil mentése",
+    "profileDescription": "A módosítás minden nap pontszámát újraszámolja.",
+    "profileSaved": "Profil mentve. A pontszámok újraszámolása folyamatban.",
+    "bootDatabase": "Nem sikerült megnyitni az adatbázist: {{error}}",
+    "profileTitle": "Profil"
+  },
+  "trainingLoad": "Training Load",
+  "share": {
+    "open": "{{title}} megosztása",
+    "send": "Megosztás",
+    "close": "Bezárás",
+    "failed": "Nem sikerült létrehozni a képet"
+  }
+}

@@ -88,7 +88,6 @@ export function HealthspanScreen() {
   return (
     <DetailShell
       title={t("title.healthspan")}
-      bodySkeleton={bodySkeleton()}
       subtitle={n > 0 ? t("healthspan.nextUpdate", { count: n }) : undefined}
       dateSwitcher={{ mode: "week" }}
       info={HEALTHSPAN_INFO}
@@ -183,14 +182,6 @@ const loadingSecondary = () => [
   <Contributors key="fitness" title={i18n.t("health:group.fitness")} n={3} />,
 ];
 
-/** Below the fold while a cold push slides in: the loading state's first sections. */
-const bodySkeleton = () => (
-  <>
-    {loadingPrimary()}
-    <View className="gap-3">{loadingSecondary().slice(0, 2)}</View>
-  </>
-);
-
 /**
  * Healthspan loading (spec §7.7, §5.19): the week row, the 300 px orb as its rim, Pace of Aging, the insight, Pulse Age
  * history, then the Sleep (2), Strain (4) and Fitness (3) contributors.
@@ -221,7 +212,6 @@ function HealthspanLoading() {
       }
       insight={<InsightCardSkeleton title />}
       primary={loadingPrimary()}
-      bodySkeleton={bodySkeleton()}
       secondary={loadingSecondary()}
     />
   );

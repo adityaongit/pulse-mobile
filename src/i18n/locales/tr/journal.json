@@ -356,5 +356,6 @@
   },
   "log": {
     "dayTotal": "{{day}}: {{total}}"
-  }
+  },
+  "moodPleasant": "Keyifli ruh hali"
 }

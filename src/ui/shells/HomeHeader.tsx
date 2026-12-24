@@ -127,7 +127,7 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
             const value = ring?.value ?? null;
             return (
               <View key={key} className="flex-1 items-center">
-                <Press activeScale={0.96} accessibilityRole="link" accessibilityLabel={ringLabel(key, label, value)} onPress={() => push(ring?.href ?? `/${key}`)} className={cn("h-10 flex-row items-center justify-center rounded-full px-2", lt380 ? "gap-1.5" : "gap-2")}>
+                <Press activeScale={0.96} accessibilityRole="link" accessibilityLabel={ringLabel(key, label, value)} href={ring?.href ?? `/${key}`} className={cn("h-10 flex-row items-center justify-center rounded-full px-2", lt380 ? "gap-1.5" : "gap-2")}>
                   <MiniRing variant={key} value={value} />
                   {/* 11 px, the reference app's ring-row label (spec §11 F5). One word: it never wraps; at 320 px "Recovery"
                       overflows its third by 5 px a side into the neighbours' slack, as the web's column outgrows 1fr. */}

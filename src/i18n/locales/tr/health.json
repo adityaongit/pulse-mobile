@@ -219,7 +219,7 @@
     "noneDay": "Bu gün için ölçüm yok",
     "dayAverage": "Günlük ortalama",
     "chartInfoTitle": "Günlük kalp atış hızı",
-    "chartInfoBody": "Seçilen gün boyunca dakikadaki kalp atışı sayısı. Boşluklar, o sırada kalp atış hızı ölçümü bulunmadığını gösterir.",
+    "chartInfoBody": "Seçilen gün boyunca dakikadaki kalp atışı sayısı. Boşluklar, o sırada kalp atış hızı ölçümü bulunmadığını gösterir. Bir zaman aralığını yakınlaştırmak için grafikte sürükle; basılı tutup sürükleyerek incele; sıfırlamak için çift dokun.",
     "zonesEmptyToday": "Bugün henüz kalp atış hızı bölgesi verisi yok.",
     "zonesEmptyDay": "Bu gün için kalp atış hızı bölgesi verisi yok.",
     "rangeSpoken": "{{low}} ile {{high}} arası",

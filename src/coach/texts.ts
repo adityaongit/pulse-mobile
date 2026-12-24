@@ -45,7 +45,7 @@ const END: Param = { type: "date (YYYY-MM-DD), optional", description: "Inclusiv
 
 export const TOOL_DOCS: Record<string, ToolDoc> = {
   get_day: {
-    description: "Read one day's readiness before explaining Recovery or planning today. Returns Recovery contributors and personal baselines, sleep overview, Strain Target, stress, Energy Bank and the day's nutrition (calories eaten, protein, carbs, fat, as logged food counts them). Nulls carry reasons; provisional scores and today's food can change. Use get_sleep for bedtime/debt and get_health plus workouts for training decisions.",
+    description: "Read one day's readiness before explaining Recovery or planning today. Returns Recovery contributors and personal baselines, sleep overview, Strain Target, stress, Energy Bank the day's nutrition (calories eaten, protein, carbs, fat, as logged food counts them), and what the person logged in Pulse: moods with valence, symptoms, and on a female profile the period covering the day and ovulation tests. Nulls carry reasons; provisional scores and today's food can change. Use get_sleep for bedtime/debt and get_health plus workouts for training decisions.",
     params: { day: DAY },
   },
   get_sleep: {

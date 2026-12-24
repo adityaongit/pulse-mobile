@@ -220,7 +220,7 @@
     "noneDay": "Aucun relevé ce jour-là",
     "dayAverage": "Moyenne du jour",
     "chartInfoTitle": "Fréquence cardiaque quotidienne",
-    "chartInfoBody": "Battements par minute sur le jour sélectionné. Les trous signifient qu’aucun relevé de fréquence cardiaque n’était disponible.",
+    "chartInfoBody": "Battements par minute sur le jour sélectionné. Les trous signifient qu’aucun relevé de fréquence cardiaque n’était disponible. Glisse sur le graphique pour zoomer sur une plage horaire ; maintiens et glisse pour explorer ; double-tape pour réinitialiser.",
     "zonesEmptyToday": "Pas encore de zones de fréquence cardiaque aujourd’hui.",
     "zonesEmptyDay": "Aucune zone de fréquence cardiaque ce jour-là.",
     "rangeSpoken": "{{low}} à {{high}}",

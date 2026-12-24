@@ -31,7 +31,7 @@ describe("workout glance", () => {
     const model = new MockLanguageModelV4({
       doGenerate: async ({ prompt, maxOutputTokens }) => {
         prompts.push(JSON.stringify(prompt));
-        expect(maxOutputTokens).toBe(80);
+        expect(maxOutputTokens).toBe(600);
         return { content: [{ type: "text", text: "  Harder than your usual ride.  " }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
       },
     });

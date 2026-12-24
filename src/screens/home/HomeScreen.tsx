@@ -1,6 +1,6 @@
 import { cloneElement, Fragment, isValidElement, useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
 import { STRESS_WORD } from "@/lib/bands";
@@ -12,7 +12,7 @@ import type { HomeLayout, HomeModule } from "@/lib/homeLayout";
 import type { QueryCtx } from "@/queries/ctx";
 import { addDays } from "@/lib/time";
 import { clock, DAY, formatDay, formatValue, rangeLabel } from "@/lib/format";
-import { activityHref, dayHref, napHref, stepDay } from "@/lib/url";
+import { activityHref, dayHref, napHref } from "@/lib/url";
 import { getHome } from "@/queries/home";
 import { dashboardKeys, getHomeDashboard, type HomeDashboard } from "@/queries/homeExtras";
 import type { HomeVM, KeyStat, StressLevel } from "@/queries/types";
@@ -35,7 +35,8 @@ import { InfoCardTrigger } from "@/ui/shells/InfoButton";
 import { InfoDialog } from "@/ui/shells/InfoDialog";
 import { HeaderSentinel, PageShell } from "@/ui/shells/PageShell";
 import { SectionShell } from "@/ui/shells/SectionShell";
-import { useSelectedDay } from "@/ui/shells/DateSwitcher";
+import { useDaySwipe, useSelectedDay } from "@/ui/shells/DateSwitcher";
+import { useJournalShown } from "@/state/journalShown";
 import { useShellCalendar, useShellSync } from "@/ui/shells/ShellStatus";
 import { Text } from "@/ui/Text";
 import { ring } from "@/ui/shadow";
@@ -48,7 +49,7 @@ import { recoveryKey, recoveryQuery } from "../recovery/RecoveryScreen";
 import { sleepKey, sleepQuery } from "../sleep/SleepScreen";
 import { strainKey, strainQuery } from "../strain/StrainScreen";
 import { useScreenReady } from "@/ui/shells/useScreenReady";
-import { preloadWhenIdle, useScreen } from "../useScreen";
+import { prefetch, useScreen, whenIdle, type Preload } from "../useScreen";
 import { EditDashboardButton } from "./EditDashboard";
 import { DetectedRow } from "../activity/ActivityCost";
 import { HeartRateTile } from "./HeartRateTile";
@@ -86,12 +87,28 @@ const SPACED: ReadonlySet<HomeModule> = new Set(["myDay", "dashboard", "weekRevi
 
 /** halo's Home with My Dashboard from Pulse's catalogue (src/queries/homeExtras.ts) and the stress tile's line. */
 type HomePageVM = Omit<HomeVM, "dashboard"> & { dashboard: { empty: HomeDashboard["empty"] }; stressChart: HomeDashboard["stressChart"]; layout: HomeLayout };
-const homeQuery = (d: string) => async (ctx: QueryCtx): Promise<HomePageVM> => {
+/** Home's query and key; the opening and the date pill's steps load them ahead (src/screens/routes.ts). */
+export const homeQuery = (d: string) => async (ctx: QueryCtx): Promise<HomePageVM> => {
   const [chosen, layout] = await Promise.all([dashboardChoice(), homeLayout()]);
   const [vm, dash] = await Promise.all([getHome(d, ctx), getHomeDashboard(d, ctx, chosen)]);
   return { ...vm, keyStats: dash.keyStats, dashboard: { empty: dash.empty }, stressChart: dash.stressChart, layout };
 };
-const homeKey = (d: string) => ["home", d] as const;
+export const homeKey = (d: string) => ["home", d] as const;
+
+/**
+ * The other tabs are built once per app session while Home sits idle, each after its data is in memory, so the first tap
+ * on a tab switches to a screen that already exists instead of building it under the finger. A preloaded tab renders its
+ * header and then its body in a React transition (useBodyShown), and the tab navigator keeps it out of the freeze until
+ * it is first shown. Only tabs: a preloaded stack page is popped by Back and built again (docs/learning.md, "Screens
+ * open from memory").
+ */
+const builtTabs = new Set<string>();
+const buildTab = (href: "/health" | "/journal" | "/more") => () => {
+  if (builtTabs.has(href)) return;
+  builtTabs.add(href);
+  router.prefetch(href);
+};
+const read = ({ query, key }: Preload) => () => prefetch(query, key);
 
 export function HomeScreen() {
   const [d] = useSelectedDay();
@@ -102,9 +119,9 @@ export function HomeScreen() {
   const vm = data?.day === d && timeZone ? data : undefined;
   // What is one tap away loads as data while Home is in view and settled, one item per idle moment: the dials' screens,
   // the other tabs and the date pill's steps (the day before and after). On another day only the steps load: each query
-  // reads SQLite on the JS thread, and stepping through days should not queue up a dial page's queries per step. Pages
-  // are not prerendered (router.prefetch): Back pops a prerendered page, and rendering it again on Home cost two frames
-  // of 60-90 ms after every Back, more than a cold push of the page costs (docs/learning.md, "Screens open from memory").
+  // reads SQLite on the JS thread, and stepping through days should not queue up a dial page's queries per step. The
+  // dials' pages are not prerendered (router.prefetch): Back pops a prerendered page, and rendering it again on Home cost
+  // two frames of 60-90 ms after every Back, more than a cold push of the page costs. The tabs are (buildTab above).
   const day = vm?.day;
   const today = vm?.today;
   const ready = useScreenReady();
@@ -112,14 +129,17 @@ export function HomeScreen() {
     useCallback(() => {
       if (!day || !today || !ready) return;
       const steps = [addDays(day, -1), addDays(day, 1)].filter((d) => d <= today).map((d) => ({ query: homeQuery(d), key: homeKey(d) }));
-      if (day !== today) return preloadWhenIdle(steps);
-      return preloadWhenIdle([
-        { query: sleepQuery(day), key: sleepKey(day) },
-        { query: recoveryQuery(), key: recoveryKey() },
-        { query: strainQuery(), key: strainKey() },
-        { query: healthQuery, key: HEALTH_KEY },
-        { query: journalQuery(), key: journalKey() },
-        ...steps,
+      if (day !== today) return whenIdle(steps.map(read));
+      return whenIdle([
+        read({ query: sleepQuery(day), key: sleepKey(day) }),
+        read({ query: recoveryQuery(), key: recoveryKey() }),
+        read({ query: strainQuery(), key: strainKey() }),
+        read({ query: healthQuery, key: HEALTH_KEY }),
+        buildTab("/health"),
+        read({ query: journalQuery(), key: journalKey() }),
+        buildTab("/journal"),
+        buildTab("/more"),
+        ...steps.map(read),
       ]);
     }, [day, today, ready]),
   );
@@ -133,13 +153,8 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   const { dials } = vm;
   const { c } = useTheme();
   const { t } = useTranslation("home");
-  const { firstDay } = useShellCalendar();
-  const [, setDay] = useSelectedDay();
-  // Swiping steps the day as the date pill's chevrons do, stopping at the first day and today.
-  const onSwipe = (dir: -1 | 1) => {
-    const next = stepDay(d, dir, today, firstDay);
-    if (next !== d) setDay(next);
-  };
+  const onSwipe = useDaySwipe("day");
+  const journalShown = useJournalShown();
   const dashboardKeysShown = useMemo(() => vm.keyStats.map((s) => s.key).filter(isDashboardKey), [vm.keyStats]);
   const imported = useMemo(() => vm.activities.items.flatMap((it) => (it.kind === "activity" ? [{ id: it.id, start: it.start, end: it.end }] : [])), [vm.activities.items]);
   const recorded = useRecordedRows(d, timeZone, imported);
@@ -171,7 +186,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
         <TonightPlan plan={vm.tonight.value} timeZone={timeZone} />
       </SectionShell>
     ),
-    journal: <JournalWeek vm={vm} at={at} />,
+    journal: journalShown && <JournalWeek vm={vm} at={at} />,
     energy: vm.energyBank.value && <EnergyCard eb={vm.energyBank.value} timeZone={timeZone} href={at("/health/energy")} />,
     dashboard: (
       <SectionShell variant="section" title={t("section.myDashboard")} action={<EditDashboardButton keys={dashboardKeysShown} empty={vm.dashboard.empty} />}>

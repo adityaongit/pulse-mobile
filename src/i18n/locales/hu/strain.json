@@ -1,0 +1,337 @@
+{
+  "training": {
+    "readiness": "Training Readiness",
+    "status": "Training Status",
+    "effect": "Training Effect",
+    "ofHundred": "/ 100",
+    "ofFive": "/ 5"
+  },
+  "trainingInfo": {
+    "readinessP1": "Mennyire állsz készen ma a kemény edzésre, 1-től 100-ig. A tegnap éjjeli alvásod és a regenerálódási időd számít a legtöbbet, utána a HRV, a friss terhelés, valamint az elmúlt napok alvása és stressze.",
+    "readinessP2": "A regenerálódási idő azt mutatja, mennyi idő múlva leszel kész a következő kemény edzésre. Minden edzés növeli, a jó alvás pedig gyorsabban csökkenti.",
+    "statusP1": "Mit tesz a friss edzésed a formáddal: a friss terhelésed a szokásoshoz képest, a VO2 max trended és a HRV Status alapján.",
+    "statusP2": "Kb. 3 hétnyi adat kell hozzá, és egy VO2 max vagy egy HRV Status.",
+    "effectP1": "Mennyire javítja ez az edzés az aerob állóképességedet, 0-tól 5-ig. Ugyanaz az edzés annál kevesebbet ér, minél edzettebb és terheltebb vagy.",
+    "effectP2": "A Pulse a pulzusodból és a VO2 max értékedből becsüli. Tempó vagy teljesítmény nélkül csak az aerob hatást mutatja.",
+    "readinessBands": "95-100 Kiváló, 75-94 Magas, 50-74 Közepes, 25-49 Alacsony, 1-24 Gyenge.",
+    "statusBands": "Produktív: épül a forma. Szinten tartás: megmarad a forma. Regenerálódás: könnyebb időszak. Csúcsforma: nő a forma, ahogy csökken a terhelés. Nem produktív: csökken a forma egyenletes terhelés mellett. Túlterhelés: túl nagy a terhelés. Megterhelt: alacsony HRV terhelés alatt. Formavesztés: jóval a szokásos terhelésed alatt.",
+    "effectBands": "0-0,9 Nincs hatás, 1-1,9 Csekély, 2-2,9 Szinten tartó, 3-3,9 Javító, 4-4,9 Erősen javító, 5 Túlterhelő."
+  },
+  "hours": {
+    "whole": "{{h}} h",
+    "wholeMin": "{{h}} h {{min}} min"
+  },
+  "readiness": {
+    "calibrating": "A Training Readiness-hez egy pontozott éjszaka és kb. 3 hétnyi edzésadat kell.",
+    "atWake": "Ébredéskor {{score}}",
+    "spoken": "Training Readiness: {{score}} a 100-ból, {{band}}",
+    "recoveryTime": "Regenerálódási idő",
+    "recovered": "Regenerálódtál",
+    "readyAround": "Kemény edzésre kész: {{time}} körül",
+    "readyAroundDays_one": "Kemény edzésre kész: {{count}} nap múlva, {{time}} körül",
+    "readyAroundDays_other": "Kemény edzésre kész: {{count}} nap múlva, {{time}} körül",
+    "spokenRecoveryTime": "Regenerálódási idő: {{time}}",
+    "spokenRecovered": "Regenerálódási idő: teljesen regenerálódtál",
+    "spokenFactor": "{{label}}: {{value}} a 100-ból"
+  },
+  "status": {
+    "calibrating": "A Training Status-hoz kb. 3 hétnyi edzésadat kell.",
+    "noData": "A Training Status-hoz VO2 max kell a Fitbit-től vagy egy HRV Status.",
+    "loadRatio": "Friss terhelés vs. szokásos",
+    "spokenLoad": "Friss terhelés a szokásoshoz képest: {{value}}",
+    "vo2Trend": "VO2 max trend",
+    "aMonth": "havonta",
+    "spokenVo2": "VO2 max trend: {{value}} havonta",
+    "hrv": "HRV Status",
+    "spokenHrv": "HRV Status: {{value}}"
+  },
+  "effect": {
+    "spoken": "Aerob Training Effect: {{value}} az 5-ből, {{label}}",
+    "mainBenefit": "Fő hatás",
+    "spokenBenefit": "Fő hatás: {{benefit}}. {{line}}",
+    "addsRecovery": "Növeli a regenerálódási időt",
+    "spokenAdds": "+{{time}} regenerálódási idő"
+  },
+  "readinessBand": {
+    "prime": "Kiváló",
+    "high": "Magas",
+    "moderate": "Közepes",
+    "low": "Alacsony",
+    "poor": "Gyenge"
+  },
+  "readinessFactor": {
+    "sleep": "Tegnap éjjeli alvás",
+    "recoveryTime": "Regenerálódási idő",
+    "hrv": "HRV Status",
+    "load": "Friss terhelés vs. szokásos",
+    "sleepHistory": "Alvás, utolsó 3 éjszaka",
+    "stressHistory": "Stressz, utolsó 3 nap"
+  },
+  "readinessLimit": {
+    "sleep": "A tegnap éjjeli alvásod húzza le.",
+    "recoveryTime": "A tested még regenerálódik a friss edzésekből.",
+    "hrv": "A HRV-d eltér a szokásos tartományodtól.",
+    "load": "A friss terhelésed magas hozzád képest.",
+    "sleepHistory": "Az elmúlt néhány éjszaka alvása húzza le.",
+    "stressHistory": "Az elmúlt néhány nap stressze húzza le."
+  },
+  "readinessLongDay": "A tegnap éjjel előtti nagyon hosszú ébren töltött nap lehúzza.",
+  "readinessAllGood": "Minden, ami befolyásolja, jó állapotban van.",
+  "statusWord": {
+    "productive": "Produktív",
+    "maintaining": "Szinten tartás",
+    "recovery": "Regenerálódás",
+    "peaking": "Csúcsforma",
+    "unproductive": "Nem produktív",
+    "overreaching": "Túlterhelés",
+    "strained": "Megterhelt",
+    "detraining": "Formavesztés"
+  },
+  "statusLine": {
+    "productive": "Az edzésed építi a formádat.",
+    "maintaining": "Az edzésed szinten tartja a formádat; több terhelés építené.",
+    "recovery": "Egy könnyebb időszakban a tested regenerálódik, és kész lesz a keményebb munkára.",
+    "peaking": "A forma nő, miközben a terhelés csökken: jó időzítés egy versenyhez vagy felméréshez.",
+    "unproductive": "A terhelés egyenletes, de a forma romlik. Nézd meg az alvásodat, a stresszt és a regenerálódást.",
+    "overreaching": "A terhelés nagyon magas, és már árt neked. Vegyél vissza.",
+    "strained": "A HRV-d alacsony ekkora terhelés mellett: a tested nehezen regenerálódik.",
+    "detraining": "Jóval kevesebbet edzel a szokásosnál, így a formád lassan csökken."
+  },
+  "teWord": {
+    "noBenefit": "Nincs hatás",
+    "minor": "Csekély",
+    "maintaining": "Szinten tartó",
+    "improving": "Javító",
+    "highlyImproving": "Erősen javító",
+    "overreaching": "Túlterhelő"
+  },
+  "benefitWord": {
+    "recovery": "Regenerálódás",
+    "base": "Alap",
+    "tempo": "Tempó",
+    "threshold": "Küszöb",
+    "vo2max": "VO2 max"
+  },
+  "benefitLine": {
+    "recovery": "Könnyű munka, ami segít regenerálódni.",
+    "base": "Egyenletes aerob munka, ami építi az alapodat.",
+    "tempo": "Keményebb aerob munka, ami növeli az állóképességedet.",
+    "threshold": "Tartós kemény munka, ami növeli a tartható tempódat.",
+    "vo2max": "Kemény erőfeszítések, amik emelik az aerob plafonodat."
+  },
+  "hrvWord": {
+    "balanced": "Kiegyensúlyozott",
+    "unbalanced": "Kiegyensúlyozatlan",
+    "low": "Alacsony"
+  },
+  "hrvLine": {
+    "balanced": "A 7 napos átlagod a szokásos tartományodban van.",
+    "low": "A 7 napos átlagod jóval a szokásos tartományod alatt van: ez gyakran túlterhelés, betegség vagy rossz alvás jele.",
+    "high": "A 7 napos átlagod a szokásos tartományod felett van.",
+    "belowRange": "A 7 napos átlagod kicsit a szokásos tartományod alatt van."
+  },
+  "costKind": {
+    "run_one": "{{count}} futás",
+    "run_other": "{{count}} futás",
+    "ride_one": "{{count}} kerékpározás",
+    "ride_other": "{{count}} kerékpározás",
+    "walk_one": "{{count}} séta",
+    "walk_other": "{{count}} séta",
+    "strength_one": "{{count}} erősítő edzés",
+    "strength_other": "{{count}} erősítő edzés",
+    "workout_one": "{{count}} edzés",
+    "workout_other": "{{count}} edzés"
+  },
+  "costGerund": {
+    "run": "futás",
+    "ride": "kerékpározás",
+    "walk": "séta",
+    "strength": "erősítő edzés",
+    "workout": "egy edzés"
+  },
+  "costAgainst": {
+    "rest": "a pihenőnapjaidhoz",
+    "all": "az átlagodhoz"
+  },
+  "bounce": {
+    "notEnough": "Még nincs elég adat",
+    "barely": "Alig mozdítja a másnap reggeli Recovery-t",
+    "higher": "Magasabb Recovery másnap reggel",
+    "notBack": "Egy héten belül sem áll vissza az alapértékre",
+    "back_one": "Másnap reggelre visszaáll az alapértékre",
+    "back_other": "Kb. {{count}} nap alatt áll vissza az alapértékre"
+  },
+  "costCaption": {
+    "notEnough": "Még nincs elég adat: {{have}} / {{needed}}",
+    "based": "{{bounce}} · {{sessions}}",
+    "early": "{{bounce}} · {{sessions}}, korai becslés"
+  },
+  "costSentence": {
+    "needs": "A Pulse-nak {{needed}} kell másnap reggeli Recovery-vel, hogy felmérje, mennyibe kerülnek neked; eddig {{have}} van.",
+    "same": "A másnap reggeli Recovery-d {{activity}} után {{against}} képest nagyjából ugyanakkora.",
+    "above": "A másnap reggeli Recovery-d {{activity}} után átlagosan {{pts}}%-kal magasabb {{against}} képest.",
+    "belowOpen": "A másnap reggeli Recovery-d {{activity}} után átlagosan {{pts}}%-kal alacsonyabb {{against}} képest, és egy héttel később is alacsonyabb.",
+    "belowDays_one": "A másnap reggeli Recovery-d {{activity}} után átlagosan {{pts}}%-kal alacsonyabb {{against}} képest, de ez elég közel van ahhoz, hogy regenerálódottnak számíts.",
+    "belowDays_other": "A másnap reggeli Recovery-d {{activity}} után átlagosan {{pts}}%-kal alacsonyabb {{against}} képest, és kb. {{count}} nap kell, hogy visszaálljon."
+  },
+  "costBaseline": "Viszonyítva {{against}} ({{value}}%)",
+  "detectedKind": {
+    "walk": "Séta",
+    "run": "Futás",
+    "cardio": "Egyéb kardió"
+  },
+  "cost": {
+    "spoken": "{{name}}: {{value}} másnap reggeli Recovery. {{caption}}",
+    "spokenNone": "{{name}}: {{caption}}",
+    "caveat": "Átlagok a korábbi adataidból, nem bizonyítják az okozati összefüggést.",
+    "afterThis": "Recovery ezt követően",
+    "bounceBack": "Szokásos visszaállás",
+    "restDay": "Pihenőnapi Recovery",
+    "average": "Átlagos Recovery",
+    "spokenValue": "{{value}} másnap reggeli Recovery",
+    "nextMorning": "Másnap reggeli Recovery"
+  },
+  "detected": {
+    "spoken": "Észlelt tevékenység, valószínűleg {{label}}, átlagpulzus {{hr}} bpm, {{start}} és {{end}} között. Nem rögzített edzés.",
+    "title": "Észlelt",
+    "line": "{{label}} · átl. {{hr}} bpm",
+    "lineSteps": "{{label}} · átl. {{hr}} bpm · {{steps}} lépés",
+    "note": "Észlelt tevékenység: legalább 12 perc emelkedett pulzus rögzített edzés nélkül, a lépéseid alapján címkézve. Csak tájékoztatásul jelenik meg, a pontszámaidhoz nem ad hozzá semmit.",
+    "save": "Mentés edzésként",
+    "saved": "Edzésként mentve. Akkor jelenik meg, amikor a Health Connect szinkronizál.",
+    "denied": "A Pulse-nak engedély kell, hogy edzést írjon a Health Connect-be.",
+    "failed": "Nem sikerült menteni az edzést. Próbáld újra."
+  },
+  "menu": {
+    "more": "Továbbiak ehhez a tevékenységhez",
+    "strainForDay": "Strain ezen a napon",
+    "hrSettings": "Pulzusbeállítások"
+  },
+  "glance": {
+    "ask": "Kérdezd a Coach-ot erről az edzésről",
+    "analyzing": "Elemzés…",
+    "spokenText": "Coach: {{text}} Kérdezd a Coach-ot erről az edzésről.",
+    "spokenAnalyzing": "A Coach elemzi ezt az edzést. Kérdezd róla a Coach-ot."
+  },
+  "stat": {
+    "zones13": "Pulzuszónák 1-3",
+    "zones45": "Pulzuszónák 4-5",
+    "strength": "Erősítő edzés ideje",
+    "steps": "Lépések",
+    "distance": "Távolság",
+    "pace": "Tempó",
+    "duration": "Időtartam",
+    "avgHr": "Átl. pulzus",
+    "maxHr": "Max. pulzus",
+    "calories": "Kalória"
+  },
+  "coach": {
+    "rest": "A testednek ma pihenésre van szüksége. A Strain maradjon {{low}} és {{high}} között.",
+    "below_one": "A mai célod: {{range}}. Most: {{strain}}, így kb. {{count}} perc közepes intenzitású tevékenység a tartományba juttatna.",
+    "below_other": "A mai célod: {{range}}. Most: {{strain}}, így kb. {{count}} perc közepes intenzitású tevékenység a tartományba juttatna.",
+    "inside": "Benne vagy a mai célodban ({{range}}). Innen a több Strain gyorsabban növeli a terhelést, mint a hasznot.",
+    "past": "Túl vagy a mai célodon. Ma éjjel az alvás legyen az első, hogy regenerálódj."
+  },
+  "zoneNote": "Zónák a maximális pulzusod ({{maxHr}} bpm) %-ában: az 1. zóna 50%-tól, az 5. zóna 90%-tól.",
+  "hrrWord": {
+    "good": "Jó",
+    "typical": "Szokásos",
+    "low": "Alacsony"
+  },
+  "zoneInsight": {
+    "hard_one": "{{count}} percet töltöttél a 4. és 5. zónában: kemény munka, ami gyorsaságot és erőt épít.",
+    "hard_other": "{{count}} percet töltöttél a 4. és 5. zónában: kemény munka, ami gyorsaságot és erőt épít.",
+    "steady_one": "{{count}} percet töltöttél a 3. zónában: egyenletes aerob munka, ami építi az alapodat.",
+    "steady_other": "{{count}} percet töltöttél a 3. zónában: egyenletes aerob munka, ami építi az alapodat.",
+    "easy_one": "{{count}} percet töltöttél az 1. és 2. zónában: könnyű mozgás, ami segít regenerálódni.",
+    "easy_other": "{{count}} percet töltöttél az 1. és 2. zónában: könnyű mozgás, ami segít regenerálódni."
+  },
+  "screen": {
+    "title": "Strain",
+    "prior30": "30 napos átl.",
+    "todayVsPrior": "Ma vs. 30 napos átl.",
+    "exploreInsights": "Trend megtekintése",
+    "heartRate": "Pulzus",
+    "explore": "Felfedezés",
+    "timeInZones": "Idő a zónákban",
+    "activities": "Tevékenységek",
+    "noZonesToday": "Ma még nincsenek pulzuszónák.",
+    "noZonesDay": "Ezen a napon nincsenek pulzuszónák.",
+    "noActivities": "Ezen a napon nincs tevékenység.",
+    "liveWorkout": "Tevékenység indítása"
+  },
+  "target": {
+    "label": "Strain Target",
+    "range": "{{low}} - {{high}}",
+    "spoken": "Strain Target {{low}} és {{high}} között",
+    "spokenReason": "Strain Target: {{reason}}"
+  },
+  "weekly": {
+    "strain": "Strain",
+    "zones13": "Pulzuszónák 1-3",
+    "zones45": "Pulzuszónák 4-5",
+    "steps": "Lépések",
+    "calories": "Kalória",
+    "strength": "Erősítő edzés ideje"
+  },
+  "activities": {
+    "title": "Tevékenységek",
+    "sport": "Sport",
+    "all": "Mind",
+    "kindRun": "Futások",
+    "kindRide": "Kerékpár",
+    "kindWalk": "Séták",
+    "kindStrength": "Erősítés",
+    "kindWorkout": "Edzések",
+    "recoveryCost": "Recovery-költség",
+    "empty": "Az elmúlt hónapban nem volt edzés.",
+    "showOlder": "Korábbiak",
+    "noOlder": "Nincsenek korábbi tevékenységek",
+    "lastDays_one": "Utolsó {{count}} nap",
+    "lastDays_other": "Utolsó {{count}} nap",
+    "statActivity_one": "Tevékenység",
+    "statActivity_other": "Tevékenység",
+    "statTime": "Idő",
+    "statAvgStrain": "Átl. Strain",
+    "steps": "{{value}} lépés",
+    "dayStrain": "Day Strain <b>{{value}}</b>",
+    "noneToday": "Ma még nincs tevékenység.",
+    "totals": "Összesen",
+    "thisWeek": "Ezen a héten",
+    "thisMonth": "Ebben a hónapban",
+    "lastWeek": "Múlt héten",
+    "lastMonth": "Múlt hónapban",
+    "totalsLine_one": "{{time}} · {{count}} alkalom",
+    "totalsLine_other": "{{time}} · {{count}} alkalom",
+    "totalsPrev": "{{period}}: {{distance}} · {{time}}"
+  },
+  "activity": {
+    "title": "Tevékenység",
+    "unavailable": "Ez a tevékenység nem érhető el.",
+    "question": "Mesélj erről a tevékenységemről: {{name}}, {{when}}.",
+    "subtitle": "{{day}}, {{start}}–{{end}}",
+    "heartRate": "Pulzus",
+    "timeInZones": "Idő a zónákban",
+    "viewHrSettings": "Pulzusbeállítások megtekintése",
+    "noZones": "Ehhez a tevékenységhez nincsenek pulzuszónák.",
+    "keyStats": "Fő adatok",
+    "vsAverage": "vs. 30 napos átl.",
+    "hrRecovery": "Pulzus-visszaállás",
+    "recoveryCost": "Recovery-költség",
+    "heroStrain": "Tevékenység Strain",
+    "heroSteps": "Tevékenység lépései",
+    "heroDuration": "Időtartam",
+    "spokenAverage": "30 napos átlag az ilyen tevékenységekre: {{value}}",
+    "noHrBand": "Nem viselted a karpántot, így ehhez a tevékenységhez nincs pulzus, zóna vagy Strain.",
+    "noHrData": "Túl kevés pulzusadat a pulzus, a zónák vagy a Strain megjelenítéséhez ennél a tevékenységnél.",
+    "hrrNote": "Csökkenés a megállás utáni első 60 másodpercben. Edzett felnőtteknél 20 felett szokásos.",
+    "avgChip": "átl. {{value}}",
+    "bestLongest_one": "A leghosszabb edzésed az utolsó {{count}} alkalomból",
+    "bestLongest_other": "A leghosszabb edzésed az utolsó {{count}} alkalomból",
+    "bestFastest_one": "A leggyorsabb tempód az utolsó {{count}} alkalomból",
+    "bestFastest_other": "A leggyorsabb tempód az utolsó {{count}} alkalomból",
+    "bestBoth_one": "A leghosszabb és leggyorsabb edzésed az utolsó {{count}} alkalomból",
+    "bestBoth_other": "A leghosszabb és leggyorsabb edzésed az utolsó {{count}} alkalomból"
+  },
+  "zoneNoteOwn": "A saját zónáid, a Beállítások › Profil alatt megadva."
+}

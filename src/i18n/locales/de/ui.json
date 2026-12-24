@@ -238,7 +238,8 @@
     "emptyDay": "Keine Herzfrequenzdaten für diesen Tag.",
     "nightSummary": "Herzfrequenz im Schlaf von {{start}} bis {{end}}: niedrigster Wert {{low}}, Durchschnitt {{average}}, höchster {{high}} Schläge pro Minute.",
     "emptyNight": "Keine Herzfrequenzdaten für diese Nacht.",
-    "low": "Tief {{value}}"
+    "low": "Tief {{value}}",
+    "resetZoom": "Zoom zurücksetzen"
   },
   "hypnogram": {
     "awake": "Wach",

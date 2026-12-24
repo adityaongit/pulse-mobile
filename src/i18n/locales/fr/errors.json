@@ -135,5 +135,11 @@
     "signalStrong": "Fort",
     "signalGood": "Bon",
     "signalWeak": "Faible"
+  },
+  "backup": {
+    "exportFailed": "Impossible de créer la sauvegarde. Réessaie.",
+    "readFailed": "Impossible de lire ce fichier.",
+    "notBackup": "Ce fichier n’est pas une sauvegarde Pulse.",
+    "restoreFailed": "La restauration s’est arrêtée en cours. Réessaie avec le même fichier."
   }
 }

@@ -49,7 +49,9 @@
     "bpGuideline": "Blood pressure categories",
     "bpAha": "American (2017)",
     "bpEsh": "European (2023)",
-    "latestVersion": "Latest version"
+    "latestVersion": "Latest version",
+    "showJournal": "Show Journal",
+    "showJournalHint": "Off hides the Journal tab, its Home card and the check-in button. Your entries stay."
   },
   "form": {
     "optional": "Optional"

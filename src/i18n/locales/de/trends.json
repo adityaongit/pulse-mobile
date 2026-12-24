@@ -428,5 +428,8 @@
     "lowest": "Niedrigster",
     "daysWithData": "Tage mit Daten",
     "ofTotal": "von {{total}}"
-  }
+  },
+  "records": "Persönliche Rekorde",
+  "recordHigh": "Höchster Wert",
+  "recordLow": "Niedrigster Wert"
 }

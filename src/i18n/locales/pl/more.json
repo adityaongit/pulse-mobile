@@ -49,7 +49,15 @@
     "dailyBodySince": "Jeden wiersz na dzień od {{date}}, z każdym wynikiem i parametrem życiowym.",
     "journalBody": "Każda odpowiedź z check-inu, także ukrytych zachowań. JSON zawiera też listę Twoich zachowań.",
     "storageNone": "Eksporty zawierają tylko to, co Pulse zapisał na tym telefonie.",
-    "storage": "Pulse zajmuje na tym telefonie {{mb}} MB. Eksporty zawierają tylko to, co zapisał."
+    "storage": "Pulse zajmuje na tym telefonie {{mb}} MB. Eksporty zawierają tylko to, co zapisał.",
+    "backup": "Kopia zapasowa",
+    "backupBody": "Jeden plik ze wszystkim, co Pulse przechowuje, a czego nie ma Health Connect: profil, dziennik, wpisy, nagrane treningi, czaty z Coach, cele i ustawienia. Trzymaj go na Dysku lub w Plikach i przywróć na nowym telefonie po skonfigurowaniu tam Pulse. Dane o zdrowiu wrócą z Health Connect.",
+    "backupButton": "Utwórz kopię",
+    "restoreButton": "Przywróć",
+    "restoreTitle": "Przywrócić kopię?",
+    "restoreDescription": "Pulse doda kopię do tego telefonu: profil i ustawienia zostaną zastąpione tymi z kopii, a jej dziennik, wpisy, treningi i czaty zostaną dodane. Potem wyniki zostaną przeliczone.",
+    "restoring": "Przywracanie…",
+    "restored": "Kopia przywrócona"
   },
   "behaviours": {
     "title": "Zachowania",

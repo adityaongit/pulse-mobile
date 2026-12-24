@@ -31,7 +31,7 @@ import { useScreen } from "../useScreen";
 import { cardInfoFor } from "./cardInfoFor";
 import { HoursVsNeed, SleepConsistency, SleepEfficiency } from "./SleepCards";
 import { WeeklyTrends } from "../trends/WeeklyTrends";
-import { SLEEP_BODY_SKELETON, SleepSkeleton } from "./SleepSkeleton";
+import { SleepSkeleton } from "./SleepSkeleton";
 
 /** Weekly Trends: the three the page leads with; the rest are a tap away in Trends. */
 export const SLEEP_WEEKLY: readonly TrendViewKey[] = ["sleep", "hours_need", "consistency"];
@@ -117,7 +117,6 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
       <DetailShell
         title={t("title")}
         floatingAction={!coach}
-        bodySkeleton={SLEEP_BODY_SKELETON}
         info={SLEEP_PAGE_INFO}
         dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
         notch

@@ -220,7 +220,7 @@
     "noneDay": "No hay lecturas este día",
     "dayAverage": "Promedio del día",
     "chartInfoTitle": "Frecuencia cardíaca diaria",
-    "chartInfoBody": "Latidos por minuto durante el día seleccionado. Los huecos significan que no había lectura de frecuencia cardíaca.",
+    "chartInfoBody": "Latidos por minuto durante el día seleccionado. Los huecos significan que no había lectura de frecuencia cardíaca. Arrastra sobre el gráfico para acercar un rango de tiempo; mantén y arrastra para explorar; toca dos veces para restablecer.",
     "zonesEmptyToday": "Aún no hay zonas de frecuencia cardíaca hoy.",
     "zonesEmptyDay": "No hay zonas de frecuencia cardíaca este día.",
     "rangeSpoken": "{{low}} a {{high}}",
