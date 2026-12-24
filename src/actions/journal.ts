@@ -73,11 +73,11 @@ export async function addCustomTag(c: ActionCtx, input: { label: string }): Prom
   const label = typeof input.label === "string" ? input.label.trim() : "";
   if (label.length < 1) return fail(i18n.t("errors:journal.labelEmpty"));
   if (label.length > 40) return fail(i18n.t("errors:journal.labelLong"));
-  const tag = tagKey(label);
-  if (!tag) return fail(i18n.t("errors:journal.labelNeedsChar"));
-  const added = await addTag(c.store, tag, label);
-  if (added === "exists") return fail(i18n.t("errors:journal.tagExists", { tag }));
-  if (added === "full") return fail(i18n.t("errors:journal.tooManyBehaviours", { count: MAX_TAGS }));
+  const key = tagKey(label);
+  if (!key) return fail(i18n.t("errors:journal.labelNeedsChar"));
+  const { status, tag } = await addTag(c.store, key, label);
+  if (status === "exists") return fail(i18n.t("errors:journal.tagExists", { tag }));
+  if (status === "full") return fail(i18n.t("errors:journal.tooManyBehaviours", { count: MAX_TAGS }));
   return { ok: true, data: { tag } };
 }
 
