@@ -56,14 +56,13 @@ function entry(id: string, labelKey: string, group: SearchGroup, href: string, i
 
 // Each dashboard row's screen, as Home's rows open it (statSpecs in src/queries/homeExtras.ts): a Trend View for the
 // scored rows, the metric screen for the rest, and these exceptions.
-const TREND_ROWS = new Set<string>(["consistency", "hours", "restorative", "strain", "zones13", "zones45", "strength"]);
+const TREND_ROWS = new Set<string>(["consistency", "hours", "restorative", "strain", "zones13", "zones45", "strength", "lean_mass"]);
 const ROW_HREF: Partial<Record<DashboardKey, string>> = {
   sleep: "/sleep",
   debt: "/sleep",
   stress: "/health/stress",
   zones_all: "/strain",
   vo2max: "/health/fitness",
-  lean_mass: metricHref("weight"),
 };
 /** Rows a page entry already covers (Recovery) or that open the same Trend View as another row. */
 const SKIP_ROWS = new Set<string>(["recovery", "restorative_pct"]);

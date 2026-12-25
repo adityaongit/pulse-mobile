@@ -7,6 +7,7 @@ import { addDays } from "@/lib/time";
 import { runPipeline } from "@/pipeline";
 import type { QueryCtx } from "./ctx";
 import { getTrendView, isTrendViewKey, TREND_VIEW, type TrendViewKey } from "./trendView";
+import { getHomeDashboard } from "./homeExtras";
 import { getStrain } from "./strain";
 import { dayHref } from "@/lib/url";
 
@@ -53,6 +54,14 @@ describe("getTrendView", () => {
     expect(vo2.options.map((o) => o.key)).toEqual(["vo2max", "lean_mass"]);
     expect(vo2.value).toBeGreaterThan(20);
     expect(vo2.typical![0]).toBeLessThan(vo2.typical![1]);
+  });
+
+  it("opens Home's lean body mass row in its own trend, not Weight", async () => {
+    const day = dayAt(150);
+    const row = (await getHomeDashboard(day, ctx, ["lean_mass"])).keyStats[0];
+    expect(row.key).toBe("lean_mass");
+    expect(dayHref(row.href!, day, TODAY)).toBe(`/trend/lean_mass?d=${day}`);
+    expect(isTrendViewKey("lean_mass")).toBe(true);
   });
 
   it("steps back whole periods and compares with the one before", async () => {
