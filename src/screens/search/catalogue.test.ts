@@ -1,8 +1,12 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { MemoryStore } from "@/data/memory";
+import { DASHBOARD_METRICS } from "@/lib/dashboard";
 import { searchEntries } from "@/lib/search";
-import { CATALOGUE, SUGGESTED } from "./catalogue";
+import type { QueryCtx } from "@/queries/ctx";
+import { getHomeDashboard } from "@/queries/homeExtras";
+import { BY_ID, CATALOGUE, SUGGESTED } from "./catalogue";
 
 const APP = join(__dirname, "../../../app");
 /** The route file behind an href: /health/energy → app/health/energy.tsx, /metric/hrv → app/metric/[key].tsx. */
@@ -26,6 +30,14 @@ describe("catalogue", () => {
       expect(e.label, e.id).not.toMatch(/^[\w-]+[.:][\w.:-]+$/);
       expect(e.en, e.id).toBe(e.label);
     }
+  });
+  it("opens each dashboard metric where Home's row opens it", async () => {
+    const today = "2026-10-02";
+    const ctx: QueryCtx = { store: new MemoryStore(), profile: { birthDate: "1990-01-01", sex: "male", maxHr: 183, heightCm: 178, timeZone: "UTC" }, timeZone: "UTC", today, now: Date.parse(`${today}T12:00:00Z`) / 1000, sync: { lastSyncTs: null, firstDay: null, lastError: null } };
+    const { keyStats } = await getHomeDashboard(today, ctx, DASHBOARD_METRICS.map((m) => m.key));
+    // Search lists Recovery as its page and has no row for restorative %, which opens the same Trend View as restorative.
+    for (const row of keyStats.filter((r) => r.key !== "recovery" && r.key !== "restorative_pct")) expect(BY_ID.get(row.key)?.href, row.key).toBe(row.href);
+    expect(BY_ID.get("lean_mass")!.href).toBe("/trend/lean_mass");
   });
   it("suggests real entries", () => {
     for (const id of SUGGESTED) expect(CATALOGUE.some((e) => e.id === id), id).toBe(true);
