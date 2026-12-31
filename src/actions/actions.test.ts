@@ -128,6 +128,26 @@ describe("addCustomTag", () => {
     expect(await saveJournalEntry(c(), { day: "2026-10-02", tag: "late_workout", value: true })).toMatchObject({ ok: true });
   });
 
+  it("keeps behaviours that differ only by a comparison sign apart", async () => {
+    expect(await addCustomTag(c(), { label: "Creatine ≥ 5g" })).toEqual({ ok: true, data: { tag: "creatine_gte_5g" } });
+    expect(await addCustomTag(c(), { label: "Creatine < 5g" })).toEqual({ ok: true, data: { tag: "creatine_lt_5g" } });
+    expect(await addCustomTag(c(), { label: "Creatine ≤ 5g" })).toEqual({ ok: true, data: { tag: "creatine_lte_5g" } });
+    expect(await addCustomTag(c(), { label: "Creatine >5g" })).toEqual({ ok: true, data: { tag: "creatine_gt_5g" } });
+    expect(await addCustomTag(c(), { label: "creatine >= 5g" })).toEqual({ ok: false, error: "Tag already exists: creatine_gte_5g" });
+    expect((await addCustomTag(c(), { label: "≥ <" })).ok).toBe(false);
+    // The longest label of signs still gives a key every other action accepts.
+    const long = await addCustomTag(c(), { label: "a>".repeat(20) });
+    expect(long.ok && long.data.tag.length).toBeLessThanOrEqual(64);
+  });
+
+  it("finds a behaviour saved under the key without the sign by its label", async () => {
+    await store.insertJournalTags([{ tag: "creatine_5g", label: "Creatine ≥ 5g", isDefault: false, hidden: false, position: 20 }]);
+    expect(await addCustomTag(c(), { label: "Creatine ≥ 5g" })).toEqual({ ok: false, error: "Tag already exists: creatine_5g" });
+    await store.updateJournalTags([{ tag: "creatine_5g", removed: true, hidden: true }]);
+    expect(await addCustomTag(c(), { label: "Creatine ≥ 5g" })).toEqual({ ok: true, data: { tag: "creatine_5g" } });
+    expect(await addCustomTag(c(), { label: "Creatine < 5g" })).toEqual({ ok: true, data: { tag: "creatine_lt_5g" } });
+  });
+
   it("puts a new behaviour after every existing one", async () => {
     await addCustomTag(c(), { label: "Cold plunge" });
     await addCustomTag(c(), { label: "Late workout" });

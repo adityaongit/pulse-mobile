@@ -36,12 +36,21 @@ export async function ensureDefaultTags(store: Store): Promise<number> {
   return added.length;
 }
 
-/** A custom tag's key: the label as snake_case ("Cold plunge" → "cold_plunge"); "" when it has no letter or digit. */
+const COMPARISONS: Record<string, string> = { "≥": "gte", ">=": "gte", "≤": "lte", "<=": "lte", ">": "gt", "<": "lt" };
+
+/**
+ * A custom tag's key: the label as snake_case ("Cold plunge" → "cold_plunge"), with comparison signs spelled out so
+ * "Creatine ≥ 5g" and "Creatine < 5g" stay apart; "" when it has no letter or digit. At most 64 characters.
+ */
 export const tagKey = (label: string) =>
-  label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_|_$/g, "");
+  /[a-z0-9]/i.test(label)
+    ? label
+        .toLowerCase()
+        .replace(/>=|<=|[≥≤<>]/g, (sign) => ` ${COMPARISONS[sign]} `)
+        .replace(/[^a-z0-9]+/g, "_")
+        .slice(0, 64)
+        .replace(/^_|_$/g, "")
+    : "";
 
 /** Maximum number of available tags, including unchecked tags and defaults. */
 export const MAX_TAGS = 60;
@@ -75,16 +84,20 @@ export function editTags<T>(store: Store, edit: (rows: JournalTagRow[]) => Journ
   });
 }
 
-/** Adds a custom tag at the end of its group, or restores the existing row so past answers keep their label. */
-export async function addTag(store: Store, tag: string, label: string): Promise<"added" | "exists" | "full"> {
-  return editTags<"added" | "exists" | "full">(store, (rows) => {
-    const previous = rows.find((r) => r.tag === tag);
-    if (previous && !previous.removed) return { result: "exists" };
-    if (rows.filter((r) => !r.removed).length >= MAX_TAGS) return { result: "full" };
-    if (!previous && rows.length >= MAX_TAG_ROWS) return { result: "full" };
-    if (previous) return { result: "added", update: [{ tag, hidden: false, removed: false }] };
+/**
+ * Adds a custom tag at the end of its group, or restores the existing row so past answers keep their label. A row with
+ * the same label counts as existing whatever its key: keys once left comparison signs out. Returns the row's key too.
+ */
+export async function addTag(store: Store, key: string, label: string): Promise<{ status: "added" | "exists" | "full"; tag: string }> {
+  return editTags<{ status: "added" | "exists" | "full"; tag: string }>(store, (rows) => {
+    const previous = rows.find((r) => r.tag === key) ?? rows.find((r) => r.label.toLowerCase() === label.toLowerCase());
+    const tag = previous?.tag ?? key;
+    if (previous && !previous.removed) return { result: { status: "exists", tag } };
+    if (rows.filter((r) => !r.removed).length >= MAX_TAGS) return { result: { status: "full", tag } };
+    if (!previous && rows.length >= MAX_TAG_ROWS) return { result: { status: "full", tag } };
+    if (previous) return { result: { status: "added", tag }, update: [{ tag, hidden: false, removed: false }] };
     const position = rows.reduce((m, r) => Math.max(m, r.position), 0) + 1;
-    return { result: "added", insert: [{ tag, label, isDefault: false, hidden: false, position }] };
+    return { result: { status: "added", tag }, insert: [{ tag, label, isDefault: false, hidden: false, position }] };
   });
 }
 
